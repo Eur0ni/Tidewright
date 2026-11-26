@@ -238,6 +238,25 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-26 evening (Claude), Phase 2 on `gameplay/pacts`, stopped by Jakub, everything pushed. The plan is
+  `docs/PHASE2-SPEC.md` (3 designs, 3 judges, one merged spec). **Done** (offline tests 60/60):
+  - the pure rules: forts, blockade, support place, score = islands - broken pacts (`Rules.luau`), `Pacts.luau`,
+    `Scenarios.luau` (84b46fa);
+  - fog sight, the one client payload builder and the leak audit (`src/server/Match/View.luau`, 1594f84).
+  
+  **Next, in order:**
+  1. The AI stage: BotCaptain with forts, blockades and pacts, `BotDiplomat.luau`, `Config/Lines.luau`, the
+     pact-aware `Bots.spec`.
+  2. The server (MatchService on View.payload, PactService, TalkService callouts, DevTools) and the client (pact
+     cards, panel, fog view, callouts), side by side.
+  3. A review pass, then a Studio playtest with Rojo on port 34880.
+
+  To continue the same build workflow, use the script
+  `~/.claude/projects/C--Users-jakub/49b8af5f-efdb-462e-bb3b-e288434a73a7/workflows/scripts/tidewright-phase2-build-wf_0510e4ec-204.js`
+  with resume id `wf_0510e4ec-204`. The first two stages come back from cache; the AI stage starts over.
+  
+  Until the server stage lands, the game in Studio is behind the rules: MatchService still sends `Rules.toWire`, and
+  supporting another captain's ship is refused. Phase 1 still plays.
 - 2026-11-26 (Claude): Phase 1 done and tested by code and clicks in Studio. Not checked yet: a real phone (touch
   pan and pinch), two human players at one table, and the island names on screen (they are drawn on top of the world,
   which the MCP's screenshots leave out). Rojo was not connected in this session: files were copied into Studio by a
