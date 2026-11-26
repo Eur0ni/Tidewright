@@ -1,0 +1,48 @@
+# --- Roblox place files (each person keeps their own; the map is rebuilt by tools/BuildWorld) ---
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+# Studio auto-save and backup copies
+*.rbxl.bak
+*.rbxlx.bak
+*-autosave*.rbxl
+*-autosave*.rbxlx
+*_AutoRecovery_*
+AutoSaves/
+
+# --- Rojo / tooling output ---
+sourcemap.json
+# Wally packages (restore with: wally install)
+/Packages
+/ServerPackages
+/DevPackages
+
+# --- Secrets: never commit these ---
+.env
+.env.*
+*.key
+*.pem
+*.cookie
+secrets/
+*secret*
+*.token
+.ROBLOSECURITY*
+
+# --- Local, per-person settings ---
+.claude/settings.local.json
+.vscode/
+.idea/
+*.code-workspace
+
+# --- System junk ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+
+# Reference screenshots for UI ideas (often from other games): keep them local.
+references/
+
+# --- Node tooling (scripts/slim-glb) ---
+node_modules/

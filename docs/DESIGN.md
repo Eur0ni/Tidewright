@@ -1,0 +1,269 @@
+# Tidewright: Design
+
+Status: **draft for approval**. Nothing is built until the owner approves this document.
+
+A strategy game for older players (16+ and adults) about a foggy harbor bay. 4-6 captains each start with one harbor
+and two ships, then race to own 10 of the bay's 19 islands. Every turn everyone gives their orders at the same time,
+then the ships move together: so the fun is in guessing what the others will do, making pacts, and deciding when to
+break one. A live match takes about 20 minutes; later, the same game can be played slowly over a week, one turn a day.
+
+Pick #5 from `../../roblox-brain/genres/what-to-build-late-2026.md`. Decisions from Jakub (2026-11-26): moody
+realistic harbor look, a live 20-minute match first (slow "one turn a day" games come later), built with Zrzy69.
+
+---
+
+## 1. Research
+Searched 2026-11-26. Rival numbers read with `roblox-brain/tools/rival-stats` the same day (players online is one
+moment, US morning).
+
+| Finding | What we do with it |
+|---|---|
+| Strategy is 1.8% and puzzle 0.6% of top-100 players (Oct 2026); Roblox's Standout Games row asks for them and calls them "heavily underrepresented despite strong demand from older age groups" (research file, sources 5, 6) | Few rivals, and Roblox wants this kind of game. But the genre is **small**: see the next rows |
+| The strategy games we checked are tiny right now: Manage Your Own Country 2 (19.8M visits, 20 players a server) had 7 players online; Frontline Dominion (RTS, 4-player servers, made Jul 2026) 3; Chess Islands 4. One guide says RoFront peaked 11K-35K in Oct 2026 (trackers disagree) | **Never wait for humans to fill a table.** AI captains fill every empty seat from the first build, so 1 player can always start a match. Matchmaking across servers later |
+| Chess Islands' badges: 49% of players win a first game, only 4.5% play enough for a "stable rating" | The first win must come in match one (a short guided match against easy AI). The rating ladder is a long-term goal, not the hook |
+| RoFront (real-time world conquest): alliances matter early, and "breaking an alliance has a clear cost and asks you to confirm" (allthings.how guide) | Pacts are real game objects. Breaking one is allowed, but asks to confirm and marks you as an **Oathbreaker** for the match |
+| Manage Your Own Country 2 sells 2x Production, Auto Recruit, +1 Training Slot (pay-to-win), 20 passes. Frontline Dominion sells Income / Firepower VIP | The obvious money route in this genre is pay-to-win. We don't: an older audience hates it and it breaks the ladder. Cosmetics, leagues and a subscription only (section 5) |
+| Online Diplomacy: a missed deadline traditionally means all your units hold; serial lateness slows the whole game; dropouts need replacements; online play resolves everyone's orders on a timer (diplom.org, LessWrong threads) | Turn timer in live mode (orders lock when time runs out; ships with no order hold). In slow mode later: 24 h turns, the turn ends early when everyone has moved, 2 missed turns = an AI captain takes over the seat until you come back |
+| Roblox is adding turn alerts for turn-based games: Studio beta October, full release by end of 2026; push notifications to opted-in players, one per day, reset when they visit (RDC 2026, Creator Roadmap Sept 2026). A search on 2026-11-26 found no release post yet | Slow mode waits for these tools (Phase 6). Live mode doesn't need them, so we build and launch it first |
+| Robux subscriptions: from 49 R$, creator keeps 70% of the first month and every renewal, price change once every 60 days (DevForum, Roblox docs) | One subscription, "Harbor Charter", for cosmetics and private leagues (section 5) |
+| Home ranks on come-back days up to day 28, playtime and **days played with friends** (platform/discovery-and-launch.md) | Private tables for friend groups, a weekly league table, and a daily "Morning Tide" match bonus |
+| Roblox's 18+ Incubator, second cohort: applications close **7 Dec 2026**, starts 11 Jan 2027, every team member must be 18+, the first 3-month sprint is about proving the core loop (PocketGamer.biz, GamesBeat) | An option, not a plan: only if Jakub and Zrzy69 are both 18+ by 11 Jan. A Phase 1 video + this design would be the pitch. Open question 1 |
+| US adults spend 50%+ more and since 8 Jun 2026 their Robux pays out 42% more in R15-only games (research file) | Avatars are R15 only (lobby, victory dock). No under-13 tricks in the UI or offers |
+
+### Rival numbers (2026-11-26)
+| Game | Made | Online now | Visits | Likes | Server | Funnel from badges (past day) | Passes |
+|---|---|---:|---:|---:|---:|---|---|
+| Manage Your Own Country 2 | 2023-05 | 7 | 19.8M | 71% | 20 | badges too new to read | 20 passes, 79-499 R$, many pay-to-win |
+| [RTS] Frontline Dominion | 2026-07 | 3 | 299K | 61% | 4 | 15% capture the centre | Starter Pack 49 R$, three 100 R$ "VIP" boosts, skins 299/1000 R$ |
+| Chess Islands | 2025-12 | 4 | 1.36M | 68% | 100 | 40% first win, 1.8% stable rating | VIP 400 R$ |
+
+**Our bar for the first 15 minutes:** 60%+ of new players finish their first match (it is ~15 min), 50%+ win it (the
+guided match), 25%+ start a second match.
+
+## 2. Concept
+- **Genre and vibe:** turn-based harbor strategy, like a board game you watch from above. Moody and realistic: fog,
+  dark water, wet stone quays, lanterns, creaking ships. Calm, not scary.
+- **Players per server:** 6 (one table). Empty seats are AI captains.
+- **The core loop (one turn, ~90 s):** look at the bay → talk and make pacts → give each ship one order (move, hold,
+  support, blockade) → orders lock → all ships move at once in a short animated "tide" → see who won each fight.
+- **The medium loop (one match, ~20 min):** 12 turns. Grow from 1 harbor to as many islands as you can, build more
+  ships with the coin your islands make, form and break pacts. Win by owning **10 of 19 islands**, or by having the
+  most islands when turn 12 ends.
+- **The long loop (days):** earn Silver every match (more for winning, for kept pacts) and spend it on cosmetics (sails,
+  hull paint, figureheads, lantern colours, harbor banners). A **Renown** rating and a weekly league table. Friend
+  groups make a private league. Later: slow matches, one turn a day, several at once.
+- **What makes it different:** on Roblox, strategy is either real-time clicking (RoFront, Frontline Dominion) or chess.
+  Tidewright is a short, readable, social "Diplomacy-like" game: everyone moves at once, so reading people matters more
+  than clicking fast. Phones work as well as PCs, because nothing is fast.
+
+### 2.1 World layout
+- **The harbor town (lobby):** a small foggy quay at night. Players spawn on the dock next to the **Harbormaster's
+  table** (start a match), the **Chandler** (cosmetics shop for Silver), the **Notice board** (league table, daily
+  bonus) and a **Dry dock** where your own ship stands in its current paint. R15 avatars walk around here.
+- **The bay (match):** 19 islands joined by sea lanes, seen from a tilted strategy camera that you can pan, zoom and
+  turn a little. 6 home harbors on the edge, 10 small islands (1 coin a turn), 3 **great ports** in the middle (2 coins
+  a turn). Every home harbor has 2 small islands one lane away, so the first turns are calm and the middle is the fight.
+  The bay is a real 3D place (terrain water, rocks, lighthouses), not a flat board.
+- **Victory dock:** after a match, the winner's avatar stands on their flagship's bow, others on the quay (a short
+  scene, 6 s, skippable).
+
+### 2.2 Look and feel (art style, lighting, sound)
+- Realistic but simple shapes: dark grey-blue stone, weathered wood, sails in each captain's colour (6 strong,
+  colour-blind-safe colours, also shown as a crest shape so colour isn't the only sign).
+- Lighting: `Future`, dusk to night (ClockTime ~17.7, see lesson `clocktime-dusk-goes-black`), Atmosphere fog thin
+  enough that the whole bay reads from the strategy camera (lesson `far-objects-in-fog`), warm lantern lights on harbors.
+  **Fog turns** (turns 4 and 8) thicken the fog and hide enemy ships beyond your own islands.
+- Models: Jakub in Blender (islands, ships in 3 sizes, lighthouse, harbor buildings), prototype first.
+- Sound: water lapping, gulls far away, rope creaks, a bell at the turn lock, a low horn for a fight. No ticking
+  countdown (Jakub's rule: no ticks). Quiet music from `APMOfficial` only.
+
+## 3. Economy
+
+### 3.1 In a match (resets every match)
+- **Coin:** every turn each island pays its owner: home harbor 3, great port 2, small island 1.
+- **Ships:** a ship costs 4 coin and is built at your home harbor or a great port you own (at most one new ship per
+  harbor per turn). **Supply limit:** you can have at most (islands owned + 1) ships, so you can't just hoard coin.
+- **Fort:** 6 coin, on an island you own: +1 defence. One per island.
+- **Trade route:** a pact between two captains whose islands touch: both get +1 coin a turn while it holds.
+- Start: home harbor, 2 ships, 4 coin. Pacing target: first new ship on turn 2, about 6-8 ships each by turn 8.
+
+### 3.2 Between matches (saved)
+- **Silver** (soft currency, never sold for Robux): finish a match 40, each island owned at the end +5, win +60, each
+  pact kept to the end +10, first match of the day ("Morning Tide") x2. Typical match: 70-150 Silver.
+- **Cosmetic prices:** small item (lantern colour, banner) 300 Silver = ~3 matches; sail pattern 800 = ~7 matches; hull
+  and figurehead sets 2,000 = ~18 matches (about 6 hours). A new player should afford something after their first
+  evening.
+- **Renown:** a rating (starts 1000, Elo-style, against the other humans at the table only, AI seats don't count).
+  Shown as ranks with names (Deckhand, Bosun, Mate, Captain, Commodore, Admiral). Weekly league table resets Monday 00:00 UTC.
+
+## 4. Systems
+
+### 4.1 Rules engine (`Rules`, pure Luau, no Roblox calls)
+One module that takes the board and everyone's orders and returns the new board plus a list of events (who moved,
+who fought, who captured). Pure so it can be tested offline with the Luau CLI (lesson
+`test-a-module-offline-with-the-luau-cli`) and in `runTests`.
+- **Orders**, one per ship: **Move** to a lane-neighbour, **Hold**, **Support** another ship's move or hold (your own or
+  another captain's), **Blockade** (stops that island paying its owner this turn).
+- **Fights:** strength = 1 + supports (+1 fort if defending). Higher strength wins and the loser is pushed back (or
+  sinks if it has nowhere to go). A tie means nobody moves. Same as Diplomacy's base rules, kept that simple.
+- **Capture:** a ship that ends the turn on an island nobody else holds takes it.
+- **Win:** 10 islands at the end of any turn, or most islands after turn 12 (tie: most coin, then most ships).
+- Server checks every order: the ship is yours, the target is a real neighbour, one order per ship, only during the
+  orders phase.
+
+### 4.2 Turns and timer (`MatchService`)
+- Phases: **Talk and orders** (75 s, ends early when everyone has pressed Ready) → **Lock** (bell) → **Tide** (8 s
+  animation of all moves and fights) → **Report** (5 s: captures and sinks listed). 12 turns ≈ 18-20 min.
+- A ship with no order holds. A player who leaves: an AI captain takes the seat (and gives it back if they rejoin).
+
+### 4.3 AI captains (`BotCaptain`)
+Fill empty seats so a match always starts. Three levels: Easy (guided first match), Normal, Sharp. They accept and
+propose pacts, keep them most of the time, and sometimes break them when it wins them an island. Their names are made
+up harbor names ("Captain Marrow"), always marked AI.
+
+### 4.4 Pacts and talk (`PactService`)
+- Pact kinds: **Peace** (no attacking each other for N turns, 2-6), **Trade route** (+1 coin each), **Support** (I will
+  support your move to X this turn; shows as a promise, not forced).
+- A pact proposal is a card the other captain accepts or declines. Breaking a pact (attacking, or not giving a promised
+  support) is allowed, but the game asks "Break your pact with Marrow?" and the breaker gets the **Oathbreaker** mark for
+  the rest of the match (shown on their banner; AI captains won't trust them; no "pact kept" Silver).
+- Talk: the match's own TextChatService channel plus private whisper channels per pair, filtered by Roblox. Quick lines
+  for phones ("Peace?", "Help me take X", "Don't trust Y").
+
+### 4.5 Lobby and seats (Phase 1-4: one match per server)
+A server holds the lobby and one 6-seat table. Start rules: a match starts when someone presses Set Sail and either 4
+humans are seated or 30 s pass (AI fills the rest). Cross-server matchmaking and private tables in Phase 5.
+
+### 4.6 Slow mode (Phase 6, after Roblox's turn alerts are out)
+Board state in a DataStore per match (not in player profiles), one turn every 24 h or when everyone has moved, up to
+3 slow matches at once free (8 with Harbor Charter: more of the same game, not an advantage), a turn alert when the
+turn resolves.
+
+## 5. Monetization
+Fair and adult: nothing in a match can be bought. Prices are read from Roblox at runtime, never typed in code.
+
+| Item | Kind | Price (first guess) | What it gives |
+|---|---|---:|---|
+| Harbor Charter | Subscription (Robux) | 149 R$/month | A monthly cosmetic set, +25% Silver, create private leagues, 8 slow matches instead of 3, a Charter flag in the lobby |
+| Captain's Sea Chest | Game pass | 299 R$ | A hull + sail set you can't get with Silver, a second dry-dock ship |
+| Figurehead sets | Game passes | 149-249 R$ each | Cosmetic only |
+| Private table | Private server | 50 R$/month | Your own server for your friend group |
+| Silver pouch | Developer product | 49 R$ (= 500 Silver) | Skip grinding cosmetics. Not random, not usable in matches |
+
+Checklist for every item:
+- [x] Nothing random is sold, directly or through a currency that Robux can buy.
+- [x] No paid item changes random odds (there are no random odds).
+- [x] Every paid advantage has a free path (there are no paid advantages: cosmetics and convenience only).
+- [x] Price and contents are shown before the prompt.
+
+## 6. Onboarding (first 2 minutes)
+Rule: nothing pops up before the first order (lesson `nothing-before-the-first-core-action`).
+
+| Time | What the player sees | Goal |
+|---|---|---|
+| 0-10 s | Spawns on the foggy dock facing the Harbormaster's table, which glows. One line: "Take a seat." | Find the start |
+| 10-25 s | Sits; the camera rises over the bay. "Your harbor is the red one." A 3D marker on it | Understand the map |
+| 25-50 s | "Tap your ship, then tap the island next to it." Arrow in 3D on the island | First order (= first core action) |
+| 50-70 s | "Press Ready." The Tide plays: the ship sails and captures the island | First capture |
+| 1-2 min | Turn 2: "Build a ship" (coin explained in one line), and an Easy AI captain offers a Peace pact | First build, first pact |
+| 2-15 min | A 6-turn guided match vs 2 Easy captains, short tips only when a new thing first happens. Ends in a win if the player does anything sensible | First win in match one |
+
+Funnel steps (Analytics, never reorder): Loaded, Seated, First order, First capture, First build, First pact, Turn 6,
+Match finished, Second match started.
+
+## 7. UI
+Read `roblox-brain/ui/README.md` before drawing any of it. Style: wood and brass, like a captain's chart table; no
+cartoon bubbles. One menu per feature.
+- **In a match:** top bar (turn 3/12, phase timer, coin, islands x/10), bottom: the selected ship's order buttons (Move,
+  Hold, Support, Blockade) as big icons, a Ready button, the captains list (left) with pact icons and the Oathbreaker
+  mark, a talk drawer (right).
+- **Phones:** the map takes the middle, orders sit above the bottom corners, the talk drawer slides over the map. Tap a
+  ship, tap a target: no dragging needed.
+- **Lobby:** Chandler shop (picture cards, owned = green, can buy = purple, locked = grey + lock), Notice board (league
+  table), settings.
+- Console: controller moves a cursor between islands (DeviceLayout).
+
+## 8. Technical plan
+- **Modules copied from roblox-brain:** Remotes, RateLimit, PlayerData + DataTemplate (currency `Silver`), DevTools,
+  Purchases (PassService, ReceiptProcessor), Analytics, DeviceLayout, SoundLevels, AssetLoader, PropKit. Leaderboards
+  later (Renown board).
+- **New game modules:**
+  - `src/shared/Rules/` (Board, Orders, Resolve: pure, shared so the client can preview a move)
+  - `src/shared/Config/Map.luau` (islands, lanes, positions), `Config/Balance.luau` (all numbers in section 3)
+  - `src/server/Match/MatchService.luau` (phases, timer, seats), `BotCaptain.luau`, `PactService.luau`,
+    `TalkService.luau`
+  - `src/client/Match/` (strategy camera, island and ship view, order input, Tide playback), `src/client/Ui/`
+- **Remotes and what the server checks:** `SitDown` (seat free, in lobby), `GiveOrder` (ship owned, legal target,
+  orders phase, rate limit), `Ready`, `ProposePact` / `AnswerPact` (other captain at the table, one open proposal per
+  pair), `Build` (coin, supply limit, harbor owned), `BuyCosmetic` (Silver, item exists). Server → client: `MatchState`
+  (the board, sent each phase), `TideEvents`.
+- **Saved data fields:** `Silver`, `Renown`, `MatchesPlayed`, `Wins`, `PactsKept`, `PactsBroken`, `Owned` (cosmetic ids),
+  `Equipped`, `LastMorningTide` (day), `Settings`.
+- **Map:** `tools/BuildWorld.luau` builds the harbor town and `tools/BuildBay.luau` the islands from `Config/Map`, so a
+  map change is a config change. Props in `assets/` (`.rbxm`), one person changes it at a time.
+- **Tests:** `src/server/Tests` with a spec per system, `runTests` through DevTools, plus the Rules module runs offline
+  with the Luau CLI.
+
+### Who works on what (proposal, same split as Snow Day Shovelers)
+- **Zrzy69, the rules:** `src/shared/Rules/**`, `src/server/**`, `src/shared/Config/**`. Branches `gameplay/<thing>`.
+- **Jakub, what you see and hear:** models (`assets/**`), map builders (`tools/**`), `src/client/**`,
+  `src/shared/SoundLevels.luau`. Branches `art/`, `ui/`, `map/`.
+- Shared: `src/shared/Remotes.luau`, `docs/DESIGN.md`: pull first, small separate commits.
+- Two copies of the game (one place each, own `rojo serve`), Git keeps them the same. No Team Create.
+
+## 9. Roadmap
+Each phase ends **playable and testable on its own**.
+
+| Phase | Name | Contents | Done when... |
+|---:|---|---|---|
+| 1 | Grey bay | Rules engine (move, hold, support, capture, fights, coin, build, win), 19 grey-block islands from `Config/Map`, strategy camera, tap-to-order, timer, Tide shown as ships sliding, 3 Normal AI captains. One human + AI, one server | A full 12-turn match plays in Studio start to finish; Rules specs pass in `runTests` and offline |
+| 2 | Pacts and fog | Pacts (peace, trade route, support promise), Oathbreaker, talk channels and quick lines, blockade and forts, fog turns, AI that uses pacts | A match vs AI where pacts change who wins; 2-player test in Studio (Server & Clients) |
+| 3 | Moody harbor | Jakub's Blender prototype first (one island, one ship, the dock), then islands, 3 ship sizes, lighthouses, harbor town lobby, lighting, water, sounds, Tide animation with real sailing and fights | Jakub says "put it in"; phone FPS checked on a published test place |
+| 4 | Captains | Lobby, seats and Set Sail, 6-player servers, guided first match (onboarding), Silver, Renown, badges (Welcome, First Win, First Pact, Kept Word, Admiral), Analytics funnel, Chandler shop, phone and console UI | A stranger on a phone finishes and wins the guided match without help |
+| 5 | Open waters (launch) | Harbor Charter, passes, private tables, cross-server quick match (MemoryStore), weekly league table, thumbnails, game page, weekend test with 16+ players, then public | Postmortem checklist items all ticked; D1 and match-finish rate measured |
+| 6 | Slow tides | One-turn-a-day matches with Roblox's turn alerts, AI takeover after 2 missed turns, several matches at once | Two people finish a slow match over 3+ days |
+| 7 | Seasons | Monthly season (new bay map, season cosmetics), leagues for groups, a second map, tournaments | First season runs |
+
+**Launch checklist from `postmortems/plus-one-paper-planes`** (kept for Phase 5): freeze content a few days before;
+play the first 5 minutes as a stranger on a phone; measure the first five minutes before ads; weekend test first; give
+badges from day 1; ship small, then add on a fixed schedule (a new map or mode every 2-3 weeks).
+
+### Up next
+- [ ] Jakub and Zrzy69 read and approve this design (answer the open questions)
+- [ ] Phase 1 on branch `gameplay/rules-engine`: `Config/Map`, `Rules` with specs
+
+### Unfinished (written at the end of each session)
+- 2026-11-26 (Claude): project set up, design drafted, waiting for approval. No gameplay code yet.
+
+### Done lately
+- 2026-11-26: folder, Rojo, Wally, Studio MCP, design draft, modules copied from roblox-brain.
+
+### Notes for Claude
+Write ideas, bugs and things that look wrong here (with the date and your name). Claude turns
+each note into a to-do above at the start of a session.
+-
+
+## 10. Open questions
+1. **18+ Incubator (closes 7 Dec):** are Jakub and Zrzy69 both 18 or older by 11 Jan 2027? If not, skip it. If yes, do we
+   want to apply with this design and a Phase 1 video?
+2. **Age setting:** the pick says "18+". Locking the game to 18+ (a 17+ content label) would cut most possible players.
+   Suggestion: rate it Mild (ships sink, nobody dies on screen), make it R15-only, and design for adults without locking
+   younger teens out. Owner's call.
+3. **Whose account publishes the public game** (Jakub's, Zrzy69's or a group)?
+4. Is 12 turns / ~20 minutes the right length, or should there also be a 6-turn "quick tide" (~10 min) for phones?
+5. Are the names OK: Silver, Renown, Harbor Charter, Oathbreaker, Morning Tide?
+
+## Sources
+- Roblox Q3 2026 letter, Standout Games docs, 18+ DevEx rate, paid random items: see
+  `../../roblox-brain/genres/what-to-build-late-2026.md`, section 7
+- RDC 2026 announcements (turn alerts, push notifications): https://about.roblox.com/newsroom/2026/09/rdc-2026-the-world-needs-more-play,
+  https://devforum.roblox.com/t/rdc26-what-we-announced/4865880, https://create.roblox.com/updates/roadmap
+- Robux subscriptions: https://devforum.roblox.com/t/let-your-players-pay-for-subscriptions-within-experiences-in-robux/4552995,
+  https://create.roblox.com/docs/production/monetization/subscriptions
+- 18+ Incubator cohort 2: https://www.pocketgamer.biz/roblox-opens-applications-for-second-incubator-cohort-focused-on-18-games/,
+  https://create.roblox.com/docs/creator-programs/incubator
+- RoFront guides: https://allthings.how/rofront-explained-the-roblox-conquest-game-built-around-80-world-control/,
+  https://beatcopgame.com/rofront-beginner-guide-best-strategies-tips/
+- Diplomacy deadlines and dropouts: https://diplom.org/Zine/F2013M/Quarto/late.htm,
+  https://www.lesswrong.com/posts/equYzBusBbqvi5gtK/lesswrong-diplomacy-game-2015
+- Rival numbers: `roblox-brain/tools/rival-stats` on places 13563451042, 96170994244873, 79220012093766 (2026-11-26)
