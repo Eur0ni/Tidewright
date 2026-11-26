@@ -1,5 +1,6 @@
 {
   "name": "Tidewright",
+  "servePort": 34880,
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {

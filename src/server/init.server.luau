@@ -7,7 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 require(script.Analytics).init()
 require(ReplicatedStorage.Shared.Remotes).init()
 
--- Game systems: require(script.Folder.Module).init()  (Match, Pacts, Bots come in Phase 1-2)
+-- Game systems
+require(script.Match.MatchService).init()
 
 -- The Silver Pouch (docs/DESIGN.md section 5). Changes data only, never yields.
 local ReceiptProcessor = require(script.Monetization.ReceiptProcessor)
@@ -17,5 +18,6 @@ end)
 
 require(script.Monetization.PassService).init()
 ReceiptProcessor.init()
+require(script.Tests.TestRunner).init() -- Studio: dev command runTests
 require(script.Util.DevTools).init() -- Studio only
 require(script.Data.PlayerData).init() -- last
