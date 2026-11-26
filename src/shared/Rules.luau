@@ -729,11 +729,14 @@ function Rules.toWire(board: Board): { [string]: any }
 	}
 end
 
--- Back from the wire. Fields missing on older wires get their defaults.
+-- Back from the wire. Fields missing on older wires (and on View.payload boards, which never carry nextShip or
+-- nextPact) get their defaults.
 function Rules.fromWire(wire: { [string]: any }): Board
 	local ships: { [number]: Ship } = {}
+	local nextShip = 1
 	for _, ship in wire.ships do
 		ships[ship.id] = { id = ship.id, owner = ship.owner, at = ship.at }
+		nextShip = math.max(nextShip, ship.id + 1)
 	end
 	local forts: { [string]: boolean } = {}
 	for _, id in wire.forts or {} do
@@ -749,7 +752,7 @@ function Rules.fromWire(wire: { [string]: any }): Board
 		seats = wire.seats,
 		owners = wire.owners,
 		ships = ships,
-		nextShip = wire.nextShip,
+		nextShip = wire.nextShip or nextShip,
 		coin = wire.coin,
 		over = wire.over,
 		winner = wire.winner,
