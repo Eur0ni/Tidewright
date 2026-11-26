@@ -51,4 +51,4 @@ Two copies of the game, like Snow Day Shovelers: each person has their own place
 them the same. Never Team Create. Jakub's place id and Rojo port: write them here once made.
 
 ## Git
-GitHub: {{REPO_URL}} (private). Pull `main`, work on a branch, pull request to merge.
+GitHub: https://github.com/Eur0ni/Tidewright (private, Zrzy69 invited with write access). Pull `main`, work on a branch, pull request to merge.
