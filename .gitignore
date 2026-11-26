@@ -46,3 +46,6 @@ references/
 
 # --- Node tooling (scripts/slim-glb) ---
 node_modules/
+
+# Luau CLI for offline tests (download: see test/offline/run.js)
+test/offline/bin/
