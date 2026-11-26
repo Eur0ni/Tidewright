@@ -15,7 +15,7 @@ local MatchState = require(script.Parent.MatchState)
 local BoardView = {}
 
 local SIZE = { home = 22, great = 19, cove = 14, reef = 13 } -- same as tools/BuildWorld
-local HULL = Color3.fromRGB(58, 44, 32)
+local HULL = Color3.fromRGB(122, 92, 64)
 local GOLD = Color3.fromRGB(210, 166, 74)
 
 local folder: Folder
@@ -40,7 +40,7 @@ function BoardView.berth(id: string): CFrame
 	if island.kind == "great" then
 		toMiddle = -toMiddle
 	end
-	local pos = centre + toMiddle * (SIZE[island.kind] + 5) + Vector3.new(0, 1.2, 0)
+	local pos = centre + toMiddle * (SIZE[island.kind] + 8) + Vector3.new(0, 1.5, 0)
 	local side = toMiddle:Cross(Vector3.yAxis)
 	return CFrame.lookAt(pos, pos + side)
 end
@@ -63,13 +63,14 @@ local function makeShip(ship: Rules.Ship): Model
 	local model = Instance.new("Model")
 	model.Name = `Ship{ship.id}`
 	model:SetAttribute("ShipId", ship.id)
-	local hull = part({ Name = "Hull", Size = Vector3.new(3.6, 2.2, 11), Color = HULL, Material = Enum.Material.Wood, CanQuery = true })
+	-- The hull carries a dark shade of the captain's colour, so ships read from the high camera.
+	local hull = part({ Name = "Hull", Size = Vector3.new(5.5, 3, 16), Color = HULL:Lerp(Seats.color(ship.owner), 0.55), Material = Enum.Material.Wood, CanQuery = true })
 	hull.Parent = model
-	local mast = part({ Name = "Mast", Size = Vector3.new(0.5, 9, 0.5), Color = HULL, CanQuery = false })
-	mast.CFrame = hull.CFrame * CFrame.new(0, 5, 0)
+	local mast = part({ Name = "Mast", Size = Vector3.new(0.7, 13, 0.7), Color = HULL, CanQuery = false })
+	mast.CFrame = hull.CFrame * CFrame.new(0, 7, 0)
 	mast.Parent = model
-	local sail = part({ Name = "Sail", Size = Vector3.new(6, 5.5, 0.3), Color = Seats.color(ship.owner), Material = Enum.Material.Fabric, CanQuery = false })
-	sail.CFrame = hull.CFrame * CFrame.new(0, 5.5, 0.6)
+	local sail = part({ Name = "Sail", Size = Vector3.new(10, 8.5, 0.4), Color = Seats.color(ship.owner), Material = Enum.Material.Fabric, CanQuery = true })
+	sail.CFrame = hull.CFrame * CFrame.new(0, 8, 0.8)
 	sail.Parent = model
 	model.PrimaryPart = hull
 	model:PivotTo(BoardView.berth(ship.at))

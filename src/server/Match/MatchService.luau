@@ -61,7 +61,7 @@ local function payload(player: Player): { [string]: any }
 		seats[i] = { kind = seat.kind, name = seat.name, userId = seat.userId, ready = seat.ready }
 	end
 	local mine = nil
-	if mySeat and state.pending[mySeat] then
+	if mySeat and state.pending[mySeat] and state.phase == "orders" then
 		local moves = {}
 		for shipId, order in state.pending[mySeat].moves do
 			table.insert(moves, { ship = shipId, kind = order.kind, to = order.to, target = order.ship })

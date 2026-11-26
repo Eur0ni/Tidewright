@@ -58,19 +58,21 @@ function BotCaptain.plan(board: Rules.Board, seat: number, rng: Random): Plan
 			local there = Rules.shipAt(board, n)
 			local score: number
 			local attack = false
+			-- Other captains' ships next to it may go there too (a bounce): worth less, and worth a support.
+			local contested = threat(board, seat, n)
 			if there and there.owner == seat then
 				score = -1
 			elseif there then
-				score = 2 + value(n) * 2 -- needs help to win
+				score = 3 + value(n) * 2 -- needs help to win
 				attack = true
 			elseif owner == 0 then
-				score = 8 + value(n) * 3
+				score = 8 + value(n) * 3 - contested * 2
 			elseif owner ~= seat then
-				score = 7 + value(n) * 3
+				score = 7 + value(n) * 3 - contested * 2
 			else
 				score = 0.5
 			end
-			table.insert(choices, { ship = ship, to = n, score = score + rng:NextNumber() * 2, attack = attack })
+			table.insert(choices, { ship = ship, to = n, score = score + rng:NextNumber() * 5, attack = attack or contested > 0 })
 		end
 	end
 	table.sort(choices, function(a, b)
@@ -96,20 +98,34 @@ function BotCaptain.plan(board: Rules.Board, seat: number, rng: Random): Plan
 		end
 	end
 
-	-- Attacks need help: a holding (idle) ship next to the target supports it; if nobody can, cancel the attack.
+	-- Attacks and contested moves want help: another ship of ours next to the target supports the move. An idle
+	-- ship helps first; a ship with its own contested move helps half the time (one strong move beats two bounces).
+	-- An attack on a ship with no help is usually called off; a contested free island is still worth a try.
+	local helping: { [number]: boolean } = {}
+	local helped: { [number]: boolean } = {}
 	for _, attack in attacks do
-		local helper: Rules.Ship? = nil
-		for _, ship in mine do
-			local o = moves[ship.id]
-			if ship.id ~= attack.ship.id and o.kind == "hold" and Map.adjacent(ship.at, attack.to) then
-				helper = ship
-				break
+		if not helping[attack.ship.id] then
+			local helper: Rules.Ship? = nil
+			for _, pass in { 1, 2 } do
+				for _, ship in mine do
+					local o = moves[ship.id]
+					local free = ship.id ~= attack.ship.id and not helping[ship.id] and not helped[ship.id] and Map.adjacent(ship.at, attack.to)
+					if free and not helper then
+						if pass == 1 and o.kind == "hold" and threat(board, seat, ship.at) == 0 then
+							helper = ship
+						elseif pass == 2 and o.kind == "move" and o.to and threat(board, seat, o.to) > 0 and rng:NextNumber() < 0.5 then
+							helper = ship
+						end
+					end
+				end
 			end
-		end
-		if helper then
-			moves[helper.id] = { kind = "support", ship = attack.ship.id }
-		elseif rng:NextNumber() < 0.75 then
-			moves[attack.ship.id] = { kind = "hold" }
+			if helper then
+				moves[helper.id] = { kind = "support", ship = attack.ship.id }
+				helping[helper.id] = true
+				helped[attack.ship.id] = true
+			elseif Rules.shipAt(board, attack.to) and rng:NextNumber() < 0.75 then
+				moves[attack.ship.id] = { kind = "hold" }
+			end
 		end
 	end
 

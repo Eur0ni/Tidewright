@@ -43,7 +43,7 @@ end
 
 local function groundPoint(screen: Vector2): Vector3?
 	local camera = Workspace.CurrentCamera
-	local ray = camera:ViewportPointToRay(screen.X, screen.Y)
+	local ray = camera:ScreenPointToRay(screen.X, screen.Y) -- input positions leave out the top bar
 	if math.abs(ray.Direction.Y) < 1e-4 then
 		return nil
 	end
@@ -61,7 +61,7 @@ end
 
 local function islandAt(screen: Vector2): string?
 	local camera = Workspace.CurrentCamera
-	local ray = camera:ViewportPointToRay(screen.X, screen.Y)
+	local ray = camera:ScreenPointToRay(screen.X, screen.Y) -- input positions leave out the top bar
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	local bay = Workspace:FindFirstChild("Bay")
@@ -133,8 +133,8 @@ end
 function StrategyCamera.start(seat: number)
 	local home = Map.get(Map.home(math.max(seat, 1))) :: Map.Island
 	yaw = math.atan2(home.x, home.z)
-	focus = Vector3.new(home.x, 0, home.z) * 0.3
-	distance = 560
+	focus = Vector3.new(home.x, 0, home.z) * 0.6
+	distance = 600
 	if not active then
 		active = true
 		local c = controls()

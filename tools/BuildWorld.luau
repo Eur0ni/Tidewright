@@ -38,8 +38,8 @@ local SIZE = { home = 22, great = 19, cove = 14, reef = 13 }
 local HEIGHT = { home = 9, great = 8, cove = 6, reef = 4 }
 local ROCK = Color3.fromRGB(86, 88, 92)
 local ROCK_TOP = Color3.fromRGB(104, 106, 100)
-local WATER = Color3.fromRGB(22, 38, 52)
-local LANE = Color3.fromRGB(70, 96, 112)
+local WATER = Color3.fromRGB(38, 64, 82)
+local LANE = Color3.fromRGB(120, 146, 160)
 
 local function part(props: { [string]: any }): Part
 	local p = Instance.new("Part")
@@ -70,11 +70,11 @@ bay.Name = "Bay"
 -- The water: one big plane. Ships and islands sit on it.
 local water = part({
 	Name = "Water",
-	Size = Vector3.new(1400, 1, 1400),
+	Size = Vector3.new(2048, 1, 2048),
 	CFrame = CFrame.new(0, WATER_Y - 0.5, 0),
 	Color = WATER,
-	Material = Enum.Material.Glass,
-	Reflectance = 0.05,
+	Material = Enum.Material.SmoothPlastic,
+	Reflectance = 0.08,
 	CanCollide = true,
 })
 water.Parent = bay
@@ -150,8 +150,11 @@ for _, island in Map.ISLANDS do
 
 	local label = Instance.new("BillboardGui")
 	label.Name = "Label"
-	label.Size = UDim2.fromOffset(160, 30)
-	label.StudsOffsetWorldSpace = Vector3.new(0, height + 4, radius + 4)
+	label.Size = UDim2.fromOffset(120, 18)
+	label.StudsOffsetWorldSpace = Vector3.new(0, height + 6, 0)
+	-- Drawn over the world: from the high camera the island's near edge would cut a name in half. (The MCP's
+	-- screen_capture leaves always-on-top labels out of its pictures; players do see them.)
+	label.AlwaysOnTop = true
 	label.MaxDistance = 900
 	label.LightInfluence = 0
 	local text = Instance.new("TextLabel")
@@ -197,9 +200,10 @@ dock.Parent = Workspace
 
 -- Dusk light with a thin fog, so the whole bay still reads from the strategy camera (lesson far-objects-in-fog).
 Lighting.ClockTime = 17.7
-Lighting.Brightness = 1.6
-Lighting.Ambient = Color3.fromRGB(60, 66, 78)
-Lighting.OutdoorAmbient = Color3.fromRGB(96, 104, 120)
+Lighting.Brightness = 2.6
+Lighting.ExposureCompensation = 0.5
+Lighting.Ambient = Color3.fromRGB(92, 98, 110)
+Lighting.OutdoorAmbient = Color3.fromRGB(132, 140, 152)
 for _, child in Lighting:GetChildren() do
 	if child:IsA("Atmosphere") then
 		child:Destroy() -- the Baseplate template can have two (lesson duplicate-lighting)

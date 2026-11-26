@@ -37,6 +37,7 @@ local buildButton: Style.Button
 local readyButton: Style.Button
 local sailButton: Style.Button
 local banner: TextLabel
+local hint: TextLabel
 local toasts: Frame
 
 local function ownerName(seat: number): string
@@ -118,7 +119,7 @@ local function build()
 	mine.Parent = gui
 
 	-- 4. Captains (left).
-	captains = Style.plate("Captains", UDim2.fromOffset(230, 30 + 6 * 32), UDim2.fromOffset(10, 8))
+	captains = Style.plate("Captains", UDim2.fromOffset(210, 16 + 6 * 28 + 5 * 4), UDim2.fromOffset(10, 8))
 	Style.pad(captains, 8)
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -157,6 +158,15 @@ local function build()
 	buildButton.face.Activated:Connect(Orders.toggleBuild)
 	buildButton.frame.Parent = row
 	panel.Parent = gui
+
+	hint = Style.label("Hint", "Tap one of your ships, then an island next to it", Style.MID)
+	hint.TextXAlignment = Enum.TextXAlignment.Center
+	hint.AnchorPoint = Vector2.new(0.5, 1)
+	hint.Position = UDim2.new(0.5, 0, 1, -20)
+	hint.Size = UDim2.fromOffset(560, 26)
+	hint.TextStrokeTransparency = 0
+	hint.TextStrokeColor3 = Style.INK
+	hint.Parent = gui
 
 	-- 1. Ready (bottom right, near the right thumb).
 	readyButton = Style.button("Ready", "Ready", UDim2.fromOffset(150, 64), Style.BRASS)
@@ -255,14 +265,12 @@ local function refreshPanel()
 	local board = MatchState.board
 	local island = Orders.selected
 	if not board or not island then
-		panel.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0
-		panelTitle.Text = "Your orders"
-		panelInfo.Text = "Tap one of your ships, then an island next to it."
-		panelHint.Text = ""
-		holdButton.frame.Visible, supportButton.frame.Visible, buildButton.frame.Visible = false, false, false
+		panel.Visible = false
+		hint.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0
 		return
 	end
 	panel.Visible = true
+	hint.Visible = false
 	local info = Map.get(island) :: Map.Island
 	local owner = board.owners[island]
 	local pays = (Balance.INCOME :: any)[info.kind]
@@ -328,6 +336,7 @@ local function refresh()
 	readyButton.frame.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0
 	if not inMatch or not board then
 		panel.Visible = false
+		hint.Visible = false
 		banner.Text = if MatchState.phase == "lobby" then "The harbor is quiet. Set sail when you're ready." else ""
 		return
 	end
