@@ -2,7 +2,7 @@
 
 Status: **draft for approval**. Nothing is built until the owner approves this document.
 
-A strategy game for older players (16+ and adults) about a foggy harbor bay. 4-6 captains each start with one harbor
+A strategy game for older players (15+ and adults) about a foggy harbor bay. 4-6 captains each start with one harbor
 and two ships, then race to own 10 of the bay's 19 islands. Every turn everyone gives their orders at the same time,
 then the ships move together: so the fun is in guessing what the others will do, making pacts, and deciding when to
 break one. A live match takes about 20 minutes; later, the same game can be played slowly over a week, one turn a day.
@@ -229,8 +229,9 @@ play the first 5 minutes as a stranger on a phone; measure the first five minute
 badges from day 1; ship small, then add on a fixed schedule (a new map or mode every 2-3 weeks).
 
 ### Up next
-- [ ] Jakub and Zrzy69 read and approve this design (answer the open questions)
-- [ ] Phase 1 on branch `gameplay/rules-engine`: `Config/Map`, `Rules` with specs
+- [ ] Jakub approves this design
+- [ ] Phase 1 on branch `gameplay/rules-engine`: `Config/Map`, `Rules` with specs (needed by Thu 4 Dec for the
+  Incubator video, section 10.1)
 
 ### Unfinished (written at the end of each session)
 - 2026-11-26 (Claude): project set up, design drafted, waiting for approval. No gameplay code yet.
@@ -244,14 +245,24 @@ each note into a to-do above at the start of a session.
 -
 
 ## 10. Open questions
-1. **18+ Incubator (closes 7 Dec):** are Jakub and Zrzy69 both 18 or older by 11 Jan 2027? If not, skip it. If yes, do we
-   want to apply with this design and a Phase 1 video?
-2. **Age setting:** the pick says "18+". Locking the game to 18+ (a 17+ content label) would cut most possible players.
-   Suggestion: rate it Mild (ships sink, nobody dies on screen), make it R15-only, and design for adults without locking
-   younger teens out. Owner's call.
-3. **Whose account publishes the public game** (Jakub's, Zrzy69's or a group)?
-4. Is 12 turns / ~20 minutes the right length, or should there also be a 6-turn "quick tide" (~10 min) for phones?
-5. Are the names OK: Silver, Renown, Harbor Charter, Oathbreaker, Morning Tide?
+Answered by Jakub, 2026-11-26:
+- **18+ Incubator:** both of us fit, so we **apply before 7 Dec 2026** (plan in 10.1).
+- **Age:** not locked to 18+. Designed for **15+** and adults, content rated Mild (ships sink, nobody dies on screen),
+  R15-only avatars (the US 18+ payout rate still applies to adult spenders).
+- **Publisher:** doesn't matter. Default: Jakub's account (the repo is his); change it any time before launch.
+
+Still open:
+1. Is 12 turns / ~20 minutes the right length, or should there also be a 6-turn "quick tide" (~10 min) for phones?
+2. Are the names OK: Silver, Renown, Harbor Charter, Oathbreaker, Morning Tide?
+
+### 10.1 Incubator application (deadline Sun 7 Dec 2026)
+Applied through the Creator Dashboard (Jakub). The first Incubator sprint is about proving the core loop, so the
+application is strongest with something playable. Plan:
+- **By Thu 4 Dec:** Phase 1 (grey bay vs AI) plays a whole match in Studio; first pacts from Phase 2 if time allows.
+- **Fri 5 Dec:** a 60-90 s video of one match (orders, the Tide, a capture, a pact) filmed in Studio, plus 2-3 pictures.
+- **Sat 6 Dec:** the written pitch from this design: the gap (strategy 1.8% of top-100 players, Roblox asking for it),
+  the audience (15+ and adults, phone-friendly because nothing is fast), the plan (phases 1-7), no pay-to-win.
+- **Sun 7 Dec:** Jakub submits. Claude never fills in payment, ID or legal parts of the form.
 
 ## Sources
 - Roblox Q3 2026 letter, Standout Games docs, 18+ DevEx rate, paid random items: see

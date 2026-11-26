@@ -1,6 +1,6 @@
 # Tidewright
 
-A turn-based harbor strategy game for older players (16+ and adults), moody realistic look. 4-6 captains (empty seats
+A turn-based harbor strategy game for older players (15+ and adults), moody realistic look. 4-6 captains (empty seats
 are AI captains) give their ships orders at the same time, then all ships move together; pacts can be made and broken.
 Win by owning 10 of 19 islands, or the most after 12 turns (~20 minutes). A "one turn a day" slow mode comes later.
 Pick #5 from `../roblox-brain/genres/what-to-build-late-2026.md`. Built by Jakub and Zrzy69.
