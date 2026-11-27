@@ -15,6 +15,7 @@ local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SoundLevels = require(ReplicatedStorage.Shared.SoundLevels)
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
@@ -142,7 +143,8 @@ local function showOffer()
 	if shownOffer ~= offer.id then
 		shownOffer = offer.id
 		offerCard.Visible = true
-		-- Slides down from under the clock, with a small paper flutter.
+		-- Slides down from under the clock, with a small paper flutter and a soft rustle.
+		SoundLevels.play("Paper", 0.35)
 		offerCard.Position = UDim2.new(0.5, 0, 0, OFFER_Y - 36)
 		offerCard.Rotation = -3
 		TweenService:Create(offerCard, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {

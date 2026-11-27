@@ -263,7 +263,8 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 
   **Next, in order:**
   1. The 2-player test (9.4 #3, Test tab -> Clients and Servers -> 2 players): needs Jakub, or two MCP clients.
-  2. A paper rustle for an offer card and one foghorn when the fog rolls in (find and vet two sounds first).
+  2. Sounds: the offer card plays a soft paper rustle (Pro Sound Effects 9125722939, 2.2 s, volume 0.35; Jakub to
+     judge it). No licensed foghorn was found (only fan uploads of real ships): `SoundLevels` Foghorn stays "".
   3. Drawn icons for the peace knot and the broken chain (now lettered badges: the turns left, "-1").
   4. A review pass, then DESIGN.md 10.4 (the spec's changes to this design) and a pull request for Phase 2.
 

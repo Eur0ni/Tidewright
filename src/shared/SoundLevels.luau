@@ -11,6 +11,8 @@ local TweenService = game:GetService("TweenService")
 local IDS: { [string]: string } = {
 	Click = "",
 	Hum = "", -- a looped hum for portals (use SoundLevels.loop)
+	Paper = "rbxassetid://9125722939", -- the offer card: Pro Sound Effects "Paper Movement Cu Handling Grabs Flips Waving 14"
+	Foghorn = "", -- the fog rolling in: no licensed foghorn found yet (2026-11-27)
 }
 
 -- The levels with both sliders at 100%. Start quiet; test at 100% system volume.
