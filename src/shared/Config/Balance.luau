@@ -60,6 +60,7 @@ Balance.AI = {
 	BREAK_FROM_TURN = 5, BREAK_LEADER = 0.6, BREAK_PORT = 0.35, BREAK_LAST = 0.8, BETRAY_BONUS = 4,
 	GANG_FROM_TURN = 6, GANG_MARGIN = 2, GANG_BONUS = 3, WRONGED_BONUS = 2,
 	FORTS_PER_TURN = 1, FORT_RICH = 25,
+	HELP_CONTESTED = true, -- also ask for help in a race for an empty island (a rival ship next to it)
 	OFFER_DELAY = { 6, 20 }, ANSWER_DELAY = { 1.5, 4 }, LINES_PER_TURN = 4, -- seconds, live only
 }
 
