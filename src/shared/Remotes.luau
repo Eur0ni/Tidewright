@@ -12,11 +12,25 @@ local EVENT_NAMES = {
 	"Notify", -- server -> client: (text: string) a short message toast
 	"RequestPurchase", -- client -> server: (itemId: string) buy an item
 	-- The match (src/server/Match/MatchService.luau)
-	"MatchState", -- server -> client: (state: table) the whole table: phase, timer, board (Rules.toWire), seats, my orders
+	"MatchState", -- server -> client: (state: table) View.payload for this seat (the only builder; fog-safe)
 	"SetSail", -- client -> server: () start a match at the table (lobby or after a match)
-	"GiveOrder", -- client -> server: (shipId: number, kind: string, target: string | number | nil) one ship's order
+	"GiveOrder", -- client -> server: (shipId: number, kind: string, target: string | number | nil, place: string?,
+	--   confirm: boolean?) kind = move / hold / support / blockade / clear. move, blockade: target = island id;
+	--   support: target = ship id, place = where that ship goes (needed for another captain's ship);
+	--   confirm = true when the player agreed to break a pact (the server refuses a breach without it)
 	"PlanBuild", -- client -> server: (island: string, on: boolean) launch a new ship there this turn
+	"PlanFort", -- client -> server: (island: string, on: boolean) build a fort there this turn
 	"Ready", -- client -> server: (on: boolean) my orders are done
+	-- Pacts (src/server/Match/PactService.luau, docs/PHASE2-SPEC.md 2 and 7.1)
+	"ProposePact", -- client -> server: (toSeat: number, kind: string, shipId: number?) kind = peace / help; help
+	--   names my ship with a pending move (the island is read from that order)
+	"AnswerPact", -- client -> server: (offerId: number, accept: boolean) an offer addressed to me
+	"CaptainLine", -- server -> client: (seat: number, key: string, args: { to: number?, captain: number?,
+	--   island: string? }) an AI captain speaks; the client builds the text from Config/Lines
+	-- Callouts (src/server/Match/TalkService.luau, spec 5.3)
+	"Callout", -- client -> server: (lineId: string, island: string) a quick line pinned to an island, to the table
+	"CalloutShown", -- server -> client: (fromSeat: number, lineId: string, island: string, text: string) text is
+	--   already filtered for this receiver
 }
 
 local Remotes = {}

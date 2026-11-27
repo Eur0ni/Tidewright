@@ -86,6 +86,18 @@ local function setShipVisible(model: Model, alpha: number)
 	end
 end
 
+-- Fade every part of a ship from one transparency to another (after `wait` seconds).
+local function fade(model: Model, from: number, to: number, wait: number, seconds: number)
+	setShipVisible(model, from)
+	task.delay(wait, function()
+		for _, p in model:GetDescendants() do
+			if p:IsA("BasePart") and p.Parent then
+				TweenService:Create(p, TweenInfo.new(seconds), { Transparency = to }):Play()
+			end
+		end
+	end)
+end
+
 -- Tween a model's pivot (models can't be tweened directly: tween a CFrameValue and follow it).
 local function glide(model: Model, goal: CFrame, seconds: number, style: Enum.EasingStyle?): Tween
 	local value = Instance.new("CFrameValue")
@@ -103,7 +115,32 @@ local function glide(model: Model, goal: CFrame, seconds: number, style: Enum.Ea
 	return tween
 end
 
+local fortFolder: Folder
+local STONE = Color3.fromRGB(122, 116, 104)
+
+local function syncForts(board: Rules.Board?)
+	for _, island in Map.ISLANDS do
+		local has = board ~= nil and board.forts[island.id] == true
+		local tower = fortFolder:FindFirstChild(island.id)
+		if has and not tower then
+			local model = Instance.new("Model")
+			model.Name = island.id
+			local r = SIZE[island.kind] * 0.55
+			local base = part({ Name = "Tower", Shape = Enum.PartType.Cylinder, Size = Vector3.new(5, 4.2, 4.2), Color = STONE, Material = Enum.Material.Slate, CanQuery = false })
+			base.CFrame = CFrame.new(island.x - r, 2.6, island.z + r) * CFrame.Angles(0, 0, math.rad(90))
+			base.Parent = model
+			local top = part({ Name = "Top", Size = Vector3.new(5, 0.8, 5), Color = STONE, Material = Enum.Material.Slate, CanQuery = false })
+			top.CFrame = CFrame.new(island.x - r, 5.4, island.z + r)
+			top.Parent = model
+			model.Parent = fortFolder
+		elseif not has and tower then
+			tower:Destroy()
+		end
+	end
+end
+
 function BoardView.paintIslands(board: Rules.Board?)
+	syncForts(board)
 	for _, island in Map.ISLANDS do
 		local model = islandModel(island.id)
 		local flag = model and model:FindFirstChild("Flag") :: BasePart?
@@ -192,14 +229,25 @@ function BoardView.drawOrders()
 				local helped = board.ships[order.target]
 				local helpedOrder = MatchState.orders[order.target]
 				if helped then
-					local place = if helpedOrder and helpedOrder.kind == "move" and helpedOrder.to then helpedOrder.to else helped.at
+					local place = order.to
+						or (if helpedOrder and helpedOrder.kind == "move" and helpedOrder.to then helpedOrder.to else helped.at)
 					arrow(from, BoardView.berth(place).Position + Vector3.new(0, 0.6, 0), Color3.fromRGB(236, 226, 200), 0.6, 0.35)
 				end
+			elseif order.kind == "blockade" and order.to then
+				local goal = BoardView.berth(order.to).Position + Vector3.new(0, 0.6, 0)
+				arrow(from, from:Lerp(goal, 0.6), Color3.fromRGB(70, 66, 60), 1.0, 0.05)
 			end
 		end
 	end
 	for _, island in MatchState.builds do
 		ring(BoardView.berth(island).Position - Vector3.new(0, 0.8, 0), 6, GOLD, 0.3)
+	end
+	for _, island in MatchState.forts do
+		local info = Map.get(island) :: Map.Island
+		local r = SIZE[info.kind] * 0.55
+		local square = part({ Name = "PlannedFort", Size = Vector3.new(6.5, 0.3, 6.5), Color = GOLD, Material = Enum.Material.Neon, Transparency = 0.45, CanQuery = false })
+		square.CFrame = CFrame.new(info.x - r, 0.5, info.z + r)
+		square.Parent = arrows
 	end
 end
 
@@ -237,8 +285,67 @@ function BoardView.playTide(before: Rules.Board, after: Rules.Board, events: { R
 	local mine = playing
 	arrows:ClearAllChildren()
 	BoardView.paintIslands(before)
+	-- The fog lifts: ships this client hadn't drawn appear at their berth (fade in 0.6 s), then everything moves.
+	local drawn: { [number]: boolean } = {}
+	for id in ships do
+		drawn[id] = true
+	end
 	BoardView.syncShips(before)
+	local lead = 0
+	for id, model in ships do
+		if not drawn[id] then
+			fade(model, 1, 0, 0, 0.6)
+			lead = 0.6
+		end
+	end
+	-- The fog rolls in: ships that leave my sight (gone from the new board, not sunk where I can see) fade at their
+	-- berth, without moving, so nothing tells which way they went.
+	local sunk: { [number]: boolean } = {}
+	for _, e in events do
+		if e.kind == "sunk" and e.ship then
+			sunk[e.ship] = true
+		end
+	end
+	for id in before.ships do
+		if not after.ships[id] and not sunk[id] and ships[id] then
+			fade(ships[id], 0, 1, 0.3, 1.2)
+		end
+	end
 	local moveTime = math.min(3, seconds * 0.4)
+	if lead > 0 then
+		local inner = mine
+		task.delay(lead, function()
+			if playing == inner then
+				BoardView.playMoves(events, moveTime, inner)
+			end
+		end)
+	else
+		BoardView.playMoves(events, moveTime, mine)
+	end
+	task.delay(lead + moveTime, function()
+		if playing ~= mine then
+			return
+		end
+		for _, e in events do
+			local model = e.ship and ships[e.ship]
+			if model and e.kind == "pushed" and e.to then
+				glide(model, BoardView.berth(e.to), 1.2, Enum.EasingStyle.Back)
+			elseif model and e.kind == "sunk" then
+				glide(model, model:GetPivot() * CFrame.new(0, -6, 0) * CFrame.Angles(math.rad(25), 0, 0), 1.4)
+			end
+		end
+	end)
+	task.delay(lead + moveTime + 1.5, function()
+		if playing ~= mine then
+			return
+		end
+		BoardView.paintIslands(after)
+		BoardView.syncShips(after)
+	end)
+end
+
+-- The moves and bounces of a Tide, all at once.
+function BoardView.playMoves(events: { Rules.Event }, moveTime: number, mine: number)
 	for _, e in events do
 		local model = e.ship and ships[e.ship]
 		if model and e.from and e.to then
@@ -258,26 +365,6 @@ function BoardView.playTide(before: Rules.Board, after: Rules.Board, events: { R
 			end
 		end
 	end
-	task.delay(moveTime, function()
-		if playing ~= mine then
-			return
-		end
-		for _, e in events do
-			local model = e.ship and ships[e.ship]
-			if model and e.kind == "pushed" and e.to then
-				glide(model, BoardView.berth(e.to), 1.2, Enum.EasingStyle.Back)
-			elseif model and e.kind == "sunk" then
-				glide(model, model:GetPivot() * CFrame.new(0, -6, 0) * CFrame.Angles(math.rad(25), 0, 0), 1.4)
-			end
-		end
-	end)
-	task.delay(moveTime + 1.5, function()
-		if playing ~= mine then
-			return
-		end
-		BoardView.paintIslands(after)
-		BoardView.syncShips(after)
-	end)
 end
 
 function BoardView.clear()
@@ -298,6 +385,9 @@ function BoardView.init()
 	targetRings = Instance.new("Folder")
 	targetRings.Name = "ClientTargets"
 	targetRings.Parent = Workspace
+	fortFolder = Instance.new("Folder")
+	fortFolder.Name = "ClientForts"
+	fortFolder.Parent = Workspace
 	selectionRing = part({
 		Name = "Selection",
 		Shape = Enum.PartType.Cylinder,

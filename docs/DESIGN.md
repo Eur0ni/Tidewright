@@ -234,10 +234,64 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 
 ### Up next
 - [ ] Jakub plays Phase 1 in Studio and says what feels wrong; then merge the pull request
-- [ ] Phase 2 on branch `gameplay/pacts`: pacts, Oathbreaker, talk channels, forts (coin sink), blockade, fog turns
+- [ ] Phase 2 on branch `gameplay/pacts`: playable vs AI (2026-11-27); left: fog look, callout grid, icons, phone check, 2-player test
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-27 (Claude), Phase 2 on `gameplay/pacts`, everything pushed. **Playable vs AI without the fog look**:
+  pacts, Oathbreaker, forts and blockades work end to end. Done today:
+  - AI stage (5e36ee0): BotCaptain with forts, blockades, partners and kept promises; `BotDiplomat` (offers,
+    answers, betrayal, gang-up); `Config/Lines`; Bots.spec through `Tests/BotMatch` (100 seeds offline, 40 in
+    Studio). Every 9.3 band passes; **pact users win 57% of 400 seat-split matches**. One tuning pass: AIs also ask
+    for help in races for empty islands (`Balance.AI.HELP_CONTESTED`), and an AI helper only declines when its ship
+    guards a threatened harbor or faces 2+ ships (the spec's "any ship next to it" declined almost every ask).
+  - Server stage (34f1f9b): MatchService on `View.payload`, lock re-read, `PactService`, `TalkService` (callouts),
+    `MatchDevTools` (pacts, botOffer, fogTurns, fogAudit, payload, scenario, coin, fuzzRemotes). Studio: a full AI
+    match with betrayals, runTests 60/60, fuzzRemotes clean, peace and help through the remotes.
+  - Client stage (3bb2d30): offer and confirm cards (`Ui/PactCards`), the island panel's new buttons, captains
+    marks and score, fort towers, blockade and support arrows, new toasts, AI lines as toasts. Checked by mouse in
+    Studio: offer card, Agree, the knot, the panel, the confirm card.
+
+  Later the same day (Jakub away, "continue"), all checked by mouse in Studio:
+  - Fog look (e311092): `Match/FogView` (mist round islands out of sight, thicker Atmosphere, "Fog rolls in" /
+    "The fog lifts"), ships fade at their berth when they leave sight and fade in when it lifts.
+  - Island panel: More ▸ / ◂ Back pages (Fort was hidden behind the 4-button limit); after a move the ship stays
+    selected 4 s so Ask for help can be pressed. Callout ▸ grid and pennants (`Ui/Callouts`, 668d2ff).
+  - Toasts moved beside the offer card: at 667 x 315 they covered the panel (measured; no overlaps now).
+  - Checked: peace -> Break it -> "-1" on my row and "Score 2/11 · 3 -1"; fog in and out; Fort via More; a blockade
+    held; an AI's help ask agreed (my support filled in); my help ask declined with the AI's line; a callout pennant.
+
+  **Next, in order:**
+  1. The 2-player test (9.4 #3, Test tab -> Clients and Servers -> 2 players): needs Jakub, or two MCP clients.
+  2. Sounds: the offer card plays a soft paper rustle (Pro Sound Effects 9125722939, 2.2 s, volume 0.35; Jakub to
+     judge it). No licensed foghorn was found (only fan uploads of real ships): `SoundLevels` Foghorn stays "".
+  3. Drawn icons for the peace knot and the broken chain (now lettered badges: the turns left, "-1").
+  4. A review pass, then DESIGN.md 10.4 (the spec's changes to this design) and a pull request for Phase 2.
+
+  **Known issue (watch for it):** in one Studio match the orders phase ended early twice (turns 3 and 4, a 300 s
+  timer, nobody pressed Ready). A listener on the Ready remote later saw one Ready per click and the phase held, so
+  it didn't come back. Maybe the MCP's click left the Ready button "pressed" when it reappeared under the mouse.
+  If a player ever sees a turn skip, check `Ready` calls first.
+  **Feel note:** the offer card sits over the top islands (G1, G2) and blocks taps there until it is answered.
+- 2026-11-26 evening (Claude), Phase 2 on `gameplay/pacts`, stopped by Jakub, everything pushed. The plan is
+  `docs/PHASE2-SPEC.md` (3 designs, 3 judges, one merged spec). **Done** (offline tests 60/60):
+  - the pure rules: forts, blockade, support place, score = islands - broken pacts (`Rules.luau`), `Pacts.luau`,
+    `Scenarios.luau` (84b46fa);
+  - fog sight, the one client payload builder and the leak audit (`src/server/Match/View.luau`, 1594f84).
+  
+  **Next, in order:**
+  1. The AI stage: BotCaptain with forts, blockades and pacts, `BotDiplomat.luau`, `Config/Lines.luau`, the
+     pact-aware `Bots.spec`.
+  2. The server (MatchService on View.payload, PactService, TalkService callouts, DevTools) and the client (pact
+     cards, panel, fog view, callouts), side by side.
+  3. A review pass, then a Studio playtest with Rojo on port 34880.
+
+  To continue the same build workflow, use the script
+  `~/.claude/projects/C--Users-jakub/49b8af5f-efdb-462e-bb3b-e288434a73a7/workflows/scripts/tidewright-phase2-build-wf_0510e4ec-204.js`
+  with resume id `wf_0510e4ec-204`. The first two stages come back from cache; the AI stage starts over.
+  
+  Until the server stage lands, the game in Studio is behind the rules: MatchService still sends `Rules.toWire`, and
+  supporting another captain's ship is refused. Phase 1 still plays.
 - 2026-11-26 (Claude): Phase 1 done and tested by code and clicks in Studio. Not checked yet: a real phone (touch
   pan and pinch), two human players at one table, and the island names on screen (they are drawn on top of the world,
   which the MCP's screenshots leave out). Rojo was not connected in this session: files were copied into Studio by a
