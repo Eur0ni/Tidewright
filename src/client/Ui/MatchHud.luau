@@ -37,6 +37,10 @@ local panelHint: TextLabel
 local buttons: { [string]: Style.Button } = {} -- the island panel's buttons; at most 4 show at once
 local peaceSeat = 0 -- the captain the Offer peace button is for
 local helpSeat = 0 -- the captain the Ask for help button asks
+local page = 1 -- the panel row's page when more than 4 buttons apply (More ▸ / ◂ Back)
+local pageIsland: string? = nil -- the island the page belongs to (a new tap starts on page 1)
+local buttonRow: Frame
+local refresh: () -> () -- defined below
 local readyButton: Style.Button
 local sailButton: Style.Button
 local banner: TextLabel
@@ -152,6 +156,7 @@ local function build()
 	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	rowLayout.Parent = row
 	row.Parent = panel
+	buttonRow = row
 	-- 64 px tall (46 pt on a phone). Order on the row = LayoutOrder.
 	local specs: { { any } } = { -- name, text, width, action
 		{ "Hold", "Hold", 86, Orders.hold },
@@ -169,10 +174,18 @@ local function build()
 				Orders.offerPeace(peaceSeat)
 			end
 		end },
+		{ "More", "More ▸", 96, function()
+			page = 2
+			refresh()
+		end },
+		{ "Back", "◂ Back", 96, function()
+			page = 1
+			refresh()
+		end },
 	}
 	for i, spec in specs do
 		local b = Style.button(spec[1], spec[2], UDim2.fromOffset(spec[3], 64), Style.PARCHMENT)
-		b.frame.LayoutOrder = i
+		b.frame.LayoutOrder = if spec[1] == "Back" then 0 else i -- Back first on page 2, More last on page 1
 		b.frame.Visible = false
 		b.face.TextWrapped = true
 		b.face.Activated:Connect(spec[4])
@@ -321,11 +334,36 @@ local function refreshCaptains()
 	end
 end
 
--- Shows exactly these panel buttons (in their fixed order), at most 4.
+-- Shows these panel buttons (in their fixed order). More than 4: page 1 is the first 3 and More ▸, page 2 the rest
+-- and ◂ Back. Turning the page slides the row sideways, like a ledger page.
+local shownPage = 1
 local function showButtons(names: { string })
+	local list = names
+	if #names > 4 then
+		list = {}
+		if page == 1 then
+			for i = 1, 3 do
+				table.insert(list, names[i])
+			end
+			table.insert(list, "More")
+		else
+			table.insert(list, "Back")
+			for i = 4, math.min(#names, 6) do
+				table.insert(list, names[i])
+			end
+		end
+	else
+		page = 1
+	end
 	for key, b in buttons do
-		local index = table.find(names, key)
-		b.frame.Visible = index ~= nil and index <= 4
+		b.frame.Visible = table.find(list, key) ~= nil
+	end
+	if page ~= shownPage then
+		shownPage = page
+		buttonRow.Position = UDim2.new(0, if page == 2 then 40 else -40, 1, -64)
+		TweenService:Create(buttonRow, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0, 0, 1, -64),
+		}):Play()
 	end
 end
 
@@ -339,6 +377,10 @@ local function refreshPanel()
 	end
 	panel.Visible = true
 	hint.Visible = false
+	if island ~= pageIsland then
+		pageIsland = island
+		page = 1
+	end
 	local me = MatchState.mySeat
 	local info = Map.get(island) :: Map.Island
 	local owner = board.owners[island]
@@ -461,7 +503,7 @@ local function phaseText(): string
 	return ""
 end
 
-local function refresh()
+function refresh()
 	local board = MatchState.board
 	local inMatch = MatchState.inMatch()
 	top.Visible = inMatch
@@ -576,13 +618,18 @@ function MatchHud.init()
 		if not MatchState.inMatch() then
 			return
 		end
+		-- Real names in the slots ("You broke their word" reads wrong).
+		local function seatName(seat: number): string
+			local info = MatchState.seats[seat]
+			return if info then info.name else ownerName(seat)
+		end
 		local names: { [string]: string } = {}
 		if type(args) == "table" then
 			if type(args.to) == "number" then
-				names.to = ownerName(args.to)
+				names.to = seatName(args.to)
 			end
 			if type(args.captain) == "number" then
-				names.captain = ownerName(args.captain)
+				names.captain = seatName(args.captain)
 			end
 			if type(args.island) == "string" and Map.get(args.island) then
 				names.island = (Map.get(args.island) :: Map.Island).name

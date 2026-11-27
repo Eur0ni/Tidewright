@@ -1,5 +1,5 @@
 --!strict
--- Client entry point: starts every client system (board view, camera, orders, HUD).
+-- Client entry point: starts every client system (board view, camera, orders, HUD, fog).
 
 local Match = script:WaitForChild("Match")
 local Ui = script:WaitForChild("Ui")
@@ -8,12 +8,14 @@ local MatchState = require(Match:WaitForChild("MatchState"))
 local BoardView = require(Match:WaitForChild("BoardView"))
 local Orders = require(Match:WaitForChild("Orders"))
 local StrategyCamera = require(Match:WaitForChild("StrategyCamera"))
+local FogView = require(Match:WaitForChild("FogView"))
 local MatchHud = require(Ui:WaitForChild("MatchHud"))
 
 BoardView.init()
 Orders.init()
 StrategyCamera.init(Orders.tap)
 MatchHud.init()
+FogView.init()
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0

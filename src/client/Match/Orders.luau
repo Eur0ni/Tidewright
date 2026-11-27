@@ -20,6 +20,7 @@ local Orders = {}
 Orders.selected = nil :: string?
 Orders.mode = nil :: string? -- nil | "support" | "place" (pick where a foreign ship goes) | "blockade"
 Orders.placeFor = nil :: number? -- mode "place": the other captain's ship I support
+Orders.kept = false -- the ship stays selected only for a moment after its move (a tap on my other ship selects it)
 -- fn(pact, yes): ask the player before an order breaks this pact; call yes() to send it anyway.
 Orders.confirm = nil :: ((Pacts.Pact, () -> ()) -> ())?
 
@@ -89,6 +90,7 @@ local function fire()
 end
 
 function Orders.select(island: string?)
+	Orders.kept = false
 	Orders.selected = island
 	Orders.mode = nil
 	Orders.placeFor = nil
@@ -112,7 +114,20 @@ local function send(shipId: number, order: Rules.Order?, kind: string, target: a
 	else
 		go(nil)
 	end
-	Orders.select(nil)
+	local ship = board.ships[shipId]
+	if kind == "move" and ship and not breach then
+		-- The ship stays selected for 4 s, so "Ask for help" can be pressed (spec 7.3).
+		Orders.select(ship.at)
+		Orders.kept = true
+		local at = ship.at
+		task.delay(4, function()
+			if Orders.selected == at and Orders.mode == nil then
+				Orders.select(nil)
+			end
+		end)
+	else
+		Orders.select(nil)
+	end
 end
 
 function Orders.tap(island: string?)
@@ -122,6 +137,11 @@ function Orders.tap(island: string?)
 		return
 	end
 	local ship = Orders.selectedShip()
+	local there = Rules.shipAt(board, island)
+	if Orders.kept and there and there.owner == MatchState.mySeat and there.id ~= (ship and ship.id) then
+		Orders.select(island)
+		return
+	end
 	if Orders.canOrder() and ship then
 		if Orders.mode == "support" then
 			local helped = Rules.shipAt(board, island)
