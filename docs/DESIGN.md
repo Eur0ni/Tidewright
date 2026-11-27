@@ -234,10 +234,34 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 
 ### Up next
 - [ ] Jakub plays Phase 1 in Studio and says what feels wrong; then merge the pull request
-- [ ] Phase 2 on branch `gameplay/pacts`: pacts, Oathbreaker, talk channels, forts (coin sink), blockade, fog turns
+- [ ] Phase 2 on branch `gameplay/pacts`: playable vs AI (2026-11-27); left: fog look, callout grid, icons, phone check, 2-player test
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-27 (Claude), Phase 2 on `gameplay/pacts`, everything pushed. **Playable vs AI without the fog look**:
+  pacts, Oathbreaker, forts and blockades work end to end. Done today:
+  - AI stage (5e36ee0): BotCaptain with forts, blockades, partners and kept promises; `BotDiplomat` (offers,
+    answers, betrayal, gang-up); `Config/Lines`; Bots.spec through `Tests/BotMatch` (100 seeds offline, 40 in
+    Studio). Every 9.3 band passes; **pact users win 57% of 400 seat-split matches**. One tuning pass: AIs also ask
+    for help in races for empty islands (`Balance.AI.HELP_CONTESTED`), and an AI helper only declines when its ship
+    guards a threatened harbor or faces 2+ ships (the spec's "any ship next to it" declined almost every ask).
+  - Server stage (34f1f9b): MatchService on `View.payload`, lock re-read, `PactService`, `TalkService` (callouts),
+    `MatchDevTools` (pacts, botOffer, fogTurns, fogAudit, payload, scenario, coin, fuzzRemotes). Studio: a full AI
+    match with betrayals, runTests 60/60, fuzzRemotes clean, peace and help through the remotes.
+  - Client stage (3bb2d30): offer and confirm cards (`Ui/PactCards`), the island panel's new buttons, captains
+    marks and score, fort towers, blockade and support arrows, new toasts, AI lines as toasts. Checked by mouse in
+    Studio: offer card, Agree, the knot, the panel, the confirm card.
+
+  **Next, in order:**
+  1. In Studio: the captains list after its last fix (wider, names no longer all "Captain..."), Break it -> the
+     "-1" at the Tide, Blockade and Fort buttons from turns 3-4, a help ask from the panel.
+  2. Fog on the client (4.6): mist on hidden water, ships fading in when the fog lifts, the banner and foghorn.
+     Today hidden ships simply vanish.
+  3. Callout grid (Callout ▸, 5 presets) and pennants on islands; AI lines as a strip under the captain's row
+     instead of a toast. The server side of both is done.
+  4. Drawn icons for the knot and broken chain (now small lettered badges), the paper rustle for an offer card.
+  5. Phone overlaps measured in code at 667 x 315 and 844 x 390; the 2-player test (9.4 #3, needs Jakub); a review
+     pass; then DESIGN.md 10.4 and a pull request.
 - 2026-11-26 evening (Claude), Phase 2 on `gameplay/pacts`, stopped by Jakub, everything pushed. The plan is
   `docs/PHASE2-SPEC.md` (3 designs, 3 judges, one merged spec). **Done** (offline tests 60/60):
   - the pure rules: forts, blockade, support place, score = islands - broken pacts (`Rules.luau`), `Pacts.luau`,
