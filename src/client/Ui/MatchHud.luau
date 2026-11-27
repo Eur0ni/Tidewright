@@ -18,6 +18,7 @@ local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local PactCards = require(script.Parent.PactCards)
+local Callouts = require(script.Parent.Callouts)
 local Pacts = require(ReplicatedStorage.Shared.Pacts)
 local Lines = require(ReplicatedStorage.Shared.Config.Lines)
 
@@ -58,7 +59,9 @@ end
 
 local function toast(text: string, color: Color3?)
 	local l = Style.label("Toast", text, Style.SMALL, color)
-	l.Size = UDim2.new(1, 0, 0, 22)
+	l.Size = UDim2.new(1, 0, 0, 0)
+	l.AutomaticSize = Enum.AutomaticSize.Y
+	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Right
 	l.TextStrokeTransparency = 0.1
 	l.TextStrokeColor3 = Style.INK
@@ -77,7 +80,7 @@ local function toast(text: string, color: Color3?)
 			table.insert(labels, c)
 		end
 	end
-	if #labels > 5 then
+	if #labels > 4 then -- wrapped lines can take two rows: 4 fit above the panel
 		table.sort(labels, function(a, b)
 			return a.LayoutOrder > b.LayoutOrder
 		end)
@@ -174,6 +177,9 @@ local function build()
 				Orders.offerPeace(peaceSeat)
 			end
 		end },
+		{ "Callout", "Callout ▸", 120, function()
+			Callouts.open(Orders.selected)
+		end },
 		{ "More", "More ▸", 96, function()
 			page = 2
 			refresh()
@@ -237,14 +243,16 @@ local function build()
 	toasts.Name = "Toasts"
 	toasts.BackgroundTransparency = 1
 	toasts.AnchorPoint = Vector2.new(1, 0)
-	toasts.Position = UDim2.new(1, -10, 0, 250) -- below the offer card's bottom (y 238), above Ready
-	toasts.Size = UDim2.fromOffset(320, 100)
+	-- Beside the offer card (its right edge is x 643 of 926 at 667 x 315), under the coin plate, clear of the panel.
+	toasts.Position = UDim2.new(1, -10, 0, 90)
+	toasts.Size = UDim2.fromOffset(260, 170)
 	local toastLayout = Instance.new("UIListLayout")
 	toastLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	toastLayout.Parent = toasts
 	toasts.Parent = gui
 
 	PactCards.init(gui)
+	Callouts.init(gui, toast)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
@@ -372,6 +380,8 @@ local function refreshPanel()
 	local island = Orders.selected
 	if not board or not island or PactCards.isConfirming() then
 		panel.Visible = false
+		Callouts.close()
+		pageIsland = nil
 		hint.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0 and not PactCards.isConfirming()
 		return
 	end
@@ -380,6 +390,7 @@ local function refreshPanel()
 	if island ~= pageIsland then
 		pageIsland = island
 		page = 1
+		Callouts.close()
 	end
 	local me = MatchState.mySeat
 	local info = Map.get(island) :: Map.Island
@@ -483,6 +494,10 @@ local function refreshPanel()
 			buttons.Peace.setText(`🔒 {reason or "Not now"}`)
 			buttons.Peace.setColor(Style.LOCKED)
 		end
+	end
+	-- Callout ▸: any island, any phase of a running match, for a seated captain.
+	if me > 0 and MatchState.phase ~= "over" then
+		table.insert(show, "Callout")
 	end
 	showButtons(show)
 end
@@ -638,12 +653,6 @@ function MatchHud.init()
 		local text = Lines.fill(key, names)
 		if text then
 			toast(`{ownerName(seat)} (AI): {text}`, Seats.color(seat))
-		end
-	end)
-	Remotes.get("CalloutShown").OnClientEvent:Connect(function(seat: number, _lineId: string, island: string, text: string)
-		local info = Map.get(island)
-		if info and MatchState.inMatch() then
-			toast(`{ownerName(seat)}: {text} · {info.name}`, Seats.color(seat))
 		end
 	end)
 	local last = 0
