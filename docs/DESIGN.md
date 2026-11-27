@@ -3,7 +3,7 @@
 Status: **draft for approval**. Nothing is built until the owner approves this document.
 
 A strategy game for older players (15+ and adults) about a foggy harbor bay. 4-6 captains each start with one harbor
-and two ships, then race to own 10 of the bay's 19 islands. Every turn everyone gives their orders at the same time,
+and two ships, then race to own 11 of the bay's 21 islands. Every turn everyone gives their orders at the same time,
 then the ships move together: so the fun is in guessing what the others will do, making pacts, and deciding when to
 break one. A live match takes about 20 minutes; later, the same game can be played slowly over a week, one turn a day.
 
@@ -47,7 +47,7 @@ guided match), 25%+ start a second match.
 - **The core loop (one turn, ~90 s):** look at the bay → talk and make pacts → give each ship one order (move, hold,
   support, blockade) → orders lock → all ships move at once in a short animated "tide" → see who won each fight.
 - **The medium loop (one match, ~20 min):** 12 turns. Grow from 1 harbor to as many islands as you can, build more
-  ships with the coin your islands make, form and break pacts. Win by owning **10 of 19 islands**, or by having the
+  ships with the coin your islands make, form and break pacts. Win by owning **11 of 21 islands**, or by having the
   most islands when turn 12 ends.
 - **The long loop (days):** earn Silver every match (more for winning, for kept pacts) and spend it on cosmetics (sails,
   hull paint, figureheads, lantern colours, harbor banners). A **Renown** rating and a weekly league table. Friend
@@ -60,9 +60,10 @@ guided match), 25%+ start a second match.
 - **The harbor town (lobby):** a small foggy quay at night. Players spawn on the dock next to the **Harbormaster's
   table** (start a match), the **Chandler** (cosmetics shop for Silver), the **Notice board** (league table, daily
   bonus) and a **Dry dock** where your own ship stands in its current paint. R15 avatars walk around here.
-- **The bay (match):** 19 islands joined by sea lanes, seen from a tilted strategy camera that you can pan, zoom and
-  turn a little. 6 home harbors on the edge, 10 small islands (1 coin a turn), 3 **great ports** in the middle (2 coins
-  a turn). Every home harbor has 2 small islands one lane away, so the first turns are calm and the middle is the fight.
+- **The bay (match):** 21 islands joined by 45 sea lanes (`src/shared/Config/Map.luau`), seen from a tilted strategy
+  camera you can pan and zoom, your home at the bottom. 6 home harbors on the edge (3 coin a turn), a **reef** in front
+  of each (1 coin, yours from the start), 6 **coves** between neighbouring homes (1 coin, shared, so the first fights
+  come early), 3 **great ports** in the middle (2 coin, launch ships like a home).
   The bay is a real 3D place (terrain water, rocks, lighthouses), not a flat board.
 - **Victory dock:** after a match, the winner's avatar stands on their flagship's bow, others on the quay (a short
   scene, 6 s, skippable).
@@ -85,7 +86,10 @@ guided match), 25%+ start a second match.
   harbor per turn). **Supply limit:** you can have at most (islands owned + 1) ships, so you can't just hoard coin.
 - **Fort:** 6 coin, on an island you own: +1 defence. One per island.
 - **Trade route:** a pact between two captains whose islands touch: both get +1 coin a turn while it holds.
-- Start: home harbor, 2 ships, 4 coin. Pacing target: first new ship on turn 2, about 6-8 ships each by turn 8.
+- Start: home harbor and its reef, a ship on each, 4 coin. Pacing target: first new ship on turn 1-2.
+- Measured in Phase 1 (40 AI-only matches, 2026-11-26): per match 19 captures, 12 launches, 7 ships pushed or sunk,
+  4 bounces a turn; nobody reached 11 islands, so matches end at turn 12. Late in a match captains sit on 60-90 coin
+  with nothing to spend it on: forts (Phase 2) must soak it up.
 
 ### 3.2 Between matches (saved)
 - **Silver** (soft currency, never sold for Robux): finish a match 40, each island owned at the end +5, win +60, each
@@ -107,7 +111,7 @@ who fought, who captured). Pure so it can be tested offline with the Luau CLI (l
 - **Fights:** strength = 1 + supports (+1 fort if defending). Higher strength wins and the loser is pushed back (or
   sinks if it has nowhere to go). A tie means nobody moves. Same as Diplomacy's base rules, kept that simple.
 - **Capture:** a ship that ends the turn on an island nobody else holds takes it.
-- **Win:** 10 islands at the end of any turn, or most islands after turn 12 (tie: most coin, then most ships).
+- **Win:** 11 islands at the end of any turn, or most islands after turn 12 (tie: most coin, then most ships).
 - Server checks every order: the ship is yours, the target is a real neighbour, one order per ship, only during the
   orders phase.
 
@@ -216,7 +220,7 @@ Each phase ends **playable and testable on its own**.
 
 | Phase | Name | Contents | Done when... |
 |---:|---|---|---|
-| 1 | Grey bay | Rules engine (move, hold, support, capture, fights, coin, build, win), 19 grey-block islands from `Config/Map`, strategy camera, tap-to-order, timer, Tide shown as ships sliding, 3 Normal AI captains. One human + AI, one server | A full 12-turn match plays in Studio start to finish; Rules specs pass in `runTests` and offline |
+| 1 | Grey bay | Rules engine (move, hold, support, capture, fights, coin, build, win), 21 grey-block islands from `Config/Map`, strategy camera, tap-to-order, timer, Tide shown as ships sliding, 3 Normal AI captains. One human + AI, one server | **Done 2026-11-26** (branch `gameplay/rules-engine`): a full match plays in Studio, 22 tests pass in `runTests` |
 | 2 | Pacts and fog | Pacts (peace, trade route, support promise), Oathbreaker, talk channels and quick lines, blockade and forts, fog turns, AI that uses pacts | A match vs AI where pacts change who wins; 2-player test in Studio (Server & Clients) |
 | 3 | Moody harbor | Jakub's Blender prototype first (one island, one ship, the dock), then islands, 3 ship sizes, lighthouses, harbor town lobby, lighting, water, sounds, Tide animation with real sailing and fights | Jakub says "put it in"; phone FPS checked on a published test place |
 | 4 | Captains | Lobby, seats and Set Sail, 6-player servers, guided first match (onboarding), Silver, Renown, badges (Welcome, First Win, First Pact, Kept Word, Admiral), Analytics funnel, Chandler shop, phone and console UI | A stranger on a phone finishes and wins the guided match without help |
@@ -229,14 +233,19 @@ play the first 5 minutes as a stranger on a phone; measure the first five minute
 badges from day 1; ship small, then add on a fixed schedule (a new map or mode every 2-3 weeks).
 
 ### Up next
-- [ ] Jakub approves this design
-- [ ] Phase 1 on branch `gameplay/rules-engine`: `Config/Map`, `Rules` with specs (needed by Thu 4 Dec for the
-  Incubator video, section 10.1)
+- [ ] Jakub plays Phase 1 in Studio and says what feels wrong; then merge the pull request
+- [ ] Phase 2 on branch `gameplay/pacts`: pacts, Oathbreaker, talk channels, forts (coin sink), blockade, fog turns
+- [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
-- 2026-11-26 (Claude): project set up, design drafted, waiting for approval. No gameplay code yet.
+- 2026-11-26 (Claude): Phase 1 done and tested by code and clicks in Studio. Not checked yet: a real phone (touch
+  pan and pinch), two human players at one table, and the island names on screen (they are drawn on top of the world,
+  which the MCP's screenshots leave out). Rojo was not connected in this session: files were copied into Studio by a
+  read-only local file server. Connect Rojo (port 34880) before the next change.
 
 ### Done lately
+- 2026-11-26: Phase 1 "Grey bay": rules engine (`src/shared/Rules.luau`), AI captains, match loop with timer and
+  Ready, grey bay builder, strategy camera, tap orders, HUD, the Tide animation, 22 tests (`runTests`).
 - 2026-11-26: folder, Rojo, Wally, Studio MCP, design draft, modules copied from roblox-brain.
 
 ### Notes for Claude

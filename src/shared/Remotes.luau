@@ -11,6 +11,12 @@ local FOLDER_NAME = "Remotes"
 local EVENT_NAMES = {
 	"Notify", -- server -> client: (text: string) a short message toast
 	"RequestPurchase", -- client -> server: (itemId: string) buy an item
+	-- The match (src/server/Match/MatchService.luau)
+	"MatchState", -- server -> client: (state: table) the whole table: phase, timer, board (Rules.toWire), seats, my orders
+	"SetSail", -- client -> server: () start a match at the table (lobby or after a match)
+	"GiveOrder", -- client -> server: (shipId: number, kind: string, target: string | number | nil) one ship's order
+	"PlanBuild", -- client -> server: (island: string, on: boolean) launch a new ship there this turn
+	"Ready", -- client -> server: (on: boolean) my orders are done
 }
 
 local Remotes = {}

@@ -1,0 +1,333 @@
+--!strict
+-- Draws the match on the bay: island flags in their owner's colour, ships, my order arrows, the selection ring, and
+-- the Tide (every move of a turn playing at once). Ships are client-only parts in Workspace.ClientShips.
+-- Phase 3 swaps the block ships for Jakub's models; positions and timings stay here.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Rules = require(ReplicatedStorage.Shared.Rules)
+local Map = require(ReplicatedStorage.Shared.Config.Map)
+local Seats = require(ReplicatedStorage.Shared.Config.Seats)
+local MatchState = require(script.Parent.MatchState)
+
+local BoardView = {}
+
+local SIZE = { home = 22, great = 19, cove = 14, reef = 13 } -- same as tools/BuildWorld
+local HULL = Color3.fromRGB(122, 92, 64)
+local GOLD = Color3.fromRGB(210, 166, 74)
+
+local folder: Folder
+local arrows: Folder
+local ships: { [number]: Model } = {}
+local selectionRing: Part
+local targetRings: Folder
+local playing = 0 -- bumps to stop an old Tide
+
+local function islandModel(id: string): Model?
+	local bay = Workspace:FindFirstChild("Bay")
+	local list = bay and bay:FindFirstChild("Islands")
+	return if list then list:FindFirstChild(id) :: Model? else nil
+end
+
+-- Where a ship rests at an island: on the water at the island's edge, on the side facing the bay's middle
+-- (great ports: facing out).
+function BoardView.berth(id: string): CFrame
+	local island = Map.get(id) :: Map.Island
+	local centre = Vector3.new(island.x, 0, island.z)
+	local toMiddle = if centre.Magnitude > 1 then -centre.Unit else Vector3.new(0, 0, 1)
+	if island.kind == "great" then
+		toMiddle = -toMiddle
+	end
+	local pos = centre + toMiddle * (SIZE[island.kind] + 8) + Vector3.new(0, 1.5, 0)
+	local side = toMiddle:Cross(Vector3.yAxis)
+	return CFrame.lookAt(pos, pos + side)
+end
+
+local function part(props: { [string]: any }): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for key, value in props do
+		(p :: any)[key] = value
+	end
+	return p
+end
+
+local function makeShip(ship: Rules.Ship): Model
+	local model = Instance.new("Model")
+	model.Name = `Ship{ship.id}`
+	model:SetAttribute("ShipId", ship.id)
+	-- The hull carries a dark shade of the captain's colour, so ships read from the high camera.
+	local hull = part({ Name = "Hull", Size = Vector3.new(5.5, 3, 16), Color = HULL:Lerp(Seats.color(ship.owner), 0.55), Material = Enum.Material.Wood, CanQuery = true })
+	hull.Parent = model
+	local mast = part({ Name = "Mast", Size = Vector3.new(0.7, 13, 0.7), Color = HULL, CanQuery = false })
+	mast.CFrame = hull.CFrame * CFrame.new(0, 7, 0)
+	mast.Parent = model
+	local sail = part({ Name = "Sail", Size = Vector3.new(10, 8.5, 0.4), Color = Seats.color(ship.owner), Material = Enum.Material.Fabric, CanQuery = true })
+	sail.CFrame = hull.CFrame * CFrame.new(0, 8, 0.8)
+	sail.Parent = model
+	model.PrimaryPart = hull
+	model:PivotTo(BoardView.berth(ship.at))
+	model.Parent = folder
+	return model
+end
+
+local function setShipVisible(model: Model, alpha: number)
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Transparency = alpha
+		end
+	end
+end
+
+-- Tween a model's pivot (models can't be tweened directly: tween a CFrameValue and follow it).
+local function glide(model: Model, goal: CFrame, seconds: number, style: Enum.EasingStyle?): Tween
+	local value = Instance.new("CFrameValue")
+	value.Value = model:GetPivot()
+	value.Changed:Connect(function(cf)
+		if model.Parent then
+			model:PivotTo(cf)
+		end
+	end)
+	local tween = TweenService:Create(value, TweenInfo.new(seconds, style or Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Value = goal })
+	tween.Completed:Once(function()
+		value:Destroy()
+	end)
+	tween:Play()
+	return tween
+end
+
+function BoardView.paintIslands(board: Rules.Board?)
+	for _, island in Map.ISLANDS do
+		local model = islandModel(island.id)
+		local flag = model and model:FindFirstChild("Flag") :: BasePart?
+		if flag then
+			local owner = if board then board.owners[island.id] else 0
+			flag.Color = Seats.color(owner)
+			flag.Material = if owner > 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			flag.Transparency = if owner > 0 then 0.15 else 0
+		end
+	end
+end
+
+-- Makes the drawn ships match the board exactly (no animation).
+function BoardView.syncShips(board: Rules.Board?)
+	local keep: { [number]: boolean } = {}
+	if board then
+		for id, ship in board.ships do
+			keep[id] = true
+			local model = ships[id]
+			if not model then
+				model = makeShip(ship)
+				ships[id] = model
+			end
+			setShipVisible(model, 0)
+			model:SetAttribute("BerthIsland", ship.at) -- a tap on the ship selects its island
+			model:PivotTo(BoardView.berth(ship.at))
+		end
+	end
+	for id, model in ships do
+		if not keep[id] then
+			model:Destroy()
+			ships[id] = nil
+		end
+	end
+end
+
+local function arrow(from: Vector3, to: Vector3, color: Color3, width: number, transparency: number)
+	local length = (to - from).Magnitude
+	if length < 1 then
+		return
+	end
+	local mid = (from + to) / 2
+	local shaft = part({ Name = "Shaft", Size = Vector3.new(width, 0.3, length - 4), Color = color, Material = Enum.Material.Neon, Transparency = transparency, CanQuery = false })
+	shaft.CFrame = CFrame.lookAt(mid, to) * CFrame.new(0, 0, 2)
+	shaft.Parent = arrows
+	-- The head: two bars meeting at the tip (a chevron), each turned 35 degrees off the shaft.
+	local back = CFrame.lookAt(to, from) -- looking from the tip back along the shaft
+	for _, side in { -1, 1 } do
+		local bar = part({ Name = "Head", Size = Vector3.new(width, 0.3, 6), Color = color, Material = Enum.Material.Neon, Transparency = transparency, CanQuery = false })
+		bar.CFrame = back * CFrame.Angles(0, math.rad(35 * side), 0) * CFrame.new(0, 0, -3)
+		bar.Parent = arrows
+	end
+end
+
+local function ring(at: Vector3, radius: number, color: Color3, transparency: number)
+	local p = part({
+		Name = "Ring",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.3, radius * 2, radius * 2),
+		CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = color,
+		Material = Enum.Material.Neon,
+		Transparency = transparency,
+		CanQuery = false,
+	})
+	p.Parent = arrows
+end
+
+-- My planned orders as arrows on the water (only in the orders phase).
+function BoardView.drawOrders()
+	arrows:ClearAllChildren()
+	local board = MatchState.board
+	if not board or MatchState.phase ~= "orders" or MatchState.mySeat == 0 then
+		return
+	end
+	local color = Seats.color(MatchState.mySeat)
+	for shipId, order in MatchState.orders do
+		local ship = board.ships[shipId]
+		if ship then
+			local from = BoardView.berth(ship.at).Position + Vector3.new(0, 0.6, 0)
+			if order.kind == "move" and order.to then
+				arrow(from, BoardView.berth(order.to).Position + Vector3.new(0, 0.6, 0), color, 1.4, 0.1)
+			elseif order.kind == "hold" then
+				ring(from - Vector3.new(0, 0.8, 0), 7, color, 0.55)
+			elseif order.kind == "support" and order.target then
+				local helped = board.ships[order.target]
+				local helpedOrder = MatchState.orders[order.target]
+				if helped then
+					local place = if helpedOrder and helpedOrder.kind == "move" and helpedOrder.to then helpedOrder.to else helped.at
+					arrow(from, BoardView.berth(place).Position + Vector3.new(0, 0.6, 0), Color3.fromRGB(236, 226, 200), 0.6, 0.35)
+				end
+			end
+		end
+	end
+	for _, island in MatchState.builds do
+		ring(BoardView.berth(island).Position - Vector3.new(0, 0.8, 0), 6, GOLD, 0.3)
+	end
+end
+
+-- The selected island gets a brass ring; `targets` (where the selected ship can sail) get a faint one each.
+function BoardView.select(island: string?, targets: { string }?)
+	targetRings:ClearAllChildren()
+	for _, id in targets or {} do
+		local info = Map.get(id) :: Map.Island
+		local r = part({
+			Name = id,
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.3, SIZE[info.kind] * 2 + 4, SIZE[info.kind] * 2 + 4),
+			CFrame = CFrame.new(info.x, 0.25, info.z) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = Color3.fromRGB(236, 226, 200),
+			Material = Enum.Material.Neon,
+			Transparency = 0.7,
+			CanQuery = false,
+		})
+		r.Parent = targetRings
+	end
+	if island then
+		local info = Map.get(island) :: Map.Island
+		selectionRing.Size = Vector3.new(0.4, SIZE[info.kind] * 2 + 6, SIZE[info.kind] * 2 + 6)
+		selectionRing.CFrame = CFrame.new(info.x, 0.3, info.z) * CFrame.Angles(0, 0, math.rad(90))
+		selectionRing.Transparency = 0.35
+	else
+		selectionRing.Transparency = 1
+	end
+end
+
+-- Plays one turn: from `before` to the current board, using the events. Moves and bounces at once (3 s), then
+-- pushed ships and sinkings (1.5 s), then new ships and the new island colours.
+function BoardView.playTide(before: Rules.Board, after: Rules.Board, events: { Rules.Event }, seconds: number)
+	playing += 1
+	local mine = playing
+	arrows:ClearAllChildren()
+	BoardView.paintIslands(before)
+	BoardView.syncShips(before)
+	local moveTime = math.min(3, seconds * 0.4)
+	for _, e in events do
+		local model = e.ship and ships[e.ship]
+		if model and e.from and e.to then
+			if e.kind == "move" then
+				glide(model, BoardView.berth(e.to), moveTime)
+			elseif e.kind == "bounce" then
+				-- Half way, then back.
+				local start = BoardView.berth(e.from)
+				local goal = BoardView.berth(e.to)
+				local half = start:Lerp(goal, 0.45)
+				local t = glide(model, half, moveTime / 2, Enum.EasingStyle.Quad)
+				t.Completed:Once(function()
+					if playing == mine then
+						glide(model, start, moveTime / 2, Enum.EasingStyle.Quad)
+					end
+				end)
+			end
+		end
+	end
+	task.delay(moveTime, function()
+		if playing ~= mine then
+			return
+		end
+		for _, e in events do
+			local model = e.ship and ships[e.ship]
+			if model and e.kind == "pushed" and e.to then
+				glide(model, BoardView.berth(e.to), 1.2, Enum.EasingStyle.Back)
+			elseif model and e.kind == "sunk" then
+				glide(model, model:GetPivot() * CFrame.new(0, -6, 0) * CFrame.Angles(math.rad(25), 0, 0), 1.4)
+			end
+		end
+	end)
+	task.delay(moveTime + 1.5, function()
+		if playing ~= mine then
+			return
+		end
+		BoardView.paintIslands(after)
+		BoardView.syncShips(after)
+	end)
+end
+
+function BoardView.clear()
+	playing += 1
+	arrows:ClearAllChildren()
+	BoardView.syncShips(nil)
+	BoardView.paintIslands(nil)
+	BoardView.select(nil)
+end
+
+function BoardView.init()
+	folder = Instance.new("Folder")
+	folder.Name = "ClientShips"
+	folder.Parent = Workspace
+	arrows = Instance.new("Folder")
+	arrows.Name = "ClientOrders"
+	arrows.Parent = Workspace
+	targetRings = Instance.new("Folder")
+	targetRings.Name = "ClientTargets"
+	targetRings.Parent = Workspace
+	selectionRing = part({
+		Name = "Selection",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.4, 40, 40),
+		Color = GOLD,
+		Material = Enum.Material.Neon,
+		Transparency = 1,
+		CanQuery = false,
+	})
+	selectionRing.Parent = folder
+
+	MatchState.onChanged(function(phaseChanged)
+		local board = MatchState.board
+		if not MatchState.inMatch() then
+			BoardView.clear()
+			return
+		end
+		if phaseChanged and MatchState.phase == "tide" and MatchState.before and board then
+			BoardView.playTide(MatchState.before, board, MatchState.events, MatchState.timeLeft())
+			return
+		end
+		if MatchState.phase == "orders" or phaseChanged then
+			if MatchState.phase ~= "tide" then
+				playing += 1
+				BoardView.paintIslands(board)
+				BoardView.syncShips(board)
+			end
+		end
+		BoardView.drawOrders()
+	end)
+end
+
+return BoardView
