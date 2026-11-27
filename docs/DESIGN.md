@@ -252,16 +252,26 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
     marks and score, fort towers, blockade and support arrows, new toasts, AI lines as toasts. Checked by mouse in
     Studio: offer card, Agree, the knot, the panel, the confirm card.
 
+  Later the same day (Jakub away, "continue"), all checked by mouse in Studio:
+  - Fog look (e311092): `Match/FogView` (mist round islands out of sight, thicker Atmosphere, "Fog rolls in" /
+    "The fog lifts"), ships fade at their berth when they leave sight and fade in when it lifts.
+  - Island panel: More ▸ / ◂ Back pages (Fort was hidden behind the 4-button limit); after a move the ship stays
+    selected 4 s so Ask for help can be pressed. Callout ▸ grid and pennants (`Ui/Callouts`, 668d2ff).
+  - Toasts moved beside the offer card: at 667 x 315 they covered the panel (measured; no overlaps now).
+  - Checked: peace -> Break it -> "-1" on my row and "Score 2/11 · 3 -1"; fog in and out; Fort via More; a blockade
+    held; an AI's help ask agreed (my support filled in); my help ask declined with the AI's line; a callout pennant.
+
   **Next, in order:**
-  1. In Studio: the captains list after its last fix (wider, names no longer all "Captain..."), Break it -> the
-     "-1" at the Tide, Blockade and Fort buttons from turns 3-4, a help ask from the panel.
-  2. Fog on the client (4.6): mist on hidden water, ships fading in when the fog lifts, the banner and foghorn.
-     Today hidden ships simply vanish.
-  3. Callout grid (Callout ▸, 5 presets) and pennants on islands; AI lines as a strip under the captain's row
-     instead of a toast. The server side of both is done.
-  4. Drawn icons for the knot and broken chain (now small lettered badges), the paper rustle for an offer card.
-  5. Phone overlaps measured in code at 667 x 315 and 844 x 390; the 2-player test (9.4 #3, needs Jakub); a review
-     pass; then DESIGN.md 10.4 and a pull request.
+  1. The 2-player test (9.4 #3, Test tab -> Clients and Servers -> 2 players): needs Jakub, or two MCP clients.
+  2. A paper rustle for an offer card and one foghorn when the fog rolls in (find and vet two sounds first).
+  3. Drawn icons for the peace knot and the broken chain (now lettered badges: the turns left, "-1").
+  4. A review pass, then DESIGN.md 10.4 (the spec's changes to this design) and a pull request for Phase 2.
+
+  **Known issue (watch for it):** in one Studio match the orders phase ended early twice (turns 3 and 4, a 300 s
+  timer, nobody pressed Ready). A listener on the Ready remote later saw one Ready per click and the phase held, so
+  it didn't come back. Maybe the MCP's click left the Ready button "pressed" when it reappeared under the mouse.
+  If a player ever sees a turn skip, check `Ready` calls first.
+  **Feel note:** the offer card sits over the top islands (G1, G2) and blocks taps there until it is answered.
 - 2026-11-26 evening (Claude), Phase 2 on `gameplay/pacts`, stopped by Jakub, everything pushed. The plan is
   `docs/PHASE2-SPEC.md` (3 designs, 3 judges, one merged spec). **Done** (offline tests 60/60):
   - the pure rules: forts, blockade, support place, score = islands - broken pacts (`Rules.luau`), `Pacts.luau`,
