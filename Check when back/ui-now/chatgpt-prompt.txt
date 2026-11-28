@@ -1,0 +1,39 @@
+Paste this into ChatGPT together with ui-sheet.jpg (or the single screenshots 1-6):
+
+----------------------------------------------------------------------------------------------------
+I'm making a Roblox game called Tidewright: a turn-based harbor strategy game for older players (15+ and adults) with
+a moody, realistic look in warm afternoon sea light. 4-6 captains give their ships orders at the same time, then all
+ships move together ("the Tide"); captains can make and break pacts (peace, help). Attached are screenshots of the
+current UI. It works, but it's flat and generic.
+
+Design a better match HUD as ONE mockup image, 1366x768 landscape, over a high view of a bay with small islands joined
+by thin sea lanes. Keep the middle of the screen clear for the map.
+
+Keep these elements in these places:
+- Top middle: the turn clock ("Turn 3 of 12", under it "Give your orders 0:52").
+- Top right: my coin and islands ("4" with a coin, "2 / 11" with an island) and a small "Rules" button beside it.
+- Left: the captains list, 6 rows: the captain's colour, name ("You" in my colour, the others e.g. "Captain Dunmore"),
+  islands owned, and small pact icons (a gold knot = peace, a broken chain = Oathbreaker).
+- Bottom middle: the selected island's panel: name ("Low Reef"), owner and one short line, then 3-4 order buttons with
+  icons: Hold (anchor), Support (two crossed oars), Blockade (chain), Launch (small ship, "3" coin).
+- Bottom right: a big "Ready" button, the main action and the brightest thing on screen.
+- Under the clock: a peace offer card from another captain: a wax seal in that captain's colour, one short line
+  ("Captain Vane offers peace · 3 turns · +1 coin each"), and "No" / "Agree" (green).
+
+Style: a captain's chart table. Dark stained wood plates with brass fittings (corner plates, a few rivets), parchment
+cards with a wax seal, one serif font like Merriweather. Captain colours: orange #D55E00, sky blue #56B4E9,
+yellow #F0E442, green #009E73, pink #CC79A7, cream #EDE6D6. Ready is brass/gold, Agree is green, a locked button is
+grey with a padlock.
+
+Rules: one clear number 1 (Ready), then the clock; icons plus 1-3 words instead of sentences; filled, shaded icons lit
+from the top left with the same outline weight everywhere; a solid plate behind every text (no see-through grey);
+buttons look pressable (a lighter top, a darker lip below); no decorative glows or gradients; not cartoonish; no
+crowns, no real flags, no religious symbols. It must also fit a small phone (667x315), so keep it compact.
+
+Then make a second image: the same HUD on a phone, 844x390 landscape.
+----------------------------------------------------------------------------------------------------
+
+When you have the pictures: give them to Claude in the Tidewright folder. Claude rebuilds the HUD to match them part by
+part and checks with in-game screenshots next to the picture (and on phone and Xbox sizes).
+Wood or parchment textures would need a few images uploaded in Studio (Asset Manager, free); without them Claude
+draws the look from UI shapes and gradients.
