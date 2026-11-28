@@ -1,0 +1,55 @@
+# Phase 3 prototype: one harbor at dusk
+
+**A prototype, not in the game.** One home island, its dock and one medium ship, made in Blender from a script, shown
+in Studio in a clearly named test folder far from the real bay. Nothing in the game changes. If you like it, say
+"put it in"; then the models go through Import 3D and replace the bay's grey blocks (Phase 3 in docs/DESIGN.md).
+
+Pictures: `Check when back/phase3-prototype/` (1 the harbor, 2 the game's high camera, 3 at the water).
+
+## Look at it in Studio
+Edit mode, in the command bar (View -> Command Bar) or through the Studio MCP:
+
+```lua
+local P = require(game.ServerStorage.Tools.Prototypes.Phase3Harbor:Clone())
+P.build()    -- makes Workspace."PROTOTYPE_Phase3_Harbor (not the real bay)" at x = 3000
+P.view(1)    -- the prototype's dusk light + camera: 1 the harbor, 2 the game's high camera, 3 at the water
+P.view(0)    -- the game's own lighting back (always do this before saving the place)
+P.remove()   -- deletes the folder
+```
+
+The meshes are made in code (EditableMesh), so **nothing is uploaded**, and they are **not saved with the place**: after
+reopening Studio, run `P.build()` again. The camera can be moved freely after `P.view`.
+
+## What's in it
+| Model | Triangles | Budget | Pieces |
+|---|---|---|---|
+| Island (home harbor, radius 22, top 9 over the water) | 1,406 | 3,000 (21 islands: ~63k) | wet dark stone at the tide line, grey-blue cliffs, turf sloping down to a stone quay, a harbor master's house with warm windows, 5 dark pines, boulders, 3 lanterns |
+| Dock (an 18-stud pier off the quay) | 788 | 1,000 | weathered planks in two tones, wet pilings, iron bollards, barrels, a rope coil, a lantern at the end |
+| Ship (medium, ~17 long) | 562 | 1,500 (~40 ships: ~60k) | tarred hull, plank deck, low rails, stern cabin with lit windows and a stern lantern, mast and yards, a square sail and a pennant in the captain's colour, a canvas jib |
+
+Faceted low-poly (flat normals) with Roblox's own materials (Slate, Basalt, Wood, WoodPlanks, Fabric, Metal, Neon):
+no textures of our own, so no uploads. The wet stone shines a little (reflectance). "Paint" pieces (sail, pennant) are
+the captain's colour (seat 1 here): the game would tint them per captain.
+
+The prototype's dusk: ClockTime 17.75 (under 17.8, lesson `clocktime-dusk-goes-black`), a thin sea fog, a sunset sky
+(see below), cool shadows, warm PointLights in every lantern and window.
+
+## Files
+- `harbor.py`: the Blender script (all three models). Run: `blender -b --factory-startup --python prototypes/phase3-harbor/harbor.py`.
+  It prints the triangle report.
+- `out/Phase3Harbor.glb`: the three models side by side for Import 3D later (front at -Y; pieces named
+  `<Model>__<Material>__C_<hex>`, neon `N_<hex>`; roblox-brain `glb-import-loses-colours`, `glb-import-faces-backwards`).
+- `tools/Prototypes/Phase3HarborData.luau`: the same triangles for the Studio preview (generated, don't edit).
+- `tools/Prototypes/Phase3Harbor.luau`: builds the preview and the dusk view.
+
+## Notes and open questions for Jakub
+- **The game's high camera is too dark at dusk** (picture 2): from above the sea reflects the dark upper sky and reads
+  black, and the islands are dim. The real bay has the same problem today. Phase 3 needs a lighter look for that camera
+  (a moon, more ambient light, a lighter sea), or a slightly earlier hour. Your call.
+- **The sky** is "Classical Sunset Sky" by 93i Interactive (Creator Store 15502592084, an original render, Creative
+  Commons BY-SA: free to use, credit them if it ships). Only for the preview; checked: one Sky, no scripts. The place
+  itself has no Sky (Roblox's default daytime clouds).
+- **The sails** use Roblox's Fabric material, which reads as coarse cloth up close. Plain SmoothPlastic would look
+  cleaner; easy to switch.
+- **Next steps if you say "put it in":** Import 3D of `out/Phase3Harbor.glb` (or one file per model), the 3 ship sizes,
+  the other island kinds (great port, cove, reef), lighthouses, then the bay builder places them instead of blocks.
