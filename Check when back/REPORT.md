@@ -136,8 +136,8 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
 - **Upload the icon picture:** Studio refuses uploads from Tidewright folders until you approve one (Studio:
   Assistant Settings -> MCP Permissions -> add `Tidewright\art\icons`). Not needed: the drawn icons already work.
 - **Approve and merge PR #3** when you're happy (Zrzy69 should look at the rules changes first).
-- **Merge the brain PR** with today's lessons: https://github.com/Eur0ni/roblox-brain/pull/160 (draft: 4 lessons,
-  the harbor sounds and the sky). Then "update the brain" (`install.ps1`) and restart Claude.
+- **Merge the brain PR** with today's lessons: https://github.com/Eur0ni/roblox-brain/pull/160 (draft: 7 lessons,
+  the harbor sounds with measured levels, and the sky). Then "update the brain" (`install.ps1`) and restart Claude.
 
 ## After lunch (you said "continue")
 - **Which light? Five looks compared:** `phase3-prototype/4-which-light.jpg`: dusk, blue hour, golden, moonlit and
@@ -158,6 +158,10 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
   still reach them through Roblox's own UI navigation.
 - **Analytics:** a "Tip seen" custom event (the tip id in its first field) when a player first sees each tip, so the
   dashboard will show which tips new players reach (one event name of Roblox's 100; nothing is sent from Studio).
+- **Review pass of my own code** found and fixed 3 small things: a waiting tip now really replaces the shown one after
+  6 s (it waited the full 15; tested: Forts 6.2 s, then Fog), the server's tip handler can't trip over a missing list,
+  and the Rules card's "Coin" line gets its dot after the coin tip.
+- **Sound volumes balanced by measurement** (see the sound table above).
 - **The "203785492" warning is not ours:** nothing in the place, the server, the client or any script holds that id;
   it fails while your avatar loads. Nothing to fix.
 
