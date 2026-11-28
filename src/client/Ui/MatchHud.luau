@@ -22,6 +22,7 @@ local Callouts = require(script.Parent.Callouts)
 local Pacts = require(ReplicatedStorage.Shared.Pacts)
 local Lines = require(ReplicatedStorage.Shared.Config.Lines)
 local Strings = require(script.Parent.Strings)
+local Icons = require(script.Parent.Icons)
 
 local MatchHud = {}
 
@@ -39,8 +40,10 @@ local panelHint: TextLabel
 local buttons: { [string]: Style.Button } = {} -- the island panel's buttons; at most 4 show at once
 local peaceSeat = 0 -- the captain the Offer peace button is for
 local helpSeat = 0 -- the captain the Ask for help button asks
-local page = 1 -- the panel row's page when more than 4 buttons apply (More ▸ / ◂ Back)
+local page = 1 -- the panel row's page when more than 4 buttons apply (More ▶ / ◀ Back)
 local pageIsland: string? = nil -- the island the page belongs to (a new tap starts on page 1)
+-- The panel buttons that carry a drawn icon (Ui/Icons) left of their text.
+local BUTTON_ICON: { [string]: string } = { AskHelp = "anchor", Blockade = "chain", Fort = "tower", Peace = "knot" }
 local buttonRow: Frame
 local refresh: () -> () -- defined below
 local readyButton: Style.Button
@@ -178,14 +181,14 @@ local function build()
 				Orders.offerPeace(peaceSeat)
 			end
 		end },
-		{ "Callout", "Callout ▸", 120, function()
+		{ "Callout", "Callout ▶", 120, function()
 			Callouts.open(Orders.selected)
 		end },
-		{ "More", "More ▸", 96, function()
+		{ "More", "More ▶", 96, function()
 			page = 2
 			refresh()
 		end },
-		{ "Back", "◂ Back", 96, function()
+		{ "Back", "◀ Back", 96, function()
 			page = 1
 			refresh()
 		end },
@@ -195,6 +198,22 @@ local function build()
 		b.frame.LayoutOrder = if spec[1] == "Back" then 0 else i -- Back first on page 2, More last on page 1
 		b.frame.Visible = false
 		b.face.TextWrapped = true
+		local kind = BUTTON_ICON[spec[1]]
+		if kind then
+			-- the drawn icon on the left; the text keeps the rest and shrinks only when it must
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 30)
+			pad.PaddingRight = UDim.new(0, 4)
+			pad.Parent = b.face
+			local icon = Icons.make(kind, 24)
+			icon.AnchorPoint = Vector2.new(0, 0.5)
+			icon.Position = UDim2.new(0, -26, 0.5, 0)
+			icon.Parent = b.face
+			b.face.TextScaled = true
+			local fit = Instance.new("UITextSizeConstraint")
+			fit.MaxTextSize = Style.MID
+			fit.Parent = b.face
+		end
 		b.face.Activated:Connect(spec[4])
 		b.frame.Parent = row
 		buttons[spec[1]] = b
@@ -259,22 +278,39 @@ local function build()
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
--- A small filled badge: a plate in its own colour with a short text (the knot of peace with turns left, the "-1"
--- of an Oathbreaker). Drawn, not emoji, so it matches the UI's outline and light.
-local function badge(parent: Instance, name: string, text: string, color: Color3, x: number)
-	local b = Instance.new("TextLabel")
-	b.Name = name
-	b.Size = UDim2.fromOffset(24, 18)
-	b.Position = UDim2.new(1, x, 0, 5)
-	b.BackgroundColor3 = color
-	b.BorderSizePixel = 0
-	b.FontFace = Style.FONT
-	b.TextSize = 12
-	b.TextColor3 = Style.INK
-	b.Text = text
-	Style.corner(b, 9)
-	Style.stroke(b, Style.INK, 1)
-	b.Parent = parent
+-- A drawn icon (Ui/Icons) with a short number beside it: the gold knot of peace with the turns left, the broken
+-- chain of an Oathbreaker with its "-1", the anchor of help this turn (no number). Returns the width it took.
+local ICON = 24
+local function iconBadge(parent: Instance, name: string, kind: string, text: string, color: Color3, x: number): number
+	local width = if text ~= "" then ICON + 16 else ICON
+	local holder = Instance.new("Frame")
+	holder.Name = name
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(width, ICON)
+	holder.Position = UDim2.new(1, x - width, 0, 2)
+	local icon = Icons.make(kind, ICON)
+	icon.Parent = holder
+	if text ~= "" then
+		local n = Style.label("Count", text, 13, color)
+		n.TextXAlignment = Enum.TextXAlignment.Left
+		n.TextStrokeColor3 = Style.INK
+		n.TextStrokeTransparency = 0.2
+		n.Position = UDim2.fromOffset(ICON + 1, 3)
+		n.Size = UDim2.fromOffset(16, 20)
+		n.Parent = holder
+	end
+	holder.Parent = parent
+	return width + 4
+end
+
+-- Is `seat` helping me this turn, or am I helping them (an agreed help pact; only the two of them ever see it)?
+local function helpWith(board: Rules.Board, me: number, seat: number): boolean
+	for _, pact in board.pacts do
+		if pact.kind == "help" and pact.from == board.turn and ((pact.a == me and pact.b == seat) or (pact.a == seat and pact.b == me)) then
+			return true
+		end
+	end
+	return false
 end
 
 local function refreshCaptains()
@@ -314,19 +350,21 @@ local function refreshCaptains()
 		name.Size = UDim2.new(1, -86, 0, 22) -- shortened below for each badge
 		name.TextTruncate = Enum.TextTruncate.AtEnd
 		name.Parent = row
-		-- Peace with me: a gold knot with the turns left (this one counts too).
-		-- Badges sit left of the score, from the right; the name gets whatever is left.
+		-- Icons sit left of the score, from the right; the name gets whatever is left.
 		local right = -62
+		-- Peace with me: a gold knot with the turns left (this one counts too).
 		local peace = if me > 0 and not isMe then Pacts.peaceBetween(board, me, seat) else nil
 		if peace then
-			right -= 28
-			badge(row, "Peace", `{peace.untilTurn - board.turn + 1}`, Style.BRASS, right)
+			right -= iconBadge(row, "Peace", "knot", `{peace.untilTurn - board.turn + 1}`, Style.BRASS, right)
 		end
-		-- Oathbreaker: the broken pacts, as a minus on a red-brown plate.
+		-- Helping each other this turn: an anchor.
+		if me > 0 and not isMe and helpWith(board, me, seat) then
+			right -= iconBadge(row, "Help", "anchor", "", Style.PARCHMENT, right)
+		end
+		-- Oathbreaker: a broken chain with the score it cost.
 		local breaks = Rules.breaksBy(board, seat)
 		if breaks > 0 then
-			right -= 28
-			badge(row, "Oath", `-{breaks * Balance.BREAK_PENALTY}`, Color3.fromRGB(176, 92, 70), right)
+			right -= iconBadge(row, "Oath", "broken", `-{breaks * Balance.BREAK_PENALTY}`, Color3.fromRGB(231, 160, 140), right)
 		end
 		name.Size = UDim2.new(1, right - 26, 0, 22)
 		local stat = Style.label("Score", `{Rules.score(board, seat)}`, Style.MID)
@@ -345,8 +383,8 @@ local function refreshCaptains()
 	end
 end
 
--- Shows these panel buttons (in their fixed order). More than 4: page 1 is the first 3 and More ▸, page 2 the rest
--- and ◂ Back. Turning the page slides the row sideways, like a ledger page.
+-- Shows these panel buttons (in their fixed order). More than 4: page 1 is the first 3 and More ▶, page 2 the rest
+-- and ◀ Back. Turning the page slides the row sideways, like a ledger page.
 local shownPage = 1
 local function showButtons(names: { string })
 	local list = names
@@ -498,7 +536,7 @@ local function refreshPanel()
 			buttons.Peace.setColor(Style.LOCKED)
 		end
 	end
-	-- Callout ▸: any island, any phase of a running match, for a seated captain.
+	-- Callout ▶: any island, any phase of a running match, for a seated captain.
 	if me > 0 and MatchState.phase ~= "over" then
 		table.insert(show, "Callout")
 	end
