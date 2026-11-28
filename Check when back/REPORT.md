@@ -146,6 +146,14 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
 - **Tried the fix on the prototype island:** a pale stone rim along its top edge and the owner's banner by the house
   (`phase3-prototype/5-rim-and-banner.jpg`). From the game camera the rim gives the island a light outline; up close it
   reads as a stone lip. +96 triangles (island 1,502 of 3,000).
+- **Phone check** with Studio's device simulator, iPhone 7 (666 x 374, the narrowest phone in the list): the tip card
+  sits under the captains list, the goal banner between it and Ready, the Rules button beside the coin plate; nothing
+  overlaps, every tip text fits. The Rules card was measured (Roblox's auto-mode check blocked one click on it): open it
+  reaches y 302 of the phone's 316, and its list scrolls. Consoles: the whole match HUD has no controller code yet
+  (Ready included); that is Phase 4 ("phone and console UI"), so I didn't wire up only the new buttons. A gamepad can
+  still reach them through Roblox's own UI navigation.
+- **Analytics:** a "Tip seen" custom event (the tip id in its first field) when a player first sees each tip, so the
+  dashboard will show which tips new players reach (one event name of Roblox's 100; nothing is sent from Studio).
 - **The "203785492" warning is not ours:** nothing in the place, the server, the client or any script holds that id;
   it fails while your avatar loads. Nothing to fix.
 

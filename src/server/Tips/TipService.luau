@@ -11,6 +11,7 @@ local TipIds = require(ReplicatedStorage.Shared.TipIds)
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local DevTools = require(script.Parent.Parent.Util.DevTools)
+local Analytics = require(script.Parent.Parent.Analytics)
 
 local TipService = {}
 
@@ -54,6 +55,9 @@ function TipService.init()
 		if not data.TipsSeen[tipId] then
 			data.TipsSeen[tipId] = true
 			publish(player, data.TipsSeen)
+			-- one custom event name for all tips (Roblox allows 100 names); the tip id in the first field shows which
+			-- tips new players reach on the Creator Dashboard (nothing is sent from Studio)
+			Analytics.event(player, "Tip seen", 1, tipId)
 		end
 	end)
 
