@@ -294,6 +294,14 @@ pictures, the comparison in `compare/`).
   `game.ServerStorage.DevTools:Invoke("startMatch")`. Or tell me when memory is free and I'll test PC, phones and
   Xbox myself.
 
+## "Put it in" (the new HUD)
+- It is in the game code on `ui/chart-table-hud` (the branch your Studio runs): press Play and start a match to see it.
+  PR #6 is marked ready; it merges after #4 and #5 when you say "merge".
+- Since the pictures: bigger words and pact marks (closer to your picture), the tips card moved right of the taller
+  captains list (it would have covered it), plates pick the tall wood texture by themselves.
+- Still not played in a real match: free memory was 0.3 GB. Close Kingdom Come (and the Odyssey Studio if it is idle)
+  and tell me, and I test PC, phone and Xbox.
+
 ## Noticed, not changed
 - (Fixed since: afternoon light.) **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.
