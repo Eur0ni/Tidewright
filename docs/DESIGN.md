@@ -244,6 +244,9 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 night (Claude): **Chandler shop prototype** (`prototypes/chandler-shop/`, not in `src/`): textures cut from
+  ChatGPT's parts sheet, `ChandlerShop.luau` (layout, opening animation, buy stamp), compared with the reference. Waits
+  for Jakub's "put it in"; then the real data needs Silver/cosmetics/BuyCosmetic from Zrzy69 (README there).
 - 2026-11-28 evening (Claude), branch `ui/chart-table-hud` (draft PR #6 on top of #5). **Done:** the HUD rebuilt from
   Jakub's ChatGPT mockups: textures (`prototypes/hud-chart-table/textures`, ids in `Ui/Skin`), Figma kit + screens
   ("Tidewright HUD", RobloxUI team), `Style.plate`/`Style.button` as 9-slices, MatchHud/PactCards/RulesCard places

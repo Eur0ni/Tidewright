@@ -1,0 +1,455 @@
+--!strict
+-- The Chandler's Ledger (PROTOTYPE, not in the game yet: prototypes/chandler-shop/README.md). The lobby's cosmetics
+-- shop as a leather shop book on the Chandler's counter, rebuilt part by part from Jakub's ChatGPT pictures
+-- (reference/). Textures cut from its parts sheet (tools/cut-shop.js), uploaded from Jakub's Studio on 28 Nov 2026.
+--   Shop.build(parent) -> Ledger   draws it inside a full-screen frame (designed at 1366 x 768, scaled to fit)
+--   ledger.open() / ledger.close() the opening: the closed book rises, its cover swings open over the spine, the
+--                                  ribbons drop in, the cards appear; closing: the book sinks away
+--   ledger.select(item)            the left page shows that item big, with its price and Buy
+--   ledger.buy()                   (demo) the card gets the green OWNED label and the wax seal "Yours" stamps on it
+-- Later (Phase 4, with Zrzy69's Silver and cosmetics on the server): the real items, Silver, the BuyCosmetic remote,
+-- and the preview showing the player's own ship (a ViewportFrame) instead of a painting.
+
+local TweenService = game:GetService("TweenService")
+
+local Style = require(script.Parent.Style)
+local Skin = require(script.Parent.Skin)
+
+local Shop = {}
+
+Shop.IMAGE = {
+	bookOpen = "rbxassetid://118471060582968",
+	bookClosed = "rbxassetid://101246027500128",
+	cardBlank = "rbxassetid://103634791676241",
+	cardLocked = "rbxassetid://95701029766092",
+	owned = "rbxassetid://92281260085169",
+	seal = "rbxassetid://85556507426191",
+	priceTag = "rbxassetid://78883860609855",
+	corner = "rbxassetid://131578343935049",
+	close = "rbxassetid://106868049907321",
+	buy = "rbxassetid://98528728632052",
+	buyPressed = "rbxassetid://97789388492770",
+}
+local RIBBONS: { { name: string, image: string } } = {
+	{ name = "Sails", image = "rbxassetid://128300553195254" },
+	{ name = "Hull", image = "rbxassetid://127491645618307" },
+	{ name = "Figureheads", image = "rbxassetid://128051779436070" },
+	{ name = "Lanterns", image = "rbxassetid://137116888222267" },
+	{ name = "Banners", image = "rbxassetid://113993991465355" },
+}
+
+export type Item = {
+	id: string,
+	name: string,
+	line: string,
+	price: number,
+	picture: string,
+	state: string, -- "owned" | "buy" | "locked"
+	reason: string?,
+}
+
+-- The demo page (the pictures are the ChatGPT paintings; the game will show the real ship).
+Shop.DEMO = {
+	{ id = "plain", name = "Plain Canvas", line = "Undyed sailcloth", price = 0, picture = "rbxassetid://113411860132173", state = "owned" },
+	{ id = "crimson", name = "Crimson Canvas", line = "Sails dyed in harbor red", price = 800, picture = "rbxassetid://123367678251332", state = "buy" },
+	{ id = "striped", name = "Striped Storm", line = "Blue and cream, storm stripes", price = 800, picture = "rbxassetid://77847368705222", state = "buy" },
+	{ id = "night", name = "Night Sails", line = "Black canvas for dark waters", price = 800, picture = "rbxassetid://103839790200880", state = "buy" },
+	{ id = "charter", name = "Charter Sails", line = "For Harbor Charter captains", price = 0, picture = "rbxassetid://106717696077652", state = "locked", reason = "Harbor Charter" },
+	{ id = "gull", name = "Gull Sails", line = "A gull painted on cream", price = 800, picture = "rbxassetid://119074687693959", state = "buy" },
+} :: { Item }
+local BIG_PICTURE: { [string]: string } = { crimson = "rbxassetid://94817498168740" }
+
+local INK = Skin.INK
+local W, H = 1366, 768
+
+local function img(name: string, image: string, size: UDim2, pos: UDim2, parent: Instance): ImageLabel
+	local i = Instance.new("ImageLabel")
+	i.Name = name
+	i.BackgroundTransparency = 1
+	i.Image = image
+	i.Size = size
+	i.Position = pos
+	i.Parent = parent
+	return i
+end
+
+local function sliced(i: ImageLabel | ImageButton, center: Rect, scale: number)
+	i.ScaleType = Enum.ScaleType.Slice
+	i.SliceCenter = center
+	i.SliceScale = scale
+end
+
+local function text(name: string, s: string, size: number, color: Color3, pos: UDim2, box: UDim2, parent: Instance, font: Font?): TextLabel
+	local l = Style.label(name, s, size, color)
+	l.FontFace = font or Style.FONT
+	l.TextXAlignment = Enum.TextXAlignment.Center
+	l.Position = pos
+	l.Size = box
+	l.Parent = parent
+	return l
+end
+
+local function coinTag(parent: Instance, price: number, pos: UDim2, size: Vector2, fontSize: number): ImageLabel
+	local tag = img("PriceTag", Shop.IMAGE.priceTag, UDim2.fromOffset(size.X, size.Y), pos, parent)
+	sliced(tag, Rect.new(24, 20, 215, 70), size.Y / 90)
+	local coin = Skin.icon("coin", math.round(size.Y * 0.78))
+	coin.AnchorPoint = Vector2.new(0, 0.5)
+	coin.Position = UDim2.new(0, math.round(size.Y * 0.32), 0.5, 0)
+	coin.Parent = tag
+	text("Price", `{price}`, fontSize, Skin.CREAM, UDim2.new(0, size.Y * 1.05, 0, 0), UDim2.new(1, -size.Y * 1.3, 1, 0), tag)
+	return tag
+end
+
+export type Ledger = {
+	root: Frame,
+	open: () -> (),
+	close: () -> (),
+	select: (Item) -> (),
+	buy: () -> (),
+}
+
+function Shop.build(parent: GuiObject): Ledger
+	local root = Instance.new("Frame")
+	root.Name = "ChandlerShop"
+	root.BackgroundTransparency = 1
+	root.Size = UDim2.fromScale(1, 1)
+	root.Parent = parent
+	local dim = Instance.new("Frame") -- the lobby behind, darkened so the book stands out
+	dim.Name = "Dim"
+	dim.BackgroundColor3 = Color3.new(0, 0, 0)
+	dim.BackgroundTransparency = 0.45
+	dim.BorderSizePixel = 0
+	dim.Size = UDim2.fromScale(1, 1)
+	dim.Parent = root
+	-- everything is laid out at 1366 x 768 and scaled to fit the screen
+	local stage = Instance.new("Frame")
+	stage.Name = "Stage"
+	stage.BackgroundTransparency = 1
+	stage.AnchorPoint = Vector2.new(0.5, 0.5)
+	stage.Position = UDim2.fromScale(0.5, 0.5)
+	stage.Size = UDim2.fromOffset(W, H)
+	stage.Parent = root
+	local fit = Instance.new("UIScale")
+	fit.Parent = stage
+	local function refit()
+		local abs = root.AbsoluteSize
+		if abs.X > 0 then
+			fit.Scale = math.min(abs.X / W, abs.Y / H)
+		end
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
+	refit()
+
+	-- the plates above the book
+	local brand = Style.plate("Brand", UDim2.fromOffset(278, 65), UDim2.fromOffset(15, 10))
+	brand.Parent = stage
+	text("Name", "TIDEWRIGHT", 34, Skin.CREAM, UDim2.fromOffset(0, 8), UDim2.new(1, 0, 0, 46), brand, Style.FONT_HEAVY)
+	local title = Style.plate("Title", UDim2.fromOffset(578, 71), UDim2.fromOffset(395, 8))
+	title.Parent = stage
+	text("Text", "THE CHANDLER'S LEDGER", 38, Skin.CREAM, UDim2.fromOffset(0, 10), UDim2.new(1, 0, 0, 50), title, Style.FONT_HEAVY)
+	local silver = Style.plate("Silver", UDim2.fromOffset(163, 56), UDim2.fromOffset(1105, 11))
+	silver.Parent = stage
+	local coin = Skin.icon("coin", 38)
+	coin.Position = UDim2.fromOffset(16, 9)
+	coin.Parent = silver
+	local silverText = text("Amount", "1,240", 30, Skin.CREAM, UDim2.fromOffset(56, 8), UDim2.fromOffset(96, 40), silver)
+
+	-- the book: the closed one (for the opening) and the open spread
+	local book = Instance.new("Frame")
+	book.Name = "Book"
+	book.BackgroundTransparency = 1
+	book.Position = UDim2.fromOffset(44, 108)
+	book.Size = UDim2.fromOffset(1280, 660)
+	book.Parent = stage
+	local leftClip = Instance.new("Frame") -- the left half, revealed as the cover lands
+	leftClip.Name = "LeftHalf"
+	leftClip.BackgroundTransparency = 1
+	leftClip.ClipsDescendants = true
+	leftClip.AnchorPoint = Vector2.new(1, 0)
+	leftClip.Position = UDim2.fromScale(0.5, 0)
+	leftClip.Size = UDim2.fromScale(0.5, 1)
+	leftClip.Parent = book
+	local rightHalf = Instance.new("Frame")
+	rightHalf.Name = "RightHalf"
+	rightHalf.BackgroundTransparency = 1
+	rightHalf.ClipsDescendants = true
+	rightHalf.Position = UDim2.fromScale(0.5, 0)
+	rightHalf.Size = UDim2.fromScale(0.5, 1)
+	rightHalf.Parent = book
+	local spreadL = img("Spread", Shop.IMAGE.bookOpen, UDim2.fromOffset(1280, 660), UDim2.new(1, 0, 0, 0), leftClip)
+	spreadL.AnchorPoint = Vector2.new(0.5, 0)
+	local spreadR = img("Spread", Shop.IMAGE.bookOpen, UDim2.fromOffset(1280, 660), UDim2.new(0, 0, 0, 0), rightHalf)
+	spreadR.AnchorPoint = Vector2.new(0.5, 0)
+	local pageL = Instance.new("Frame") -- content layers, in book space
+	pageL.Name = "LeftPage"
+	pageL.BackgroundTransparency = 1
+	pageL.Size = UDim2.fromScale(1, 1)
+	pageL.Parent = book
+	local pageR = pageL:Clone()
+	pageR.Name = "RightPage"
+	pageR.Parent = book
+	local closed = img("Closed", Shop.IMAGE.bookClosed, UDim2.fromOffset(540, 656), UDim2.fromScale(0.5, 0), book)
+	closed.Visible = false
+
+	-- the ribbons (categories), hanging over the top of the book
+	local ribbonX = { 292, 448, 609, 783, 946 }
+	local ribbons: { ImageButton } = {}
+	local chosen = 1
+	local function placeRibbons()
+		for i, r in ribbons do
+			local on = i == chosen
+			r.Size = UDim2.fromOffset(if on then 134 else 124, if on then 122 else 110)
+			r.Position = UDim2.fromOffset(ribbonX[i] - (if on then 5 else 0), if on then 98 else 88)
+			r.ImageColor3 = if on then Color3.new(1, 1, 1) else Color3.fromRGB(205, 200, 195)
+			r.ZIndex = if on then 4 else 3
+		end
+	end
+	for i, rb in RIBBONS do
+		local r = Instance.new("ImageButton")
+		r.Name = rb.name
+		r.BackgroundTransparency = 1
+		r.Image = rb.image
+		r.AutoButtonColor = false
+		r.Parent = stage
+		r.Activated:Connect(function()
+			chosen = i
+			placeRibbons()
+		end)
+		ribbons[i] = r
+	end
+	placeRibbons()
+	local closeButton = Instance.new("ImageButton")
+	closeButton.Name = "Close"
+	closeButton.BackgroundTransparency = 1
+	closeButton.Image = Shop.IMAGE.close
+	closeButton.Size = UDim2.fromOffset(54, 50)
+	closeButton.Position = UDim2.fromOffset(1181 - 44, 170 - 108)
+	closeButton.Parent = book
+
+	-- the left page: who sells it, the chosen item big, its price and Buy
+	local head = img("Head", Shop.IMAGE.cardBlank, UDim2.fromOffset(462, 56), UDim2.fromOffset(174 - 44, 221 - 108), pageL)
+	sliced(head, Rect.new(24, 30, 185, 175), 0.32)
+	text("Chandler", "The Chandler", 34, INK, UDim2.fromOffset(18, 6), UDim2.fromOffset(270, 44), head)
+	local mini = Style.plate("Silver", UDim2.fromOffset(145, 39), UDim2.fromOffset(289, 8))
+	mini.Parent = head
+	local miniCoin = Skin.icon("coin", 28)
+	miniCoin.Position = UDim2.fromOffset(12, 5)
+	miniCoin.Parent = mini
+	local miniText = text("Amount", "1,240", 25, Skin.CREAM, UDim2.fromOffset(44, 3), UDim2.fromOffset(92, 32), mini)
+	local big = img("Preview", "", UDim2.fromOffset(500, 245), UDim2.fromOffset(145 - 44, 282 - 108), pageL)
+	big.ScaleType = Enum.ScaleType.Crop
+	local namePlate = img("NamePlate", Shop.IMAGE.cardBlank, UDim2.fromOffset(430, 78), UDim2.fromOffset(191 - 44, 531 - 108), pageL)
+	sliced(namePlate, Rect.new(24, 30, 185, 175), 0.34)
+	local itemName = text("Name", "", 34, INK, UDim2.fromOffset(0, 6), UDim2.new(1, 0, 0, 40), namePlate)
+	local itemLine = text("Line", "", 20, INK, UDim2.fromOffset(0, 44), UDim2.new(1, 0, 0, 24), namePlate, Font.new(Style.FONT_REGULAR.Family, Enum.FontWeight.Regular, Enum.FontStyle.Italic))
+	local bigPriceHolder = Instance.new("Frame")
+	bigPriceHolder.Name = "BigPrice"
+	bigPriceHolder.BackgroundTransparency = 1
+	bigPriceHolder.Parent = pageL
+	local buyButton = Instance.new("ImageButton")
+	buyButton.Name = "Buy"
+	buyButton.BackgroundTransparency = 1
+	buyButton.AutoButtonColor = false
+	buyButton.Image = Shop.IMAGE.buy
+	buyButton.PressedImage = Shop.IMAGE.buyPressed
+	sliced(buyButton, Rect.new(52, 18, 68, 68), 0.95)
+	buyButton.Size = UDim2.fromOffset(236, 82)
+	buyButton.Position = UDim2.fromOffset(352, 618 - 108)
+	buyButton.Parent = pageL
+	local buyText = text("Label", "Buy", 54, Skin.READY_INK, UDim2.fromOffset(0, 4), UDim2.new(1, 0, 1, -8), buyButton, Style.FONT_HEAVY)
+	Skin.textEdge(buyText, Color3.fromRGB(255, 231, 160), 0.55)
+	-- the page corners
+	local function corner(name: string, flip: boolean, pos: UDim2, label: string)
+		local c = Instance.new("ImageButton")
+		c.Name = name
+		c.BackgroundTransparency = 1
+		c.AutoButtonColor = false
+		c.Image = Shop.IMAGE.corner
+		c.Size = UDim2.fromOffset(132, 86)
+		c.Position = pos
+		if flip then -- a negative rect size mirrors the picture
+			c.ImageRectOffset = Vector2.new(170, 0)
+			c.ImageRectSize = Vector2.new(-170, 158)
+		end
+		c.Parent = book
+		local l = text("Label", label, 12, INK, UDim2.fromOffset(if flip then 4 else 40, 46), UDim2.fromOffset(88, 32), c)
+		l.TextWrapped = true
+		local a = text("Arrow", if flip then "◀" else "▶", 20, INK, UDim2.fromOffset(if flip then 34 else 70, 22), UDim2.fromOffset(28, 24), c)
+		a.TextColor3 = Color3.fromRGB(40, 28, 18)
+	end
+	-- the texture curls up to the right: mirrored for the left page's corner (it lifts up to the left), as it is on the right
+	corner("Previous", true, UDim2.fromOffset(92, 536), "PREVIOUS\nPAGE")
+	corner("Next", false, UDim2.fromOffset(1058, 536), "NEXT\nPAGE")
+
+	-- the right page: the cards
+	local cards: { [string]: ImageButton } = {}
+	local selected: Item = Shop.DEMO[2]
+	local select: (Item) -> () -- below
+	local function cardFoot(card: ImageButton, item: Item)
+		local old = card:FindFirstChild("Foot")
+		if old then
+			old:Destroy()
+		end
+		local foot = Instance.new("Frame")
+		foot.Name = "Foot"
+		foot.BackgroundTransparency = 1
+		foot.Size = UDim2.new(1, 0, 0, 52)
+		foot.Position = UDim2.new(0, 0, 1, -56)
+		foot.Parent = card
+		if item.state == "owned" then
+			img("Owned", Shop.IMAGE.owned, UDim2.fromOffset(112, 25), UDim2.fromOffset(10, 16), foot) -- the word is on the label
+			local seal = img("Seal", Shop.IMAGE.seal, UDim2.fromOffset(54, 54), UDim2.new(1, -62, 0, -6), foot)
+			seal.ZIndex = 3
+		elseif item.state == "locked" then
+			local lockTag = Instance.new("ImageLabel")
+			lockTag.Name = "Reason"
+			lockTag.Size = UDim2.fromOffset(140, 30)
+			lockTag.Position = UDim2.new(0.5, -70, 0, 14)
+			lockTag.Parent = foot
+			Skin.slice(lockTag, "locked")
+			text("Text", item.reason or "Locked", 15, Color3.fromRGB(226, 221, 212), UDim2.new(), UDim2.fromScale(1, 1), lockTag)
+		else
+			coinTag(foot, item.price, UDim2.new(0.5, -58, 0, 12), Vector2.new(116, 36), 23)
+		end
+	end
+	local function makeCard(item: Item, i: number)
+		local col, row = (i - 1) % 3, (i - 1) // 3
+		local card = Instance.new("ImageButton")
+		card.Name = item.id
+		card.BackgroundTransparency = 1
+		card.AutoButtonColor = false
+		card.Image = Shop.IMAGE.cardBlank -- locked: the same card in grey (the locked texture has its own padlock baked in)
+		card.ImageColor3 = if item.state == "locked" then Color3.fromRGB(196, 192, 186) else Color3.new(1, 1, 1)
+		sliced(card, Rect.new(24, 30, 185, 175), 0.62)
+		card.Size = UDim2.fromOffset(176, 207)
+		card.Position = UDim2.fromOffset(694 - 44 + col * 183, 233 - 108 + row * 217)
+		card.Parent = pageR
+		text("Name", item.name, 19, INK, UDim2.fromOffset(6, 8), UDim2.new(1, -12, 0, 24), card)
+		local pic = img("Picture", item.picture, UDim2.new(1, -26, 0, 108), UDim2.fromOffset(13, 36), card)
+		pic.ScaleType = Enum.ScaleType.Crop
+		if item.state == "locked" then
+			pic.ImageColor3 = Color3.fromRGB(170, 170, 170)
+			pic.ImageTransparency = 0.35
+			local lock = Skin.icon("padlock", 56)
+			lock.AnchorPoint = Vector2.new(0.5, 0.5)
+			lock.Position = UDim2.new(0.5, 0, 0, 36 + 54)
+			lock.Parent = card
+		end
+		cardFoot(card, item)
+		card.Activated:Connect(function()
+			if item.state ~= "locked" then
+				select(item)
+			end
+		end)
+		cards[item.id] = card
+	end
+	for i, item in Shop.DEMO do
+		makeCard(item, i)
+	end
+
+	function select(item: Item)
+		selected = item
+		big.Image = BIG_PICTURE[item.id] or item.picture
+		itemName.Text = item.name
+		itemLine.Text = item.line
+		bigPriceHolder:ClearAllChildren()
+		buyButton.Visible = item.state == "buy"
+		if item.state == "buy" then
+			coinTag(bigPriceHolder, item.price, UDim2.fromOffset(196, 629 - 108), Vector2.new(136, 47), 30)
+		end
+	end
+	select(selected)
+
+	-- Buying (demo): the price gives way to OWNED and the wax seal stamps down on the card.
+	local function buy()
+		local item = selected
+		if item.state ~= "buy" then
+			return
+		end
+		item.state = "owned"
+		local card = cards[item.id]
+		cardFoot(card, item)
+		local seal = (card:FindFirstChild("Foot") :: Frame):FindFirstChild("Seal") :: ImageLabel
+		local home = seal.Size
+		seal.Size = UDim2.fromOffset(home.X.Offset * 1.7, home.Y.Offset * 1.7)
+		seal.Rotation = -14
+		seal.ImageTransparency = 1
+		TweenService:Create(seal, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Size = home,
+			Rotation = -4,
+			ImageTransparency = 0,
+		}):Play()
+		select(item)
+	end
+	buyButton.Activated:Connect(buy)
+
+	-- Opening: the closed book rises to where its right half will be, the cover swings over the spine to the left,
+	-- then the ribbons drop in and the pages fill.
+	local function setOpenParts(visible: boolean)
+		for _, g in { leftClip, rightHalf, pageL, pageR, closeButton } do
+			g.Visible = visible
+		end
+		for _, r in ribbons do
+			r.Visible = visible
+		end
+	end
+	local function open()
+		root.Visible = true
+		setOpenParts(false)
+		dim.BackgroundTransparency = 1
+		TweenService:Create(dim, TweenInfo.new(0.2), { BackgroundTransparency = 0.45 }):Play()
+		closed.Visible = true
+		closed.AnchorPoint = Vector2.zero
+		closed.Size = UDim2.fromOffset(540, 656)
+		closed.Position = UDim2.new(0.5, 0, 0, 760)
+		local rise = TweenService:Create(closed, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0.5, 0, 0, 2),
+		})
+		rise:Play()
+		rise.Completed:Wait()
+		-- the cover folds toward the spine...
+		rightHalf.Visible = true
+		pageR.Visible = true
+		local fold = TweenService:Create(closed, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Size = UDim2.fromOffset(0, 656),
+		})
+		fold:Play()
+		fold.Completed:Wait()
+		closed.Visible = false
+		-- ...and lands on the left
+		leftClip.Visible = true
+		leftClip.Size = UDim2.fromScale(0, 1)
+		TweenService:Create(leftClip, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.fromScale(0.5, 1),
+		}):Play()
+		task.wait(0.16)
+		pageL.Visible = true
+		closeButton.Visible = true
+		for i, r in ribbons do
+			local home = r.Position
+			r.Visible = true
+			r.Position = home - UDim2.fromOffset(0, 40)
+			TweenService:Create(r, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, (i - 1) * 0.04), {
+				Position = home,
+			}):Play()
+		end
+	end
+	local function close()
+		local t = TweenService:Create(stage, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Position = UDim2.new(0.5, 0, 1.6, 0),
+		})
+		TweenService:Create(dim, TweenInfo.new(0.18), { BackgroundTransparency = 1 }):Play()
+		t:Play()
+		t.Completed:Wait()
+		root.Visible = false
+		stage.Position = UDim2.fromScale(0.5, 0.5)
+	end
+	closeButton.Activated:Connect(function()
+		task.spawn(close)
+	end)
+	silverText.Text = "1,240"
+	miniText.Text = "1,240"
+	return { root = root, open = function() task.spawn(open) end, close = close, select = select, buy = buy }
+end
+
+return Shop
