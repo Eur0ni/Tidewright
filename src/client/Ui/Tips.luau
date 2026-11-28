@@ -26,10 +26,10 @@ local Tips = {}
 
 local player = Players.LocalPlayer
 local gui: ScreenGui
-local card: Frame
+local card: ImageLabel
 local cardTitle: TextLabel
 local cardText: TextLabel
-local goal: Frame
+local goal: ImageLabel
 local queue: { string } = {}
 local showing: string? = nil
 local shownThisSession: { [string]: boolean } = {}

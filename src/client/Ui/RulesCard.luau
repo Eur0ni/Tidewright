@@ -35,7 +35,7 @@ local TIP_FOR: { [string]: string } = {
 }
 
 local gui: ScreenGui
-local card: Frame
+local card: ImageLabel
 local button: Style.Button
 local rows: { { frame: Frame, title: string } } = {}
 local open = false
@@ -87,9 +87,9 @@ local function build()
 	gui.DisplayOrder = 3
 	local screen = Layout.attach(gui) -- the same scale as the HUD; a console's TV safe area (Ui/Layout)
 
-	-- The button: left of the coin plate (170 wide, 10 from the right edge) when the top row has room between it and
-	-- the turn clock (300 wide, centred); on a narrower screen, just under the coin plate.
-	button = Style.button("RulesButton", Strings.RULES_BUTTON, UDim2.fromOffset(84, 64), Style.PARCHMENT)
+	-- The button: at the right end of the coin plate (Ui/MatchHud "Mine": 404 x 61, 10 from the right edge, 8 from the
+	-- top; times Layout.k() on a phone), as in Jakub's mockup. This layer draws over the HUD (DisplayOrder 3).
+	button = Style.button("RulesButton", Strings.RULES_BUTTON, UDim2.fromOffset(80, 37), Style.PARCHMENT)
 	button.frame.AnchorPoint = Vector2.new(1, 0)
 	button.face.Activated:Connect(function()
 		setOpen(not open)
@@ -97,14 +97,10 @@ local function build()
 	button.frame.Parent = screen
 
 	local function rescale()
-		local roomOnTop = Layout.topRowRoom()
-		if roomOnTop then
-			button.frame.Size = UDim2.fromOffset(84, 64)
-			button.frame.Position = UDim2.new(1, -190, 0, 8)
-		else
-			button.frame.Size = UDim2.fromOffset(84, 44)
-			button.frame.Position = UDim2.new(1, -10, 0, 88)
-		end
+		local k = Layout.k()
+		button.frame.Size = UDim2.fromOffset(math.round(80 * k), math.round(37 * k))
+		button.frame.Position = UDim2.new(1, -math.round(10 + 12 * k), 0, math.round(8 + 12 * k))
+		button.face.TextSize = math.round(18 * k)
 	end
 	rescale()
 	Layout.onChanged(rescale)

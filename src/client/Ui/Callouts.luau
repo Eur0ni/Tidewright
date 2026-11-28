@@ -19,7 +19,7 @@ local Style = require(script.Parent.Style)
 local Callouts = {}
 
 local HEIGHT = 150 -- the grid covers the island panel exactly
-local grid: Frame
+local grid: ImageLabel
 local inner: Frame
 local island: string? = nil
 local lastSent = -math.huge

@@ -60,6 +60,23 @@ function Layout.topRowRoom(): boolean
 	return width / 2 + 150 + 10 + 84 <= width - 190
 end
 
+-- The HUD's two arrangements (Figma "Tidewright HUD"): on a PC the one from Jakub's mockup (the clock top left over the
+-- captains list, the offer card top middle); on a short screen (phones) the clock top middle, the offer card in the
+-- right column and the island panel's buttons stacked (icon over the word). Layout.k() shrinks the compact pieces on
+-- the smallest phones so they still fit side by side.
+function Layout.compact(): boolean
+	return Layout.height() < 600
+end
+
+function Layout.k(): number
+	return if Layout.compact() then math.clamp(Layout.height() / 461, 0.78, 1) else 1
+end
+
+-- The offer card (578 wide) fits in the top middle between the clock (10 + 266) and the coin plate (404 + 10).
+function Layout.offerOnTop(): boolean
+	return not Layout.compact() and Layout.width() >= 276 + 578 + 414 + 24
+end
+
 function Layout.middle(want: number): number
 	return math.max(math.min(want, Layout.width() - 2 * Layout.SIDE), 240)
 end
