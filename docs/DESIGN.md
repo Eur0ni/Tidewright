@@ -238,6 +238,12 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 late (Claude), branch `jakub/console-controls-and-lobby-floor` (draft PR): PR #3 merged (onboarding,
+  icons, sounds, Phase 3 models, Tide sailing on). **Done here:** controller support for the match
+  (`Ui/GamepadControls`: sticks pan/zoom, A under a crosshair, D-pad up into the buttons, X Ready, Y Rules, B back;
+  tested with the Studio-only `DevPadPress`; needs a real pad for the look) and the lobby prototype's floor.
+  **Next:** Jakub: lobby "put it in" or not; the phone check on a published test place; console TV safe area (the HUD
+  doesn't use `DeviceLayout`'s safe insets yet).
 - 2026-11-28 evening (Claude), same branch: **Phase 3 started, the models are in** (Jakub: "put it in"). The bay is
   built from Jakub's Blender models (`assets/Islands`, `assets/Props/Dock`, `assets/Ships`; source
   `prototypes/phase3-harbor/harbor.py`, split by `tools/HarborKitImport.luau`), afternoon light (golden tried: too

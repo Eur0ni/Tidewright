@@ -225,6 +225,18 @@ Both are off / not in the game until you say "put it in".
   a notice board for the Rules, lanterns. Preview: `P.buildLobby()` then `P.view(9, "afternoon")`.
 - Also: the whole board is now in **Persistent** models (instance streaming can't drop far islands on a phone).
 
+## After your answers (later still)
+- **Tide sailing is in the game** (on by default; `workspace:SetAttribute("TideSailing", false)` for the old glide).
+- **PR #3 merged** into main (everything above), **brain PR #160 merged** and installed (restart Claude to load it).
+- New branch `jakub/console-controls-and-lobby-floor`, draft PR (not merged):
+  - **A. Controller support** for the match: left stick pans, right stick zooms, A chooses what's under a brass
+    crosshair in the middle, D-pad up into the buttons (an offer's Agree, the island panel, Ready; Roblox's own
+    selection, A presses, B back), X Ready, Y Rules, B closes a card or deselects. The crosshair and the button
+    pictures show only while a controller is used. Tested by pressing buttons in code (Studio-only `DevPadPress`); the
+    look with a real pad still needs a controller.
+  - **B. The lobby's floor** (prototype): flagstone paving, a round plaza under the table, a boardwalk along the water.
+- Still yours: "put in" the lobby or not; a real phone check on a published test place; the sky credit.
+
 ## Noticed, not changed
 - **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.
