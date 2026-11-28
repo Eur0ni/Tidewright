@@ -1,17 +1,21 @@
 # Check when back (Tidewright, 28 Nov 2026)
 
 Branch `jakub/onboarding-and-harbor-prototype`, draft PR #3 "WIP (Jakub's Claude): onboarding + Phase 3 prototype"
-(https://github.com/Eur0ni/Tidewright/pull/3). Kept up to date during the day, so another session can carry on.
+(https://github.com/Eur0ni/Tidewright/pull/3). Nothing merged, nothing published, main untouched.
+How to try, merge or undo: `MERGE_STEPS.txt` (same folder).
 
-## Status
-| Task | State |
-|---|---|
-| 1. Quick teaching | **done, playtested** (see below) |
-| 2. Drawn icons | in progress: icons drawn (`art/icons/PactIcons.png`), not in the HUD yet |
-| 3. Phase 3 prototype (Blender: island, ship, dock) | not started |
-| 4. Sound | not started |
+## Status: all 4 tasks done
+| Task | State | Commit |
+|---|---|---|
+| 1. Quick teaching | **done, playtested** | ad65b6a, 2a9a404, 7534d37 |
+| 2. Drawn icons | **done, checked on screen** | 022630e |
+| 3. Phase 3 prototype (Blender: island, dock, ship) | **done, waiting for your "put it in"** (not in the game) | 241b945 |
+| 4. Sound | **done, tested in matches** (needs your ears) | 06b556f |
 
-## 1. Quick teaching (done)
+Tests: `runTests` in Studio 65/65, offline 66/66. Output: no errors (only the old "ids not set yet" and saving-off
+lines, plus one old asset warning, see "Noticed").
+
+## 1. Quick teaching
 - **Lobby:** "Own 11 of 21 islands. A 20-minute match against up to 5 captains." over the Set Sail button.
 - **Match start:** a goal banner for 6 s at every match start (bottom middle): "Own 11 islands, or the most when
   turn 12 ends" + "Each turn: give your ships orders, press Ready, then watch the Tide". A "Your harbor" sign with a
@@ -25,24 +29,73 @@ Branch `jakub/onboarding-and-harbor-prototype`, draft PR #3 "WIP (Jakub's Claude
 - **Report:** "Blocked at Gull Cove: 1 vs 2", "... 1 vs 1, a tie stops both", "... your own ship was in the way",
   and on fog turns "... the fog hides how strong they were" (the other side's strength is never sent in the fog).
 - All teaching text is in `src/client/Ui/Strings.luau` (numbers read from Config/Balance), ready to translate.
-- **Playtested with the Studio MCP** (Tidewright place, Rojo on 34873): full matches vs 5 AI; every tip showed once
-  in order (ready, coin, blocked, fort, fog, blockade; oath with `scenario oath`); 7 "Blocked" lines with the right
-  numbers; nothing covers the clock or Ready (seen on screen and measured in code at 667x315, 844x390, 1280x720,
-  1920x1080); Output: no errors (only the known "ids not set yet" and saving-off lines). Offline tests: 66 passed.
+- **Playtested** with the Studio MCP: every tip showed once, in order; 7 "Blocked" lines with the right numbers in one
+  match; nothing covers the clock or Ready (seen on screen and measured in code at 667x315, 844x390, 1280x720,
+  1920x1080).
+
+## 2. Drawn icons
+- Captains list: a **gold knot** with the turns of peace left, an **anchor** when you and that captain help each other
+  this turn, a **broken chain** with the score an Oathbreaker lost ("-1").
+- Island panel buttons: anchor on Ask for help, **chain** on Blockade, **stone tower** on Fort, knot on Offer peace.
+- Built from the UI's own shapes (`Ui/Icons.luau`: rings and blocks with the ink outline and a light top edge), so no
+  upload is needed and they stay sharp at any size. The same set as a picture is in `art/icons/PactIcons.png`
+  (made by `art/icons/pact-icons.js`); it could not be uploaded (see "Needs you").
+- Also fixed: the small arrows on "More", "Back" and "Callout" showed as empty boxes (the font has no such character);
+  now the big arrows it has.
+
+## 3. Phase 3 prototype: one harbor at dusk (NOT in the game)
+Pictures: `phase3-prototype/1-harbor-at-dusk.jpg`, `2-game-camera-too-dark.jpg`, `3-at-the-water.jpg`.
+- Made in Blender from a script, headless (`prototypes/phase3-harbor/harbor.py`): a home island (wet dark stone at the
+  tide line, grey-blue cliffs, turf sloping down to a stone quay, a harbor master's house with warm windows, dark
+  pines, boulders, lanterns), a wooden pier, and a medium ship (tarred hull, plank deck, stern cabin with a lantern,
+  a square sail and pennant in the captain's colour, a jib).
+- **Triangle budgets kept** (brain lesson count-triangles-before-placing-many): island 1,406 of 3,000, dock 788 of
+  1,000, ship 562 of 1,500. Same scale as the real bay.
+- Shown in Studio in a clearly named folder, `PROTOTYPE_Phase3_Harbor (not the real bay)`, 3000 studs away from the
+  bay, with its own dusk light (a sunset sky, thin sea fog, warm lanterns) that switches off again. The meshes are
+  made in code: **nothing uploaded**. They don't save with the place, so one command builds it (MERGE_STEPS.txt).
+- `out/Phase3Harbor.glb` is ready for Import 3D if you say "put it in". Details and open questions:
+  `prototypes/phase3-harbor/README.md`.
+
+## 4. Sound (all Pro Sound Effects, licensed for Roblox; ids and volumes in `src/shared/SoundLevels.luau`)
+| When | Sound | How loud |
+|---|---|---|
+| always | calm water lapping by a dock ("Water Lap Glugs 1"), a loop | 0.12 |
+| about once a minute | far-away gulls ("Seagulls 1"), muffled, fading in for a few seconds | 0.03 |
+| orders lock | a brass hand bell ("Brass Hand Bell 5") | 0.4 |
+| your fight in the Tide | a tugboat horn played a little low ("Tugboat Horn 2") | 0.32 |
+| each fog turn starts | the same kind of horn slowed to a long low foghorn ("Tugboat Horn 1") | 0.3 |
+No ticking anywhere. Tested in full matches: 12 bells, 2 foghorns (turns 4 and 8), 1 horn.
 
 ## Decisions I made
 - **Tips are saved on the server** (a new `TipService`, a `TipsSeen` field in player data, a `TipSeen` remote).
-  Roblox has no local storage, so "never show again" needs the server. Small and separate; listed below.
+  Roblox has no local storage, so "never show again" needs the server.
 - **The report's numbers come from the rules engine**: a bounce event now carries `amount` (your strength) and
   `power` (what stopped you). The client can't work it out itself (it never sees other captains' supports).
   In a fog window `power` is never sent (it would count hidden ships); the leak audit checks it.
 - **The goal banner shows every match, the tips once ever.** The goal is the one thing to always know.
-- **Opening animations** (your rule: agreed in words; you were away, so I picked and wrote them down):
+- **Opening animations** (your rule says agree them in words; you were away, so I picked and wrote them down):
   tip card = slides in from the left edge like a note pinned to the chart; goal banner = unrolls sideways from the
   middle like a pennant; Rules card = unrolls downward from its top edge like a sea chart. Easy to change.
-- **Placement:** goal banner bottom middle (under the clock it covered the captains list on narrow screens); tip card
-  under the captains list; Rules button left of the coin plate, or under it when the top row is too narrow.
-- **Wording for 9-15:** short sentences, no jargon ("Strength = 1 + supports" is the one formula, it's on the card).
+- **Placement:** goal banner bottom middle (under the clock it covered the captains list on narrow screens; it hides
+  when you tap a ship, where the island panel opens); tip card under the captains list, 228 wide (measured clear of
+  the panel on a small phone); Rules button left of the coin plate, or under it when the top row is too narrow.
+- **A waiting tip pushes the old one away after 6 s**, so the last-turn Oathbreaker tip still shows before the match
+  ends (found in the playtest: it came too late).
+- **Icons drawn from UI shapes, not a picture**, because Tidewright's folders aren't approved for uploads.
+- **Prototype shown with code-made meshes (EditableMesh)**, not Import 3D: no uploads to your account, no mouse needed
+  (the other Claude shares it), and the real bay stays untouched.
+- **A sky for the prototype only:** "Classical Sunset Sky" by 93i Interactive (Creator Store, an original render,
+  Creative Commons BY-SA: free with credit). I skipped skies copied from other games (Black Mesa, Half-Life 2) and
+  ones from deleted accounts. Checked: just a Sky, no scripts; only its picture ids are kept, in the prototype code.
+- **Sounds:** no licensed foghorn exists in the store (the DistroKid "Fog Horn" is a 3:46 music track), so the foghorn
+  and the fight horn are both licensed tugboat horns: the foghorn slowed to 60% (long and low), the fight horn at 85%.
+- **The fight horn only for your own fights** (your ship pushed out or sunk, or your move pushed someone out).
+  Counting your blocked moves it sounded in 8 of 12 Tides, every fight in the bay 6 of 12: too often for "fewer
+  sounds". Now about 1 in 12. Plain bounces stay quiet; the report already says "Blocked".
+- **Gulls only now and then**, muffled (an equalizer takes the screech off), not a constant flock.
+- **Rojo port 34873** typed into the Rojo plugin's box; `default.project.json` (34880) left as it was.
+- **Brain lessons:** written on a roblox-brain branch with a pull request, **not merged** (today's rule: never merge).
 
 ## Shared files I changed (not only new files)
 - `src/shared/Rules.luau` (Zrzy69's): bounce events get `amount` and `power`. Nothing else changes; all tests pass.
@@ -51,14 +104,40 @@ Branch `jakub/onboarding-and-harbor-prototype`, draft PR #3 "WIP (Jakub's Claude
 - `src/shared/Remotes.luau` (shared): one new remote, `TipSeen`.
 - `src/server/Data/DataTemplate.luau` (Zrzy69's): one new field, `TipsSeen = {}` (safe for old saves).
 - `src/server/init.server.luau` (Zrzy69's): one line starting `TipService`.
-- `src/client/Ui/MatchHud.luau`, `src/client/init.client.luau` (yours): the lobby line, the blocked text, the hint
-  text from Strings, a wider lobby banner; starting the new modules.
+- `docs/DESIGN.md` (shared): today's session in "Unfinished", two notes for Zrzy69 in "Notes for Claude".
+- Yours: `src/client/Ui/MatchHud.luau` (lobby line, blocked text, hint text, icon badges and button icons),
+  `src/client/Ui/Callouts.luau` (the arrow), `src/client/init.client.luau` (starts the new modules),
+  `src/shared/SoundLevels.luau` (the new sounds, a LEVELS table, `ambient`).
 New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/server/Tests/Feedback.spec.luau`,
-`src/client/Ui/Strings.luau`, `Tips.luau`, `RulesCard.luau`, `src/client/Match/HarborMarker.luau`, `art/icons/*`.
-
-## Noticed, not changed
-- **The bay is nearly black at the current dusk light** (ClockTime 17.7, exposure 0.5): in Studio the islands and
-  the water barely show, only their name labels. That's the Phase 3 look; the prototype (task 3) is where to fix it.
+`src/client/Ui/Strings.luau`, `Tips.luau`, `RulesCard.luau`, `Icons.luau`, `src/client/Match/HarborMarker.luau`,
+`MatchSounds.luau`, `art/icons/*`, `prototypes/phase3-harbor/*`, `tools/Prototypes/*`.
 
 ## What to test first, and exactly how
-(filled in at the end)
+1. **The teaching, as a new player** (5 min). In Studio, View -> Command Bar, paste and Enter:
+   `game.ServerStorage.DevTools:Invoke("resetTips", game.Players:GetPlayers()[1])` while in Play (Server side), or
+   simply press Play and Set Sail if you never saw the tips. Check: the lobby line, the goal banner at the bottom, the
+   "Your harbor" sign over your island, the tip cards one by one, the Rules button (top right) and its card, and the
+   "Blocked at ..." lines after a Tide. Does a 12-year-old get what to do?
+2. **The icons** (1 min): make peace with an AI (or accept its offer) and look at the knot in the captains list; tap
+   your ship at home and press "More" to see the Fort tower.
+3. **The sounds, with headphones at your normal volume** (3 min): water should be barely there; a bell when the
+   clock runs out; a long low foghorn on turn 4. Too loud, too soft or wrong: tell me which one and the second.
+4. **The prototype** (2 min): stop Play, then in the Command Bar:
+   `local P = require(game.ServerStorage.Tools.Prototypes.Phase3Harbor:Clone()) P.build() P.view(1)`
+   then `P.view(3)` and `P.view(2)`. Fly around freely. **Before saving, run `P.view(0)`** (puts the game's light back).
+   Say "put it in" if you like the direction.
+
+## Needs you (I could not or must not do these)
+- **Upload the icon picture:** Studio refuses uploads from Tidewright folders until you approve one (Studio:
+  Assistant Settings -> MCP Permissions -> add `Tidewright\art\icons`). Not needed: the drawn icons already work.
+- **Approve and merge PR #3** when you're happy (Zrzy69 should look at the rules changes first).
+- **Merge the brain PR** with today's lessons (roblox-brain), then run `install.ps1`.
+
+## Noticed, not changed
+- **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
+  name labels. The prototype has the same problem from high up (picture 2) though it looks great up close. Phase 3
+  needs a decision: a moon, more ambient light, a lighter sea, or an earlier hour.
+- **Studio logs "rbxassetid://203785492 ... Asset type does not match" 3 times at every start.** The id isn't in the
+  code, so it is somewhere in the saved place. Harmless; written in DESIGN.md "Notes for Claude".
+- During the day Roblox's "Assistant" reset the prototype camera's type after each command; setting the camera's
+  Focus together with its position fixed it (a brain lesson).
