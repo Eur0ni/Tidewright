@@ -247,6 +247,28 @@ Both are off / not in the game until you say "put it in".
     step up onto the table (harmless, left as is).
 - Still yours: a real phone check on a published test place; the sky credit; merge PR #4 when happy.
 
+## Next stuff (your "can u continue working on next stuff")
+Branch `jakub/phone-console-layout`, draft PR (on top of PR #4). Pictures in `Check when back/phone-and-console/`.
+- **Phone and console layout** (Phase 4 "phone and console UI"): every HUD layer now shares one `Ui/Layout`. On a
+  console it's inside the TV safe area (TVs cut the edges off) and 10% bigger. On a small phone the pop-up lines narrow
+  so they don't run into the captains list, and the offer card moves to the right side when the screen is too short
+  for it and the island panel in the middle. Measured in Studio's device simulator, every box on screen:
+  - Galaxy A06 (a cheap, small phone): 8 overlaps before, **0 now** (picture 1). The lobby is clear of the thumbstick
+    and jump button (picture 3).
+  - iPhone 7, iPad: 0 overlaps.
+  - Xbox: 0 overlaps, everything inside the TV safe area, the controller button pictures in place (picture 2).
+- **"Take a seat"** (the onboarding's first step): each of the six chairs round the Harbormaster's table has a prompt.
+  Taking a seat sits your captain at the table and sets sail, the same as the Set Sail button (picture 6).
+- **Found, needs you: weak phones may not draw the bay.** At Roblox's lowest graphics quality, models far from the
+  camera aren't drawn. Your laptop's Studio runs at quality 1, and from the normal match camera (~600 studs away) **no
+  island showed, only the sea** (picture 4). At quality 2 the farthest row was missing; at 4 and 8 the whole bay showed
+  (picture 5). That's Roblox's own limit, and cheap phones on automatic quality can drop to 1.
+  - **What I need:** publish a test place once and open a match on your phone (and a cheap one if you can).
+  - **If islands are missing there, options:** (a) a closer, steeper starting camera (the far edge comes nearer);
+    (b) a small owner-coloured pin in each island's name label: 2D labels draw at any quality; (c) both. Tell me which.
+  - Side effect: while testing I changed Studio's quality setting, and now it reads 2 (it read 1 before). To change
+    it: File > Studio Settings > Rendering > Quality Level.
+
 ## Noticed, not changed
 - (Fixed since: afternoon light.) **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.

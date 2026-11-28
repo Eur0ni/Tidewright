@@ -3,6 +3,7 @@
 
 local Match = script:WaitForChild("Match")
 local Ui = script:WaitForChild("Ui")
+local Lobby = script:WaitForChild("Lobby")
 
 local MatchState = require(Match:WaitForChild("MatchState"))
 local BoardView = require(Match:WaitForChild("BoardView"))
@@ -15,6 +16,7 @@ local RulesCard = require(Ui:WaitForChild("RulesCard"))
 local HarborMarker = require(Match:WaitForChild("HarborMarker"))
 local MatchSounds = require(Match:WaitForChild("MatchSounds"))
 local GamepadControls = require(Ui:WaitForChild("GamepadControls"))
+local Chairs = require(Lobby:WaitForChild("Chairs"))
 
 BoardView.init()
 Orders.init()
@@ -27,6 +29,7 @@ RulesCard.init()
 HarborMarker.init()
 MatchSounds.init() -- the bay's sounds: water, far gulls, the Lock bell, a fight horn, the foghorn
 GamepadControls.init() -- a controller: sticks pan and zoom, A chooses under the crosshair, X Ready, Y Rules
+Chairs.init() -- the lobby: "Take a seat" at the Harbormaster's table sets sail
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0

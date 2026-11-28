@@ -12,7 +12,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Map = require(ReplicatedStorage.Shared.Config.Map)
@@ -21,6 +20,7 @@ local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Strings = require(script.Parent.Strings)
+local Layout = require(script.Parent.Layout)
 
 local Tips = {}
 
@@ -162,13 +162,7 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = 2 -- over the HUD's plates, under the rules card
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
-	local function rescale()
-		scale.Scale = math.clamp(Workspace.CurrentCamera.ViewportSize.Y / 760, 0.72, 1.25) -- the same as MatchHud
-	end
-	rescale()
-	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	local screen = Layout.attach(gui) -- the same scale as the HUD; a console's TV safe area (Ui/Layout)
 
 	-- The tip card: a parchment note on a wooden plate, brass title, and a Got it button.
 	card = Style.plate("Tip", UDim2.fromOffset(CARD_W, 0), UDim2.fromOffset(CARD_X, CARD_Y))
@@ -194,7 +188,7 @@ local function build()
 	ok.frame.LayoutOrder = 3
 	ok.face.Activated:Connect(hideCard)
 	ok.frame.Parent = card
-	card.Parent = gui
+	card.Parent = screen
 
 	-- The goal banner: bottom middle, where the island panel opens later (nothing is selected at the very start of a
 	-- match), above the "Tap one of your ships" hint. Under the clock it covered the captains list on narrow screens.
@@ -220,7 +214,7 @@ local function build()
 	fitSub.MaxTextSize = Style.SMALL
 	fitSub.Parent = goalSub
 	goalSub.Parent = goal
-	goal.Parent = gui
+	goal.Parent = screen
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 end

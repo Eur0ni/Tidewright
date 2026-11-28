@@ -10,12 +10,12 @@
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Style = require(script.Parent.Style)
 local Strings = require(script.Parent.Strings)
 local Tips = require(script.Parent.Tips)
+local Layout = require(script.Parent.Layout)
 
 local RulesCard = {}
 
@@ -85,8 +85,7 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = 3
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
+	local screen = Layout.attach(gui) -- the same scale as the HUD; a console's TV safe area (Ui/Layout)
 
 	-- The button: left of the coin plate (170 wide, 10 from the right edge) when the top row has room between it and
 	-- the turn clock (300 wide, centred); on a narrower screen, just under the coin plate.
@@ -95,13 +94,10 @@ local function build()
 	button.face.Activated:Connect(function()
 		setOpen(not open)
 	end)
-	button.frame.Parent = gui
+	button.frame.Parent = screen
 
 	local function rescale()
-		local view = Workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(view.Y / 760, 0.72, 1.25) -- the same as MatchHud
-		local width = view.X / scale.Scale -- the HUD's own pixels
-		local roomOnTop = width / 2 + 150 + 10 + 84 <= width - 190
+		local roomOnTop = Layout.topRowRoom()
 		if roomOnTop then
 			button.frame.Size = UDim2.fromOffset(84, 64)
 			button.frame.Position = UDim2.new(1, -190, 0, 8)
@@ -111,7 +107,7 @@ local function build()
 		end
 	end
 	rescale()
-	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	Layout.onChanged(rescale)
 
 	card = Style.plate("Rules", UDim2.fromOffset(CARD_W, CARD_H), UDim2.new(0.5, 0, 0, 90), Vector2.new(0.5, 0))
 	card.ClipsDescendants = true
@@ -173,7 +169,7 @@ local function build()
 		table.insert(rows, { frame = row, title = rule.title })
 	end
 	list.Parent = card
-	card.Parent = gui
+	card.Parent = screen
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 

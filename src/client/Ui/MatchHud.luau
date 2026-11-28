@@ -1,13 +1,13 @@
 --!strict
 -- The match HUD (docs/DESIGN.md 7), ranked: 1 the turn clock and Ready, 2 the selected island's orders,
 -- 3 my coin and islands, 4 the captains, 5 messages. Lobby: one Set Sail button. Over: who won.
--- Phone: everything scales with the screen height, the middle stays free for the bay.
+-- Phone: everything scales with the screen height (Ui/Layout), the middle stays free for the bay; the banner and the
+-- hint narrow so they stay between the side columns. Console: in the TV safe area, 10% bigger (Ui/Layout).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local Rules = require(ReplicatedStorage.Shared.Rules)
 local Map = require(ReplicatedStorage.Shared.Config.Map)
@@ -23,10 +23,12 @@ local Pacts = require(ReplicatedStorage.Shared.Pacts)
 local Lines = require(ReplicatedStorage.Shared.Config.Lines)
 local Strings = require(script.Parent.Strings)
 local Icons = require(script.Parent.Icons)
+local Layout = require(script.Parent.Layout)
 
 local MatchHud = {}
 
 local gui: ScreenGui
+local screen: Frame -- the layer's frame (Ui/Layout): the whole screen, or a console's TV safe area
 local top: Frame
 local turnLabel: TextLabel
 local phaseLabel: TextLabel
@@ -46,6 +48,7 @@ local pageIsland: string? = nil -- the island the page belongs to (a new tap sta
 local BUTTON_ICON: { [string]: string } = { AskHelp = "anchor", Blockade = "chain", Fort = "tower", Peace = "knot" }
 local buttonRow: Frame
 local refresh: () -> () -- defined below
+local fit: () -> () -- defined below
 local readyButton: Style.Button
 local sailButton: Style.Button
 local banner: TextLabel
@@ -110,14 +113,7 @@ local function build()
 	gui.IgnoreGuiInset = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
-	local function rescale()
-		local h = Workspace.CurrentCamera.ViewportSize.Y
-		scale.Scale = math.clamp(h / 760, 0.72, 1.25)
-	end
-	rescale()
-	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	screen = Layout.attach(gui)
 
 	-- 1. The turn clock (top middle).
 	top = Style.plate("Clock", UDim2.fromOffset(300, 74), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
@@ -129,7 +125,7 @@ local function build()
 	phaseLabel.TextXAlignment = Enum.TextXAlignment.Center
 	phaseLabel.Position = UDim2.fromOffset(0, 42)
 	phaseLabel.Parent = top
-	top.Parent = gui
+	top.Parent = screen
 
 	-- 3. My coin and islands (top right).
 	local mine = Style.plate("Mine", UDim2.fromOffset(170, 74), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0))
@@ -139,7 +135,7 @@ local function build()
 	islandsLabel = Style.label("Islands", "2 / 11 islands", Style.MID)
 	islandsLabel.Position = UDim2.fromOffset(0, 28)
 	islandsLabel.Parent = mine
-	mine.Parent = gui
+	mine.Parent = screen
 
 	-- 4. Captains (left).
 	captains = Style.plate("Captains", UDim2.fromOffset(260, 16 + 6 * 28 + 5 * 4), UDim2.fromOffset(10, 8))
@@ -148,7 +144,7 @@ local function build()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, 4)
 	layout.Parent = captains
-	captains.Parent = gui
+	captains.Parent = screen
 
 	-- 2. The selected island and its orders (bottom middle).
 	panel = Style.plate("Island", UDim2.fromOffset(440, 150), UDim2.new(0.5, 0, 1, -12), Vector2.new(0.5, 1))
@@ -227,7 +223,7 @@ local function build()
 		b.frame.Parent = row
 		buttons[spec[1]] = b
 	end
-	panel.Parent = gui
+	panel.Parent = screen
 
 	hint = Style.label("Hint", Strings.FIRST_HINT, Style.MID)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
@@ -236,7 +232,7 @@ local function build()
 	hint.Size = UDim2.fromOffset(560, 26)
 	hint.TextStrokeTransparency = 0
 	hint.TextStrokeColor3 = Style.INK
-	hint.Parent = gui
+	hint.Parent = screen
 
 	-- 1. Ready (bottom right, near the right thumb).
 	readyButton = Style.button("Ready", "Ready", UDim2.fromOffset(150, 64), Style.BRASS)
@@ -244,7 +240,7 @@ local function build()
 	readyButton.frame.Position = UDim2.new(1, -14, 1, -14)
 	readyButton.face.TextSize = Style.BIG
 	readyButton.face.Activated:Connect(MatchHud.pressReady)
-	readyButton.frame.Parent = gui
+	readyButton.frame.Parent = screen
 
 	-- Lobby: Set Sail.
 	sailButton = Style.button("SetSail", "Set Sail", UDim2.fromOffset(240, 72), Style.BRASS)
@@ -254,7 +250,7 @@ local function build()
 	sailButton.face.Activated:Connect(function()
 		Remotes.get("SetSail"):FireServer()
 	end)
-	sailButton.frame.Parent = gui
+	sailButton.frame.Parent = screen
 
 	banner = Style.label("Banner", "", Style.BIG)
 	banner.TextXAlignment = Enum.TextXAlignment.Center
@@ -265,7 +261,7 @@ local function build()
 	banner.TextYAlignment = Enum.TextYAlignment.Top
 	banner.TextStrokeTransparency = 0
 	banner.TextStrokeColor3 = Style.INK
-	banner.Parent = gui
+	banner.Parent = screen
 
 	toasts = Instance.new("Frame")
 	toasts.Name = "Toasts"
@@ -277,10 +273,13 @@ local function build()
 	local toastLayout = Instance.new("UIListLayout")
 	toastLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	toastLayout.Parent = toasts
-	toasts.Parent = gui
+	toasts.Parent = screen
 
-	PactCards.init(gui)
-	Callouts.init(gui, toast)
+	Layout.onChanged(function()
+		fit()
+	end)
+	PactCards.init(screen)
+	Callouts.init(screen, toast)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
@@ -565,14 +564,23 @@ local function phaseText(): string
 	return ""
 end
 
+-- Widths that depend on the screen: in a match the banner and the hint stay between the captains list and the right
+-- column (a phone has room for ~420 of their 640 / 560); in the lobby the banner may use the width.
+function fit()
+	local inMatch = MatchState.inMatch()
+	banner.Size = UDim2.fromOffset(if inMatch then Layout.middle(640) else math.clamp(Layout.width() - 40, 240, 640), 72)
+	hint.Size = UDim2.fromOffset(Layout.middle(560), 26)
+end
+
 function refresh()
 	local board = MatchState.board
 	local inMatch = MatchState.inMatch()
+	fit()
 	top.Visible = inMatch
 	captains.Visible = inMatch
 	sailButton.frame.Visible = MatchState.phase == "lobby" or MatchState.phase == "over"
 	sailButton.setText(if MatchState.phase == "over" then "Sail again" else "Set Sail")
-	local mine = gui:FindFirstChild("Mine") :: Frame
+	local mine = screen:FindFirstChild("Mine") :: Frame
 	mine.Visible = inMatch and MatchState.mySeat > 0
 	readyButton.frame.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0
 	if not inMatch or not board then

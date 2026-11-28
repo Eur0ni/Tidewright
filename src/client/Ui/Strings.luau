@@ -22,6 +22,9 @@ end)(), " and ")
 
 -- The lobby: what the game is, in one line.
 Strings.LOBBY = `Own {Balance.WIN_ISLANDS} of 21 islands. A 20-minute match against up to 5 captains.`
+-- The prompt on the six chairs round the Harbormaster's table (Lobby/Chairs): sitting down sets sail.
+Strings.TAKE_A_SEAT = "Take a seat"
+Strings.HARBORMASTER_TABLE = "Harbormaster's table"
 
 -- Match start.
 Strings.GOAL = `Own {Balance.WIN_ISLANDS} islands, or the most when turn {Balance.MAX_TURNS} ends`

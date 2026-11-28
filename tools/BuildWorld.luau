@@ -253,13 +253,13 @@ if town then
 	t:PivotTo(LOBBY)
 	t.Name = "Town"
 	t.Parent = dock
-	type Solid = { shape: string, size: Vector3, at: Vector3, yaw: number }
+	type Solid = { name: string?, shape: string, size: Vector3, at: Vector3, yaw: number }
 	local solids: { Solid } = require((ServerStorage :: any).Tools.LobbyColliders:Clone())
 	local colliders = Instance.new("Folder")
 	colliders.Name = "Colliders"
 	for i, solid in solids do
 		local c: BasePart = if solid.shape == "Wedge" then Instance.new("WedgePart") else Instance.new("Part")
-		c.Name = if i == 1 then "Quay" else "Collider"
+		c.Name = solid.name or (if i == 1 then "Quay" else "Collider") -- Chair1..6: src/client/Lobby/Chairs
 		c.Anchored = true
 		c.CanCollide = true
 		c.CanTouch = false

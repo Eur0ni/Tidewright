@@ -2,7 +2,9 @@
 -- The pact cards (docs/PHASE2-SPEC.md 7.3, items 3 and 4), parchment with a wax seal:
 --   Offer card: under the clock, one offer at a time ("1 more" as plain text, never a badge). Agree (green) / No.
 --     It slides down from under the clock with a small paper flutter. Agree is grey + lock with the reason when the
---     offer can't be agreed right now. Cards only exist in the orders phase.
+--     offer can't be agreed right now. Cards only exist in the orders phase. On a screen too short for the card and
+--     the island panel in the middle (the smallest phones, Ui/Layout), it's a narrower, taller card in the right column
+--     under the coin plate (it covers the messages there while it's up), so the bay's middle stays clear.
 --   Confirm card: rises where the island panel sits before an order breaks a pact. Keep (green, the default) or
 --     Break it. It settles like a wax seal (scale 1.08 -> 1).
 
@@ -19,10 +21,13 @@ local SoundLevels = require(ReplicatedStorage.Shared.SoundLevels)
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
+local Layout = require(script.Parent.Layout)
 
 local PactCards = {}
 
-local OFFER_Y = 88
+local OFFER_Y = 94 -- its seal (10 above the card) clears the clock (8 + 74)
+-- The middle needs the card (OFFER_Y + 150), a gap and the island panel (150 + 12 from the bottom).
+local SHORT = OFFER_Y + 150 + 12 + 162
 local offerCard: Frame
 local offerSeal: Frame
 local offerText: TextLabel
@@ -124,6 +129,34 @@ local function offerWords(offer: Pacts.Offer): string
 	return `{from} asks for help taking {islandName(offer.island)}. Your ship at {at} would support it (its order changes).`
 end
 
+-- The card's place and shape: under the clock (360 x 150), or on a short screen the right column (240 x 200: the text
+-- wraps to more lines, "1 more" under it, No and Agree side by side).
+local function offerShort(): boolean
+	return Layout.height() < SHORT
+end
+
+local function offerAt(dy: number): UDim2
+	if offerShort() then
+		local y = if Layout.topRowRoom() then 96 else 146 -- the seal clears the coin plate (or the Rules button under it)
+		return UDim2.new(1, -10, 0, y + dy)
+	end
+	return UDim2.new(0.5, 0, 0, OFFER_Y + dy)
+end
+
+local function shapeOffer()
+	local short = offerShort()
+	offerCard.AnchorPoint = Vector2.new(if short then 1 else 0.5, 0)
+	offerCard.Size = if short then UDim2.fromOffset(240, 200) else UDim2.fromOffset(360, 150)
+	offerText.Size = UDim2.new(1, -44, 0, if short then 92 else 58)
+	offerMore.Position = if short then UDim2.new(0, 32, 0, 106) else UDim2.new(0, 14, 1, -40)
+	noButton.frame.Position = if short then UDim2.new(1, -136, 1, -10) else UDim2.new(1, -164, 1, -10)
+	noButton.frame.Size = UDim2.fromOffset(if short then 84 else 90, 64)
+	agreeButton.frame.Size = UDim2.fromOffset(if short then 116 else 140, 64)
+	if offerCard.Visible then
+		offerCard.Position = offerAt(0)
+	end
+end
+
 local function showOffer()
 	local offers = MatchState.offers
 	local offer = if MatchState.phase == "orders" then offers[1] else nil
@@ -145,10 +178,11 @@ local function showOffer()
 		offerCard.Visible = true
 		-- Slides down from under the clock, with a small paper flutter and a soft rustle.
 		SoundLevels.play("Paper", 0.35)
-		offerCard.Position = UDim2.new(0.5, 0, 0, OFFER_Y - 36)
+		shapeOffer()
+		offerCard.Position = offerAt(-36)
 		offerCard.Rotation = -3
 		TweenService:Create(offerCard, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0.5, 0, 0, OFFER_Y),
+			Position = offerAt(0),
 			Rotation = 0,
 		}):Play()
 	end
@@ -200,7 +234,7 @@ function PactCards.confirm(pact: Pacts.Pact, yes: () -> ())
 	TweenService:Create(confirmScale, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 
-function PactCards.init(gui: ScreenGui)
+function PactCards.init(gui: GuiObject) -- the HUD's Screen frame (Ui/Layout)
 	-- The offer card.
 	offerCard = parchment("OfferCard", UDim2.fromOffset(360, 150))
 	offerCard.AnchorPoint = Vector2.new(0.5, 0)
@@ -231,6 +265,8 @@ function PactCards.init(gui: ScreenGui)
 		answer(true)
 	end)
 	agreeButton.frame.Parent = offerCard
+	shapeOffer()
+	Layout.onChanged(shapeOffer)
 	offerCard.Parent = gui
 
 	-- The confirm card (where the island panel sits).
