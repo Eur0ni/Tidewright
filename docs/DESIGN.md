@@ -71,6 +71,8 @@ guided match), 25%+ start a second match.
 ### 2.2 Look and feel (art style, lighting, sound)
 - Realistic but simple shapes: dark grey-blue stone, weathered wood, sails in each captain's colour (6 strong,
   colour-blind-safe colours, also shown as a crest shape so colour isn't the only sign).
+- **Light decided (Jakub, 2026-11-28): the "afternoon" look**, ClockTime 16.6, a thin sea fog, a sunset sky (values in
+  `tools/BuildWorld.luau`). Dusk at 17.7 left the bay dark from the strategy camera; golden (17.35) turned it brown.
 - Lighting: `Future`, dusk to night (ClockTime ~17.7, see lesson `clocktime-dusk-goes-black`), Atmosphere fog thin
   enough that the whole bay reads from the strategy camera (lesson `far-objects-in-fog`), warm lantern lights on harbors.
   **Fog turns** (turns 4 and 8) thicken the fog and hide enemy ships beyond your own islands.
