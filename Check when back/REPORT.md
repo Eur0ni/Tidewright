@@ -213,6 +213,18 @@ You wrote "Put un", which I read as "put it in". **The real bay is now built fro
   your account) aren't shared with him: tell me.
 - Studio has an "Import Queue" panel open at the bottom since the import: you can close it.
 
+## Next things (you said "just work on the next thing"): two prototypes, waiting for you
+Both are off / not in the game until you say "put it in".
+- **The Tide, sailed** (`prototypes/tide-sailing/`, video `tide-sailing.mp4`): ships turn their bow, sail out of the
+  harbor round the island's edge, across on a smooth curve and into the new berth, with a foam wake, bob and heel;
+  a blocked move meets the other side with cannon smoke and turns back; pushed ships jolt and limp off; sunk ships
+  heel over and go down with a splash. Before: straight slides, through island edges. Try: Play, then (Server)
+  `workspace:SetAttribute("TideSailing", true)`.
+- **The harbor-town lobby** (`prototypes/harbor-town/`, two pictures): a stone quay, a row of six houses, the
+  Harbormaster's table with **six chairs in the captains' colours** (Phase 4's seats could be these), the Lock bell,
+  a notice board for the Rules, lanterns. Preview: `P.buildLobby()` then `P.view(9, "afternoon")`.
+- Also: the whole board is now in **Persistent** models (instance streaming can't drop far islands on a phone).
+
 ## Noticed, not changed
 - **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.
