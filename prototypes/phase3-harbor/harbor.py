@@ -649,4 +649,5 @@ def main():
     print("PHASE3 REPORT\n" + "\n".join(report))
 
 
-main()
+if __name__ == "__main__":  # run by Blender; other scripts (lobby.py) import the helpers
+    main()

@@ -25,6 +25,9 @@ type ModelData = { pieces: { Piece }, lamps: { Vector3 }, anchors: { [string]: V
 -- a fresh copy each time, so a regenerated data file is read again
 local Data: { models: { [string]: ModelData }, scene: { [string]: CFrame } } =
 	require((ServerStorage :: any).Tools.Prototypes.Phase3HarborData:Clone())
+-- the harbor-town lobby prototype (prototypes/harbor-town/lobby.py)
+local LobbyData: { models: { [string]: ModelData }, scene: { [string]: CFrame } } =
+	require((ServerStorage :: any).Tools.Prototypes.LobbyData:Clone())
 
 -- the real map and captain colours (pure data modules)
 local Map = require((ReplicatedStorage :: any).Shared.Config.Map:Clone())
@@ -36,6 +39,8 @@ P.FOLDER = "PROTOTYPE_Phase3_Harbor (not the real bay)"
 P.ORIGIN = Vector3.new(3000, 0, 0) -- the bay's water ends at 1024
 P.BAY_FOLDER = "PROTOTYPE_Phase3_Bay (not the real bay)"
 P.BAY_ORIGIN = Vector3.new(3000, 0, 2500) -- the whole prototype bay, its water clear of the harbor's
+P.LOBBY_FOLDER = "PROTOTYPE_HarborTown_Lobby (not in the game)"
+P.LOBBY_ORIGIN = Vector3.new(3000, 0, -2500)
 
 local UV_STUDS = 6 -- one repeat of a material's grain every 6 studs
 local REFLECT: { [string]: number } = { Basalt = 0.14, Metal = 0.12 } -- wet stone shines a little
@@ -120,12 +125,13 @@ end
 function P.remove()
 	remove(P.FOLDER)
 	remove(P.BAY_FOLDER)
+	remove(P.LOBBY_FOLDER)
 end
 
 -- One model from the data, at the origin (WorldPivot = identity), with a PointLight in every lamp. Clone it to place it:
 -- clones share the meshes (roblox-brain/lessons/editablemesh-blocked-in-playtest), so a whole bay stays light.
-local function template(name: string): Model
-	local model = Data.models[name]
+local function template(name: string, source: any?): Model
+	local model = (source or Data).models[name]
 	local m = Instance.new("Model")
 	m.Name = name
 	for _, piece in model.pieces do
@@ -162,10 +168,10 @@ local RIM_COLOR = Color3.fromHex("A39C8F")
 
 -- A placed copy, painted for its owner (0 = nobody): banners and sails in the captain's colour; with `ownerRim`, the
 -- island's stone rim too (an outline in the owner's colour, readable from the game camera).
-local function place(templates: { [string]: Model }, name: string, at: CFrame, owner: number, ownerRim: boolean?): Model
+local function place(templates: { [string]: Model }, name: string, at: CFrame, owner: number, ownerRim: boolean?, source: any?): Model
 	local t = templates[name]
 	if not t then
-		t = template(name)
+		t = template(name, source)
 		templates[name] = t
 	end
 	local m = t:Clone()
@@ -301,6 +307,33 @@ function P.buildBay(opts: { ownerRim: boolean? }?): string
 	return `bay built: 21 islands, 9 docks, 15 ships, {triangles} triangles (rims in owner colours: {ownerRim})`
 end
 
+-- The harbor-town lobby (prototype): the stone quay, houses, the Harbormaster's table with six captains' chairs, the
+-- Lock bell, the notice board; a real large ship (assets/Ships) moored by the steps. Cameras 9 and 10.
+function P.buildLobby(): string
+	remove(P.LOBBY_FOLDER)
+	local folder = Instance.new("Folder")
+	folder.Name = P.LOBBY_FOLDER
+	local centre = CFrame.new(P.LOBBY_ORIGIN)
+	local templates = {}
+	place(templates, "HarborTown", centre, 0, false, LobbyData).Parent = folder
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local ship = assets and assets:FindFirstChild("Ships") and assets.Ships:FindFirstChild("ShipLarge")
+	if ship then
+		local s = ship:Clone()
+		s.PrimaryPart = s:FindFirstChild("Root") :: BasePart
+		s:PivotTo(centre * CFrame.new(-16, 0, -33) * CFrame.Angles(0, math.rad(90), 0))
+		for _, p in s:GetChildren() do
+			if p:IsA("BasePart") and p.Name == "Sail" then
+				p.Color = Seats.color(1)
+			end
+		end
+		s.Parent = folder
+	end
+	water(centre).Parent = folder
+	folder.Parent = Workspace
+	return `lobby built: {LobbyData.models.HarborTown.triangles} triangles`
+end
+
 -- The prototype's looks, to compare how the harbor reads, above all from the game's high camera. All at dusk
 -- (ClockTime <= 17.8: roblox-brain/lessons/clocktime-dusk-goes-black). Every look sets the same Lighting and
 -- Atmosphere properties, so the game's own values are saved once and put back by view(0).
@@ -426,8 +459,12 @@ local CAMERAS: { { any } } = {
 	{ gameCamera(H1 + Vector3.new(0, 0, 40), 300), 50, "bay" },
 	-- 7: low over the water in front of seat 1's harbor, looking along the coast
 	{ CFrame.lookAt(H1 + Vector3.new(-70, 16, 78), H1 + Vector3.new(10, 6, 20)), 55, "bay" },
-	-- 8: a great port (Old Light: lighthouse and little town) and the coves and reefs beyond
+	-- 9 / 10 are the lobby's (below); 8: a great port (Old Light: lighthouse and little town) and the coves beyond
 	{ CFrame.lookAt(Vector3.new(30, 0, -52) + Vector3.new(-62, 26, -40), Vector3.new(30, 4, -52)), 55, "bay" },
+	-- 9: the lobby as a player spawns: behind the table, looking out over the quay to the sea
+	{ CFrame.lookAt(Vector3.new(4, 10.5, 15), Vector3.new(-1, 6, -12)), 60, "lobby" },
+	-- 10: the whole harbor town from the sea
+	{ CFrame.lookAt(Vector3.new(-40, 20, -64), Vector3.new(0, 6, 2)), 55, "lobby" },
 }
 
 -- view(0) = the game's lighting back; view(1..4, look) = a prototype look (default "dusk") and a camera.
@@ -436,8 +473,10 @@ local CAMERAS: { { any } } = {
 function P.view(which: number, lookName: string?): string
 	local cam = CAMERAS[which] or CAMERAS[1]
 	local harbor, bay = Workspace:FindFirstChild(P.FOLDER), Workspace:FindFirstChild(P.BAY_FOLDER)
-	if which ~= 0 and not (if cam[3] == "bay" then bay else harbor) then
-		return if cam[3] == "bay" then "build it first: P.buildBay()" else "build it first: P.build()"
+	local lobby = Workspace:FindFirstChild(P.LOBBY_FOLDER)
+	local scene = if cam[3] == "bay" then bay elseif cam[3] == "lobby" then lobby else harbor
+	if which ~= 0 and not scene then
+		return if cam[3] == "bay" then "build it first: P.buildBay()" elseif cam[3] == "lobby" then "build it first: P.buildLobby()" else "build it first: P.build()"
 	end
 	local store: Instance = Lighting
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -486,7 +525,7 @@ function P.view(which: number, lookName: string?): string
 		sky.CelestialBodiesShown = false
 		sky.StarCount = 0
 	end
-	for _, folder in { harbor, bay } do
+	for _, folder in { harbor, bay, lobby } do
 		local water = if folder then folder:FindFirstChild("Water") :: BasePart? else nil
 		if water then
 			water.Color = look.water.color
@@ -494,7 +533,7 @@ function P.view(which: number, lookName: string?): string
 		end
 	end
 	-- In Edit mode Studio's camera keeps its type; setting the focus with the frame keeps it looking where we say.
-	local origin = if cam[3] == "bay" then P.BAY_ORIGIN else P.ORIGIN
+	local origin = if cam[3] == "bay" then P.BAY_ORIGIN elseif cam[3] == "lobby" then P.LOBBY_ORIGIN else P.ORIGIN
 	local frame = CFrame.new(origin) * (cam[1] :: CFrame)
 	local camera = Workspace.CurrentCamera
 	camera.FieldOfView = cam[2] :: number
