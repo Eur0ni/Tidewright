@@ -14,6 +14,7 @@ export type Data = {
 	Owned: { [string]: boolean }, -- cosmetic ids owned
 	Equipped: { [string]: string }, -- slot (sail, hull, figurehead, lantern, banner) -> cosmetic id
 	LastMorningTide: number, -- day number (os.time() // 86400) of the last x2 first match
+	TipsSeen: { [string]: boolean }, -- tip id (shared/TipIds) -> shown once already (src/server/Tips/TipService)
 	purchaseHistory: { string }, -- needed by Purchases: recent developer product PurchaseIds
 	passes: { [string]: boolean }, -- needed by Purchases: game passes owned, last known from Roblox
 	lastOnline: number, -- os.time() of the last save
@@ -36,6 +37,7 @@ local TEMPLATE: Data = {
 	Owned = {},
 	Equipped = {},
 	LastMorningTide = 0,
+	TipsSeen = {},
 	purchaseHistory = {},
 	passes = {},
 	lastOnline = 0,

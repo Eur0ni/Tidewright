@@ -10,12 +10,19 @@ local Orders = require(Match:WaitForChild("Orders"))
 local StrategyCamera = require(Match:WaitForChild("StrategyCamera"))
 local FogView = require(Match:WaitForChild("FogView"))
 local MatchHud = require(Ui:WaitForChild("MatchHud"))
+local Tips = require(Ui:WaitForChild("Tips"))
+local RulesCard = require(Ui:WaitForChild("RulesCard"))
+local HarborMarker = require(Match:WaitForChild("HarborMarker"))
 
 BoardView.init()
 Orders.init()
 StrategyCamera.init(Orders.tap)
 MatchHud.init()
 FogView.init()
+-- Teaching (Jakub's onboarding pass, 28 Nov): goal banner and tips, the Rules of the bay card, the harbor marker.
+Tips.init()
+RulesCard.init()
+HarborMarker.init()
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0

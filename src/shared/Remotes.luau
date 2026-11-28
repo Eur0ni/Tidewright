@@ -31,6 +31,8 @@ local EVENT_NAMES = {
 	"Callout", -- client -> server: (lineId: string, island: string) a quick line pinned to an island, to the table
 	"CalloutShown", -- server -> client: (fromSeat: number, lineId: string, island: string, text: string) text is
 	--   already filtered for this receiver
+	-- Tips (src/server/Tips/TipService.luau, Jakub's onboarding pass 28 Nov)
+	"TipSeen", -- client -> server: (tipId: string) a tip was shown; one of shared/TipIds; saved so it never repeats
 }
 
 local Remotes = {}

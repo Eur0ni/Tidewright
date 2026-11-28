@@ -21,6 +21,7 @@ local PactCards = require(script.Parent.PactCards)
 local Callouts = require(script.Parent.Callouts)
 local Pacts = require(ReplicatedStorage.Shared.Pacts)
 local Lines = require(ReplicatedStorage.Shared.Config.Lines)
+local Strings = require(script.Parent.Strings)
 
 local MatchHud = {}
 
@@ -200,7 +201,7 @@ local function build()
 	end
 	panel.Parent = gui
 
-	hint = Style.label("Hint", "Tap one of your ships, then an island next to it", Style.MID)
+	hint = Style.label("Hint", Strings.FIRST_HINT, Style.MID)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 1, -20)
@@ -234,7 +235,9 @@ local function build()
 	banner.TextXAlignment = Enum.TextXAlignment.Center
 	banner.AnchorPoint = Vector2.new(0.5, 0)
 	banner.Position = UDim2.new(0.5, 0, 0, 92)
-	banner.Size = UDim2.fromOffset(600, 40)
+	banner.Size = UDim2.fromOffset(640, 72) -- two lines fit: the lobby's "what this game is" line wraps
+	banner.TextWrapped = true
+	banner.TextYAlignment = Enum.TextYAlignment.Top
 	banner.TextStrokeTransparency = 0
 	banner.TextStrokeColor3 = Style.INK
 	banner.Parent = gui
@@ -531,7 +534,7 @@ function refresh()
 	if not inMatch or not board then
 		panel.Visible = false
 		hint.Visible = false
-		banner.Text = if MatchState.phase == "lobby" then "The harbor is quiet. Set sail when you're ready." else ""
+		banner.Text = if MatchState.phase == "lobby" then Strings.LOBBY else ""
 		return
 	end
 	turnLabel.Text = `Turn {board.turn} of {Balance.MAX_TURNS}`
@@ -582,7 +585,8 @@ local function report(events: { Rules.Event })
 		elseif e.kind == "pushed" and e.seat == me then
 			toast("One of your ships was pushed back", Style.PARCHMENT)
 		elseif e.kind == "bounce" and e.seat == me and e.to then
-			toast(`Blocked at {(Map.get(e.to) :: Map.Island).name}`, Style.PARCHMENT)
+			-- why it failed: "Blocked at Gull Cove: 1 vs 2" (the fog hides the other side's strength)
+			toast(Strings.blocked(e.amount, (e :: any).power, (Map.get(e.to) :: Map.Island).name, MatchState.fog), Style.PARCHMENT)
 		elseif e.kind == "income" and e.seat == me then
 			toast(`+{e.amount} coin`, Style.BRASS)
 		elseif e.kind == "trade" and e.seat == me then
