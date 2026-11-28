@@ -69,7 +69,7 @@ local function build(seat: number)
 	anchor.CanTouch = false
 	anchor.Transparency = 1
 	anchor.Size = Vector3.new(1, 1, 1)
-	anchor.CFrame = CFrame.new(home.x, HOME_HEIGHT + 22, home.z)
+	anchor.CFrame = CFrame.new(home.x, HOME_HEIGHT + 34, home.z) -- clear of the island's own name label (height + 6)
 	anchor.Parent = f
 
 	local board = Instance.new("BillboardGui")

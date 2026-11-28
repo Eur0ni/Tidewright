@@ -83,20 +83,31 @@ local function build()
 	gui.DisplayOrder = 3
 	local scale = Instance.new("UIScale")
 	scale.Parent = gui
-	local function rescale()
-		scale.Scale = math.clamp(Workspace.CurrentCamera.ViewportSize.Y / 760, 0.72, 1.25) -- the same as MatchHud
-	end
-	rescale()
-	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 
-	-- The button: left of the coin plate (which is 170 wide, 10 from the right edge).
+	-- The button: left of the coin plate (170 wide, 10 from the right edge) when the top row has room between it and
+	-- the turn clock (300 wide, centred); on a narrower screen, just under the coin plate.
 	button = Style.button("RulesButton", Strings.RULES_BUTTON, UDim2.fromOffset(84, 64), Style.PARCHMENT)
 	button.frame.AnchorPoint = Vector2.new(1, 0)
-	button.frame.Position = UDim2.new(1, -190, 0, 8)
 	button.face.Activated:Connect(function()
 		setOpen(not open)
 	end)
 	button.frame.Parent = gui
+
+	local function rescale()
+		local view = Workspace.CurrentCamera.ViewportSize
+		scale.Scale = math.clamp(view.Y / 760, 0.72, 1.25) -- the same as MatchHud
+		local width = view.X / scale.Scale -- the HUD's own pixels
+		local roomOnTop = width / 2 + 150 + 10 + 84 <= width - 190
+		if roomOnTop then
+			button.frame.Size = UDim2.fromOffset(84, 64)
+			button.frame.Position = UDim2.new(1, -190, 0, 8)
+		else
+			button.frame.Size = UDim2.fromOffset(84, 44)
+			button.frame.Position = UDim2.new(1, -10, 0, 88)
+		end
+	end
+	rescale()
+	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 
 	card = Style.plate("Rules", UDim2.fromOffset(CARD_W, CARD_H), UDim2.new(0.5, 0, 0, 90), Vector2.new(0.5, 0))
 	card.ClipsDescendants = true

@@ -18,6 +18,7 @@ local Balance = require(ReplicatedStorage.Shared.Config.Balance)
 local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MatchState = require(script.Parent.Parent.Match.MatchState)
+local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Strings = require(script.Parent.Strings)
 
@@ -34,10 +35,12 @@ local showing: string? = nil
 local shownThisSession: { [string]: boolean } = {}
 local goalMatch = 0 -- the match the goal banner was shown for
 local hideToken = 0
+local shownAt = 0 -- os.clock() when the current tip appeared
 
 local CARD_X = 10
 local CARD_Y = 224 -- under the captains list (it ends at y 212)
-local CARD_W = 236
+local CARD_W = 228 -- on a 667 x 315 phone the island panel starts at x 243 (measured: 236 overlapped it by 3 px)
+local GOAL_W = 420
 
 local function seen(id: string): boolean
 	if shownThisSession[id] then
@@ -86,6 +89,7 @@ function Tips.next()
 		return
 	end
 	showing = id
+	shownAt = os.clock()
 	shownThisSession[id] = true
 	Remotes.get("TipSeen"):FireServer(id)
 	cardTitle.Text = tip.title
@@ -97,19 +101,24 @@ function Tips.next()
 	}):Play()
 	hideToken += 1
 	local token = hideToken
-	task.delay(15, function()
+	task.delay(if #queue > 0 then 8 else 15, function() -- quicker when another tip waits
 		if hideToken == token then
 			hideCard()
 		end
 	end)
 end
 
--- Queues a tip if this player has never seen it.
+-- Queues a tip if this player has never seen it. A tip that has been up 6 s steps aside for a waiting one, so a
+-- late tip (the Oathbreaker one after the last Tide) still shows before the match ends.
 function Tips.offer(id: string)
 	if seen(id) or table.find(queue, id) or showing == id or MatchState.mySeat == 0 then
 		return
 	end
 	table.insert(queue, id)
+	if showing and os.clock() - shownAt >= 6 then
+		hideCard()
+		return
+	end
 	Tips.next()
 end
 
@@ -117,7 +126,7 @@ local function showGoal()
 	goal.Visible = true
 	goal.Size = UDim2.fromOffset(20, 64)
 	TweenService:Create(goal, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-		Size = UDim2.fromOffset(460, 64),
+		Size = UDim2.fromOffset(GOAL_W, 64),
 	}):Play()
 	task.delay(6, function()
 		local t = TweenService:Create(goal, TweenInfo.new(0.25), { Size = UDim2.fromOffset(20, 64) })
@@ -168,19 +177,29 @@ local function build()
 	ok.frame.Parent = card
 	card.Parent = gui
 
-	-- The goal banner: under the turn clock (y 90), gone before any offer card can arrive (6 s).
-	goal = Style.plate("Goal", UDim2.fromOffset(460, 64), UDim2.new(0.5, 0, 0, 90), Vector2.new(0.5, 0))
+	-- The goal banner: bottom middle, where the island panel opens later (nothing is selected at the very start of a
+	-- match), above the "Tap one of your ships" hint. Under the clock it covered the captains list on narrow screens.
+	-- 420 wide: on a 667 x 315 phone (926 px at 0.72) it spans 253-673, clear of the tip card (ends 246) and Ready.
+	goal = Style.plate("Goal", UDim2.fromOffset(GOAL_W, 64), UDim2.new(0.5, 0, 1, -58), Vector2.new(0.5, 1))
 	goal.ClipsDescendants = true
 	goal.Visible = false
 	local goalTitle = Style.label("Title", Strings.GOAL, Style.MID, Style.BRASS)
 	goalTitle.TextXAlignment = Enum.TextXAlignment.Center
-	goalTitle.Size = UDim2.new(0, 440, 0, 26)
-	goalTitle.Position = UDim2.new(0.5, -220, 0, 8)
+	goalTitle.TextScaled = true -- one line whatever the language
+	goalTitle.Size = UDim2.new(0, GOAL_W - 20, 0, 24)
+	goalTitle.Position = UDim2.new(0.5, -(GOAL_W - 20) / 2, 0, 8)
+	local fit = Instance.new("UITextSizeConstraint")
+	fit.MaxTextSize = Style.MID
+	fit.Parent = goalTitle
 	goalTitle.Parent = goal
 	local goalSub = Style.label("Sub", Strings.GOAL_SUB, Style.SMALL)
 	goalSub.TextXAlignment = Enum.TextXAlignment.Center
-	goalSub.Size = UDim2.new(0, 440, 0, 20)
-	goalSub.Position = UDim2.new(0.5, -220, 0, 36)
+	goalSub.TextScaled = true
+	goalSub.Size = UDim2.new(0, GOAL_W - 20, 0, 18)
+	goalSub.Position = UDim2.new(0.5, -(GOAL_W - 20) / 2, 0, 36)
+	local fitSub = Instance.new("UITextSizeConstraint")
+	fitSub.MaxTextSize = Style.SMALL
+	fitSub.Parent = goalSub
 	goalSub.Parent = goal
 	goal.Parent = gui
 
@@ -221,6 +240,11 @@ end
 
 function Tips.init()
 	build()
+	Orders.onChanged(function()
+		if Orders.selected ~= nil and goal.Visible then
+			goal.Visible = false -- the island panel opens where the goal banner sits
+		end
+	end)
 	MatchState.onChanged(function(phaseChanged: boolean)
 		local board = MatchState.board
 		if not MatchState.inMatch() or not board or MatchState.mySeat == 0 then
@@ -249,8 +273,8 @@ function Tips.init()
 			if canBlockade() then
 				Tips.offer("blockade")
 			end
-			if #MatchState.offers > 0 and goal.Visible then
-				goal.Visible = false -- an offer card takes that spot
+			if Orders.selected ~= nil and goal.Visible then
+				goal.Visible = false -- the island panel opens in that spot
 			end
 		elseif phaseChanged and MatchState.phase == "tide" then
 			local events = MatchState.events
