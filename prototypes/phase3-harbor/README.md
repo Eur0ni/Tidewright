@@ -30,8 +30,10 @@ Five looks on the same models, each from up close and from the game's own camera
 | afternoon | 16:35 | warm, the clouds in the sea | the most readable |
 
 **My pick: golden or afternoon.** At the game's zoom an island is a few dozen pixels wide, so light alone isn't enough:
-Phase 3 islands also need something light-coloured on top that reads from far away (a pale stone rim or quay, or a
-banner in the owner's colour), not only dark turf and cliffs.
+Phase 3 islands also need something light-coloured on top that reads from far away, not only dark turf and cliffs.
+Tried on the prototype island (`5-rim-and-banner.jpg`): **a pale stone rim** along the top edge (an outline you can
+see from the game camera; up close it reads as a stone lip) and **the owner's banner** by the house (the captain's
+colour, faces the camera). +96 triangles: the island is now 1,502 of 3,000.
 
 The meshes are made in code (EditableMesh), so **nothing is uploaded**, and they are **not saved with the place**: after
 reopening Studio, run `P.build()` again. The camera can be moved freely after `P.view`.
@@ -39,7 +41,7 @@ reopening Studio, run `P.build()` again. The camera can be moved freely after `P
 ## What's in it
 | Model | Triangles | Budget | Pieces |
 |---|---|---|---|
-| Island (home harbor, radius 22, top 9 over the water) | 1,406 | 3,000 (21 islands: ~63k) | wet dark stone at the tide line, grey-blue cliffs, turf sloping down to a stone quay, a harbor master's house with warm windows, 5 dark pines, boulders, 3 lanterns |
+| Island (home harbor, radius 22, top 9 over the water) | 1,502 | 3,000 (21 islands: ~63k) | wet dark stone at the tide line, grey-blue cliffs, a pale stone rim, turf sloping down to a stone quay, a harbor master's house with warm windows and the owner's banner, 5 dark pines, boulders, 3 lanterns |
 | Dock (an 18-stud pier off the quay) | 788 | 1,000 | weathered planks in two tones, wet pilings, iron bollards, barrels, a rope coil, a lantern at the end |
 | Ship (medium, ~17 long) | 562 | 1,500 (~40 ships: ~60k) | tarred hull, plank deck, low rails, stern cabin with lit windows and a stern lantern, mast and yards, a square sail and a pennant in the captain's colour, a canvas jib |
 

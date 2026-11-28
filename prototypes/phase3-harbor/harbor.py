@@ -39,6 +39,7 @@ BUDGET = {"Island": 3000, "Dock": 1000, "Ship": 1500}
 # which the game would tint per captain.
 STONE = ("Slate", "46505A")
 STONE_LIGHT = ("Slate", "5D666E")
+RIM = ("Slate", "A39C8F")  # the pale rim that outlines an island from the game camera
 WET = ("Basalt", "2A3138")
 TURF = ("Grass", "4A5639")
 PINE = ("Grass", "2D3A2E")
@@ -218,6 +219,18 @@ def build_island():
         faces.append([2 * N + i, 2 * N + (i + 1) % N, c])
     m.add(TURF, verts, faces, Matrix.Identity(4))
 
+    # A pale stone rim along the top edge. From the game's own camera (600 studs away) an island is a few dozen pixels
+    # wide, and dark turf on dark cliffs vanished into the sea (Check when back/phase3-prototype/4-which-light.jpg).
+    rim_v, rim_f = [], []
+    for scale, lift in ((1.01, 0.25), (0.93, 0.45)):
+        for i in range(N):
+            x, y, z = edge[i]
+            rim_v.append((x * scale, y * scale, z + lift))
+    for i in range(N):
+        a, b = i, (i + 1) % N
+        rim_f.append([a, b, b + N, a + N])
+    m.add(RIM, rim_v, rim_f, Matrix.Identity(4))
+
     # Boulders along the tide line (wet), a few on the turf (dry).
     for k in range(10):
         a = 2 * math.pi * (k + rng.uniform(0.1, 0.6)) / 10
@@ -244,6 +257,13 @@ def build_island():
     box(m, CABIN, (1.3, 0.14, 2.3), (hx + 3.0, hy - 3.02, hz + 1.15))  # the door
     box(m, STONE, (1.1, 1.1, 2.6), (hx - 2.6, hy + 1.2, hz + 6.0))
     m.lamps.append(Vector((hx, hy - 3.6, hz + 2.6)))
+
+    # The owner's banner by the house (captain's colour, tinted per owner in the game): faces the game camera.
+    px, py, top = hx + 5.0, hy + 1.6, hz + 9.5
+    cylinder(m, TRUNK, 0.16, 9.8, (px, py, hz - 0.3), n=6)
+    bv = [(px, py, top - 0.3), (px + 4.4, py, top - 0.7), (px + 4.4, py, top - 3.3), (px, py, top - 2.9)]
+    m.add(PAINT, bv, [[0, 3, 2, 1]], Matrix.Identity(4))
+    m.add(PAINT, bv, [[0, 1, 2, 3]], Matrix.Identity(4))  # the back side, its own points
 
     # Dark pines on the back of the hill.
     for k, (x, y) in enumerate(((-9, 10), (-13, 2), (-4, 15), (11, 13), (14, 4))):

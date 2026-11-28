@@ -143,6 +143,9 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
   from far (a pale stone rim, or a banner in the owner's colour): at match zoom an island is only a few dozen pixels.
   Try any: `P.view(1, "golden")`, `P.view(4, "afternoon")` (README in `prototypes/phase3-harbor`). Only the prototype
   changed; the real bay's light is untouched.
+- **Tried the fix on the prototype island:** a pale stone rim along its top edge and the owner's banner by the house
+  (`phase3-prototype/5-rim-and-banner.jpg`). From the game camera the rim gives the island a light outline; up close it
+  reads as a stone lip. +96 triangles (island 1,502 of 3,000).
 - **The "203785492" warning is not ours:** nothing in the place, the server, the client or any script holds that id;
   it fails while your avatar loads. Nothing to fix.
 
