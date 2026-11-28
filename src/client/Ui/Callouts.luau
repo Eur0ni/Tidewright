@@ -110,7 +110,7 @@ local function pennant(seat: number, at: string)
 	end)
 end
 
-function Callouts.init(gui: ScreenGui, showToast: (string, Color3?) -> ())
+function Callouts.init(gui: GuiObject, showToast: (string, Color3?) -> ()) -- the HUD's Screen frame (Ui/Layout)
 	toast = showToast
 	pennants = Instance.new("Folder")
 	pennants.Name = "ClientPennants"

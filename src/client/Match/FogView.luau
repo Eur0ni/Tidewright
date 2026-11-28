@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Map = require(ReplicatedStorage.Shared.Config.Map)
 local MatchState = require(script.Parent.MatchState)
+local Layout = require(script.Parent.Parent.Ui.Layout)
 
 local FogView = {}
 
@@ -124,8 +125,13 @@ function FogView.init()
 	line.Name = "Line"
 	line.BackgroundTransparency = 1
 	line.AnchorPoint = Vector2.new(0.5, 0)
-	line.Position = UDim2.new(0.5, 0, 0, 140)
-	line.Size = UDim2.fromOffset(500, 40)
+	line.Position = UDim2.new(0.5, 0, 0, 170) -- under the turn banner (92 + 72)
+	line.TextWrapped = true
+	local function fit()
+		line.Size = UDim2.fromOffset(Layout.middle(500), 40)
+	end
+	fit()
+	Layout.onChanged(fit)
 	line.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 	line.TextSize = 28
 	line.TextColor3 = Color3.fromRGB(233, 221, 191)
@@ -133,7 +139,7 @@ function FogView.init()
 	line.TextTransparency = 1
 	line.TextStrokeTransparency = 1
 	line.Text = ""
-	line.Parent = gui
+	line.Parent = Layout.attach(gui) -- the HUD's scale; a console's TV safe area
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	MatchState.onChanged(refresh)

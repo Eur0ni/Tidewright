@@ -178,7 +178,7 @@ local function addHints()
 			PadIcons.attach(ready, Enum.KeyCode.ButtonX, 30, UDim2.fromOffset(4, 4), Vector2.new(0.5, 0.5))
 		end
 		local rules = gui:WaitForChild("RulesCard", 30)
-		local button = rules and rules:FindFirstChild("RulesButton")
+		local button = rules and rules:FindFirstChild("RulesButton", true)
 		if button and button:IsA("GuiObject") and not button:FindFirstChild("PadIcon") then
 			PadIcons.attach(button, Enum.KeyCode.ButtonY, 26, UDim2.fromOffset(4, 4), Vector2.new(0.5, 0.5))
 		end
