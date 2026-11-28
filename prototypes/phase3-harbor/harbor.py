@@ -318,6 +318,7 @@ def build_island(kind="home"):
         m.anchors["dock"] = Vector((0, front, 0))
 
     if kind == "home":
+        m.anchors["fort"] = Vector((-5.0, -3.0, TOP + 0.5))
         hx, hy, hz = 5.5, 5.0, TOP + 0.2
         house(m, hx, hy, hz)
         banner(m, hx + 5.0, hy + 1.6, hz)
@@ -327,6 +328,7 @@ def build_island(kind="home"):
             rock(m, STONE_LIGHT, rng.uniform(1.0, 1.6), (x, y, TOP + 0.6), (1.2, 1, 0.6), (0, 0, j * 40), seed=20 + j)
         lantern(m, (hx - 5.2, hy - 3.6, hz - 0.2), arm=False)
     elif kind == "great":
+        m.anchors["fort"] = Vector((-3.5, 2.0, TOP + 0.5))
         # a little harbor town round a square, and the lighthouse
         hz = TOP + 0.2
         house(m, 4.5, 6.0, hz, w=7, d=5.5, h=4.2)
@@ -337,6 +339,7 @@ def build_island(kind="home"):
         pine(m, -11.0, 7.0, TOP + 0.4, 0.9)
         pine(m, 12.0, 6.0, TOP + 0.3, 0.8)
     elif kind == "cove":
+        m.anchors["fort"] = Vector((-4.0, -4.0, TOP + 0.4))
         # a wooded cove: a fisher's hut over a little beach, dark pines
         rock(m, SAND, 3.4, (0.5, -R * 0.98, -0.35), (2.0, 1.1, 0.22), (0, 0, 0), seed=41)
         box(m, CABIN, (4.0, 3.4, 2.6), (1.5, -3.0, TOP + 1.2), (0, 0, 8))
@@ -347,6 +350,7 @@ def build_island(kind="home"):
         for j, (x, y) in enumerate(((-6, 4), (-3, 8), (3, 7), (7, 3), (-8, -2), (5, 9))):
             pine(m, x, y, TOP + 0.5, rng.uniform(0.75, 1.05))
     elif kind == "reef":
+        m.anchors["fort"] = Vector((-4.0, -3.0, TOP + 0.3))
         # a low reef: bare rock, a beacon with a lamp and a small banner
         for j in range(6):
             a = rng.uniform(0, 2 * math.pi)
@@ -591,16 +595,26 @@ def write_luau(models, scene):
         fh.write("\n".join(lines) + "\n")
 
 
-def export_glb(models, scene):
+def export_glb(models):
+    """HarborKit.glb for Studio's Import 3D: every model side by side (60 studs apart), pieces named
+    <Model>__<Material>__C_<hex> (N_ for neon; the importer drops material colours), and a tiny <Model>__Point_Origin
+    cube at each model's origin so tools/HarborKitImport.luau can split the pack and find each pivot."""
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     objs = []
-    for m in models:
-        place = Matrix.Translation(Vector((60 * models.index(m), 0, 0)))  # side by side, 60 studs apart
-        for (material_name, hexc), p in m.parts.items():
-            name = f"{m.name}__{material_name}__{'N' if material_name == 'Neon' else 'C'}_{hexc}"
+    for index, m in enumerate(models):
+        place = Matrix.Translation(Vector((60 * index, 0, 0)))
+        pieces = [((material_name, hexc), p["v"], p["f"]) for (material_name, hexc), p in m.parts.items()]
+        cube = [(-0.05, -0.05, -0.05), (0.05, -0.05, -0.05), (0.05, 0.05, -0.05), (-0.05, 0.05, -0.05), (-0.05, -0.05, 0.05), (0.05, -0.05, 0.05), (0.05, 0.05, 0.05), (-0.05, 0.05, 0.05)]
+        cube_f = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+        pieces.append((("Point", "Origin"), [Vector(v) for v in cube], cube_f))
+        for (material_name, hexc), verts, faces in pieces:
+            if material_name == "Point":
+                name = f"{m.name}__Point_Origin"
+            else:
+                name = f"{m.name}__{material_name}__{'N' if material_name == 'Neon' else 'C'}_{hexc}"
             mesh = bpy.data.meshes.new(name)
-            mesh.from_pydata([tuple(v) for v in p["v"]], [], [tuple(f) for f in p["f"]])
+            mesh.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
             mesh.update()
             obj = bpy.data.objects.new(name, mesh)
             obj.matrix_world = place
@@ -611,7 +625,11 @@ def export_glb(models, scene):
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "Phase3Harbor.glb"), export_format="GLB", use_selection=True, export_yup=True, export_cameras=False, export_lights=False)
+    path = os.path.join(OUT, "HarborKit.glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_cameras=False, export_lights=False)
+    old = os.path.join(OUT, "Phase3Harbor.glb")
+    if os.path.exists(old):
+        os.remove(old)  # one file to import, so nobody picks the wrong one
 
 
 def main():
@@ -622,7 +640,7 @@ def main():
     # The scene (Blender axes): the dock off the quay's front edge, the ship moored along the pier's right side.
     scene = {"Island": (0, 0, 0, 0), "Dock": (0, -27.1, 0, 0), "Ship": (6.6, -37.5, 0, 0)}
     write_luau(models, scene)
-    export_glb(models, scene)
+    export_glb(models)
     report = []
     for m in models:
         t = m.triangles()
