@@ -269,6 +269,31 @@ Branch `jakub/phone-console-layout`, draft PR (on top of PR #4). Pictures in `Ch
   - Side effect: while testing I changed Studio's quality setting, and now it reads 2 (it read 1 before). To change
     it: File > Studio Settings > Rendering > Quality Level.
 
+## The new HUD from your ChatGPT pictures (evening)
+Branch `ui/chart-table-hud`, draft PR #6 (on top of #5). Everything in `prototypes/hud-chart-table/` (README, the
+pictures, the comparison in `compare/`).
+- **No Markdown file came with your message**, only the two pictures. I used your paper-planes Figma notes
+  (`Airplanes-Updates/docs/UI_FIGMA.md`) and the brain lesson `figma-to-roblox-ui`. **No phone picture either**, so
+  the phone layout is mine (same materials).
+- **Textures cut from the style sheet**: the wood plate, a tall plate, the parchment card, the wax seal (grey, so the
+  game tints it in each captain's colour), the 5 button states with the words taken out, and the 10 icons with the
+  paper background removed. Uploaded to Roblox from your Studio (free; 10 images, ids in `src/client/Ui/Skin.luau`).
+- **Figma file "Tidewright HUD"** in your RobloxUI team: https://www.figma.com/design/gGaphc0SqmA5rsYnnbMaSd
+  A kit of components (plate, tall plate, card, seal, dot, button with 5 states, stacked button, captain row, icons),
+  the PC screen at the mockup's own size, PC 1366x768 and phone 844x390. Plates resize like in Roblox (9-slices).
+- **Compared part by part**: `compare/1-mockup-vs-figma-parts.png` (mockup left, Figma right). Very close; the
+  differences are on purpose (README: the seal is the offering captain's colour, the island panel keeps one help line,
+  the list keeps "AI" and the Ready tick).
+- **In the game code**: every plate and button now uses the textures, so the Rules card, tips, callouts and harbor
+  markers changed too. PC places as in your picture (clock top left over the captains, coin + islands + Rules top
+  right, offer top middle, island panel bottom middle, gold Ready bottom right). Phones: clock top middle, offer in the
+  right column, island buttons with the icon over the word.
+- **Not playtested yet**: your laptop had only 0.5-1 GB of free memory (two Studios and Kingdom Come open), and the rule
+  is no playtests then. I checked that every file compiles and drew the PC layout in Studio from the real code
+  (`compare/4-roblox-studio-mock.jpg`). **To see it**: in Studio, Play, then type in the command bar
+  `game.ServerStorage.DevTools:Invoke("startMatch")`. Or tell me when memory is free and I'll test PC, phones and
+  Xbox myself.
+
 ## Noticed, not changed
 - (Fixed since: afternoon light.) **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.

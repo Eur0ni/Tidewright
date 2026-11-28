@@ -240,6 +240,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 evening (Claude), branch `ui/chart-table-hud` (draft PR #6 on top of #5). **Done:** the HUD rebuilt from
+  Jakub's ChatGPT mockups: textures (`prototypes/hud-chart-table/textures`, ids in `Ui/Skin`), Figma kit + screens
+  ("Tidewright HUD", RobloxUI team), `Style.plate`/`Style.button` as 9-slices, MatchHud/PactCards/RulesCard places
+  (PC from the mockup; `Layout.compact` phone arrangement, `Layout.k`, `Layout.offerOnTop`). **Not done:** a playtest
+  (low memory): check PC 1366x768, Galaxy A06, iPhone, iPad, Xbox in the device simulator for overlaps (the Tips card
+  bottom left vs the island panel on phones; the toasts under the coin plate), the gold Ready text size, the island
+  buttons' long labels ("Ask Dunmore for help"), the confirm card. `Layout.topRowRoom` is unused now (remove).
 - 2026-11-28 night (Claude), branch `jakub/phone-console-layout` (draft PR on top of PR #4). **Done:** `Ui/Layout` (one
   scale for every HUD layer, the console TV safe area + 10% bigger, the middle lines narrow between the side columns,
   the offer card in the right column on screens too short for it and the island panel); device-simulator checks with 0
