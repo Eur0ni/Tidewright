@@ -334,8 +334,8 @@ end
 -- A pact mark in a captain's row (Ui/Skin icons): the gold knot of peace with the turns left, the broken chain of an
 -- Oathbreaker with its "-1", the oars of help this turn (no number). From the right; returns the width it took.
 local function iconBadge(parent: Instance, name: string, kind: string, text: string, color: Color3, x: number): number
-	local size = px(34)
-	local width = if text ~= "" then size + px(14) else size
+	local size = px(42)
+	local width = if text ~= "" then size + px(12) else size
 	local holder = Instance.new("Frame")
 	holder.Name = name
 	holder.BackgroundTransparency = 1
@@ -398,7 +398,7 @@ local function refreshCaptains()
 		local label = if info and info.kind == "bot" and not isMe
 			then `{short} <font size="{px(12)}" color="#DCBD96">AI</font>`
 			else short
-		local name = Style.label("Name", label, px(21), Style.PARCHMENT)
+		local name = Style.label("Name", label, px(24), Style.PARCHMENT)
 		name.RichText = true
 		name.FontFace = Style.FONT
 		name.AnchorPoint = Vector2.new(0, 0.5)
@@ -432,7 +432,7 @@ local function refreshCaptains()
 			right -= iconBadge(row, "Oath", "brokenChain", `-{breaks * Balance.BREAK_PENALTY}`, Color3.fromRGB(231, 160, 140), right)
 		end
 		name.Size = UDim2.new(1, right - px(44), 0, px(26))
-		local stat = Style.label("Score", `{Rules.score(board, seat)}`, px(26), Color3.fromRGB(232, 213, 184))
+		local stat = Style.label("Score", `{Rules.score(board, seat)}`, px(30), Color3.fromRGB(232, 213, 184))
 		stat.FontFace = Style.FONT
 		stat.TextXAlignment = Enum.TextXAlignment.Right
 		stat.AnchorPoint = Vector2.new(1, 0.5)
@@ -666,7 +666,7 @@ local function placePanelButton(key: string, b: Style.Button, w: number, h: numb
 		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, px(10)), UDim.new(0, px(10))
 		pad.PaddingTop, pad.PaddingBottom = UDim.new(0, px(6)), UDim.new(0, px(8))
 	end
-	maxText(b.face, if COMPACT then px(17) else 22)
+	maxText(b.face, if COMPACT then px(18) else 24)
 end
 
 function fit()
@@ -690,10 +690,10 @@ function fit()
 	end
 	turnLabel.Position = UDim2.fromOffset(px(12), px(10))
 	turnLabel.Size = UDim2.new(1, -px(24), 0, px(36))
-	maxText(turnLabel, px(32))
+	maxText(turnLabel, px(36))
 	phaseLabel.Position = UDim2.fromOffset(px(12), px(50))
 	phaseLabel.Size = UDim2.new(1, -px(24), 0, px(30))
-	maxText(phaseLabel, px(25))
+	maxText(phaseLabel, px(28))
 
 	-- the coin plate: coin | islands | (Rules, Ui/RulesCard)
 	mine.Size = UDim2.fromOffset(px(404), px(61))
@@ -701,14 +701,14 @@ function fit()
 	coinIcon.Position = UDim2.fromOffset(px(14), px(9))
 	coinLabel.Position = UDim2.fromOffset(px(62), px(12))
 	coinLabel.Size = UDim2.fromOffset(px(76), px(36))
-	maxText(coinLabel, px(31))
+	maxText(coinLabel, px(34))
 	mineDividers[1].Size = UDim2.fromOffset(2, px(36))
 	mineDividers[1].Position = UDim2.fromOffset(px(140), px(12))
 	islandIcon.Size = UDim2.fromOffset(px(50), px(50))
 	islandIcon.Position = UDim2.fromOffset(px(150), px(5))
 	islandsLabel.Position = UDim2.fromOffset(px(204), px(12))
 	islandsLabel.Size = UDim2.fromOffset(px(86), px(36))
-	maxText(islandsLabel, px(31))
+	maxText(islandsLabel, px(34))
 	mineDividers[2].Size = UDim2.fromOffset(2, px(36))
 	mineDividers[2].Position = UDim2.fromOffset(px(294), px(12))
 
@@ -722,7 +722,7 @@ function fit()
 	-- Ready (and Set Sail)
 	local readyW, readyH = if COMPACT then px(311) else 326, if COMPACT then px(108) else 113
 	readyButton.frame.Size = UDim2.fromOffset(readyW, readyH)
-	readyButton.face.TextSize = math.round(readyH * 0.58)
+	readyButton.face.TextSize = math.round(readyH * 0.65)
 	sailButton.frame.Size = UDim2.fromOffset(px(300), px(96))
 	sailButton.face.TextSize = px(44)
 
@@ -742,7 +742,7 @@ function fit()
 	panel.Position = UDim2.new(0, x, 1, -10)
 	panelTitle.Position = UDim2.fromOffset(px(16), px(6))
 	panelTitle.Size = UDim2.new(1, -px(32), 0, titleH)
-	maxText(panelTitle, if COMPACT then px(21) else 28)
+	maxText(panelTitle, if COMPACT then px(23) else 32)
 	panelHint.Position = UDim2.fromOffset(px(16), px(6) + titleH)
 	panelHint.Size = UDim2.new(1, -px(32), 0, hintH)
 	maxText(panelHint, if COMPACT then px(14) else 15)

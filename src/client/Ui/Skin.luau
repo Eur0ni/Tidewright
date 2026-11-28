@@ -55,6 +55,19 @@ local SIZE: { [string]: Vector2 } = {
 	gold = Vector2.new(106, 77),
 }
 
+-- A piece's size in the HUD's own pixels: its Size when that is plain pixels (known before it is on screen), else what
+-- it measures on screen divided by the layer's UIScale (the slices draw in the HUD's own pixels).
+function Skin.size(g: GuiObject): (number, number)
+	local s = g.Size
+	if s.X.Scale == 0 and s.Y.Scale == 0 and g.AutomaticSize == Enum.AutomaticSize.None then
+		return s.X.Offset, s.Y.Offset
+	end
+	local gui = g:FindFirstAncestorOfClass("ScreenGui") or g:FindFirstAncestorOfClass("BillboardGui")
+	local uiScale = gui and gui:FindFirstChildOfClass("UIScale")
+	local px = if uiScale then uiScale.Scale else 1
+	return g.AbsoluteSize.X / px, g.AbsoluteSize.Y / px
+end
+
 -- The corners shrink when the piece is too small for them (a short plate on a small phone), never overlap.
 local function fitCorners(image: ImageLabel | ImageButton, kind: string)
 	local s = SLICE[kind]
@@ -62,15 +75,10 @@ local function fitCorners(image: ImageLabel | ImageButton, kind: string)
 	local c = s.center
 	local edgesX = c.Min.X + (size.X - c.Max.X)
 	local edgesY = c.Min.Y + (size.Y - c.Max.Y)
-	local abs = image.AbsoluteSize
-	if abs.X <= 0 or abs.Y <= 0 then
+	local w, h = Skin.size(image)
+	if w <= 0 or h <= 0 then
 		return
 	end
-	-- AbsoluteSize is in screen pixels, the slices draw in the HUD's own pixels (the layer's UIScale): like with like
-	local gui = image:FindFirstAncestorOfClass("ScreenGui") or image:FindFirstAncestorOfClass("BillboardGui")
-	local uiScale = gui and gui:FindFirstChildOfClass("UIScale")
-	local px = if uiScale then uiScale.Scale else 1
-	local w, h = abs.X / px, abs.Y / px
 	image.SliceScale = math.max(0.05, math.min(s.scale, (h - 2) / edgesY, (w - 2) / edgesX))
 end
 
@@ -85,12 +93,14 @@ function Skin.slice(image: ImageLabel | ImageButton, kind: string)
 	image:SetAttribute("Skin", kind)
 	if not image:GetAttribute("SkinWatched") then
 		image:SetAttribute("SkinWatched", true)
-		image:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local function refit()
 			local k = image:GetAttribute("Skin")
 			if type(k) == "string" and SLICE[k] then
 				fitCorners(image, k)
 			end
-		end)
+		end
+		image:GetPropertyChangedSignal("Size"):Connect(refit)
+		image:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	end
 	fitCorners(image, kind)
 end
@@ -105,14 +115,16 @@ function Skin.plate(name: string, size: UDim2, position: UDim2, anchor: Vector2?
 	p.AnchorPoint = anchor or Vector2.zero
 	p.BorderSizePixel = 0
 	local function pick()
-		local abs = p.AbsoluteSize
-		local tall = abs.Y > 0 and abs.Y > abs.X * 0.55 and abs.Y > 130
+		local w, h = Skin.size(p)
+		local tall = h > w * 0.55 and h > 130
 		local want = if tall then "plateTall" else "plate"
 		if p:GetAttribute("Skin") ~= want then
 			Skin.slice(p, want)
 		end
 	end
 	Skin.slice(p, "plate")
+	pick()
+	p:GetPropertyChangedSignal("Size"):Connect(pick)
 	p:GetPropertyChangedSignal("AbsoluteSize"):Connect(pick)
 	return p
 end

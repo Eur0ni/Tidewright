@@ -160,8 +160,8 @@ local function shapeOffer()
 		offerMore.Size = UDim2.fromOffset(px(70), px(20))
 	end
 	local fitText = offerText:FindFirstChild("Fit") :: UITextSizeConstraint
-	fitText.MaxTextSize = if onTop then 24 else px(20)
-	noButton.face.TextSize = if onTop then 22 else px(20)
+	fitText.MaxTextSize = if onTop then 27 else px(21)
+	noButton.face.TextSize = if onTop then 26 else px(21)
 	if offerCard.Visible then
 		offerCard.Position = offerAt(0)
 	end
@@ -181,7 +181,7 @@ local function showOffer()
 	local why = blocked(offer)
 	agreeButton.setText(if why then `🔒 {why}` else "Agree")
 	agreeButton.setColor(if why then Style.LOCKED else Style.GREEN)
-	agreeButton.face.TextSize = if why then Style.SMALL else (if Layout.offerOnTop() then 22 else px(20))
+	agreeButton.face.TextSize = if why then Style.SMALL else (if Layout.offerOnTop() then 26 else px(21))
 	agreeButton.face.TextWrapped = true
 	if shownOffer ~= offer.id then
 		shownOffer = offer.id
