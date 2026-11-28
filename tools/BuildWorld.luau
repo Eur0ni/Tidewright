@@ -79,6 +79,10 @@ end
 
 local bay = Instance.new("Folder")
 bay.Name = "Bay"
+-- The place streams instances (default.project.json: StreamingEnabled), and a client keeps what is near its
+-- character, which stands on the lobby dock, up to ~740 studs from the far harbors the strategy camera shows. A low-
+-- memory phone could drop far islands, so every part of the board is in Persistent models: always on every client.
+local PERSISTENT = Enum.ModelStreamingMode.Persistent
 
 -- The water: one big plane. Ships and islands sit on it.
 local water = part({
@@ -90,11 +94,16 @@ local water = part({
 	Reflectance = 0.2, -- mirrors the sunset a little (Phase 1: 0.08)
 	CanCollide = true,
 })
-water.Parent = bay
+local sea = Instance.new("Model")
+sea.Name = "Sea"
+sea.ModelStreamingMode = PERSISTENT
+water.Parent = sea
+sea.Parent = bay
 
 -- Sea lanes: faint strips between island edges, so players see where ships can go.
-local lanes = Instance.new("Folder")
+local lanes = Instance.new("Model") -- a Model (not a Folder) so it can be Persistent
 lanes.Name = "Lanes"
+lanes.ModelStreamingMode = PERSISTENT
 for _, lane in Map.LANES do
 	local a, b = Map.get(lane[1]) :: Map.Island, Map.get(lane[2]) :: Map.Island
 	local pa, pb = Vector3.new(a.x, WATER_Y + 0.05, a.z), Vector3.new(b.x, WATER_Y + 0.05, b.z)
@@ -159,6 +168,7 @@ for _, island in Map.ISLANDS do
 		land.Parent = model
 	end
 	model.Name = island.id
+	model.ModelStreamingMode = PERSISTENT
 	model:SetAttribute("IslandId", island.id)
 	model:SetAttribute("Kind", island.kind)
 	if not art then
