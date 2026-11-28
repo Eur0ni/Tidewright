@@ -243,9 +243,12 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - 2026-11-28 late (Claude), branch `jakub/console-controls-and-lobby-floor` (draft PR): PR #3 merged (onboarding,
   icons, sounds, Phase 3 models, Tide sailing on). **Done here:** controller support for the match
   (`Ui/GamepadControls`: sticks pan/zoom, A under a crosshair, D-pad up into the buttons, X Ready, Y Rules, B back;
-  tested with the Studio-only `DevPadPress`; needs a real pad for the look) and the lobby prototype's floor.
-  **Next:** Jakub: lobby "put it in" or not; the phone check on a published test place; console TV safe area (the HUD
-  doesn't use `DeviceLayout`'s safe insets yet).
+  tested with the Studio-only `DevPadPress`; needs a real pad for the look), and **the harbor-town lobby is in the
+  game** (Jakub: "work on the prototype more and then put in the game"): stalls, a net, a crane, lobster pots and gulls
+  added, then `assets/Props/HarborTown.rbxm` placed by `tools/BuildWorld` where the deck was, with 38 invisible
+  colliders from `tools/LobbyColliders.luau` (written by `prototypes/harbor-town/lobby.py`), a moored ship, the spawn
+  behind the table. Afternoon light decided. **Next:** the phone check on a published test place (Jakub); console TV
+  safe area (the HUD doesn't use `DeviceLayout`'s safe insets yet); Phase 4: chairs as seats, the notice board.
 - 2026-11-28 evening (Claude), same branch: **Phase 3 started, the models are in** (Jakub: "put it in"). The bay is
   built from Jakub's Blender models (`assets/Islands`, `assets/Props/Dock`, `assets/Ships`; source
   `prototypes/phase3-harbor/harbor.py`, split by `tools/HarborKitImport.luau`), afternoon light (golden tried: too
@@ -253,8 +256,8 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
   island tops. **Left in Phase 3, in order:** 1. phone FPS **and draw distance** on a published test place (in this
   laptop's big Studio window the far bay draws black: automatic graphics quality; the board is Persistent now, so
   streaming can't drop islands); 2. the Tide animation: **prototype done, waiting for Jakub** (`prototypes/tide-sailing`,
-  switch `Workspace.TideSailing`); 3. small/large ships if the rules ever get ship sizes; 4. the harbor-town lobby:
-  **prototype done, waiting for Jakub** (`prototypes/harbor-town`); 5. credit "93i Interactive" (CC BY-SA sky) in the
+  switch `Workspace.TideSailing`; later put in); 3. small/large ships if the rules ever get ship sizes; 4. the
+  harbor-town lobby (in the game, see above); 5. credit "93i Interactive" (CC BY-SA sky) in the
   game description before launch.
 - 2026-11-28 (Claude, Jakub away all day), branch `jakub/onboarding-and-harbor-prototype`, draft PR #3, everything
   pushed; the full report is `Check when back/REPORT.md`. **Done:** quick teaching (lobby line, goal banner, "Your
