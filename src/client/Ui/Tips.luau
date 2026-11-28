@@ -115,8 +115,18 @@ function Tips.offer(id: string)
 		return
 	end
 	table.insert(queue, id)
-	if showing and os.clock() - shownAt >= 6 then
-		hideCard()
+	if showing then
+		local age = os.clock() - shownAt
+		if age >= 6 then
+			hideCard()
+		else
+			local current = showing
+			task.delay(6 - age, function()
+				if showing == current and #queue > 0 then
+					hideCard()
+				end
+			end)
+		end
 		return
 	end
 	Tips.next()

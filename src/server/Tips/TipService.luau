@@ -52,6 +52,9 @@ function TipService.init()
 		if not data then
 			return
 		end
+		if type(data.TipsSeen) ~= "table" then
+			data.TipsSeen = {} -- in case a tip arrives before onLoaded ran
+		end
 		if not data.TipsSeen[tipId] then
 			data.TipsSeen[tipId] = true
 			publish(player, data.TipsSeen)

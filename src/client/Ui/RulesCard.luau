@@ -24,6 +24,7 @@ local CARD_W, CARD_H = 520, 330
 -- Which tip teaches which rule (so a met tip marks its rule on the card).
 local TIP_FOR: { [string]: string } = {
 	["A turn"] = "ready",
+	Coin = "coin",
 	Ships = "coin",
 	Fights = "blocked",
 	Support = "blocked",
