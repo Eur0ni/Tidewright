@@ -11,11 +11,27 @@ Edit mode, in the command bar (View -> Command Bar) or through the Studio MCP:
 
 ```lua
 local P = require(game.ServerStorage.Tools.Prototypes.Phase3Harbor:Clone())
-P.build()    -- makes Workspace."PROTOTYPE_Phase3_Harbor (not the real bay)" at x = 3000
-P.view(1)    -- the prototype's dusk light + camera: 1 the harbor, 2 the game's high camera, 3 at the water
-P.view(0)    -- the game's own lighting back (always do this before saving the place)
-P.remove()   -- deletes the folder
+P.build()               -- makes Workspace."PROTOTYPE_Phase3_Harbor (not the real bay)" at x = 3000
+P.view(1)               -- a camera with the "dusk" look: 1 the harbor, 2 the game's tilt zoomed in, 3 at the water,
+                        -- 4 exactly the game's camera (600 studs, 52 degrees down, field of view 50)
+P.view(4, "golden")     -- another look: dusk, bluehour, golden, moonlit, afternoon (P.LOOKS)
+P.view(0)               -- the game's own lighting back (always do this before saving the place)
+P.remove()              -- deletes the folder
 ```
+
+## Which light? (`Check when back/phase3-prototype/4-which-light.jpg`)
+Five looks on the same models, each from up close and from the game's own camera:
+| Look | Hour | Up close | From the game camera |
+|---|---|---|---|
+| dusk (the first) | 17:45 | moody, lantern pools | the island almost disappears |
+| blue hour | 17:45 | cool, calm | navy sea, the island dim |
+| golden | 17:20 | the low sun on the stone, sunset glow | readable, long shadow |
+| moonlit | 17:50 | cold, lanterns glow most | deep blue, the island dim |
+| afternoon | 16:35 | warm, the clouds in the sea | the most readable |
+
+**My pick: golden or afternoon.** At the game's zoom an island is a few dozen pixels wide, so light alone isn't enough:
+Phase 3 islands also need something light-coloured on top that reads from far away (a pale stone rim or quay, or a
+banner in the owner's colour), not only dark turf and cliffs.
 
 The meshes are made in code (EditableMesh), so **nothing is uploaded**, and they are **not saved with the place**: after
 reopening Studio, run `P.build()` again. The camera can be moved freely after `P.view`.
