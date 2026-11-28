@@ -1,7 +1,9 @@
 --!strict
 -- Draws the match on the bay: island flags in their owner's colour, ships, my order arrows, the selection ring, and
 -- the Tide (every move of a turn playing at once). Ships are client-only parts in Workspace.ClientShips.
--- Phase 3 swaps the block ships for Jakub's models; positions and timings stay here.
+-- Phase 3 (28 Nov 2026): ships are Jakub's medium ship (ReplicatedStorage.Assets.Ships.Ship, sails in the captain's
+-- colour, an invisible "Hull" box to tap); forts stand on each island's "Fort" point; an island's stone rim ("Flag")
+-- and banner take the owner's colour. Without the assets everything falls back to the blocks.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -16,6 +18,7 @@ local BoardView = {}
 
 local SIZE = { home = 22, great = 19, cove = 14, reef = 13 } -- same as tools/BuildWorld
 local HULL = Color3.fromRGB(122, 92, 64)
+local RIM = Color3.fromHex("A39C8F") -- a Phase 3 island's pale stone rim when nobody owns it
 local GOLD = Color3.fromRGB(210, 166, 74)
 
 local folder: Folder
@@ -59,7 +62,42 @@ local function part(props: { [string]: any }): Part
 	return p
 end
 
+local HIDDEN = "AlwaysHidden" -- parts a ship fade never shows (the invisible tap box, the model's Root)
+
+local function assetShip(): Model?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local ships = assets and assets:FindFirstChild("Ships")
+	local model = ships and ships:FindFirstChild("Ship")
+	return if model and model:IsA("Model") then model else nil
+end
+
 local function makeShip(ship: Rules.Ship): Model
+	local art = assetShip()
+	if art then
+		local model = art:Clone()
+		model.Name = `Ship{ship.id}`
+		model:SetAttribute("ShipId", ship.id)
+		local colour = Seats.color(ship.owner)
+		for _, p in model:GetDescendants() do
+			if p:IsA("BasePart") then
+				if p.Name == "Root" then
+					p:SetAttribute(HIDDEN, true)
+				elseif p.Name == "Sail" then
+					p.Color = colour
+				end
+			end
+		end
+		-- The tap target: a box round the hull (the mesh pieces don't take taps). Its middle sits 1.5 over the water,
+		-- like the block hull, so the berth heights in this file still fit.
+		local hull = part({ Name = "Hull", Size = Vector3.new(6, 3, 17), Transparency = 1, CanQuery = true })
+		hull:SetAttribute(HIDDEN, true)
+		hull.CFrame = (model:FindFirstChild("Root") :: BasePart).CFrame * CFrame.new(0, 1.5, 0)
+		hull.Parent = model
+		model.PrimaryPart = hull
+		model:PivotTo(BoardView.berth(ship.at))
+		model.Parent = folder
+		return model
+	end
 	local model = Instance.new("Model")
 	model.Name = `Ship{ship.id}`
 	model:SetAttribute("ShipId", ship.id)
@@ -80,7 +118,7 @@ end
 
 local function setShipVisible(model: Model, alpha: number)
 	for _, p in model:GetDescendants() do
-		if p:IsA("BasePart") then
+		if p:IsA("BasePart") and not p:GetAttribute(HIDDEN) then
 			p.Transparency = alpha
 		end
 	end
@@ -91,7 +129,7 @@ local function fade(model: Model, from: number, to: number, wait: number, second
 	setShipVisible(model, from)
 	task.delay(wait, function()
 		for _, p in model:GetDescendants() do
-			if p:IsA("BasePart") and p.Parent then
+			if p:IsA("BasePart") and p.Parent and not p:GetAttribute(HIDDEN) then
 				TweenService:Create(p, TweenInfo.new(seconds), { Transparency = to }):Play()
 			end
 		end
@@ -125,12 +163,20 @@ local function syncForts(board: Rules.Board?)
 		if has and not tower then
 			local model = Instance.new("Model")
 			model.Name = island.id
+			-- on the island's own fort point (Phase 3 islands are taller and have houses), else the old spot
 			local r = SIZE[island.kind] * 0.55
+			local at = Vector3.new(island.x - r, 0.1, island.z + r)
+			local land = islandModel(island.id)
+			local root = land and land:FindFirstChild("Root")
+			local point = root and root:FindFirstChild("Fort")
+			if point and point:IsA("Attachment") then
+				at = point.WorldPosition
+			end
 			local base = part({ Name = "Tower", Shape = Enum.PartType.Cylinder, Size = Vector3.new(5, 4.2, 4.2), Color = STONE, Material = Enum.Material.Slate, CanQuery = false })
-			base.CFrame = CFrame.new(island.x - r, 2.6, island.z + r) * CFrame.Angles(0, 0, math.rad(90))
+			base.CFrame = CFrame.new(at + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, 0, math.rad(90))
 			base.Parent = model
 			local top = part({ Name = "Top", Size = Vector3.new(5, 0.8, 5), Color = STONE, Material = Enum.Material.Slate, CanQuery = false })
-			top.CFrame = CFrame.new(island.x - r, 5.4, island.z + r)
+			top.CFrame = CFrame.new(at + Vector3.new(0, 5.3, 0))
 			top.Parent = model
 			model.Parent = fortFolder
 		elseif not has and tower then
@@ -144,11 +190,18 @@ function BoardView.paintIslands(board: Rules.Board?)
 	for _, island in Map.ISLANDS do
 		local model = islandModel(island.id)
 		local flag = model and model:FindFirstChild("Flag") :: BasePart?
-		if flag then
-			local owner = if board then board.owners[island.id] else 0
+		local owner = if board then board.owners[island.id] else 0
+		if flag and flag:IsA("MeshPart") then
+			-- Phase 3: the pale stone rim, painted in the owner's colour (painted stone, not glowing)
+			flag.Color = if owner > 0 then Seats.color(owner):Lerp(RIM, 0.2) else RIM
+		elseif flag then
 			flag.Color = Seats.color(owner)
 			flag.Material = if owner > 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			flag.Transparency = if owner > 0 then 0.15 else 0
+		end
+		local banner = model and model:FindFirstChild("Banner") :: BasePart?
+		if banner then
+			banner.Color = Seats.color(owner)
 		end
 	end
 end

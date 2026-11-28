@@ -5,7 +5,11 @@
 -- so everything on the map must come from scripts here (and props from assets/Props.rbxm).
 --
 -- Phase 1 "grey bay": plain rock islands from Config/Map, sea lanes drawn on the water, a dock to stand on.
--- Phase 3 replaces the islands with Jakub's models (same names and attributes, so the game code doesn't change).
+-- Phase 3 (Jakub: "put it in", 28 Nov 2026): the islands are Jakub's Blender models from ReplicatedStorage.Assets
+-- (assets/Islands/*.rbxm, assets/Props/Dock.rbxm; made by prototypes/phase3-harbor/harbor.py and
+-- tools/HarborKitImport.luau), with the same names and attributes, so the game code doesn't change: an invisible
+-- "Land" for taps and the name label, the pale stone rim as "Flag" (painted in the owner's colour by the client), a
+-- pier on the harbors. Without the assets it falls back to the grey blocks. The light is the prototype's "afternoon".
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,8 +42,17 @@ local SIZE = { home = 22, great = 19, cove = 14, reef = 13 }
 local HEIGHT = { home = 9, great = 8, cove = 6, reef = 4 }
 local ROCK = Color3.fromRGB(86, 88, 92)
 local ROCK_TOP = Color3.fromRGB(104, 106, 100)
-local WATER = Color3.fromRGB(38, 64, 82)
+local WATER = Color3.fromRGB(46, 66, 80) -- the afternoon look's sea (Phase 1: 38, 64, 82)
 local LANE = Color3.fromRGB(120, 146, 160)
+local KIND_MODEL = { home = "Island", great = "IslandGreat", cove = "IslandCove", reef = "IslandReef" }
+
+-- A Phase 3 model from ReplicatedStorage.Assets (not cloned), or nil.
+local function asset(category: string, id: string): Model?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild(category)
+	local model = folder and folder:FindFirstChild(id)
+	return if model and model:IsA("Model") then model else nil
+end
 
 local function part(props: { [string]: any }): Part
 	local p = Instance.new("Part")
@@ -74,7 +87,7 @@ local water = part({
 	CFrame = CFrame.new(0, WATER_Y - 0.5, 0),
 	Color = WATER,
 	Material = Enum.Material.SmoothPlastic,
-	Reflectance = 0.08,
+	Reflectance = 0.2, -- mirrors the sunset a little (Phase 1: 0.08)
 	CanCollide = true,
 })
 water.Parent = bay
@@ -106,22 +119,56 @@ lanes.Parent = bay
 -- Islands: a Model per island, named by its id. The client colours "Flag" by owner and clicks "Land".
 local islands = Instance.new("Folder")
 islands.Name = "Islands"
+local phase3 = 0
 for _, island in Map.ISLANDS do
-	local model = Instance.new("Model")
+	local radius, height = SIZE[island.kind], HEIGHT[island.kind]
+	local base = Vector3.new(island.x, WATER_Y, island.z)
+	local art = asset("Islands", KIND_MODEL[island.kind])
+	local model: Model
+	local land: Part
+	if art then
+		-- Phase 3: Jakub's island. Its quay (front, -Z) faces along the coast, so the berth (where a ship rests, on
+		-- the side towards the bay's middle; great ports: outwards; BoardView.berth) stays clear of the pier.
+		phase3 += 1
+		model = art:Clone()
+		local root = model:FindFirstChild("Root") :: BasePart
+		model.PrimaryPart = root -- Rojo can lose it (roblox-brain lesson rojo-rbxm-loses-primarypart)
+		local toMiddle = if base.Magnitude > 1 then -base.Unit else Vector3.new(0, 0, 1)
+		if island.kind == "great" then
+			toMiddle = -toMiddle
+		end
+		local along = toMiddle:Cross(Vector3.yAxis)
+		model:PivotTo(CFrame.lookAt(base, base + along))
+		local dockPoint = root:FindFirstChild("Dock") :: Attachment?
+		local pier = asset("Props", "Dock")
+		if dockPoint and pier then
+			local p = pier:Clone()
+			p.PrimaryPart = p:FindFirstChild("Root") :: BasePart
+			p:PivotTo(root.CFrame * CFrame.new(dockPoint.Position))
+			p.Name = "Pier"
+			p.Parent = model
+		end
+		-- the invisible tap target and label holder, as on the grey islands
+		land = cylinder("Land", radius, height, base + Vector3.new(0, height / 2 - 1, 0), ROCK, Enum.Material.Slate)
+		land.Transparency = 1
+		land.CanCollide = false
+		land.Parent = model
+	else
+		model = Instance.new("Model")
+		land = cylinder("Land", radius, height, base + Vector3.new(0, height / 2 - 1, 0), ROCK, Enum.Material.Slate)
+		land.Parent = model
+	end
 	model.Name = island.id
 	model:SetAttribute("IslandId", island.id)
 	model:SetAttribute("Kind", island.kind)
-	local radius, height = SIZE[island.kind], HEIGHT[island.kind]
-	local base = Vector3.new(island.x, WATER_Y, island.z)
-
-	local land = cylinder("Land", radius, height, base + Vector3.new(0, height / 2 - 1, 0), ROCK, Enum.Material.Slate)
-	land.Parent = model
-	local top = cylinder("Top", radius * 0.82, 1, base + Vector3.new(0, height - 0.5, 0), ROCK_TOP, Enum.Material.Rock)
-	top.Parent = model
-	local flag = cylinder("Flag", radius * 0.55, 0.4, base + Vector3.new(0, height + 0.2, 0), Color3.fromRGB(120, 116, 106), Enum.Material.SmoothPlastic)
-	flag.CanQuery = true
-	flag.Parent = model
-	if island.kind == "home" or island.kind == "great" then
+	if not art then
+		local top = cylinder("Top", radius * 0.82, 1, base + Vector3.new(0, height - 0.5, 0), ROCK_TOP, Enum.Material.Rock)
+		top.Parent = model
+		local flag = cylinder("Flag", radius * 0.55, 0.4, base + Vector3.new(0, height + 0.2, 0), Color3.fromRGB(120, 116, 106), Enum.Material.SmoothPlastic)
+		flag.CanQuery = true
+		flag.Parent = model
+	end
+	if not art and (island.kind == "home" or island.kind == "great") then
 		-- A lighthouse-ish pillar marks the places that launch ships.
 		local tower = part({
 			Name = "Tower",
@@ -169,7 +216,9 @@ for _, island in Map.ISLANDS do
 	text.Parent = label
 	label.Parent = land
 
-	model.PrimaryPart = land
+	if not art then
+		model.PrimaryPart = land
+	end
 	model.Parent = islands
 end
 islands.Parent = bay
@@ -198,25 +247,57 @@ spawn.Parent = dock
 dock.PrimaryPart = deck
 dock.Parent = Workspace
 
--- Dusk light with a thin fog, so the whole bay still reads from the strategy camera (lesson far-objects-in-fog).
-Lighting.ClockTime = 17.7
-Lighting.Brightness = 2.6
-Lighting.ExposureCompensation = 0.5
-Lighting.Ambient = Color3.fromRGB(92, 98, 110)
-Lighting.OutdoorAmbient = Color3.fromRGB(132, 140, 152)
+-- The light: the Phase 3 prototype's "afternoon" look (Check when back/phase3-prototype/4-which-light.jpg): the sun
+-- still up at 16:35, warm, a thin sea fog, a sunset sky. Of the five looks tried, it and "golden" (17:20) were the ones
+-- that read from the strategy camera; dusk at 17:45 left the islands a few dark pixels (lesson clocktime-dusk-goes-black).
+-- Golden was tried first in the real bay: from the strategy camera it turned the whole bay brown and the owners' rims
+-- faded into it; afternoon keeps a slate sea and clear rims. (Golden: ClockTime 17.35, Brightness 2.8, Exposure 0.45,
+-- Ambient 84,80,84, OutdoorAmbient 136,126,122, atmosphere colour 170,150,140, decay 140,104,82, glare 0.8, haze 1.3.)
+Lighting.ClockTime = 16.6
+Lighting.Brightness = 3
+Lighting.ExposureCompensation = 0.3
+Lighting.Ambient = Color3.fromRGB(90, 90, 96)
+Lighting.OutdoorAmbient = Color3.fromRGB(140, 138, 140)
+Lighting.EnvironmentDiffuseScale = 1
+Lighting.EnvironmentSpecularScale = 1
 for _, child in Lighting:GetChildren() do
-	if child:IsA("Atmosphere") then
-		child:Destroy() -- the Baseplate template can have two (lesson duplicate-lighting)
+	if child:IsA("Atmosphere") or child:IsA("Sky") or child.Name == "BayGrade" or child.Name == "BayBloom" then
+		child:Destroy() -- the Baseplate template can have two atmospheres (lesson duplicate-lighting)
 	end
 end
 local atmosphere = Instance.new("Atmosphere")
-atmosphere.Density = 0.28
-atmosphere.Offset = 0.1
-atmosphere.Color = Color3.fromRGB(150, 160, 172)
-atmosphere.Decay = Color3.fromRGB(80, 92, 108)
-atmosphere.Glare = 0
-atmosphere.Haze = 1.4
+atmosphere.Density = 0.28 -- FogView adds to it on fog turns
+atmosphere.Offset = 0.15
+atmosphere.Color = Color3.fromRGB(176, 170, 168)
+atmosphere.Decay = Color3.fromRGB(150, 120, 100)
+atmosphere.Glare = 0.5
+atmosphere.Haze = 1.2
 atmosphere.Parent = Lighting
+-- "Classical Sunset Sky" by 93i Interactive (Creator Store 15502592084): an original render under Creative Commons
+-- Attribution-ShareAlike, so the game's credits / description must name 93i Interactive. Seen in the lobby and in low
+-- views; the strategy camera looks too far down to see the sky.
+local sky = Instance.new("Sky")
+sky.SkyboxBk = "rbxassetid://15502525195"
+sky.SkyboxDn = "rbxassetid://15502522797"
+sky.SkyboxFt = "rbxassetid://15502524520"
+sky.SkyboxLf = "rbxassetid://15502522129"
+sky.SkyboxRt = "rbxassetid://15502523711"
+sky.SkyboxUp = "rbxassetid://15502526102"
+sky.CelestialBodiesShown = false
+sky.StarCount = 0
+sky.Parent = Lighting
+local grade = Instance.new("ColorCorrectionEffect")
+grade.Name = "BayGrade"
+grade.Contrast = 0.08
+grade.Saturation = -0.05
+grade.TintColor = Color3.fromRGB(255, 248, 240)
+grade.Parent = Lighting
+local bloom = Instance.new("BloomEffect")
+bloom.Name = "BayBloom"
+bloom.Intensity = 0.55
+bloom.Size = 28
+bloom.Threshold = 1.3 -- only lanterns and windows bloom
+bloom.Parent = Lighting
 
-print(`[BuildWorld] Built {#Map.ISLANDS} islands, {#Map.LANES} lanes and the dock. Save the place (Ctrl+S).`)
+print(`[BuildWorld] Built {#Map.ISLANDS} islands ({phase3} from Jakub's models), {#Map.LANES} lanes and the dock. Save the place (Ctrl+S).`)
 return nil
