@@ -13,6 +13,7 @@ local MatchHud = require(Ui:WaitForChild("MatchHud"))
 local Tips = require(Ui:WaitForChild("Tips"))
 local RulesCard = require(Ui:WaitForChild("RulesCard"))
 local HarborMarker = require(Match:WaitForChild("HarborMarker"))
+local MatchSounds = require(Match:WaitForChild("MatchSounds"))
 
 BoardView.init()
 Orders.init()
@@ -23,6 +24,7 @@ FogView.init()
 Tips.init()
 RulesCard.init()
 HarborMarker.init()
+MatchSounds.init() -- the bay's sounds: water, far gulls, the Lock bell, a fight horn, the foghorn
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0
