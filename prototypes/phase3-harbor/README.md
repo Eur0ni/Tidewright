@@ -1,5 +1,12 @@
 # Phase 3 prototype: one harbor at dusk
 
+**In the game since 28 Nov 2026** (Jakub: "put it in"): `harbor.py` is now the source of the real models. Change a
+model: edit `harbor.py`, run it, Import 3D `out/HarborKit.glb` (Scale Unit: Stud), run
+`require(game.ServerStorage.Tools.HarborKitImport:Clone()).split()`, save the place, then write the models to
+`assets/` with `rojo syncback` (a scratch project mapping `ServerStorage.HarborKitImport` to a folder; see the commit
+"Phase 3 models into the game's assets"), and rebuild the map with `tools/BuildWorld`. The text below is from the
+prototype days.
+
 **A prototype, not in the game.** One home island, its dock and one medium ship, made in Blender from a script, shown
 in Studio in a clearly named test folder far from the real bay. Nothing in the game changes. If you like it, say
 "put it in"; then the models go through Import 3D and replace the bay's grey blocks (Phase 3 in docs/DESIGN.md).

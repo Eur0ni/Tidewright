@@ -174,6 +174,45 @@ I took "looks good" as a yes to the direction, not as "put it in": all of this i
   tell (the third picture on the sheet). Try it: `P.buildBay({ ownerRim = true })`, then `P.view(5, "golden")`,
   `P.view(6)`, `P.view(7)`, `P.view(8)`.
 
+## "Put it in": Phase 3 is in the game (evening)
+You wrote "Put un", which I read as "put it in". **The real bay is now built from your Blender models.**
+- **How it got in:** the models were exported as one pack (`prototypes/phase3-harbor/out/HarborKit.glb`), imported
+  with Studio's **Import 3D** by desktop clicks (File, Import, the path, Import; under the screen lock; the meshes were
+  uploaded to your account, free, like your own imports, because Tidewright's folders aren't approved for Open Cloud),
+  split into one model each by `tools/HarborKitImport.luau`, and written into the repo as `.rbxm` files with Rojo's
+  `syncback` (no Save to File clicks): `assets/Islands/` (4 island kinds), `assets/Props/Dock.rbxm`, `assets/Ships/`
+  (3 sizes). Rojo brings them into `ReplicatedStorage.Assets`.
+- **In the game:** `tools/BuildWorld` builds all 21 islands from them (piers on homes and great ports, the lighthouse
+  ports in the middle, owner-coloured rims), with a sunset sky; ships in a match are the medium ship with sails in the
+  captain's colour; forts stand on each island's top. The place is rebuilt and saved (and copied into this folder).
+- **Checked:** a 6-turn match vs 5 AI: rims change colour when an island is taken (your home went blue when Widow
+  Carrow took it), forts on the island tops, ships at their berths clear of the piers, no errors; runTests 65/65,
+  offline 66/66.
+
+**Decisions:**
+- **Afternoon light, not golden.** I first used golden (my pick), but in the real game from the strategy camera it
+  turned the whole bay brown and the owners' rims faded into it; afternoon keeps a slate sea and clear rims (I compared
+  both in the same match). Golden's values are written next to the light in `tools/BuildWorld.luau` if you prefer it.
+- **Harbors turned so their quays face along the coast:** a ship always rests on the island's side towards the middle,
+  where the pier would have been.
+- **Rims are painted stone, not glowing:** the old flag disc turned Neon when owned; on the new rim that would glare.
+- **Only the medium ship sails** for now (the game has one kind of ship); small and large are in `assets/Ships` for
+  later.
+- The sky is "Classical Sunset Sky" by **93i Interactive**, Creative Commons BY-SA: **the game's description or
+  credits must name them** before it's public (written into DESIGN.md's launch list).
+
+**Watch out:**
+- **In this laptop's big Studio window, a match shows an almost black bay** (only the island names). It's Roblox's
+  automatic graphics quality: the laptop is busy, the quality drops, and a camera 600 studs away is past the shortened
+  draw distance. It was the same with the old grey blocks. In the phone simulator and at laptop size (1366 x 768) the
+  bay renders fine. **But a weak phone on low graphics might do the same**, so the Phase 3 phone check on a published
+  test place matters (in DESIGN.md's roadmap). To see it properly in Studio now: Test tab, device emulation
+  ("Current device" at the top of the 3D view), pick a phone or "Average Windows".
+- If Zrzy69's Studio shows the islands as grey blocks after he pulls, he has to run the map builder
+  (`require(game.ServerStorage.Tools.BuildWorld:Clone())`) and save; if they show up empty, the meshes (uploaded to
+  your account) aren't shared with him: tell me.
+- Studio has an "Import Queue" panel open at the bottom since the import: you can close it.
+
 ## Noticed, not changed
 - **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.

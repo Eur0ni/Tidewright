@@ -238,6 +238,14 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 evening (Claude), same branch: **Phase 3 started, the models are in** (Jakub: "put it in"). The bay is
+  built from Jakub's Blender models (`assets/Islands`, `assets/Props/Dock`, `assets/Ships`; source
+  `prototypes/phase3-harbor/harbor.py`, split by `tools/HarborKitImport.luau`), afternoon light (golden tried: too
+  brown from the strategy camera), owner-coloured stone rims, medium ships with captain-coloured sails, forts on the
+  island tops. **Left in Phase 3, in order:** 1. phone FPS **and draw distance** on a published test place (in this
+  laptop's big Studio window the far bay draws black: automatic graphics quality); 2. the Tide animation with real
+  sailing and fights; 3. small/large ships if the rules ever get ship sizes; 4. the harbor-town lobby; 5. credit
+  "93i Interactive" (CC BY-SA sky) in the game description before launch.
 - 2026-11-28 (Claude, Jakub away all day), branch `jakub/onboarding-and-harbor-prototype`, draft PR #3, everything
   pushed; the full report is `Check when back/REPORT.md`. **Done:** quick teaching (lobby line, goal banner, "Your
   harbor" marker, 7 once-ever tips saved by `TipService`, the Rules of the bay card, "Blocked at X: 1 vs 2" in the
