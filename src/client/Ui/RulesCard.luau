@@ -75,6 +75,9 @@ local function setOpen(on: boolean)
 	end
 end
 RulesCard.setOpen = setOpen
+function RulesCard.isOpen(): boolean
+	return open
+end
 
 local function build()
 	gui = Instance.new("ScreenGui")

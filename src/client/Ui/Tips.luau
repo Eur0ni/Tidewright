@@ -78,6 +78,15 @@ local function hideCard()
 	end)
 end
 
+-- A controller's B closes the tip card (Ui/GamepadControls).
+function Tips.dismiss(): boolean
+	if showing then
+		hideCard()
+		return true
+	end
+	return false
+end
+
 -- Shows the next queued tip, if none is up.
 function Tips.next()
 	if showing or #queue == 0 or not MatchState.inMatch() then

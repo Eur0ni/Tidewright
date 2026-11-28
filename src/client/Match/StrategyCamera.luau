@@ -2,7 +2,10 @@
 -- The strategy camera over the bay (docs/DESIGN.md 2.1): tilted, your home harbor at the bottom of the screen.
 -- Drag (mouse or one finger) pans, wheel or pinch zooms, WASD/arrows pan too. A short tap or click (no drag) on the
 -- water or an island calls onTap(islandId or nil). While a match runs the character can't walk.
+-- A controller (Ui/GamepadControls): the left stick pans, the right stick zooms, A taps what's under the crosshair in the
+-- middle of the screen (StrategyCamera.tapCenter).
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,6 +21,7 @@ local MIN_DIST, MAX_DIST = 140, 760
 local PAN_LIMIT = 380 -- studs from the bay's middle
 local KEY_SPEED = 320 -- studs a second at the default zoom
 local TAP_SLOP = 10 -- pixels a press may move and still count as a tap
+local STICK_DEADZONE = 0.2 -- a controller stick resting off-centre doesn't drift the camera
 
 local active = false
 local focus = Vector3.zero
@@ -112,9 +116,20 @@ local function update(dt: number)
 		if UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.Left) then
 			move -= right
 		end
+		-- a controller: the left stick pans (as far as it's pushed), the right stick's up/down zooms
+		for _, input in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+			local stick = Vector2.new(input.Position.X, input.Position.Y)
+			if stick.Magnitude > STICK_DEADZONE then
+				if input.KeyCode == Enum.KeyCode.Thumbstick1 then
+					move += forward * stick.Y + right * stick.X
+				elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+					distance = math.clamp(distance * (1 - stick.Y * dt * 1.3), MIN_DIST, MAX_DIST)
+				end
+			end
+		end
 	end
 	if move.Magnitude > 0 then
-		focus += move.Unit * KEY_SPEED * (distance / 560) * dt
+		focus += move.Unit * math.min(move.Magnitude, 1) * KEY_SPEED * (distance / 560) * dt
 		clampFocus()
 	end
 	local camera = Workspace.CurrentCamera
@@ -168,6 +183,17 @@ function StrategyCamera.stop()
 	if c then
 		c:Enable()
 	end
+end
+
+-- A controller's A: tap whatever is under the crosshair in the middle of the screen (water = nil, deselects).
+function StrategyCamera.tapCenter()
+	if not active or not onTap then
+		return
+	end
+	local camera = Workspace.CurrentCamera
+	local inset = GuiService:GetGuiInset() -- islandAt takes input positions, which leave out the top bar
+	local tap = onTap :: (string?) -> ()
+	tap(islandAt(camera.ViewportSize / 2 - inset))
 end
 
 function StrategyCamera.isActive(): boolean
