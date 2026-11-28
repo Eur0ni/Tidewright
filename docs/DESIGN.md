@@ -240,6 +240,15 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 night (Claude), branch `jakub/phone-console-layout` (draft PR on top of PR #4). **Done:** `Ui/Layout` (one
+  scale for every HUD layer, the console TV safe area + 10% bigger, the middle lines narrow between the side columns,
+  the offer card in the right column on screens too short for it and the island panel); device-simulator checks with 0
+  overlaps on Galaxy A06, iPhone 7, iPad 10th, Xbox (all inside TV-safe); "Take a seat" prompts on the lobby chairs
+  (`Lobby/Chairs`, chairs named Chair1..6 in `tools/LobbyColliders`). **Found:** at graphics quality 1 Roblox doesn't
+  draw models ~470+ studs from the camera: from the match camera (~600) no island shows, only the sea; quality 2 loses
+  the far row; 4+ is fine (`Check when back/phone-and-console/`). **Next:** Jakub checks a published test place on a phone;
+  if islands are missing: a closer/steeper start camera and/or owner-coloured pins in the island labels (2D, drawn at
+  any quality). Phase 4 left in Jakub's files: the Chandler shop UI (prototype first), the guided match's visuals.
 - 2026-11-28 late (Claude), branch `jakub/console-controls-and-lobby-floor` (draft PR): PR #3 merged (onboarding,
   icons, sounds, Phase 3 models, Tide sailing on). **Done here:** controller support for the match
   (`Ui/GamepadControls`: sticks pan/zoom, A under a crosshair, D-pad up into the buttons, X Ready, Y Rules, B back;
@@ -253,9 +262,9 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
   built from Jakub's Blender models (`assets/Islands`, `assets/Props/Dock`, `assets/Ships`; source
   `prototypes/phase3-harbor/harbor.py`, split by `tools/HarborKitImport.luau`), afternoon light (golden tried: too
   brown from the strategy camera), owner-coloured stone rims, medium ships with captain-coloured sails, forts on the
-  island tops. **Left in Phase 3, in order:** 1. phone FPS **and draw distance** on a published test place (in this
-  laptop's big Studio window the far bay draws black: automatic graphics quality; the board is Persistent now, so
-  streaming can't drop islands); 2. the Tide animation: **prototype done, waiting for Jakub** (`prototypes/tide-sailing`,
+  island tops. **Left in Phase 3, in order:** 1. phone FPS **and draw distance** on a published test place (measured
+  28 Nov night: graphics quality 1 draws no island from the match camera, see the note above; the board is Persistent,
+  so streaming can't drop islands); 2. the Tide animation: **prototype done, waiting for Jakub** (`prototypes/tide-sailing`,
   switch `Workspace.TideSailing`; later put in); 3. small/large ships if the rules ever get ship sizes; 4. the
   harbor-town lobby (in the game, see above); 5. credit "93i Interactive" (CC BY-SA sky) in the
   game description before launch.
