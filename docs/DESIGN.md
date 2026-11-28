@@ -187,6 +187,10 @@ cartoon bubbles. One menu per feature.
   ship, tap a target: no dragging needed.
 - **Lobby:** Chandler shop (picture cards, owned = green, can buy = purple, locked = grey + lock), Notice board (league
   table), settings.
+  **Chandler = "the Ledger"** (Jakub picked it, 28 Nov): a leather shop book opens on the counter (slides up, the cover
+  swings open); ribbon bookmarks = categories, the left page shows the chosen item on your ship with Buy, the right
+  page a grid of item cards; buying stamps a wax seal "Yours". Reference pictures: ChatGPT prompt in
+  `Check when back/chandler-shop/chatgpt-prompt.txt`, then a prototype before `src/`.
 - Console: controller moves a cursor between islands (DeviceLayout).
 
 ## 8. Technical plan
