@@ -119,6 +119,18 @@ local function update(dt: number)
 	end
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
+	-- Studio only: the Workspace attributes DevCameraDistance / DevCameraFocus (a Vector3) hold the camera still for
+	-- recordings (the MCP can't scroll the mouse); never in a live game.
+	local devDistance = Workspace:GetAttribute("DevCameraDistance")
+	local devFocus = Workspace:GetAttribute("DevCameraFocus")
+	if RunService:IsStudio() then
+		if type(devDistance) == "number" then
+			distance = math.clamp(devDistance, 60, MAX_DIST)
+		end
+		if typeof(devFocus) == "Vector3" then
+			focus = Vector3.new(devFocus.X, 0, devFocus.Z)
+		end
+	end
 	local back = Vector3.new(math.sin(yaw), 0, math.cos(yaw))
 	local eye = focus + back * math.cos(PITCH) * distance + Vector3.new(0, math.sin(PITCH) * distance, 0)
 	camera.CFrame = CFrame.lookAt(eye, focus)

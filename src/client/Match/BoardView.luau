@@ -13,6 +13,7 @@ local Rules = require(ReplicatedStorage.Shared.Rules)
 local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local MatchState = require(script.Parent.MatchState)
+local TideSailing = require(script.Parent.TideSailing)
 
 local BoardView = {}
 
@@ -379,9 +380,17 @@ function BoardView.playTide(before: Rules.Board, after: Rules.Board, events: { R
 		if playing ~= mine then
 			return
 		end
+		local sailing = TideSailing.enabled()
+		local function alive(): boolean
+			return playing == mine
+		end
 		for _, e in events do
 			local model = e.ship and ships[e.ship]
-			if model and e.kind == "pushed" and e.to then
+			if model and sailing and e.kind == "pushed" and e.from and e.to then
+				TideSailing.pushed(model, e.from, BoardView.berth(e.from), e.to, BoardView.berth(e.to), 1.4, alive)
+			elseif model and sailing and e.kind == "sunk" then
+				TideSailing.sink(model, 1.4, alive)
+			elseif model and e.kind == "pushed" and e.to then
 				glide(model, BoardView.berth(e.to), 1.2, Enum.EasingStyle.Back)
 			elseif model and e.kind == "sunk" then
 				glide(model, model:GetPivot() * CFrame.new(0, -6, 0) * CFrame.Angles(math.rad(25), 0, 0), 1.4)
@@ -399,9 +408,20 @@ end
 
 -- The moves and bounces of a Tide, all at once.
 function BoardView.playMoves(events: { Rules.Event }, moveTime: number, mine: number)
+	local sailing = TideSailing.enabled()
+	local function alive(): boolean
+		return playing == mine
+	end
 	for _, e in events do
 		local model = e.ship and ships[e.ship]
-		if model and e.from and e.to then
+		if model and e.from and e.to and sailing then
+			-- the Phase 3 prototype: real sailing round the islands and visible fights (TideSailing)
+			if e.kind == "move" then
+				TideSailing.move(model, e.from, BoardView.berth(e.from), e.to, BoardView.berth(e.to), moveTime, alive)
+			elseif e.kind == "bounce" then
+				TideSailing.bounce(model, e.from, BoardView.berth(e.from), e.to, BoardView.berth(e.to), moveTime, alive)
+			end
+		elseif model and e.from and e.to then
 			if e.kind == "move" then
 				glide(model, BoardView.berth(e.to), moveTime)
 			elseif e.kind == "bounce" then
