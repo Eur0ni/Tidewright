@@ -61,11 +61,15 @@ Pictures: `phase3-prototype/1-harbor-at-dusk.jpg`, `2-game-camera-too-dark.jpg`,
 | When | Sound | How loud |
 |---|---|---|
 | always | calm water lapping by a dock ("Water Lap Glugs 1"), a loop | 0.12 |
-| about once a minute | far-away gulls ("Seagulls 1"), muffled, fading in for a few seconds | 0.03 |
-| orders lock | a brass hand bell ("Brass Hand Bell 5") | 0.4 |
-| your fight in the Tide | a tugboat horn played a little low ("Tugboat Horn 2") | 0.32 |
-| each fog turn starts | the same kind of horn slowed to a long low foghorn ("Tugboat Horn 1") | 0.3 |
+| about once a minute | far-away gulls ("Seagulls 1"), muffled, fading in for a few seconds | 0.25 |
+| orders lock | a brass hand bell ("Brass Hand Bell 5") | 0.1 |
+| your fight in the Tide | a tugboat horn played a little low ("Tugboat Horn 2") | 0.5 |
+| each fog turn starts | the same kind of horn slowed to a long low foghorn ("Tugboat Horn 1") | 0.5 |
 No ticking anywhere. Tested in full matches: 12 bells, 2 foghorns (turns 4 and 8), 1 horn.
+**Volumes balanced by measurement** (I can't hear): Roblox measured each recording's loudness. The bell's strike is
+about 8 times louder than the horns and the gull recording is very quiet, so the bell went down from 0.4 to 0.1 (it
+would have rung ~10x louder than anything else) and the gulls up from 0.03 (silent). Heard peaks now: water ~6, offer
+card paper ~8, horns ~12, bell ~20.
 
 ## Decisions I made
 - **Tips are saved on the server** (a new `TipService`, a `TipsSeen` field in player data, a `TipSeen` remote).

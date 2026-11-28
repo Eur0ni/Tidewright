@@ -22,13 +22,17 @@ local IDS: { [string]: string } = {
 
 -- How loud (one-shots are also multiplied by EFFECTS_LEVEL) and how fast each sound plays. 1 = as recorded.
 -- Quiet first: test at 100% system volume (lesson audio-too-loud).
+-- Balanced by measurement (2026-11-28). PlaybackLoudness is the recording's own loudness (it ignores Volume), so what
+-- you hear is about loudness x volume (x EFFECTS_LEVEL for one-shots). Average / peak: Water 8 / 52, Gulls 2 / 6,
+-- Bell 10 / 371 (a sharp strike), Horn 7 / 43, Foghorn 4 / 44, Paper 6 / 40. Heard peaks with these levels: water ~6,
+-- paper ~8, horns ~12, bell ~20 (a clear signal, not a jolt; at 0.4 it was ~80), far gulls under the water.
 local LEVELS: { [string]: { volume: number, pitch: number? } } = {
 	Paper = { volume = 0.35 },
 	Water = { volume = 0.12 },
-	Gulls = { volume = 0.03 },
-	Bell = { volume = 0.4 },
-	Horn = { volume = 0.32, pitch = 0.85 },
-	Foghorn = { volume = 0.3, pitch = 0.6 },
+	Gulls = { volume = 0.25 },
+	Bell = { volume = 0.1 },
+	Horn = { volume = 0.5, pitch = 0.85 },
+	Foghorn = { volume = 0.5, pitch = 0.6 },
 }
 
 -- The levels with both sliders at 100%. Start quiet; test at 100% system volume.
