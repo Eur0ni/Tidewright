@@ -63,6 +63,24 @@ def build_lobby():
     for x in (-4.8, 4.8):
         h.cylinder(m, h.IRON, 0.32, 0.7, (x, -21.6, TOP), n=8, r_top=0.38)
 
+    # the floor (Jakub: "do b", 28 Nov): flagstones in three tones, a little uneven, a lighter round plaza under the
+    # Harbormaster's table with a dark border, and a wooden boardwalk along the water's edge
+    tx, ty = 0.0, -6.0
+    pave = [("Slate", "5F6870"), ("Slate", "6B7279"), ("Slate", "565E66")]
+    for ix in range(16):
+        for iy in range(8):
+            x, y = -30 + ix * 4, -14 + iy * 4
+            if (x - tx) ** 2 + (y - ty) ** 2 < 10.5 ** 2 or rng.random() < 0.06:
+                continue
+            h.box(m, rng.choice(pave), (3.6 + rng.uniform(-0.2, 0.2), 3.6 + rng.uniform(-0.2, 0.2), 0.12),
+                  (x + rng.uniform(-0.12, 0.12), y + rng.uniform(-0.12, 0.12), TOP + 0.06 + rng.uniform(-0.02, 0.02)),
+                  (0, 0, rng.uniform(-1.5, 1.5)))
+    h.cylinder(m, ("Slate", "4D4A45"), 9.7, 0.12, (tx, ty, TOP), n=24)
+    h.cylinder(m, ("Slate", "807868"), 9.0, 0.18, (tx, ty, TOP), n=24)
+    for i in range(5):
+        key = h.WOOD if i % 2 == 0 else h.WOOD_2
+        h.box(m, key, (63, 0.95, 0.2), (rng.uniform(-0.2, 0.2), -22.4 + i * 1.05, TOP + 0.1), (0, 0, rng.uniform(-0.15, 0.15)))
+
     # a row of harbor houses behind the quay, facing the table and the bay
     for x, w, hh, win in ((-26, 9, 5.2, 3), (-15.5, 8, 6.6, 2), (-5.5, 9, 4.8, 3), (5.5, 8, 6.2, 2), (16.5, 10, 5.0, 3), (27, 7, 4.4, 2)):
         h.house(m, x, 18.6, TOP, w=w, d=6.5, h=hh, windows=win, chimney=rng.random() < 0.6)

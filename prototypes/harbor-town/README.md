@@ -4,7 +4,11 @@
 could be. Pictures: `1-as-you-spawn.jpg` (the player's view; the notice board was turned to face the spawn after
 this picture), `2-from-the-sea.jpg`.
 
-## What's in it (`lobby.py`, 2,002 triangles of a 6,000 budget, 11 lamps)
+## The floor (Jakub: "do b", 28 Nov): `3-floor-as-you-spawn.jpg`, `4-floor-from-the-sea.jpg`
+Flagstone paving in three stone tones (a little uneven), a lighter round plaza with a dark border under the
+Harbormaster's table, and a wooden boardwalk along the water's edge. Now 3,458 triangles of the 6,000 budget.
+
+## What's in it (`lobby.py`, 11 lamps)
 - A **stone quay** (64 x 46, the deck's height) with a kerb, a tide-dark foot and steps down to the water.
 - A **row of six harbor houses** behind it with warm windows, two dark pines at the ends.
 - The **Harbormaster's table** in the middle (docs/DESIGN.md 6: "Spawns on the foggy dock facing the Harbormaster's
@@ -25,4 +29,4 @@ Import 3D of a HarborTown pack (as the islands: `tools/HarborKitImport`), BuildW
 Later (Phase 4): sitting in your colour's chair claims your seat.
 
 ## Ideas not done yet
-- Paving or a boardwalk on the quay (the big stone top is plain), market stalls or nets, a few gulls on the roofs.
+- Market stalls or nets, a few gulls on the roofs.
