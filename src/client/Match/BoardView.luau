@@ -415,7 +415,7 @@ function BoardView.playMoves(events: { Rules.Event }, moveTime: number, mine: nu
 	for _, e in events do
 		local model = e.ship and ships[e.ship]
 		if model and e.from and e.to and sailing then
-			-- the Phase 3 prototype: real sailing round the islands and visible fights (TideSailing)
+			-- Phase 3: real sailing round the islands and visible fights (TideSailing; Workspace.TideSailing = false: old glide)
 			if e.kind == "move" then
 				TideSailing.move(model, e.from, BoardView.berth(e.from), e.to, BoardView.berth(e.to), moveTime, alive)
 			elseif e.kind == "bounce" then

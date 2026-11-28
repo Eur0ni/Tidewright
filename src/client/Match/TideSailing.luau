@@ -1,6 +1,6 @@
 --!strict
--- The Tide, sailed (Phase 3 PROTOTYPE, 28 Nov 2026; prototypes/tide-sailing/README.md). OFF unless the Workspace
--- attribute "TideSailing" is true, so the game plays as before until Jakub says "put it in".
+-- The Tide, sailed (Phase 3, 28 Nov 2026: Jakub put it in; prototypes/tide-sailing/README.md). ON by default; the
+-- Workspace attribute "TideSailing" = false brings back the old straight glides (to compare).
 --   * a move: the ship turns its bow to the target, sails out of its harbor round the island's edge, along a smooth
 --     curve across the lane, round the target island and comes about into its berth; it bobs and heels in the turns
 --     and leaves a foam wake
@@ -25,7 +25,7 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds" -- Roblox's own smo
 local Y = 1.5 -- the ship model's pivot (its Hull box) sits this high: BoardView.berth
 
 function TideSailing.enabled(): boolean
-	return Workspace:GetAttribute("TideSailing") == true
+	return Workspace:GetAttribute("TideSailing") ~= false
 end
 
 local function centre(id: string): (Vector3, number)

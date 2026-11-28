@@ -1,4 +1,7 @@
-# Tide sailing (Phase 3 prototype)
+# Tide sailing (Phase 3)
+
+**In the game since 28 Nov 2026** (Jakub: "number one u can put in"): on by default; `workspace:SetAttribute(
+"TideSailing", false)` brings back the old straight glides to compare. The rest of this page is from the prototype.
 
 **A prototype: switched off, the game plays as before** until Jakub says "put it in". Video: `tide-sailing.mp4`
 (30 s of an AI match, the camera held at 300 studs over seat 1's side of the bay).
