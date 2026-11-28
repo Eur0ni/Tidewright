@@ -36,7 +36,7 @@ BRASS = ("Metal", "B08D57")
 TOP = 4.0
 
 
-def chair(m, x, y, facing, cushion):
+def chair(m, x, y, facing, cushion, name):
     """A wooden chair at (x, y) facing `facing` degrees (0 = towards -Y), with a cushion in a captain's colour."""
     rot = (0, 0, facing)
     at = h.mat((x, y, TOP), rot)
@@ -45,7 +45,7 @@ def chair(m, x, y, facing, cushion):
         p = at @ h.Vector(loc)
         h.box(m, key, size, tuple(p), rot)
 
-    solid((2.2, 2.2, 1.75), (x, y, TOP + 0.875), facing)  # sit on it with a jump; the back stays walk-through
+    solid((2.2, 2.2, 1.75), (x, y, TOP + 0.875), facing, name=name)  # the seat; the back stays walk-through
     local_box(h.WOOD, (2.2, 2.2, 0.3), (0, 0, 1.6))
     local_box(("Fabric", cushion), (1.9, 1.9, 0.25), (0, 0, 1.85))
     local_box(h.WOOD, (2.2, 0.3, 2.6), (0, 1.0, 3.0))  # the back, away from the table
@@ -59,10 +59,10 @@ def chair(m, x, y, facing, cushion):
 SOLIDS = []
 
 
-def solid(size, loc, yaw=0.0, shape="Block"):
+def solid(size, loc, yaw=0.0, shape="Block", name=None):
     """A collider: `size` (x, y, z) round `loc`, turned `yaw` degrees about Z, in Blender axes. A "Wedge" is low at
     -Y (the front) and high at +Y; a "Cylinder" stands upright, size (diameter, diameter, height)."""
-    SOLIDS.append((shape, size, loc, yaw))
+    SOLIDS.append((shape, size, loc, yaw, name))
 
 
 def write_colliders():
@@ -76,13 +76,15 @@ def write_colliders():
         "-- The harbor town's colliders round the town's origin (the water under the quay's middle), Roblox axes, the",
         "-- front (towards the bay) at -Z. tools/BuildWorld builds them as invisible parts. size = Roblox x, y, z;",
         "-- yaw = degrees about Y. A Wedge is low at its -Z side; a Cylinder stands upright (size x = z = diameter).",
+        "-- name: the part's name (Chair1..6, in the seats' colours: src/client/Lobby/Chairs); the rest are Collider.",
         "",
-        "export type Solid = { shape: string, size: Vector3, at: Vector3, yaw: number }",
+        "export type Solid = { name: string?, shape: string, size: Vector3, at: Vector3, yaw: number }",
         "",
         "local SOLIDS: { Solid } = {",
     ]
-    for shape, (sx, sy, sz), (x, y, z), yaw in SOLIDS:
-        lines.append(f'\t{{ shape = "{shape}", size = Vector3.new({f(sx)}, {f(sz)}, {f(sy)}), at = Vector3.new({f(-x)}, {f(z)}, {f(y)}), yaw = {f(yaw)} }},')
+    for shape, (sx, sy, sz), (x, y, z), yaw, name in SOLIDS:
+        named = f' name = "{name}",' if name else ""
+        lines.append(f'\t{{{named} shape = "{shape}", size = Vector3.new({f(sx)}, {f(sz)}, {f(sy)}), at = Vector3.new({f(-x)}, {f(z)}, {f(y)}), yaw = {f(yaw)} }},')
     lines += ["}", "", "return SOLIDS", ""]
     path = os.path.join(REPO, "tools", "LobbyColliders.luau")
     with open(path, "w", newline="\n") as out:
@@ -200,7 +202,7 @@ def build_lobby():
         a = math.radians(k * 60 + 30)
         r = 6.3
         x, y = tx + r * math.sin(a), ty - r * math.cos(a)
-        chair(m, x, y, math.degrees(a) + 180, colour)
+        chair(m, x, y, math.degrees(a) + 180, colour, f"Chair{k + 1}")  # Chair1..6 = seat 1..6's colour
     m.anchors["table"] = h.Vector((tx, ty, TOP + 3.0))
 
     # the Lock bell on its post (it rings when the orders lock)
