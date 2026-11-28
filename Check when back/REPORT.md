@@ -95,7 +95,8 @@ No ticking anywhere. Tested in full matches: 12 bells, 2 foghorns (turns 4 and 8
   sounds". Now about 1 in 12. Plain bounces stay quiet; the report already says "Blocked".
 - **Gulls only now and then**, muffled (an equalizer takes the screech off), not a constant flock.
 - **Rojo port 34873** typed into the Rojo plugin's box; `default.project.json` (34880) left as it was.
-- **Brain lessons:** written on a roblox-brain branch with a pull request, **not merged** (today's rule: never merge).
+- **Brain lessons:** written on a roblox-brain branch with a draft pull request (#160), **not merged** (today's rule:
+  never merge), in a separate checkout so the other sessions' brain folder stayed on its own branch.
 
 ## Shared files I changed (not only new files)
 - `src/shared/Rules.luau` (Zrzy69's): bounce events get `amount` and `power`. Nothing else changes; all tests pass.
@@ -131,7 +132,8 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
 - **Upload the icon picture:** Studio refuses uploads from Tidewright folders until you approve one (Studio:
   Assistant Settings -> MCP Permissions -> add `Tidewright\art\icons`). Not needed: the drawn icons already work.
 - **Approve and merge PR #3** when you're happy (Zrzy69 should look at the rules changes first).
-- **Merge the brain PR** with today's lessons (roblox-brain), then run `install.ps1`.
+- **Merge the brain PR** with today's lessons: https://github.com/Eur0ni/roblox-brain/pull/160 (draft: 4 lessons,
+  the harbor sounds and the sky). Then "update the brain" (`install.ps1`) and restart Claude.
 
 ## Noticed, not changed
 - **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
