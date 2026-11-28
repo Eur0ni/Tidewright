@@ -72,7 +72,7 @@ local KEYS = {
 	ship = set({ "id", "owner", "at" }),
 	pact = set({ "id", "kind", "a", "b", "from", "untilTurn", "ship", "island" }),
 	breakEntry = set({ "turn", "breaker", "victim", "what" }),
-	event = set({ "kind", "ship", "seat", "from", "to", "island", "amount", "by", "pact", "what" }),
+	event = set({ "kind", "ship", "seat", "from", "to", "island", "amount", "by", "pact", "what", "power" }),
 	offer = set({ "id", "kind", "from", "to", "ship", "island" }),
 	seat = set({ "kind", "name", "userId", "ready" }),
 	mine = set({ "moves", "builds", "forts" }),
@@ -248,6 +248,8 @@ function View.events(events: { Rules.Event }, k: number, sight: Sight?): { Rules
 				by = e.by,
 				pact = e.pact,
 				what = e.what,
+				-- a bounce's opposing strength: never in a fog window (it would count hidden supporters)
+				power = if sight then nil else e.power,
 			}
 			local send = true
 			if (kind == "income" or kind == "trade") and not own then
@@ -633,6 +635,9 @@ local function auditEvents(list: any, phase: any, board: Rules.Board, seat: numb
 			end
 			local own = seat >= 1 and e.seat == seat
 			local member = own or (seat >= 1 and e.by == seat)
+			if sight and e.power ~= nil then
+				table.insert(problems, `{where()} carries a bounce's opposing strength in the fog`)
+			end
 			if not own then
 				if kind == "income" or kind == "trade" then
 					table.insert(problems, `{where()} of seat {tostring(e.seat)} is private`)

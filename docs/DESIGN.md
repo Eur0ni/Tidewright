@@ -238,6 +238,25 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 evening (Claude), same branch: **Phase 3 started, the models are in** (Jakub: "put it in"). The bay is
+  built from Jakub's Blender models (`assets/Islands`, `assets/Props/Dock`, `assets/Ships`; source
+  `prototypes/phase3-harbor/harbor.py`, split by `tools/HarborKitImport.luau`), afternoon light (golden tried: too
+  brown from the strategy camera), owner-coloured stone rims, medium ships with captain-coloured sails, forts on the
+  island tops. **Left in Phase 3, in order:** 1. phone FPS **and draw distance** on a published test place (in this
+  laptop's big Studio window the far bay draws black: automatic graphics quality; the board is Persistent now, so
+  streaming can't drop islands); 2. the Tide animation: **prototype done, waiting for Jakub** (`prototypes/tide-sailing`,
+  switch `Workspace.TideSailing`); 3. small/large ships if the rules ever get ship sizes; 4. the harbor-town lobby:
+  **prototype done, waiting for Jakub** (`prototypes/harbor-town`); 5. credit "93i Interactive" (CC BY-SA sky) in the
+  game description before launch.
+- 2026-11-28 (Claude, Jakub away all day), branch `jakub/onboarding-and-harbor-prototype`, draft PR #3, everything
+  pushed; the full report is `Check when back/REPORT.md`. **Done:** quick teaching (lobby line, goal banner, "Your
+  harbor" marker, 7 once-ever tips saved by `TipService`, the Rules of the bay card, "Blocked at X: 1 vs 2" in the
+  report), drawn icons (`Ui/Icons`) instead of lettered badges, the Phase 3 prototype (`prototypes/phase3-harbor`,
+  waiting for "put it in"), and the bay's sounds (`Match/MatchSounds`). runTests 65/65, offline 66/66.
+  **Next, in order:** 1. Jakub reads the report, plays, says "put it in" or not for the prototype. 2. The dusk is too
+  dark from the strategy camera (real bay and prototype): decide the Phase 3 light. 3. Jakub judges the sounds by ear.
+  4. Upload `art/icons/PactIcons.png` once its folder is approved (Studio: Assistant Settings -> MCP Permissions),
+  then set `Icons.SHEET`. 5. Funnel steps for the tips (Analytics) once the guided match exists (Phase 4).
 - 2026-11-27 (Claude), Phase 2 on `gameplay/pacts`, everything pushed. **Playable vs AI without the fog look**:
   pacts, Oathbreaker, forts and blockades work end to end. Done today:
   - AI stage (5e36ee0): BotCaptain with forts, blockades, partners and kept promises; `BotDiplomat` (offers,
@@ -305,7 +324,14 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 ### Notes for Claude
 Write ideas, bugs and things that look wrong here (with the date and your name). Claude turns
 each note into a to-do above at the start of a session.
--
+- 2026-11-28 (Jakub's Claude), for Zrzy69 to review in PR #3: to show "why a move failed", the rules engine's bounce
+  event now carries `amount` (the mover's strength) and `power` (the strongest thing in its way; nil = your own ship),
+  in `Rules.luau` + the `Event` type in `Pacts.luau`; `View.luau` never sends `power` in a fog window and the audit
+  flags it (`Tests/Feedback.spec`). Also server-side: `Tips/TipService` (+ remote `TipSeen`, field `TipsSeen` in
+  `DataTemplate`, one line in `init.server.luau`). Nothing else in your files changed.
+- 2026-11-28 (Jakub's Claude): Studio logs "rbxassetid://203785492 failed: Asset type does not match" 3 times at
+  every Play. Checked: no instance in the place, the server or the client holds it, and no script mentions it; it
+  fails while Jakub's avatar loads (accessories). Not the game's; nothing to fix.
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:

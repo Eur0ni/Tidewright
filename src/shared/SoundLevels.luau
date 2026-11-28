@@ -12,7 +12,27 @@ local IDS: { [string]: string } = {
 	Click = "",
 	Hum = "", -- a looped hum for portals (use SoundLevels.loop)
 	Paper = "rbxassetid://9125722939", -- the offer card: Pro Sound Effects "Paper Movement Cu Handling Grabs Flips Waving 14"
-	Foghorn = "", -- the fog rolling in: no licensed foghorn found yet (2026-11-27)
+	-- The bay (Match/MatchSounds, 2026-11-28). All Pro Sound Effects; Jakub to judge by ear.
+	Water = "rbxassetid://9120571336", -- loop: "Water Lap Glugs 1", calm lapping by a dock or hull, 27 s
+	Gulls = "rbxassetid://9118858002", -- loop: "Seagulls 1", a flock; faded in now and then, far away (MatchSounds)
+	Bell = "rbxassetid://9113585009", -- orders lock: "Brass Hand Bell 5", taps then a long ring, 8.5 s
+	Horn = "rbxassetid://9120287545", -- a fight in the Tide: "Tugboat Horn 2", 3.1 s, played a little low
+	Foghorn = "rbxassetid://9120287542", -- a fog turn: "Tugboat Horn 1", 3.9 s, slowed to a long low blast
+}
+
+-- How loud (one-shots are also multiplied by EFFECTS_LEVEL) and how fast each sound plays. 1 = as recorded.
+-- Quiet first: test at 100% system volume (lesson audio-too-loud).
+-- Balanced by measurement (2026-11-28). PlaybackLoudness is the recording's own loudness (it ignores Volume), so what
+-- you hear is about loudness x volume (x EFFECTS_LEVEL for one-shots). Average / peak: Water 8 / 52, Gulls 2 / 6,
+-- Bell 10 / 371 (a sharp strike), Horn 7 / 43, Foghorn 4 / 44, Paper 6 / 40. Heard peaks with these levels: water ~6,
+-- paper ~8, horns ~12, bell ~20 (a clear signal, not a jolt; at 0.4 it was ~80), far gulls under the water.
+local LEVELS: { [string]: { volume: number, pitch: number? } } = {
+	Paper = { volume = 0.35 },
+	Water = { volume = 0.12 },
+	Gulls = { volume = 0.25 },
+	Bell = { volume = 0.1 },
+	Horn = { volume = 0.5, pitch = 0.85 },
+	Foghorn = { volume = 0.5, pitch = 0.6 },
 }
 
 -- The levels with both sliders at 100%. Start quiet; test at 100% system volume.
@@ -62,6 +82,34 @@ function SoundLevels.id(name: string): string
 	return IDS[name] or ""
 end
 
+-- The level a sound plays at (LEVELS), 0.6 when it has none.
+function SoundLevels.level(name: string): number
+	local entry = LEVELS[name]
+	return if entry then entry.volume else 0.6
+end
+
+-- A quiet 2D loop heard the same everywhere (the bay's water), in the Ambient group; one per name.
+-- nil when the name has no id.
+function SoundLevels.ambient(name: string): Sound?
+	local id = SoundLevels.id(name)
+	if id == "" then
+		return nil
+	end
+	local existing = SoundService:FindFirstChild("Ambient_" .. name)
+	if existing and existing:IsA("Sound") then
+		return existing
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "Ambient_" .. name
+	sound.SoundId = id
+	sound.Looped = true
+	sound.Volume = SoundLevels.level(name)
+	sound.SoundGroup = group("Ambient")
+	sound.Parent = SoundService
+	sound:Play()
+	return sound
+end
+
 -- 0..1 from a Settings slider (this player only). "Effects" turns Ambient with it.
 function SoundLevels.setVolume(name: "Effects" | "Music", volume: number)
 	local value = math.clamp(volume, 0, 1)
@@ -98,7 +146,7 @@ function SoundLevels.loop(name: string, parent: Instance, options: LoopOptions):
 	return sound
 end
 
--- A one-shot that everyone hears the same (UI, level up).
+-- A one-shot that everyone hears the same (UI, level up). No volume: its LEVELS entry.
 function SoundLevels.play(name: string, volume: number?)
 	local id = IDS[name]
 	if not id or id == "" then
@@ -106,7 +154,9 @@ function SoundLevels.play(name: string, volume: number?)
 	end
 	local sound = Instance.new("Sound")
 	sound.SoundId = id
-	sound.Volume = (volume or 0.6) * EFFECTS_LEVEL
+	sound.Volume = (volume or SoundLevels.level(name)) * EFFECTS_LEVEL
+	local entry = LEVELS[name]
+	sound.PlaybackSpeed = if entry and entry.pitch then entry.pitch else 1
 	sound.SoundGroup = group("Effects")
 	sound.Parent = SoundService
 	sound.Ended:Connect(function()

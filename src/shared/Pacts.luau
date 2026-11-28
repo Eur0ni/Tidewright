@@ -29,7 +29,8 @@ export type Event = {
 	from: string?,
 	to: string?,
 	island: string?,
-	amount: number?,
+	amount: number?, -- income, trade, fort cost, blockade income; bounce: this move's strength
+	power: number?, -- bounce: the strongest thing in its way (nil: your own ship); never sent in the fog
 	by: number?, -- capture / razed: the seat that lost it; pacts: the other side
 	pact: number?, -- broken / kept / expired: the pact id
 	what: string?, -- "peace" | "help"

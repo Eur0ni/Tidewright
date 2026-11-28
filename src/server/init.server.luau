@@ -9,6 +9,7 @@ require(ReplicatedStorage.Shared.Remotes).init()
 
 -- Game systems
 require(script.Match.MatchService).init()
+require(script.Tips.TipService).init() -- which tips each player has seen (onboarding)
 
 -- The Silver Pouch (docs/DESIGN.md section 5). Changes data only, never yields.
 local ReceiptProcessor = require(script.Monetization.ReceiptProcessor)

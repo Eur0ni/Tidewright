@@ -1,0 +1,55 @@
+TIDEWRIGHT - 28 Nov 2026 - how to try, merge or undo Jakub's Claude's day of work
+Branch: jakub/onboarding-and-harbor-prototype     Draft PR: https://github.com/Eur0ni/Tidewright/pull/3
+Type the commands in a terminal (PowerShell or Git Bash) in C:\Users\jakub\Documents\RobloxGames\Tidewright
+
+------------------------------------------------------------------------------------------------------------
+1. TRY IT (the folder is already on this branch, and Rojo was serving it on port 34873)
+------------------------------------------------------------------------------------------------------------
+If Rojo is not running:
+    rojo serve --port 34873
+  (port 34880 is the project's own; 34873 was used today because Odyssey 9 uses 34872)
+In Studio (Tidewright.rbxl): Plugins tab -> Rojo -> type the port 34873 in the box -> Connect -> Accept.
+Then press Play. What to look at: "What to test first" in REPORT.md.
+
+If the folder was moved to another branch meanwhile (STOP rojo serve first, Ctrl+C in its window):
+    git fetch
+    git checkout jakub/onboarding-and-harbor-prototype
+    git pull
+    rojo serve --port 34873
+
+The Phase 3 prototype (not in the game) - in Studio, Edit mode, View -> Command Bar, paste and press Enter:
+    local P = require(game.ServerStorage.Tools.Prototypes.Phase3Harbor:Clone()) P.build() P.view(1)
+  P.view(2) / P.view(3) = other cameras.  ALWAYS run this before saving the place:
+    local P = require(game.ServerStorage.Tools.Prototypes.Phase3Harbor:Clone()) P.view(0)
+
+------------------------------------------------------------------------------------------------------------
+2. MERGE (only when you are happy; Zrzy69 should look at the rules changes listed in REPORT.md first)
+------------------------------------------------------------------------------------------------------------
+    gh pr ready 3
+    gh pr merge 3 --merge
+  Do NOT add --delete-branch while rojo serve runs (it switches the folder to main and Rojo crashes).
+  Afterwards, to get main into the folder: stop rojo serve, then
+    git checkout main
+    git pull
+    rojo serve --port 34873
+
+------------------------------------------------------------------------------------------------------------
+3. UNDO
+------------------------------------------------------------------------------------------------------------
+Not merged yet and you don't want it: close the PR on GitHub (or: gh pr close 3). Nothing on main changed.
+
+Merged and you want it gone:
+    git checkout main
+    git pull
+    git log --oneline -3              (find the merge commit "Merge pull request #3 ...")
+    git revert -m 1 <that commit id>
+    git push
+
+Only one part unwanted (example: the sounds): ask Claude "undo the sounds from PR 3" - each part is its own
+commit (see the list in REPORT.md), so it can be reverted alone.
+
+The branch got lost or broken: a full copy is in this folder:
+    git fetch "Check when back/jakub-onboarding-and-harbor-prototype.bundle" jakub/onboarding-and-harbor-prototype:jakub/onboarding-rescue
+
+The place file broke: "Check when back/Tidewright-place-copy-28nov.rbxl" is the place as saved at 12:59 today
+(the game's own lighting, no prototype folder). Close Studio, copy it over Tidewright.rbxl, open it again.

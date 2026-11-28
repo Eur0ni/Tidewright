@@ -1,6 +1,6 @@
 --!strict
--- Callouts: the phone quick lines (docs/PHASE2-SPEC.md 5.3 and 7.3 item 8). From the island panel's Callout ▸ the
--- grid unrolls upward like a chart (0.18 s): 5 fixed lines and ◂ Back; a line goes to the whole table, pinned to the
+-- Callouts: the phone quick lines (docs/PHASE2-SPEC.md 5.3 and 7.3 item 8). From the island panel's Callout ▶ the
+-- grid unrolls upward like a chart (0.18 s): 5 fixed lines and ◀ Back; a line goes to the whole table, pinned to the
 -- island. One per 10 s (the server drops more; here the grid says so first). A callout shows as a pennant in the
 -- sender's colour on its island for 6 s, and a line in the toasts with a "preset" tag (shown outside Roblox chat).
 
@@ -141,7 +141,7 @@ function Callouts.init(gui: ScreenGui, showToast: (string, Color3?) -> ())
 		end)
 		b.frame.Parent = inner
 	end
-	local back = Style.button("Back", "◂ Back", UDim2.fromOffset(134, 60), Style.WOOD, Style.PARCHMENT)
+	local back = Style.button("Back", "◀ Back", UDim2.fromOffset(134, 60), Style.WOOD, Style.PARCHMENT)
 	back.frame.LayoutOrder = 99
 	back.face.Activated:Connect(Callouts.close)
 	back.frame.Parent = inner

@@ -529,6 +529,27 @@ function Rules.resolve(board: Board, orders: Orders): (Board, { Event })
 			end
 		end
 	end
+	-- What stopped a failed move: the strongest thing in its way (another move into the island, the ship staying
+	-- there with its supports, a fort), so the report can say "Blocked: 1 vs 2". nil when your own ship was in the way.
+	local function against(id: number): number?
+		local to = moveTo[id] :: string
+		local ship = b.ships[id]
+		local f = fortDef(to, ship)
+		local power = math.max(strongestOther(to, id), f)
+		local occ = occupant[to]
+		if occ and occ ~= id then
+			if b.ships[occ].owner == ship.owner and not (moveTo[occ] and status[occ] == "ok") then
+				return nil
+			elseif not moveTo[occ] then
+				power = math.max(power, holdStrength(occ) + f)
+			elseif moveTo[occ] == ship.at then
+				power = math.max(power, moveStrength(occ) + f)
+			elseif status[occ] == "fail" then
+				power = math.max(power, 1 + f)
+			end
+		end
+		return power
+	end
 	local bounced: { [string]: boolean } = {} -- islands where a move failed: nobody may be pushed there
 	for _, id in ids do
 		local ship = b.ships[id]
@@ -538,7 +559,15 @@ function Rules.resolve(board: Board, orders: Orders): (Board, { Event })
 				table.insert(events, { kind = "move", ship = id, seat = ship.owner, from = ship.at, to = to })
 			else
 				bounced[to] = true
-				table.insert(events, { kind = "bounce", ship = id, seat = ship.owner, from = ship.at, to = to })
+				table.insert(events, {
+					kind = "bounce",
+					ship = id,
+					seat = ship.owner,
+					from = ship.at,
+					to = to,
+					amount = moveStrength(id), -- this move's strength (1 + supports)
+					power = against(id), -- what it lost to (nil: your own ship was in the way)
+				})
 			end
 		end
 	end
