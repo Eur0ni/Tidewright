@@ -33,7 +33,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "out")
 DATA = os.path.join(REPO, "tools", "Prototypes", "Phase3HarborData.luau")
 
-BUDGET = {"Island": 3000, "Dock": 1000, "Ship": 1500}
+BUDGET = {"Island": 3000, "IslandGreat": 3000, "IslandCove": 2000, "IslandReef": 1500, "Dock": 1000, "Ship": 1500, "ShipSmall": 900, "ShipLarge": 2200}
 
 # Colours (sRGB hex) and Roblox materials. Captain colour: seat 1 (Red, shared/Config/Seats) on the "Paint" pieces,
 # which the game would tint per captain.
@@ -67,6 +67,7 @@ class Model:
         self.name = name
         self.parts = {}  # (material, hex) -> {"v": [Vector], "f": [[i...]]}
         self.lamps = []  # light points (Vector), for PointLights in Studio
+        self.anchors = {}  # named points ("dock": where a pier starts), for placing models together
 
     def add(self, key, verts, faces, matrix):
         p = self.parts.setdefault(key, {"v": [], "f": []})
@@ -148,26 +149,90 @@ def lantern(m, base, height=5.2, arm=True):
     m.lamps.append(lamp_c)
 
 
-# ---------------------------------------------------------------- the island (home harbor)
+# ---------------------------------------------------------------- the islands (four kinds, tools/BuildWorld sizes)
+
+# radius and top height as the real bay (BuildWorld SIZE / HEIGHT), and what stands on each kind
+KINDS = {
+    "home": dict(name="Island", R=22.0, top=8.6, seed=7, quay=True),
+    "great": dict(name="IslandGreat", R=19.0, top=7.6, seed=11, quay=True),
+    "cove": dict(name="IslandCove", R=14.0, top=5.6, seed=5, quay=False),
+    "reef": dict(name="IslandReef", R=13.0, top=3.4, seed=3, quay=False),
+}
+LIGHTHOUSE = ("Slate", "C9C1B0")
+LIGHTHOUSE_BAND = ("Slate", "8E3B2E")
+SAND = ("Sand", "8F8268")
 
 
-def build_island():
-    m = Model("Island")
-    rng = random.Random(7)
-    N = 36
-    # a smooth wobble round the coast, so it isn't a cylinder
+def banner(m, px, py, base, height=9.8):
+    """The owner's banner on a pole (captain's colour, tinted per owner in the game); faces the game camera."""
+    top = base + height - 0.3
+    cylinder(m, TRUNK, 0.16, height, (px, py, base - 0.3), n=6)
+    bv = [(px, py, top - 0.3), (px + 4.4, py, top - 0.7), (px + 4.4, py, top - 3.3), (px, py, top - 2.9)]
+    m.add(PAINT, bv, [[0, 3, 2, 1]], Matrix.Identity(4))
+    m.add(PAINT, bv, [[0, 1, 2, 3]], Matrix.Identity(4))  # the back side, its own points
+
+
+def house(m, hx, hy, hz, w=8.0, d=6.0, h=4.6, windows=3, chimney=True, lamp=True):
+    """Stone walls, a dark slate roof, warm windows facing -Y, a door, a chimney."""
+    box(m, STONE_LIGHT, (w, d, h), (hx, hy, hz + h / 2))
+    rw, rd = w / 2 + 0.4, d / 2 + 0.4
+    roof_v = [(-rw, -rd, 0), (rw, -rd, 0), (rw, rd, 0), (-rw, rd, 0), (-rw, 0, d * 0.43), (rw, 0, d * 0.43)]
+    roof_f = [[0, 1, 5, 4], [2, 3, 4, 5], [0, 4, 3], [1, 2, 5], [0, 3, 2, 1]]
+    m.add(ROOF, roof_v, roof_f, mat((hx, hy, hz + h)))
+    for k in range(windows):
+        wx = (k - (windows - 1) / 2) * (w / (windows + 1)) * 1.1
+        box(m, WINDOW, (0.9, 0.14, 1.1), (hx + wx, hy - d / 2 - 0.02, hz + h * 0.57))
+    box(m, CABIN, (1.3, 0.14, 2.3), (hx + w / 2 - 1.0, hy - d / 2 - 0.02, hz + 1.15))
+    if chimney:
+        box(m, STONE, (1.1, 1.1, 2.6), (hx - w / 3, hy + d / 5, hz + h + 1.4))
+    if lamp:
+        m.lamps.append(Vector((hx, hy - d / 2 - 0.6, hz + h * 0.57)))
+
+
+def pine(m, x, y, z, s):
+    cylinder(m, TRUNK, 0.35 * s, 1.6 * s, (x, y, z - 0.3), n=5, caps=False)
+    for lvl, (r, h) in enumerate(((2.6, 3.4), (2.0, 3.0), (1.3, 2.6))):
+        cone(m, PINE, r * s, h * s, (x, y, z + 1.0 * s + lvl * 1.7 * s), n=7)
+
+
+def lighthouse(m, x, y, base):
+    """A stone lighthouse with a red band and a glowing lamp room (marks the places that launch ships)."""
+    cylinder(m, LIGHTHOUSE, 1.9, 4.5, (x, y, base - 0.4), n=10, r_top=1.6)
+    cylinder(m, LIGHTHOUSE_BAND, 1.62, 2.2, (x, y, base + 4.1), n=10, r_top=1.5)
+    cylinder(m, LIGHTHOUSE, 1.52, 4.0, (x, y, base + 6.3), n=10, r_top=1.3)
+    cylinder(m, IRON, 1.7, 0.3, (x, y, base + 10.3), n=10)
+    box(m, LAMP, (1.6, 1.6, 1.6), (x, y, base + 11.4))
+    cone(m, ROOF, 1.5, 1.6, (x, y, base + 12.2), n=10)
+    m.lamps.append(Vector((x, y, base + 11.4)))
+
+
+def build_island(kind="home"):
+    """Origin = the island's middle at the water. Harbor kinds (home, great) have a quay at -Y and an anchor "dock"
+    where the pier starts."""
+    k = KINDS[kind]
+    m = Model(k["name"])
+    m.anchors = {}
+    rng = random.Random(k["seed"])
+    R, TOP, quay = k["R"], k["top"], k["quay"]
+    s = R / 22.0
+    N = 36 if R >= 18 else 28
     raw = [rng.uniform(-1, 1) for _ in range(N)]
     wob = [(raw[i - 1] + 2 * raw[i] + raw[(i + 1) % N]) / 4 for i in range(N)]
 
     def front_low(a):
-        """1 at the harbor side (-Y), 0 round the back: the hill slopes down to the quay there."""
+        """1 at the harbor side (-Y), 0 round the back: the hill slopes down to the quay there (harbor kinds)."""
+        if not quay:
+            return 0.0
         d = math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))  # angle from -Y
         return max(0.0, math.cos(d * 1.7)) ** 1.5 if abs(d) < math.pi / 1.7 else 0.0
 
-    TOP = 8.6
     LOW = 3.2  # the front edge, just over the quay (2.6)
-    # (z, radius, how rough) from under the water to the top edge
-    layers = [(-4.0, 24.8, 0.5), (0.0, 23.2, 0.6), (1.3, 22.7, 0.5), (4.3, 21.9, 0.9), (6.9, 20.9, 0.8), (TOP, 19.6, 0.4)]
+    # the home island's layers (z, radius, roughness), scaled to this kind's size and height
+    base_layers = [(-4.0, 24.8, 0.5), (0.0, 23.2, 0.6), (1.3, 22.7, 0.5), (4.3, 21.9, 0.9), (6.9, 20.9, 0.8), (8.6, 19.6, 0.4)]
+    layers = []
+    for z0, r0, rough in base_layers:
+        z = z0 if z0 <= 1.3 else 1.3 + (z0 - 1.3) * (TOP - 1.3) / (8.6 - 1.3)
+        layers.append((z, r0 * s, rough * max(0.6, s)))
 
     def ring(li):
         z0, r0, rough = layers[li]
@@ -176,7 +241,7 @@ def build_island():
             a = 2 * math.pi * i / N
             r = r0 * (1 + 0.07 * wob[i]) + rng.uniform(-rough, rough) * 0.6
             z = z0
-            if z0 > 1.3:  # upper layers follow the slope down to the quay
+            if z0 > 1.3:
                 edge = TOP - (TOP - LOW) * front_low(a)
                 z = 1.3 + (z0 - 1.3) * (edge - 1.3) / (TOP - 1.3) + rng.uniform(-0.15, 0.15)
             pts.append((r * math.cos(a), r * math.sin(a), z))
@@ -197,18 +262,15 @@ def build_island():
     band(WET, 0, 2)  # wet dark stone from under the water to the tide line
     band(STONE, 2, 5)  # the cliffs
 
-    # The top: from the cliff edge in to a low dome, sloping to the quay at the front.
+    # the top: from the cliff edge in to a low dome (sloping to the quay on harbor kinds)
     edge = rings[-1]
     verts = list(edge)
-    for frac, rise in ((0.66, 0.55), (0.33, 0.9)):
+    for frac, rise in ((0.66, 0.55 * s), (0.33, 0.9 * s)):
         for i in range(N):
             x, y, z = edge[i]
-            a = math.atan2(y, x)
-            slope = front_low(a)
-            zz = z + rise * (1 - slope * 0.6) + rng.uniform(-0.12, 0.12)
-            verts.append((x * frac, y * frac, zz))
-    centre_z = TOP + 1.1
-    verts.append((0, 2.0, centre_z))
+            slope = front_low(math.atan2(y, x))
+            verts.append((x * frac, y * frac, z + rise * (1 - slope * 0.6) + rng.uniform(-0.12, 0.12)))
+    verts.append((0, 2.0 * s if quay else 0.0, TOP + 1.1 * s))
     faces = []
     for li in range(2):
         for i in range(N):
@@ -221,6 +283,7 @@ def build_island():
 
     # A pale stone rim along the top edge. From the game's own camera (600 studs away) an island is a few dozen pixels
     # wide, and dark turf on dark cliffs vanished into the sea (Check when back/phase3-prototype/4-which-light.jpg).
+    # The game can tint it in the owner's colour (tools/Prototypes/Phase3Harbor.luau, ownerRim).
     rim_v, rim_f = [], []
     for scale, lift in ((1.01, 0.25), (0.93, 0.45)):
         for i in range(N):
@@ -231,56 +294,67 @@ def build_island():
         rim_f.append([a, b, b + N, a + N])
     m.add(RIM, rim_v, rim_f, Matrix.Identity(4))
 
-    # Boulders along the tide line (wet), a few on the turf (dry).
-    for k in range(10):
-        a = 2 * math.pi * (k + rng.uniform(0.1, 0.6)) / 10
-        if abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < 0.5:
-            continue  # keep the quay side clear
-        r = 23.4 + rng.uniform(-0.5, 1.2)
-        rock(m, WET, rng.uniform(1.4, 2.6), (r * math.cos(a), r * math.sin(a), rng.uniform(-0.2, 0.4)), (1.2, 1, 0.7), (0, 0, math.degrees(a)), seed=k)
-    for k, (x, y) in enumerate(((-11, 6), (-6, 13), (12, 9))):
-        rock(m, STONE_LIGHT, rng.uniform(1.0, 1.6), (x, y, TOP + 0.6), (1.2, 1, 0.6), (0, 0, k * 40), seed=20 + k)
+    # boulders along the tide line (not on the quay side of a harbor)
+    count = max(5, int(10 * s))
+    for j in range(count):
+        a = 2 * math.pi * (j + rng.uniform(0.1, 0.6)) / count
+        if quay and abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < 0.5:
+            continue
+        r = R * 1.064 + rng.uniform(-0.5, 1.2) * s
+        rock(m, WET, rng.uniform(1.4, 2.6) * max(0.7, s), (r * math.cos(a), r * math.sin(a), rng.uniform(-0.2, 0.4)), (1.2, 1, 0.7), (0, 0, math.degrees(a)), seed=k["seed"] * 10 + j)
 
-    # The quay: a stone platform at the foot of the slope, and its kerb.
-    box(m, STONE_LIGHT, (15, 9, 6.6), (0, -22.6, -0.7))
-    box(m, STONE, (15.4, 0.6, 0.35), (0, -26.9, 2.75))
-    box(m, WET, (15.6, 9.4, 1.2), (0, -22.6, -0.2))  # its foot, dark with the tide
+    if quay:
+        # the quay at the foot of the slope, its kerb and tide-dark foot; the pier starts at its front edge
+        qc = -R * 1.027
+        front = qc - 4.5
+        qw = 15.0 if kind == "home" else 13.0
+        box(m, STONE_LIGHT, (qw, 9, 6.6), (0, qc, -0.7))
+        box(m, STONE, (qw + 0.4, 0.6, 0.35), (0, front + 0.2, 2.75))
+        box(m, WET, (qw + 0.6, 9.4, 1.2), (0, qc, -0.2))
+        lantern(m, (-qw / 2 + 0.9, front + 1.5, 2.6))
+        lantern(m, (qw / 2 - 0.9, front + 1.5, 2.6))
+        box(m, WOOD_2, (1.6, 1.6, 1.4), (-3.5, qc + 2.1, 3.3), (0, 0, 15))
+        cylinder(m, ROPE, 0.7, 0.35, (3.4, qc + 1.6, 2.6), n=8)
+        m.anchors["dock"] = Vector((0, front, 0))
 
-    # A harbor master's house: stone walls, a dark slate roof, warm windows, a chimney.
-    hx, hy, hz = 5.5, 5.0, TOP + 0.2
-    box(m, STONE_LIGHT, (8, 6, 4.6), (hx, hy, hz + 2.3))
-    roof_v = [(-4.4, -3.4, 0), (4.4, -3.4, 0), (4.4, 3.4, 0), (-4.4, 3.4, 0), (-4.4, 0, 2.6), (4.4, 0, 2.6)]
-    roof_f = [[0, 1, 5, 4], [2, 3, 4, 5], [0, 4, 3], [1, 2, 5], [0, 3, 2, 1]]
-    m.add(ROOF, roof_v, roof_f, mat((hx, hy, hz + 4.6)))
-    for wx in (-2.2, 0.0, 2.2):
-        box(m, WINDOW, (0.9, 0.14, 1.1), (hx + wx, hy - 3.02, hz + 2.6))
-    box(m, CABIN, (1.3, 0.14, 2.3), (hx + 3.0, hy - 3.02, hz + 1.15))  # the door
-    box(m, STONE, (1.1, 1.1, 2.6), (hx - 2.6, hy + 1.2, hz + 6.0))
-    m.lamps.append(Vector((hx, hy - 3.6, hz + 2.6)))
-
-    # The owner's banner by the house (captain's colour, tinted per owner in the game): faces the game camera.
-    px, py, top = hx + 5.0, hy + 1.6, hz + 9.5
-    cylinder(m, TRUNK, 0.16, 9.8, (px, py, hz - 0.3), n=6)
-    bv = [(px, py, top - 0.3), (px + 4.4, py, top - 0.7), (px + 4.4, py, top - 3.3), (px, py, top - 2.9)]
-    m.add(PAINT, bv, [[0, 3, 2, 1]], Matrix.Identity(4))
-    m.add(PAINT, bv, [[0, 1, 2, 3]], Matrix.Identity(4))  # the back side, its own points
-
-    # Dark pines on the back of the hill.
-    for k, (x, y) in enumerate(((-9, 10), (-13, 2), (-4, 15), (11, 13), (14, 4))):
-        s = rng.uniform(0.85, 1.2)
-        z = TOP + 0.6
-        cylinder(m, TRUNK, 0.35 * s, 1.6 * s, (x, y, z - 0.3), n=5, caps=False)
-        for lvl, (r, h) in enumerate(((2.6, 3.4), (2.0, 3.0), (1.3, 2.6))):
-            cone(m, PINE, r * s, h * s, (x, y, z + 1.0 * s + lvl * 1.7 * s), n=7)
-
-    # Lanterns on the quay corners and by the house.
-    lantern(m, (-6.6, -25.6, 2.6))
-    lantern(m, (6.6, -25.6, 2.6))
-    lantern(m, (hx - 5.2, hy - 3.6, hz - 0.2), arm=False)
-    # Rope coils and a crate on the quay.
-    box(m, WOOD_2, (1.6, 1.6, 1.4), (-3.5, -20.5, 3.3), (0, 0, 15))
-    box(m, WOOD, (1.2, 1.2, 1.0), (-2.2, -19.8, 3.1), (0, 0, -10))
-    cylinder(m, ROPE, 0.7, 0.35, (3.4, -21.0, 2.6), n=8)
+    if kind == "home":
+        hx, hy, hz = 5.5, 5.0, TOP + 0.2
+        house(m, hx, hy, hz)
+        banner(m, hx + 5.0, hy + 1.6, hz)
+        for j, (x, y) in enumerate(((-9, 10), (-13, 2), (-4, 15), (11, 13), (14, 4))):
+            pine(m, x, y, TOP + 0.6, rng.uniform(0.85, 1.2))
+        for j, (x, y) in enumerate(((-11, 6), (-6, 13), (12, 9))):
+            rock(m, STONE_LIGHT, rng.uniform(1.0, 1.6), (x, y, TOP + 0.6), (1.2, 1, 0.6), (0, 0, j * 40), seed=20 + j)
+        lantern(m, (hx - 5.2, hy - 3.6, hz - 0.2), arm=False)
+    elif kind == "great":
+        # a little harbor town round a square, and the lighthouse
+        hz = TOP + 0.2
+        house(m, 4.5, 6.0, hz, w=7, d=5.5, h=4.2)
+        house(m, -4.0, 7.5, hz, w=6, d=5, h=5.2, windows=2)
+        house(m, 9.0, -0.5, hz - 0.3, w=5, d=5, h=3.6, windows=2, chimney=False)
+        lighthouse(m, -9.0, -1.0, TOP - 0.2)
+        banner(m, 0.8, 1.2, hz - 0.2)
+        pine(m, -11.0, 7.0, TOP + 0.4, 0.9)
+        pine(m, 12.0, 6.0, TOP + 0.3, 0.8)
+    elif kind == "cove":
+        # a wooded cove: a fisher's hut over a little beach, dark pines
+        rock(m, SAND, 3.4, (0.5, -R * 0.98, -0.35), (2.0, 1.1, 0.22), (0, 0, 0), seed=41)
+        box(m, CABIN, (4.0, 3.4, 2.6), (1.5, -3.0, TOP + 1.2), (0, 0, 8))
+        box(m, ROOF, (4.6, 4.0, 0.3), (1.5, -3.0, TOP + 2.6), (8, 0, 8))
+        box(m, WINDOW, (0.8, 0.12, 0.7), (1.0, -4.75, TOP + 1.5), (0, 0, 8))
+        m.lamps.append(Vector((1.0, -5.3, TOP + 1.5)))
+        banner(m, 4.6, -1.5, TOP + 0.3, height=8.0)
+        for j, (x, y) in enumerate(((-6, 4), (-3, 8), (3, 7), (7, 3), (-8, -2), (5, 9))):
+            pine(m, x, y, TOP + 0.5, rng.uniform(0.75, 1.05))
+    elif kind == "reef":
+        # a low reef: bare rock, a beacon with a lamp and a small banner
+        for j in range(6):
+            a = rng.uniform(0, 2 * math.pi)
+            r = rng.uniform(2, 8)
+            rock(m, STONE_LIGHT if j % 2 else WET, rng.uniform(1.0, 1.8), (r * math.cos(a), r * math.sin(a), TOP + 0.4), (1.3, 1, 0.6), (0, 0, j * 33), seed=60 + j)
+        cylinder(m, STONE, 1.2, 1.2, (0, 0, TOP), n=8, r_top=1.0)
+        lantern(m, (0, 0, TOP + 1.1), height=4.4, arm=False)
+        banner(m, 1.6, 0.6, TOP + 0.2, height=7.0)
     return m
 
 
@@ -319,9 +393,10 @@ def build_dock():
 # ---------------------------------------------------------------- the medium ship
 
 
-def build_ship():
-    """Origin = the middle of the hull at the waterline; the bow points to -Y. About 17 studs long."""
-    m = Model("Ship")
+def build_ship(name="Ship", foremast=False):
+    """Origin = the middle of the hull at the waterline; the bow points to -Y. About 17 studs long. `foremast` adds a
+    second, smaller mast and sail near the bow (the large ship is this one scaled up)."""
+    m = Model(name)
     # stations: (y, half width at the rail, rail height, depth under the water)
     st = [(-7.2, 1.15, 3.05, 0.55), (-5.2, 2.2, 2.75, 1.1), (-2.2, 2.75, 2.5, 1.35), (1.8, 2.8, 2.5, 1.35), (4.8, 2.6, 2.7, 1.2), (7.4, 2.2, 3.1, 0.95)]
     bow_y, bow_top = -8.6, 3.35
@@ -409,9 +484,30 @@ def build_ship():
             sf.append([a, a + cols + 1, a + cols + 2, a + 1])
     m.add(PAINT, sv, sf, Matrix.Identity(4))
     m.add(PAINT, sv, [list(reversed(f)) for f in sf], Matrix.Identity(4))
-    # the jib (canvas) from the bowsprit tip to the mast, and a pennant at the masthead (captain's colour)
+    jib_mast = mast_y
+    if foremast:
+        # a smaller fore mast and square sail near the bow
+        fore_y = -5.0
+        cylinder(m, TRUNK, 0.24, 10.6, (0, fore_y, 2.6), n=8, r_top=0.16)
+        for z, half in ((10.6, 3.8), (6.0, 4.2)):
+            cylinder(m, TRUNK, 0.13, half * 2, (-half, fore_y + 0.22, z), (0, 90, 0), n=6)
+        fv = []
+        for r in range(rows + 1):
+            v = r / rows
+            z = 10.4 - v * 4.2
+            half = 3.6 + 0.4 * v
+            for c in range(cols + 1):
+                u = c / cols
+                bulge = 0.8 * math.sin(math.pi * u) * (0.35 + 0.65 * math.sin(math.pi * min(1.0, v * 0.9 + 0.1)))
+                fv.append((-half + 2 * half * u, fore_y - 0.1 - bulge, z))
+        m.add(PAINT, fv, sf, Matrix.Identity(4))
+        m.add(PAINT, fv, [list(reversed(f)) for f in sf], Matrix.Identity(4))
+        jib_mast = fore_y
+    # the jib (canvas) from the bowsprit tip to the (fore) mast, and a pennant at the masthead (captain's colour)
     tip = (0, bow_y - 2.4, bow_top + 1.3)
-    jv = [tip, (0, mast_y - 0.5, 9.4), (0, mast_y - 1.6, 3.9)]  # smaller than the main sail
+    top_z = 8.4 if foremast else 9.4
+    foot = jib_mast - 1.0 if foremast else jib_mast - 1.6
+    jv = [tip, (0, jib_mast - 0.5, top_z), (0, foot, 3.9)]  # smaller than the main sail
     m.add(CANVAS, jv, [[0, 1, 2]], Matrix.Identity(4))
     m.add(CANVAS, jv, [[0, 2, 1]], Matrix.Identity(4))  # the back side, its own points
     pv = [(0, mast_y, 16.0), (0, mast_y, 15.3), (0, mast_y + 2.4, 15.75)]
@@ -420,6 +516,17 @@ def build_ship():
     # a little cargo on deck
     box(m, WOOD_2, (1.2, 1.2, 1.0), (1.2, -3.6, 3.0), (0, 0, 12))
     cylinder(m, WOOD, 0.45, 1.0, (-1.3, -3.0, 2.5), n=8)
+    return m
+
+
+def scaled(src, name, sx, sy, sz):
+    """A copy of a model stretched by (sx, sy, sz) round its origin: beam, length, height."""
+    m = Model(name)
+    S = Matrix.Diagonal(Vector((sx, sy, sz, 1)))
+    for key, p in src.parts.items():
+        m.add(key, [tuple(v) for v in p["v"]], p["f"], S)
+    m.lamps = [S @ l for l in src.lamps]
+    m.anchors = {n: S @ v for n, v in src.anchors.items()}
     return m
 
 
@@ -448,7 +555,7 @@ def write_luau(models, scene):
         "-- studs; each piece: a material, a colour, points as \"x y z ...\" and triangles as \"a b c ...\" (1-based).",
         "",
         "export type Piece = { material: string, color: string, verts: string, tris: string }",
-        "export type Model = { pieces: { Piece }, lamps: { Vector3 }, triangles: number }",
+        "export type Model = { pieces: { Piece }, lamps: { Vector3 }, anchors: { [string]: Vector3 }, triangles: number }",
         "",
         "local data: { models: { [string]: Model }, scene: { [string]: CFrame } } = {",
         "\tmodels = {",
@@ -458,6 +565,8 @@ def write_luau(models, scene):
         lines.append(f"\t\t\ttriangles = {m.triangles()},")
         lamps = ", ".join("Vector3.new(" + ", ".join(fmt(c) for c in to_roblox(l)) + ")" for l in m.lamps)
         lines.append(f"\t\t\tlamps = {{ {lamps} }},")
+        anchors = ", ".join(f"{n} = Vector3.new(" + ", ".join(fmt(c) for c in to_roblox(v)) + ")" for n, v in m.anchors.items())
+        lines.append(f"\t\t\tanchors = {{ {anchors} }},")
         lines.append("\t\t\tpieces = {")
         for (material_name, hexc), p in sorted(m.parts.items()):
             verts = " ".join(" ".join(fmt(c) for c in to_roblox(v)) for v in p["v"])
@@ -487,8 +596,7 @@ def export_glb(models, scene):
         bpy.data.objects.remove(obj, do_unlink=True)
     objs = []
     for m in models:
-        x, y, z, yaw = scene[m.name]
-        place = Matrix.Translation(Vector((x * 0 + 40 * models.index(m), 0, 0)))  # side by side, 40 studs apart
+        place = Matrix.Translation(Vector((60 * models.index(m), 0, 0)))  # side by side, 60 studs apart
         for (material_name, hexc), p in m.parts.items():
             name = f"{m.name}__{material_name}__{'N' if material_name == 'Neon' else 'C'}_{hexc}"
             mesh = bpy.data.meshes.new(name)
@@ -507,8 +615,10 @@ def export_glb(models, scene):
 
 
 def main():
-    island, dock, ship = build_island(), build_dock(), build_ship()
-    models = [island, dock, ship]
+    island, dock, ship = build_island("home"), build_dock(), build_ship()
+    small = scaled(build_ship("ShipSmallBase"), "ShipSmall", 0.75, 0.7, 0.72)  # one mast, ~12 long
+    large = scaled(build_ship("ShipLargeBase", foremast=True), "ShipLarge", 1.25, 1.35, 1.15)  # two masts, ~23 long
+    models = [island, build_island("great"), build_island("cove"), build_island("reef"), dock, ship, small, large]
     # The scene (Blender axes): the dock off the quay's front edge, the ship moored along the pier's right side.
     scene = {"Island": (0, 0, 0, 0), "Dock": (0, -27.1, 0, 0), "Ship": (6.6, -37.5, 0, 0)}
     write_luau(models, scene)

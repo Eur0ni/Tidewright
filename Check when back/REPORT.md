@@ -165,6 +165,15 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
 - **The "203785492" warning is not ours:** nothing in the place, the server, the client or any script holds that id;
   it fails while your avatar loads. Nothing to fix.
 
+## Later still (you said "looks good, continue")
+I took "looks good" as a yes to the direction, not as "put it in": all of this is still prototype-only.
+- **The whole bay in the Phase 3 style** (`phase3-prototype/6-whole-bay.jpg`, `7-great-port.jpg`): all four island kinds
+  (home, great port with lighthouse and town, wooded cove, low reef) and three ship sizes, laid out as the real bay (all
+  21 islands at their Config/Map places, docks, lanes, the start of a match with every captain's ships). About 40,000
+  triangles in all. From the game camera, **owner-coloured rims** make it clear who owns what; without them you can't
+  tell (the third picture on the sheet). Try it: `P.buildBay({ ownerRim = true })`, then `P.view(5, "golden")`,
+  `P.view(6)`, `P.view(7)`, `P.view(8)`.
+
 ## Noticed, not changed
 - **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.

@@ -19,6 +19,24 @@ P.view(0)               -- the game's own lighting back (always do this before s
 P.remove()              -- deletes the folder
 ```
 
+## The whole bay (`6-whole-bay.jpg`, `7-great-port.jpg`)
+After "looks good, continue" (still a prototype, not in the game) the set grew to every island kind and three ship
+sizes, and `P.buildBay({ ownerRim = true })` lays out **all 21 islands at their real places** (Config/Map), harbors
+facing the middle, docks, the real bay's faint lanes and the start of a match (each captain owns home + reef; a medium
+ship at each home pier, a small one sailing to the reef, three large ones near the great ports). Cameras 5-8:
+`P.view(5, "golden")` the game camera as a match starts, `6` zoomed in on your harbor, `7` low over the water, `8` a great
+port. **Owner-coloured rims** (`ownerRim`) are what make ownership readable from the game camera; without them the
+banners are too small up there.
+
+| Model | Triangles | Budget | What |
+|---|---|---|---|
+| IslandGreat (r 19) | 1,482 | 3,000 | quay and pier, a little town of 3 houses, a red-banded lighthouse, banner |
+| IslandCove (r 14) | 952 | 2,000 | wooded: 6 pines, a fisher's hut over a little beach, banner |
+| IslandReef (r 13, low) | 816 | 1,500 | bare rock, a beacon lamp, a small banner |
+| ShipSmall | 562 | 900 | the medium ship at 0.7x: one mast, ~12 long |
+| ShipLarge | 726 | 2,200 | two masts and sails, ~23 long |
+Whole bay at the start of a match: about 40,000 triangles (21 islands, 9 docks, 15 ships).
+
 ## Which light? (`Check when back/phase3-prototype/4-which-light.jpg`)
 Five looks on the same models, each from up close and from the game's own camera:
 | Look | Hour | Up close | From the game camera |

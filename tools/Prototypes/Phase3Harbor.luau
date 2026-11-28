@@ -9,25 +9,33 @@
 --   P.build()      -- builds (or rebuilds) the folder; the meshes are made in code (EditableMesh), nothing is uploaded
 --   P.view(1)      -- the prototype's dusk light + a camera: 1 harbor, 2 zoomed-in game tilt, 3 at the water,
 --                     4 exactly the game's camera; P.view(4, "bluehour") = another look (P.LOOKS lists them)
+--   P.buildBay({ ownerRim = true })  -- the whole bay: 21 islands at their real places, docks, lanes, ships; P.view(5..7)
 --   P.view(0)      -- puts the game's own lighting back (do this before saving the place)
 --   P.remove()     -- deletes the folder
 -- Meshes made in code are not saved with the place: after reopening Studio, run P.build() again.
 
 local AssetService = game:GetService("AssetService")
 local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 type Piece = { material: string, color: string, verts: string, tris: string }
-type ModelData = { pieces: { Piece }, lamps: { Vector3 }, triangles: number }
+type ModelData = { pieces: { Piece }, lamps: { Vector3 }, anchors: { [string]: Vector3 }, triangles: number }
 -- a fresh copy each time, so a regenerated data file is read again
 local Data: { models: { [string]: ModelData }, scene: { [string]: CFrame } } =
 	require((ServerStorage :: any).Tools.Prototypes.Phase3HarborData:Clone())
+
+-- the real map and captain colours (pure data modules)
+local Map = require((ReplicatedStorage :: any).Shared.Config.Map:Clone())
+local Seats = require((ReplicatedStorage :: any).Shared.Config.Seats:Clone())
 
 local P = {}
 
 P.FOLDER = "PROTOTYPE_Phase3_Harbor (not the real bay)"
 P.ORIGIN = Vector3.new(3000, 0, 0) -- the bay's water ends at 1024
+P.BAY_FOLDER = "PROTOTYPE_Phase3_Bay (not the real bay)"
+P.BAY_ORIGIN = Vector3.new(3000, 0, 2500) -- the whole prototype bay, its water clear of the harbor's
 
 local UV_STUDS = 6 -- one repeat of a material's grain every 6 studs
 local REFLECT: { [string]: number } = { Basalt = 0.14, Metal = 0.12 } -- wet stone shines a little
@@ -102,64 +110,195 @@ local function meshPart(piece: Piece, at: CFrame): MeshPart?
 	return mp
 end
 
-function P.remove()
-	local old = Workspace:FindFirstChild(P.FOLDER)
+local function remove(name: string)
+	local old = Workspace:FindFirstChild(name)
 	if old then
 		old:Destroy()
 	end
 end
 
+function P.remove()
+	remove(P.FOLDER)
+	remove(P.BAY_FOLDER)
+end
+
+-- One model from the data, at the origin (WorldPivot = identity), with a PointLight in every lamp. Clone it to place it:
+-- clones share the meshes (roblox-brain/lessons/editablemesh-blocked-in-playtest), so a whole bay stays light.
+local function template(name: string): Model
+	local model = Data.models[name]
+	local m = Instance.new("Model")
+	m.Name = name
+	for _, piece in model.pieces do
+		local mp = meshPart(piece, CFrame.identity)
+		if mp then
+			mp.Parent = m
+		end
+	end
+	for i, p in model.lamps do
+		local holder = Instance.new("Part")
+		holder.Name = `Lamp{i}`
+		holder.Anchored = true
+		holder.CanCollide = false
+		holder.CanQuery = false
+		holder.CanTouch = false
+		holder.Transparency = 1
+		holder.Size = Vector3.new(0.2, 0.2, 0.2)
+		holder.CFrame = CFrame.new(p)
+		local light = Instance.new("PointLight")
+		light.Color = LAMP_COLOR
+		light.Range = 16
+		light.Brightness = 1.4
+		light.Shadows = true
+		light.Parent = holder
+		holder.Parent = m
+	end
+	m.WorldPivot = CFrame.identity
+	return m
+end
+
+local PAINT = "Fabric_D55E00" -- the captain's colour: sails, pennants, banners
+local RIM = "Slate_A39C8F" -- the pale stone rim round an island's top
+local RIM_COLOR = Color3.fromHex("A39C8F")
+
+-- A placed copy, painted for its owner (0 = nobody): banners and sails in the captain's colour; with `ownerRim`, the
+-- island's stone rim too (an outline in the owner's colour, readable from the game camera).
+local function place(templates: { [string]: Model }, name: string, at: CFrame, owner: number, ownerRim: boolean?): Model
+	local t = templates[name]
+	if not t then
+		t = template(name)
+		templates[name] = t
+	end
+	local m = t:Clone()
+	m:PivotTo(at)
+	local colour = Seats.color(owner)
+	for _, part in m:GetChildren() do
+		if part:IsA("MeshPart") then
+			if part.Name == PAINT then
+				part.Color = colour
+			elseif part.Name == RIM and ownerRim and owner > 0 then
+				part.Color = colour:Lerp(RIM_COLOR, 0.2) -- painted stone, not plastic
+			end
+		end
+	end
+	return m
+end
+
+local function water(at: CFrame): Part
+	local w = Instance.new("Part")
+	w.Name = "Water"
+	w.Anchored = true
+	w.CanQuery = false
+	w.Size = Vector3.new(2048, 1, 2048) -- as big as the bay's: its edge showed from the game camera
+	w.CFrame = at * CFrame.new(0, -0.5, 0)
+	w.Color = Color3.fromRGB(32, 46, 56) -- view() sets it per look
+	w.Material = Enum.Material.SmoothPlastic
+	w.Reflectance = 0.34
+	return w
+end
+
+-- The single harbor: the home island, its dock and a medium ship (Data.scene).
 function P.build(): string
-	P.remove()
+	remove(P.FOLDER)
 	local folder = Instance.new("Folder")
 	folder.Name = P.FOLDER
 	local centre = CFrame.new(P.ORIGIN)
+	local templates = {}
 	local lines = {}
-	for name, model in Data.models do
-		local at = centre * Data.scene[name]
-		local m = Instance.new("Model")
-		m.Name = name
-		for _, piece in model.pieces do
-			local mp = meshPart(piece, at)
-			if mp then
-				mp.Parent = m
-			end
-		end
-		for i, p in model.lamps do
-			local holder = Instance.new("Part")
-			holder.Name = `Lamp{i}`
-			holder.Anchored = true
-			holder.CanCollide = false
-			holder.CanQuery = false
-			holder.CanTouch = false
-			holder.Transparency = 1
-			holder.Size = Vector3.new(0.2, 0.2, 0.2)
-			holder.CFrame = at * CFrame.new(p)
-			local light = Instance.new("PointLight")
-			light.Color = LAMP_COLOR
-			light.Range = 16
-			light.Brightness = 1.4
-			light.Shadows = true
-			light.Parent = holder
-			holder.Parent = m
-		end
-		m.WorldPivot = at
+	for name, offset in Data.scene do
+		local m = place(templates, name, centre * offset, 1)
 		m.Parent = folder
-		table.insert(lines, `{name} {model.triangles} triangles`)
+		table.insert(lines, `{name} {Data.models[name].triangles} triangles`)
 	end
-	-- Its own water (the bay's plane ends at 1024): dark, a little reflective, like the bay's.
-	local water = Instance.new("Part")
-	water.Name = "Water"
-	water.Anchored = true
-	water.CanQuery = false
-	water.Size = Vector3.new(2048, 1, 2048) -- as big as the bay's: its edge showed from the game camera
-	water.CFrame = centre * CFrame.new(0, -0.5, 0)
-	water.Color = Color3.fromRGB(32, 46, 56) -- view() sets it per look
-	water.Material = Enum.Material.SmoothPlastic
-	water.Reflectance = 0.34 -- picks up the sunset sky (0.16 read as black)
-	water.Parent = folder
+	water(centre).Parent = folder
 	folder.Parent = Workspace
 	return "built: " .. table.concat(lines, ", ")
+end
+
+local KIND_MODEL: { [string]: string } = { home = "Island", great = "IslandGreat", cove = "IslandCove", reef = "IslandReef" }
+local KIND_RADIUS: { [string]: number } = { home = 22, great = 19, cove = 14, reef = 13 } -- tools/BuildWorld SIZE
+local SHIP_SIDE: { [string]: number } = { ShipSmall = 5.2, Ship = 6.6, ShipLarge = 8.4 } -- moored beside the pier
+
+-- The whole bay as the prototype would make it: all 21 islands of Config/Map at their real places (harbors facing the
+-- middle), docks, faint sea lanes like the real bay, and the start of a match: each captain owns their home and reef,
+-- with a medium ship at the home pier and a small one sailing to the reef; three large ships near the great ports.
+-- opts.ownerRim = true paints owned islands' rims in the captain's colour (the banners always are).
+function P.buildBay(opts: { ownerRim: boolean? }?): string
+	local ownerRim = opts ~= nil and opts.ownerRim == true
+	remove(P.BAY_FOLDER)
+	local folder = Instance.new("Folder")
+	folder.Name = P.BAY_FOLDER
+	folder:SetAttribute("OwnerRim", ownerRim)
+	local centre = CFrame.new(P.BAY_ORIGIN)
+	local templates = {}
+	local islandAt: { [string]: CFrame } = {}
+	local triangles = 0
+	local function add(name: string, at: CFrame, owner: number)
+		place(templates, name, at, owner, ownerRim).Parent = folder
+		triangles += Data.models[name].triangles
+	end
+	local function owner(island: any): number
+		if island.kind == "home" then
+			return island.seat
+		elseif island.kind == "reef" then
+			return tonumber(string.sub(island.id, 2)) or 0
+		end
+		return 0
+	end
+	for _, island in Map.ISLANDS do
+		local pos = (centre * CFrame.new(island.x, 0, island.z)).Position
+		local at = if (pos - centre.Position).Magnitude > 1 then CFrame.lookAt(pos, centre.Position) else CFrame.new(pos)
+		islandAt[island.id] = at
+		local name = KIND_MODEL[island.kind]
+		add(name, at, owner(island))
+		local dock = Data.models[name].anchors.dock
+		if dock then
+			local dockAt = at * CFrame.new(dock)
+			add("Dock", dockAt, owner(island))
+			if island.kind == "home" then
+				add("Ship", dockAt * CFrame.new(-SHIP_SIDE.Ship, 0, -10.4), island.seat)
+			end
+		end
+	end
+	-- small ships sailing from each home to its reef, large ones near the great ports
+	for k = 1, 6 do
+		local home, reef = islandAt[`H{k}`].Position, islandAt[`R{k}`].Position
+		local mid = home:Lerp(reef, 0.55) + (reef - home).Unit:Cross(Vector3.yAxis) * 14
+		add("ShipSmall", CFrame.lookAt(mid, mid + (reef - home)), k)
+	end
+	for g = 1, 3 do
+		local k = 2 * g - 1
+		local from, to = islandAt[`R{k}`].Position, islandAt[`G{g}`].Position
+		local at = from:Lerp(to, 0.6)
+		add("ShipLarge", CFrame.lookAt(at, to), k)
+	end
+	-- faint sea lanes between island edges, as in the real bay
+	local lanes = Instance.new("Folder")
+	lanes.Name = "Lanes"
+	for _, lane in Map.LANES do
+		local a, b = Map.get(lane[1]) :: any, Map.get(lane[2]) :: any
+		local pa = (centre * CFrame.new(a.x, 0.05, a.z)).Position
+		local pb = (centre * CFrame.new(b.x, 0.05, b.z)).Position
+		local length = (pb - pa).Magnitude - KIND_RADIUS[a.kind] - KIND_RADIUS[b.kind] - 8
+		if length > 1 then
+			local mid = pa + (pb - pa).Unit * (KIND_RADIUS[a.kind] + 4 + length / 2)
+			local strip = Instance.new("Part")
+			strip.Name = `{lane[1]}-{lane[2]}`
+			strip.Anchored = true
+			strip.CanCollide = false
+			strip.CanQuery = false
+			strip.CastShadow = false
+			strip.Size = Vector3.new(1.6, 0.1, length)
+			strip.CFrame = CFrame.lookAt(mid, pb)
+			strip.Color = Color3.fromRGB(120, 146, 160)
+			strip.Material = Enum.Material.SmoothPlastic
+			strip.Transparency = 0.45
+			strip.Parent = lanes
+		end
+	end
+	lanes.Parent = folder
+	water(centre).Parent = folder
+	folder.Parent = Workspace
+	return `bay built: 21 islands, 9 docks, 15 ships, {triangles} triangles (rims in owner colours: {ownerRim})`
 end
 
 -- The prototype's looks, to compare how the harbor reads, above all from the game's high camera. All at dusk
@@ -264,25 +403,41 @@ local function made(className: string, name: string): Instance
 	return new
 end
 
--- { frame, field of view } round the prototype's centre
+-- { frame, field of view, "harbor" or "bay" } round that scene's centre
+-- The game camera: StrategyCamera looks 52 degrees down with a field of view of 50, 560-600 studs from its focus.
+local function gameCamera(focus: Vector3, distance: number): CFrame
+	local pitch = math.rad(52)
+	return CFrame.lookAt(focus + Vector3.new(0, math.sin(pitch) * distance, -math.cos(pitch) * distance), focus)
+end
+local H1 = Vector3.new(0, 0, -300) -- Saltmere, seat 1's home (Config/Map)
 local CAMERAS: { { any } } = {
 	-- 1: the harbor, three-quarters from the sea, at a sailor's height, the low sun behind the camera
-	{ CFrame.lookAt(Vector3.new(-40, 16, -76), Vector3.new(0, 5, -24)), 55 },
+	{ CFrame.lookAt(Vector3.new(-40, 16, -76), Vector3.new(0, 5, -24)), 55, "harbor" },
 	-- 2: the game's tilt, zoomed in on one island
-	{ CFrame.lookAt(Vector3.new(0, 96, -95), Vector3.new(0, 0, -20)), 55 },
+	{ CFrame.lookAt(Vector3.new(0, 96, -95), Vector3.new(0, 0, -20)), 55, "harbor" },
 	-- 3: low at the water by the moored ship
-	{ CFrame.lookAt(Vector3.new(-26, 4, -58), Vector3.new(-5, 6, -35)), 55 },
-	-- 4: exactly the game's camera at its starting zoom (StrategyCamera: 600 studs, 52 degrees down, field of view 50)
-	{ CFrame.lookAt(Vector3.new(0, 473, -379), Vector3.new(0, 0, -10)), 50 },
+	{ CFrame.lookAt(Vector3.new(-26, 4, -58), Vector3.new(-5, 6, -35)), 55, "harbor" },
+	-- 4: exactly the game's camera at its starting zoom, on the harbor
+	{ gameCamera(Vector3.new(0, 0, -10), 600), 50, "harbor" },
+	-- 5: the prototype bay from the game's camera as a match starts for seat 1 (measured in a playtest: the camera
+	--    looks at a point 180 studs from the middle towards your home, 600 studs away)
+	{ gameCamera(Vector3.new(0, 0, -180), 600), 50, "bay" },
+	-- 6: the game's camera zoomed in on seat 1's home harbor
+	{ gameCamera(H1 + Vector3.new(0, 0, 40), 300), 50, "bay" },
+	-- 7: low over the water in front of seat 1's harbor, looking along the coast
+	{ CFrame.lookAt(H1 + Vector3.new(-70, 16, 78), H1 + Vector3.new(10, 6, 20)), 55, "bay" },
+	-- 8: a great port (Old Light: lighthouse and little town) and the coves and reefs beyond
+	{ CFrame.lookAt(Vector3.new(30, 0, -52) + Vector3.new(-62, 26, -40), Vector3.new(30, 4, -52)), 55, "bay" },
 }
 
 -- view(0) = the game's lighting back; view(1..4, look) = a prototype look (default "dusk") and a camera.
 -- The game's own values are kept as attributes on Lighting itself (not on the prototype folder: P.build() makes a new
 -- folder, and once that threw the saved values away, so view(0) "restored" the prototype's dusk).
 function P.view(which: number, lookName: string?): string
-	local folder = Workspace:FindFirstChild(P.FOLDER)
-	if not folder then
-		return "build it first: P.build()"
+	local cam = CAMERAS[which] or CAMERAS[1]
+	local harbor, bay = Workspace:FindFirstChild(P.FOLDER), Workspace:FindFirstChild(P.BAY_FOLDER)
+	if which ~= 0 and not (if cam[3] == "bay" then bay else harbor) then
+		return if cam[3] == "bay" then "build it first: P.buildBay()" else "build it first: P.build()"
 	end
 	local store: Instance = Lighting
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -331,14 +486,16 @@ function P.view(which: number, lookName: string?): string
 		sky.CelestialBodiesShown = false
 		sky.StarCount = 0
 	end
-	local water = folder:FindFirstChild("Water") :: BasePart?
-	if water then
-		water.Color = look.water.color
-		water.Reflectance = look.water.reflectance
+	for _, folder in { harbor, bay } do
+		local water = if folder then folder:FindFirstChild("Water") :: BasePart? else nil
+		if water then
+			water.Color = look.water.color
+			water.Reflectance = look.water.reflectance
+		end
 	end
 	-- In Edit mode Studio's camera keeps its type; setting the focus with the frame keeps it looking where we say.
-	local cam = CAMERAS[which] or CAMERAS[1]
-	local frame = CFrame.new(P.ORIGIN) * (cam[1] :: CFrame)
+	local origin = if cam[3] == "bay" then P.BAY_ORIGIN else P.ORIGIN
+	local frame = CFrame.new(origin) * (cam[1] :: CFrame)
 	local camera = Workspace.CurrentCamera
 	camera.FieldOfView = cam[2] :: number
 	camera.CFrame = frame
