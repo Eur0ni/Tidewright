@@ -10,7 +10,7 @@
 --                                 screen so it stays between the captains list (left) and the coin plate / messages
 --                                 (right), both SIDE wide
 --   Layout.height()               the frame's height in the HUD's own pixels (under Roblox's top bar)
---   Layout.topRowRoom()           whether the Rules button fits in the top row between the clock and the coin plate
+--   Layout.compact() / k()        the phone arrangement and how much its pieces shrink; Layout.offerOnTop()
 --   Layout.onChanged(fn)          after the screen size or the device kind changes (the frames are already updated)
 -- Phones keep the PC layout at 72% (the smallest that reads); the touch thumbstick and jump button are hidden during
 -- a match (the character can't walk), so the bottom corners are free for Ready.
@@ -54,10 +54,21 @@ function Layout.height(): number
 	return (viewport().Y - GuiService:GetGuiInset().Y) * share() / Layout.scale()
 end
 
--- The top row: the clock (300 wide, centred), the Rules button (84) 10 left of the coin plate (170, 10 from the edge).
-function Layout.topRowRoom(): boolean
-	local width = Layout.width()
-	return width / 2 + 150 + 10 + 84 <= width - 190
+-- The HUD's two arrangements (Figma "Tidewright HUD"): on a PC the one from Jakub's mockup (the clock top left over the
+-- captains list, the offer card top middle); on a short screen (phones) the clock top middle, the offer card in the
+-- right column and the island panel's buttons stacked (icon over the word). Layout.k() shrinks the compact pieces on
+-- the smallest phones so they still fit side by side.
+function Layout.compact(): boolean
+	return Layout.height() < 600
+end
+
+function Layout.k(): number
+	return if Layout.compact() then math.clamp(Layout.height() / 461, 0.78, 1) else 1
+end
+
+-- The offer card (578 wide) fits in the top middle between the clock (10 + 266) and the coin plate (404 + 10).
+function Layout.offerOnTop(): boolean
+	return not Layout.compact() and Layout.width() >= 276 + 578 + 414 + 24
 end
 
 function Layout.middle(want: number): number

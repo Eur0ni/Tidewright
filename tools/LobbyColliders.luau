@@ -42,7 +42,7 @@ local SOLIDS: { Solid } = {
 	{ shape = "Block", size = Vector3.new(0.5, 6.4, 0.5), at = Vector3.new(-12.1, 7.2, -9.5), yaw = 0 },
 	{ shape = "Block", size = Vector3.new(2, 1.7, 2), at = Vector3.new(-10.5, 8.95, -9.5), yaw = 0 },
 	{ shape = "Block", size = Vector3.new(4.2, 4.6, 0.4), at = Vector3.new(10.5, 6.3, -9), yaw = 0 },
-	{ shape = "Block", size = Vector3.new(5.2, 4.2, 3), at = Vector3.new(19, 6.1, 6.5), yaw = 12 },
+	{ name = "Chandler", shape = "Block", size = Vector3.new(5.2, 4.2, 3), at = Vector3.new(19, 6.1, 6.5), yaw = 12 },
 	{ shape = "Block", size = Vector3.new(5.2, 4.2, 3), at = Vector3.new(-19, 6.1, 6), yaw = -12 },
 	{ shape = "Block", size = Vector3.new(5.6, 4.2, 0.4), at = Vector3.new(25, 6.1, -4), yaw = 0 },
 	{ shape = "Block", size = Vector3.new(0.7, 7, 0.7), at = Vector3.new(-24, 7.5, -21.6), yaw = 0 },

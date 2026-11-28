@@ -187,6 +187,10 @@ cartoon bubbles. One menu per feature.
   ship, tap a target: no dragging needed.
 - **Lobby:** Chandler shop (picture cards, owned = green, can buy = purple, locked = grey + lock), Notice board (league
   table), settings.
+  **Chandler = "the Ledger"** (Jakub picked it, 28 Nov): a leather shop book opens on the counter (slides up, the cover
+  swings open); ribbon bookmarks = categories, the left page shows the chosen item on your ship with Buy, the right
+  page a grid of item cards; buying stamps a wax seal "Yours". Reference pictures: ChatGPT prompt in
+  `Check when back/chandler-shop/chatgpt-prompt.txt`, then a prototype before `src/`.
 - Console: controller moves a cursor between islands (DeviceLayout).
 
 ## 8. Technical plan
@@ -240,6 +244,16 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 night (Claude): **Chandler shop: in the game** (Jakub: "put in"; was the prototype in `prototypes/chandler-shop/`): textures cut from
+  ChatGPT's parts sheet, `ChandlerShop.luau` (layout, opening animation, buy stamp), compared with the reference. Waits
+  for Jakub's "put it in"; then the real data needs Silver/cosmetics/BuyCosmetic from Zrzy69 (README there).
+- 2026-11-28 evening (Claude), branch `ui/chart-table-hud` (draft PR #6 on top of #5). **Done:** the HUD rebuilt from
+  Jakub's ChatGPT mockups: textures (`prototypes/hud-chart-table/textures`, ids in `Ui/Skin`), Figma kit + screens
+  ("Tidewright HUD", RobloxUI team), `Style.plate`/`Style.button` as 9-slices, MatchHud/PactCards/RulesCard places
+  (PC from the mockup; `Layout.compact` phone arrangement, `Layout.k`, `Layout.offerOnTop`). **Not done:** a playtest
+  (low memory): check PC 1366x768, Galaxy A06, iPhone, iPad, Xbox in the device simulator for overlaps (the Tips card
+  bottom left vs the island panel on phones; the toasts under the coin plate), the gold Ready text size, the island
+  buttons' long labels ("Ask Dunmore for help"), the confirm card. `Layout.topRowRoom` is unused now (remove).
 - 2026-11-28 night (Claude), branch `jakub/phone-console-layout` (draft PR on top of PR #4). **Done:** `Ui/Layout` (one
   scale for every HUD layer, the console TV safe area + 10% bigger, the middle lines narrow between the side columns,
   the offer card in the right column on screens too short for it and the island panel); device-simulator checks with 0
@@ -344,6 +358,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 ### Notes for Claude
 Write ideas, bugs and things that look wrong here (with the date and your name). Claude turns
 each note into a to-do above at the start of a session.
+- 2026-11-28 (Jakub's Claude), for Zrzy69: **the Chandler shop is in** (`src/client/Ui/ChandlerShop.luau`, opened from the
+  Chandler's stall by `src/client/Lobby/Chandler.luau`), but it can't sell yet. It needs from the server: (1) `Config/Cosmetics`
+  (id, category = Sails/Hull/Figureheads/Lanterns/Banners, name, one line, price in Silver, locked reason like "Harbor
+  Charter"); (2) the player's `Silver` as a player attribute (the shop reads `player:GetAttribute("Silver")`) and the
+  owned ids (an attribute or a remote); (3) a `BuyCosmetic` remote (item exists, not owned, enough Silver; take the
+  Silver, add to `Owned`) that answers the client, so the shop can stamp the card (`ledger.markOwned(id)`). Until then Buy
+  says "The Chandler takes Silver from the next update". The items now are placeholders (`Shop.DEMO`).
 - 2026-11-28 (Jakub's Claude), for Zrzy69 to review in PR #3: to show "why a move failed", the rules engine's bounce
   event now carries `amount` (the mover's strength) and `power` (the strongest thing in its way; nil = your own ship),
   in `Rules.luau` + the `Event` type in `Pacts.luau`; `View.luau` never sends `power` in a fog window and the audit

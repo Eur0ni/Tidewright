@@ -26,10 +26,10 @@ local Tips = {}
 
 local player = Players.LocalPlayer
 local gui: ScreenGui
-local card: Frame
+local card: ImageLabel
 local cardTitle: TextLabel
 local cardText: TextLabel
-local goal: Frame
+local goal: ImageLabel
 local queue: { string } = {}
 local showing: string? = nil
 local shownThisSession: { [string]: boolean } = {}
@@ -37,9 +37,15 @@ local goalMatch = 0 -- the match the goal banner was shown for
 local hideToken = 0
 local shownAt = 0 -- os.clock() when the current tip appeared
 
-local CARD_X = 10
-local CARD_Y = 224 -- under the captains list (it ends at y 212)
-local CARD_W = 228 -- on a 667 x 315 phone the island panel starts at x 243 (measured: 236 overlapped it by 3 px)
+local CARD_W = 228
+-- Right of the captains list (Ui/MatchHud: 10 from the edge, 243 wide, times Layout.k on a phone): level with the
+-- list's top on a PC (under the offer card), under the clock on a phone. It covers neither the list nor the clock.
+local function cardX(): number
+	return 10 + math.round(243 * Layout.k()) + 10
+end
+local function cardY(): number
+	return if Layout.compact() then 8 + math.round(96 * Layout.k()) + 10 else 112
+end
 local GOAL_W = 420
 
 local function seen(id: string): boolean
@@ -65,7 +71,7 @@ local function hideCard()
 	showing = nil
 	hideToken += 1
 	local t = TweenService:Create(card, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-		Position = UDim2.fromOffset(-CARD_W - 20, CARD_Y),
+		Position = UDim2.fromOffset(-CARD_W - 20, cardY()),
 	})
 	t:Play()
 	t.Completed:Once(function()
@@ -104,9 +110,9 @@ function Tips.next()
 	cardTitle.Text = tip.title
 	cardText.Text = tip.text
 	card.Visible = true
-	card.Position = UDim2.fromOffset(-CARD_W - 20, CARD_Y)
+	card.Position = UDim2.fromOffset(-CARD_W - 20, cardY())
 	TweenService:Create(card, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Position = UDim2.fromOffset(CARD_X, CARD_Y),
+		Position = UDim2.fromOffset(cardX(), cardY()),
 	}):Play()
 	hideToken += 1
 	local token = hideToken
@@ -165,7 +171,7 @@ local function build()
 	local screen = Layout.attach(gui) -- the same scale as the HUD; a console's TV safe area (Ui/Layout)
 
 	-- The tip card: a parchment note on a wooden plate, brass title, and a Got it button.
-	card = Style.plate("Tip", UDim2.fromOffset(CARD_W, 0), UDim2.fromOffset(CARD_X, CARD_Y))
+	card = Style.plate("Tip", UDim2.fromOffset(CARD_W, 0), UDim2.fromOffset(cardX(), cardY()))
 	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.Visible = false
 	Style.pad(card, 10)

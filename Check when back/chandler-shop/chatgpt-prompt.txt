@@ -1,0 +1,67 @@
+Paste this into ChatGPT together with two pictures from the Tidewright folder:
+  prototypes/hud-chart-table/reference/3-style-sheet-1672x941.png   (the style sheet it made last time)
+  Check when back/hud-reference-vs-game.jpg                         (the HUD as it is now)
+
+----------------------------------------------------------------------------------------------------
+I'm making a Roblox game called TIDEWRIGHT. You already designed its match HUD and style sheet (attached: keep exactly
+that style). Now I need the SHOP. First the game, so you can make good choices:
+
+WHAT THE GAME IS
+- A turn-based strategy game about harbor captains fighting over a bay of 21 islands, 4-6 captains per match. Every turn
+  everyone secretly gives orders, then all ships move together. The heart of the game is trust: captains make pacts
+  (peace, help) and can break them (then they are marked Oathbreaker).
+- For older players (15+ and adults). Calm and thoughtful, not twitchy. Plays on PC, phones and Xbox.
+- Players earn SILVER every match (about 100 a match) and spend it in the shop on cosmetics for their own ship. Nothing in
+  the shop makes you stronger: looks only.
+
+THE VIBE
+- Moody and realistic, not cartoon. A small harbor town in warm late-afternoon light, grey-blue sea, thin sea fog, stone
+  quays, wooden piers. The shop belongs to the town's Chandler (the ship supplier).
+- Materials: dark stained wood with worn brass fittings, old parchment, leather, wax seals. Quiet and crafted, like an old
+  harbor office.
+
+WHAT TO DESIGN: "THE CHANDLER'S LEDGER"
+The shop is a big leather-bound ledger book lying open on the Chandler's wooden counter.
+- Image 1: the shop screen, exactly 16:9 (1366x768). The harbor town is faintly visible behind, darkened and blurred, so
+  the book stands out. The open book fills about 80% of the width.
+- LEFT PAGE: at the top "The Chandler" in a serif title and my Silver ("1,240" with a silver coin icon). Below: the
+  selected item, big: a painted picture of MY ship wearing it (a wooden sailing ship with crimson sails), its name
+  ("Crimson Canvas"), one short line ("Sails dyed in harbor red"), the price ("800" with the coin) and one big "Buy"
+  button (brass/gold, pressable).
+- RIGHT PAGE: a grid of 6 item cards (2 rows x 3), each a small parchment card with a picture of the item, its name and
+  its price. Show the three states:
+    - owned: a green ribbon and a red wax seal stamped "Yours" (no price)
+    - can buy: a purple price tag with the coin and the price
+    - locked: greyed out with a padlock and the reason ("Harbor Charter" or "Win 5 matches")
+  Example items: Plain Canvas (owned), Crimson Canvas 800, Striped Storm 800, Night Sails 800, Charter Sails (locked),
+  Gull Sails 800.
+- CATEGORIES: five cloth ribbon bookmarks hanging out of the top of the book, each with a small icon and one word:
+  Sails, Hull, Figureheads, Lanterns, Banners. The chosen one (Sails) hangs lower and brighter.
+- More items: a turned-up page corner at the bottom right of the right page (next page), and one at the bottom left of
+  the left page (previous page).
+- Close: a small brass-and-wood "X" button at the top right corner of the book.
+
+Image 2: the same shop on a phone, 844x390 landscape. Same book, compact: the big preview smaller, 4 cards instead of 6,
+everything still readable and big enough for a thumb.
+
+Image 3: the opening animation as a strip of 4 frames, left to right: (1) the closed book sliding up from the bottom of
+the screen, (2) the leather cover swinging open, halfway, (3) the book fully open, (4) a card being stamped with the wax
+seal "Yours" right after buying.
+
+Image 4: a parts sheet for building it, every piece alone on a PLAIN FLAT LIGHT GREY background (#D9D9D9), pieces not
+touching each other, no shadows on the background:
+  the closed book (cover), the empty open book (both pages blank, no cards or text), the counter wood, one ribbon
+  bookmark in plain white plus the five ribbons in their colours, an empty item card in its 3 states (owned, can buy,
+  locked), the "Yours" wax seal, the purple price tag (empty), the page corner (next/previous), the close X, the Buy
+  button (normal and pressed), and the icons for the 5 categories (sail, hull, figurehead, lantern, banner).
+
+STYLE (same as the HUD)
+- Dark stained wood, worn brass, parchment, leather, wax. One serif font like Merriweather. Real readable text.
+- Icons: filled, shaded, lit from the top left, the same outline weight as the HUD's icons.
+- Buy is the brightest thing on the screen; everything else quieter. A solid backing behind every text.
+- No glows, no gradients for decoration, no neon, nothing cartoonish or "mobile game candy", no crowns, no real flags,
+  no religious symbols.
+----------------------------------------------------------------------------------------------------
+
+When you have the pictures: give them to Claude in the Tidewright folder (or paste them into the chat). Claude cuts the
+textures from image 4, rebuilds the shop part by part and checks it next to your pictures, like the HUD.

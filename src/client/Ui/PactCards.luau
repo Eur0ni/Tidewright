@@ -1,10 +1,10 @@
 --!strict
--- The pact cards (docs/PHASE2-SPEC.md 7.3, items 3 and 4), parchment with a wax seal:
---   Offer card: under the clock, one offer at a time ("1 more" as plain text, never a badge). Agree (green) / No.
---     It slides down from under the clock with a small paper flutter. Agree is grey + lock with the reason when the
---     offer can't be agreed right now. Cards only exist in the orders phase. On a screen too short for the card and
---     the island panel in the middle (the smallest phones, Ui/Layout), it's a narrower, taller card in the right column
---     under the coin plate (it covers the messages there while it's up), so the bay's middle stays clear.
+-- The pact cards (docs/PHASE2-SPEC.md 7.3, items 3 and 4), parchment with a wax seal (Ui/Skin textures, Jakub's mockup):
+--   Offer card: top middle between the clock and the coin plate, one offer at a time ("1 more" as plain text, never a
+--     badge), the seal in the offering captain's colour. Agree (green) / No. It slides down from the top with a small
+--     paper flutter. Agree is grey + lock with the reason when the offer can't be agreed right now. Cards only exist
+--     in the orders phase. On a phone or a narrow screen (Layout.offerOnTop is false) it's a taller card in the right
+--     column under the coin plate (it covers the messages there while it's up), so the bay's middle stays clear.
 --   Confirm card: rises where the island panel sits before an order breaks a pact. Keep (green, the default) or
 --     Break it. It settles like a wax seal (scale 1.08 -> 1).
 
@@ -22,21 +22,20 @@ local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
+local Skin = require(script.Parent.Skin)
 
 local PactCards = {}
 
-local OFFER_Y = 94 -- its seal (10 above the card) clears the clock (8 + 74)
--- The middle needs the card (OFFER_Y + 150), a gap and the island panel (150 + 12 from the bottom).
-local SHORT = OFFER_Y + 150 + 12 + 162
-local offerCard: Frame
-local offerSeal: Frame
+local offerCard: ImageLabel
+local offerSeal: ImageLabel
+local offerDivider: Frame
 local offerText: TextLabel
 local offerMore: TextLabel
 local agreeButton: Style.Button
 local noButton: Style.Button
 local shownOffer: number? = nil
 
-local confirmCard: Frame
+local confirmCard: ImageLabel
 local confirmScale: UIScale
 local confirmText: TextLabel
 local keepButton: Style.Button
@@ -53,47 +52,29 @@ local function islandName(id: string?): string
 	return if info then info.name else "?"
 end
 
-local function seal(parent: Frame): Frame
-	local s = Instance.new("Frame")
-	s.Name = "Seal"
-	s.Size = UDim2.fromOffset(34, 34)
-	s.Position = UDim2.fromOffset(-8, -10)
-	s.BorderSizePixel = 0
+local function seal(parent: GuiObject, colour: Color3): ImageLabel
+	local s = Skin.seal(66, colour)
 	s.ZIndex = 3
-	Style.corner(s, 17)
-	Style.stroke(s, Style.INK, 1.5)
-	local shine = Instance.new("Frame") -- light from the top left
-	shine.Size = UDim2.fromOffset(12, 8)
-	shine.Position = UDim2.fromOffset(7, 6)
-	shine.BackgroundColor3 = Color3.new(1, 1, 1)
-	shine.BackgroundTransparency = 0.6
-	shine.BorderSizePixel = 0
-	shine.ZIndex = 4
-	Style.corner(shine, 4)
-	shine.Parent = s
 	s.Parent = parent
 	return s
 end
 
-local function parchment(name: string, size: UDim2): Frame
-	local card = Instance.new("Frame")
-	card.Name = name
-	card.Size = size
-	card.BackgroundColor3 = Style.PARCHMENT
-	card.BorderSizePixel = 0
+local function parchment(name: string, size: UDim2): ImageLabel
+	local card = Skin.card(name, size)
 	card.ZIndex = 2
 	card.Visible = false
-	Style.corner(card)
-	Style.stroke(card, Style.INK, 2)
 	return card
 end
 
-local function body(card: Frame, height: number): TextLabel
-	local t = Style.label("Text", "", Style.SMALL, Style.INK)
-	t.FontFace = Style.FONT_REGULAR
+local function body(card: GuiObject, height: number): TextLabel
+	local t = Style.label("Text", "", Style.MID, Skin.INK)
 	t.TextWrapped = true
-	t.TextYAlignment = Enum.TextYAlignment.Top
-	t.Position = UDim2.fromOffset(32, 12)
+	t.TextScaled = true
+	local fitText = Instance.new("UITextSizeConstraint")
+	fitText.Name = "Fit"
+	fitText.MaxTextSize = 24
+	fitText.MinTextSize = 12
+	fitText.Parent = t
 	t.Size = UDim2.new(1, -44, 0, height)
 	t.ZIndex = 3
 	t.Parent = card
@@ -120,38 +101,67 @@ local function offerWords(offer: Pacts.Offer): string
 	local from = name(offer.from)
 	if offer.kind == "peace" then
 		if Pacts.peaceBetween(board, offer.from, MatchState.mySeat) then
-			return `{from} wants to keep the peace · 3 more turns · +{Balance.TRADE_COIN} coin each a turn`
+			return `{from} wants to keep the peace · 3 more turns · +{Balance.TRADE_COIN} each`
 		end
-		return `{from} offers peace · 3 turns · +{Balance.TRADE_COIN} coin each a turn · neither of you sails into the other's islands`
+		return `{from} offers peace · 3 turns · +{Balance.TRADE_COIN} each`
 	end
 	local mine = Pacts.helperShip(board, MatchState.mySeat, offer.ship :: number, offer.island :: string, MatchState.pendingMoves())
 	local at = if mine and board.ships[mine] then islandName(board.ships[mine].at) else "?"
-	return `{from} asks for help taking {islandName(offer.island)}. Your ship at {at} would support it (its order changes).`
+	return `{from} asks for help taking {islandName(offer.island)} · your ship at {at} would support it`
 end
 
--- The card's place and shape: under the clock (360 x 150), or on a short screen the right column (240 x 200: the text
--- wraps to more lines, "1 more" under it, No and Agree side by side).
-local function offerShort(): boolean
-	return Layout.height() < SHORT
+-- The card's place and shape (times Layout.k on a phone): top middle 578 x 106 between the clock (10 + 266) and the coin
+-- plate (404 + 10), or the right column under the coin plate, 404 x 170 (the words wrap to two lines, buttons below).
+local function px(v: number): number
+	return math.round(v * Layout.k())
 end
 
 local function offerAt(dy: number): UDim2
-	if offerShort() then
-		local y = if Layout.topRowRoom() then 96 else 146 -- the seal clears the coin plate (or the Rules button under it)
-		return UDim2.new(1, -10, 0, y + dy)
+	if Layout.offerOnTop() then
+		local left, right = 10 + 266, Layout.width() - 10 - 404
+		return UDim2.new(0, math.round((left + right) / 2), 0, 4 + dy)
 	end
-	return UDim2.new(0.5, 0, 0, OFFER_Y + dy)
+	return UDim2.new(1, -10, 0, 8 + px(61) + 8 + dy)
 end
 
 local function shapeOffer()
-	local short = offerShort()
-	offerCard.AnchorPoint = Vector2.new(if short then 1 else 0.5, 0)
-	offerCard.Size = if short then UDim2.fromOffset(240, 200) else UDim2.fromOffset(360, 150)
-	offerText.Size = UDim2.new(1, -44, 0, if short then 92 else 58)
-	offerMore.Position = if short then UDim2.new(0, 32, 0, 106) else UDim2.new(0, 14, 1, -40)
-	noButton.frame.Position = if short then UDim2.new(1, -136, 1, -10) else UDim2.new(1, -164, 1, -10)
-	noButton.frame.Size = UDim2.fromOffset(if short then 84 else 90, 64)
-	agreeButton.frame.Size = UDim2.fromOffset(if short then 116 else 140, 64)
+	local onTop = Layout.offerOnTop()
+	offerCard.AnchorPoint = Vector2.new(if onTop then 0.5 else 1, 0)
+	if onTop then
+		offerCard.Size = UDim2.fromOffset(578, 106)
+		offerSeal.Size = UDim2.fromOffset(74, 74)
+		offerSeal.Position = UDim2.fromOffset(20, 16)
+		offerText.Position = UDim2.fromOffset(104, 10)
+		offerText.Size = UDim2.new(1, -120, 0, 36)
+		noButton.frame.AnchorPoint = Vector2.zero
+		noButton.frame.Position = UDim2.fromOffset(162, 50)
+		noButton.frame.Size = UDim2.fromOffset(118, 42)
+		offerDivider.Visible = true
+		offerDivider.Position = UDim2.fromOffset(300, 53)
+		agreeButton.frame.AnchorPoint = Vector2.zero
+		agreeButton.frame.Position = UDim2.fromOffset(320, 50)
+		agreeButton.frame.Size = UDim2.fromOffset(139, 42)
+		offerMore.Position = UDim2.fromOffset(470, 60)
+		offerMore.Size = UDim2.fromOffset(90, 22)
+	else
+		offerCard.Size = UDim2.fromOffset(px(404), px(170))
+		offerSeal.Size = UDim2.fromOffset(px(66), px(66))
+		offerSeal.Position = UDim2.fromOffset(px(14), px(14))
+		offerText.Position = UDim2.fromOffset(px(90), px(12))
+		offerText.Size = UDim2.new(1, -px(104), 0, px(78))
+		noButton.frame.AnchorPoint = Vector2.new(0, 1)
+		noButton.frame.Position = UDim2.new(0, px(90), 1, -px(16))
+		noButton.frame.Size = UDim2.fromOffset(px(118), px(46))
+		offerDivider.Visible = false
+		agreeButton.frame.AnchorPoint = Vector2.new(1, 1)
+		agreeButton.frame.Position = UDim2.new(1, -px(16), 1, -px(16))
+		agreeButton.frame.Size = UDim2.fromOffset(px(150), px(46))
+		offerMore.Position = UDim2.fromOffset(px(14), px(92))
+		offerMore.Size = UDim2.fromOffset(px(70), px(20))
+	end
+	local fitText = offerText:FindFirstChild("Fit") :: UITextSizeConstraint
+	fitText.MaxTextSize = if onTop then 27 else px(21)
+	noButton.face.TextSize = if onTop then 26 else px(21)
 	if offerCard.Visible then
 		offerCard.Position = offerAt(0)
 	end
@@ -166,12 +176,12 @@ local function showOffer()
 		return
 	end
 	offerText.Text = offerWords(offer)
-	offerSeal.BackgroundColor3 = Seats.color(offer.from)
+	offerSeal.ImageColor3 = Seats.color(offer.from)
 	offerMore.Text = if #offers > 1 then `{#offers - 1} more` else ""
 	local why = blocked(offer)
 	agreeButton.setText(if why then `🔒 {why}` else "Agree")
 	agreeButton.setColor(if why then Style.LOCKED else Style.GREEN)
-	agreeButton.face.TextSize = if why then Style.SMALL else Style.MID
+	agreeButton.face.TextSize = if why then Style.SMALL else (if Layout.offerOnTop() then 26 else px(21))
 	agreeButton.face.TextWrapped = true
 	if shownOffer ~= offer.id then
 		shownOffer = offer.id
@@ -236,29 +246,29 @@ end
 
 function PactCards.init(gui: GuiObject) -- the HUD's Screen frame (Ui/Layout)
 	-- The offer card.
-	offerCard = parchment("OfferCard", UDim2.fromOffset(360, 150))
-	offerCard.AnchorPoint = Vector2.new(0.5, 0)
-	offerCard.Position = UDim2.new(0.5, 0, 0, OFFER_Y)
-	offerSeal = seal(offerCard)
-	offerText = body(offerCard, 58)
-	offerMore = Style.label("More", "", Style.SMALL, Style.WOOD)
+	offerCard = parchment("OfferCard", UDim2.fromOffset(578, 106))
+	offerSeal = seal(offerCard, Style.BRASS)
+	offerText = body(offerCard, 36)
+	offerText.TextXAlignment = Enum.TextXAlignment.Center
+	offerMore = Style.label("More", "", Style.SMALL, Skin.INK)
 	offerMore.FontFace = Style.FONT_REGULAR
-	offerMore.Position = UDim2.new(0, 14, 1, -40)
-	offerMore.Size = UDim2.fromOffset(70, 20)
 	offerMore.ZIndex = 3
 	offerMore.Parent = offerCard
-	noButton = Style.button("No", "No", UDim2.fromOffset(90, 64), Style.WOOD, Style.PARCHMENT)
-	noButton.frame.AnchorPoint = Vector2.new(1, 1)
-	noButton.frame.Position = UDim2.new(1, -164, 1, -10)
+	noButton = Style.button("No", "No", UDim2.fromOffset(118, 42), Style.WOOD, Style.PARCHMENT)
 	noButton.frame.ZIndex = 3
 	noButton.face.ZIndex = 3
 	noButton.face.Activated:Connect(function()
 		answer(false)
 	end)
 	noButton.frame.Parent = offerCard
-	agreeButton = Style.button("Agree", "Agree", UDim2.fromOffset(140, 64), Style.GREEN)
-	agreeButton.frame.AnchorPoint = Vector2.new(1, 1)
-	agreeButton.frame.Position = UDim2.new(1, -12, 1, -10)
+	offerDivider = Instance.new("Frame")
+	offerDivider.Name = "Divider"
+	offerDivider.BackgroundColor3 = Color3.fromRGB(92, 70, 48)
+	offerDivider.BorderSizePixel = 0
+	offerDivider.Size = UDim2.fromOffset(2, 36)
+	offerDivider.ZIndex = 3
+	offerDivider.Parent = offerCard
+	agreeButton = Style.button("Agree", "Agree", UDim2.fromOffset(139, 42), Style.GREEN)
 	agreeButton.frame.ZIndex = 3
 	agreeButton.face.ZIndex = 3
 	agreeButton.face.Activated:Connect(function()
@@ -270,18 +280,23 @@ function PactCards.init(gui: GuiObject) -- the HUD's Screen frame (Ui/Layout)
 	offerCard.Parent = gui
 
 	-- The confirm card (where the island panel sits).
-	confirmCard = parchment("ConfirmCard", UDim2.fromOffset(420, 160))
+	confirmCard = parchment("ConfirmCard", UDim2.fromOffset(520, 170))
 	confirmCard.AnchorPoint = Vector2.new(0.5, 1)
 	confirmCard.Position = UDim2.new(0.5, 0, 1, -12)
 	confirmCard.ZIndex = 5
 	confirmScale = Instance.new("UIScale")
 	confirmScale.Parent = confirmCard
-	local s = seal(confirmCard)
-	s.BackgroundColor3 = Color3.fromRGB(128, 40, 32)
-	confirmText = body(confirmCard, 70)
-	breakButton = Style.button("Break", "Break it", UDim2.fromOffset(150, 64), Style.WOOD_DARK, Color3.fromRGB(214, 120, 96))
+	local s = seal(confirmCard, Color3.fromRGB(150, 48, 40)) -- a red seal: an oath
+	s.Size = UDim2.fromOffset(60, 60)
+	s.Position = UDim2.fromOffset(16, 14)
+	confirmText = body(confirmCard, 80)
+	confirmText.Position = UDim2.fromOffset(88, 14)
+	confirmText.Size = UDim2.new(1, -104, 0, 80)
+	local fitConfirm = confirmText:FindFirstChild("Fit") :: UITextSizeConstraint
+	fitConfirm.MaxTextSize = 18
+	breakButton = Style.button("Break", "Break it", UDim2.fromOffset(150, 50), Style.WOOD_DARK, Color3.fromRGB(231, 140, 112))
 	breakButton.frame.AnchorPoint = Vector2.new(0, 1)
-	breakButton.frame.Position = UDim2.new(0, 14, 1, -10)
+	breakButton.frame.Position = UDim2.new(0, 88, 1, -16)
 	breakButton.face.Activated:Connect(function()
 		local yes = onBreak
 		PactCards.closeConfirm()
@@ -290,9 +305,9 @@ function PactCards.init(gui: GuiObject) -- the HUD's Screen frame (Ui/Layout)
 		end
 	end)
 	breakButton.frame.Parent = confirmCard
-	keepButton = Style.button("Keep", "Keep peace", UDim2.fromOffset(170, 64), Style.GREEN)
+	keepButton = Style.button("Keep", "Keep peace", UDim2.fromOffset(180, 50), Style.GREEN)
 	keepButton.frame.AnchorPoint = Vector2.new(1, 1)
-	keepButton.frame.Position = UDim2.new(1, -14, 1, -10)
+	keepButton.frame.Position = UDim2.new(1, -18, 1, -16)
 	keepButton.face.Activated:Connect(PactCards.closeConfirm)
 	keepButton.frame.Parent = confirmCard
 	confirmCard.Parent = gui

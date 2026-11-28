@@ -27,6 +27,7 @@ local Style = require(script.Parent.Style)
 local MatchHud = require(script.Parent.MatchHud)
 local RulesCard = require(script.Parent.RulesCard)
 local Tips = require(script.Parent.Tips)
+local Chandler = require(script.Parent.Parent.Lobby.Chandler)
 
 local GamepadControls = {}
 
@@ -110,6 +111,8 @@ local function handle(_: string, state: Enum.UserInputState, input: InputObject)
 	elseif key == Enum.KeyCode.ButtonB then
 		if inButtons then
 			GuiService.SelectedObject = nil
+		elseif Chandler.isOpen() then
+			Chandler.close()
 		elseif RulesCard.isOpen() then
 			RulesCard.setOpen(false)
 		elseif not Tips.dismiss() then
