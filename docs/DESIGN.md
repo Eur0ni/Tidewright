@@ -244,7 +244,7 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
-- 2026-11-28 night (Claude): **Chandler shop prototype** (`prototypes/chandler-shop/`, not in `src/`): textures cut from
+- 2026-11-28 night (Claude): **Chandler shop: in the game** (Jakub: "put in"; was the prototype in `prototypes/chandler-shop/`): textures cut from
   ChatGPT's parts sheet, `ChandlerShop.luau` (layout, opening animation, buy stamp), compared with the reference. Waits
   for Jakub's "put it in"; then the real data needs Silver/cosmetics/BuyCosmetic from Zrzy69 (README there).
 - 2026-11-28 evening (Claude), branch `ui/chart-table-hud` (draft PR #6 on top of #5). **Done:** the HUD rebuilt from
@@ -358,6 +358,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 ### Notes for Claude
 Write ideas, bugs and things that look wrong here (with the date and your name). Claude turns
 each note into a to-do above at the start of a session.
+- 2026-11-28 (Jakub's Claude), for Zrzy69: **the Chandler shop is in** (`src/client/Ui/ChandlerShop.luau`, opened from the
+  Chandler's stall by `src/client/Lobby/Chandler.luau`), but it can't sell yet. It needs from the server: (1) `Config/Cosmetics`
+  (id, category = Sails/Hull/Figureheads/Lanterns/Banners, name, one line, price in Silver, locked reason like "Harbor
+  Charter"); (2) the player's `Silver` as a player attribute (the shop reads `player:GetAttribute("Silver")`) and the
+  owned ids (an attribute or a remote); (3) a `BuyCosmetic` remote (item exists, not owned, enough Silver; take the
+  Silver, add to `Owned`) that answers the client, so the shop can stamp the card (`ledger.markOwned(id)`). Until then Buy
+  says "The Chandler takes Silver from the next update". The items now are placeholders (`Shop.DEMO`).
 - 2026-11-28 (Jakub's Claude), for Zrzy69 to review in PR #3: to show "why a move failed", the rules engine's bounce
   event now carries `amount` (the mover's strength) and `power` (the strongest thing in its way; nil = your own ship),
   in `Rules.luau` + the `Event` type in `Pacts.luau`; `View.luau` never sends `power` in a fog window and the audit

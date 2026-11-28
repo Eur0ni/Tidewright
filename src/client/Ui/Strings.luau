@@ -25,6 +25,9 @@ Strings.LOBBY = `Own {Balance.WIN_ISLANDS} of 21 islands. A 20-minute match agai
 -- The prompt on the six chairs round the Harbormaster's table (Lobby/Chairs): sitting down sets sail.
 Strings.TAKE_A_SEAT = "Take a seat"
 Strings.HARBORMASTER_TABLE = "Harbormaster's table"
+Strings.OPEN_LEDGER = "Open the ledger"
+Strings.CHANDLER = "The Chandler"
+Strings.SHOP_SOON = "The Chandler takes Silver from the next update. Have a look around for now."
 
 -- Match start.
 Strings.GOAL = `Own {Balance.WIN_ISLANDS} islands, or the most when turn {Balance.MAX_TURNS} ends`

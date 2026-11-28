@@ -97,7 +97,7 @@ GULL = ("SmoothPlastic", "E9ECEE")
 GULL_WING = ("SmoothPlastic", "9AA3AB")
 
 
-def stall(m, x, y, facing, goods):
+def stall(m, x, y, facing, goods, name=None):
     """A market stall: a counter, four posts and a striped awning sloping to the front (facing degrees, 0 = -Y)."""
     rot = (0, 0, facing)
     at = h.mat((x, y, TOP), rot)
@@ -105,7 +105,7 @@ def stall(m, x, y, facing, goods):
     def put(key, size, loc, extra=(0, 0, 0)):
         h.box(m, key, size, tuple(at @ h.Vector(loc)), (extra[0], extra[1], facing + extra[2]))
 
-    solid((5.2, 3.0, 4.2), (x, y, TOP + 2.1), facing)
+    solid((5.2, 3.0, 4.2), (x, y, TOP + 2.1), facing, name=name)  # "Chandler": the shop's prompt (Lobby/Chandler)
     put(h.WOOD, (5.0, 1.6, 1.3), (0, -0.6, 0.65))  # the counter
     put(h.WOOD_2, (5.2, 1.8, 0.15), (0, -0.6, 1.36))
     for px, py, hgt in ((-2.4, -1.4, 3.6), (2.4, -1.4, 3.6), (-2.4, 1.4, 4.2), (2.4, 1.4, 4.2)):
@@ -240,7 +240,7 @@ def build_lobby():
 
     # more harbor life (Jakub: "work on the prototype more"): two market stalls, a net drying, a crane over the water,
     # lobster pots by the steps, gulls on the roofs
-    stall(m, -19.0, 6.5, 12, [h.WOOD_2, ("Slate", "8FA3AD"), CANVAS_STRIPE, h.WOOD])  # fish and goods
+    stall(m, -19.0, 6.5, 12, [h.WOOD_2, ("Slate", "8FA3AD"), CANVAS_STRIPE, h.WOOD], "Chandler")  # the Chandler's goods
     stall(m, 19.0, 6.0, -12, [("Grass", "6F8A3C"), h.WOOD_2, ("Fabric", "C8A15A"), h.WOOD_2])  # greens and bread
     net_frame(m, -25.0, -4.0)
     crane(m, 24.0, -21.6)

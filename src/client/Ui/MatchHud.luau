@@ -395,6 +395,9 @@ local function refreshCaptains()
 		-- short names, as in the mockup: "Captain Marrow" -> "Marrow"; AI captains get a small "AI" after it
 		local full = if isMe then "You" else (info and info.name or "?")
 		local short = string.gsub(full, "^Captain ", "")
+		if info and info.kind == "bot" and not isMe then -- "Mistress Penrose", "Old Brannoch": the surname is enough
+			short = string.match(full, "(%S+)$") or short
+		end
 		local label = if info and info.kind == "bot" and not isMe
 			then `{short} <font size="{px(12)}" color="#DCBD96">AI</font>`
 			else short

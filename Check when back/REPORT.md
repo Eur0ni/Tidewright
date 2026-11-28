@@ -302,6 +302,17 @@ pictures, the comparison in `compare/`).
 - Still not played in a real match: free memory was 0.3 GB. Close Kingdom Come (and the Odyssey Studio if it is idle)
   and tell me, and I test PC, phone and Xbox.
 
+## The Chandler shop (you said "put in")
+- In the game: walk to the goods stall right of the spawn, press **E "Open the ledger"**. The book rises, opens, the
+  ribbons drop in. The close X (or a controller's B) closes it; starting a match closes it too.
+- **It can't sell yet**: Silver and buying need Zrzy69's server part (written in DESIGN "Notes for Claude"). Until
+  then Buy says the Chandler takes Silver from the next update, and the items are the ChatGPT examples.
+- Played for real in Studio (3.3 GB was free at last): the shop opened from the prompt, then a match started and the
+  **new HUD worked in a real match** (clock, captains, peace offer with the right seal colour, coin plate with Rules,
+  island panel with icon buttons, gold Ready), no errors in the Output.
+- Fixed after that test: AI captains show only their surname ("Mistress Penrose" was cut to "Mistress..."); while the
+  book is open the HUD hides and the background is darker.
+
 ## Noticed, not changed
 - (Fixed since: afternoon light.) **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.
