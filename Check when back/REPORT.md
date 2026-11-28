@@ -225,8 +225,30 @@ Both are off / not in the game until you say "put it in".
   a notice board for the Rules, lanterns. Preview: `P.buildLobby()` then `P.view(9, "afternoon")`.
 - Also: the whole board is now in **Persistent** models (instance streaming can't drop far islands on a phone).
 
+## After your answers (later still)
+- **Tide sailing is in the game** (on by default; `workspace:SetAttribute("TideSailing", false)` for the old glide).
+- **PR #3 merged** into main (everything above), **brain PR #160 merged** and installed (restart Claude to load it).
+- New branch `jakub/console-controls-and-lobby-floor`, draft PR (not merged):
+  - **A. Controller support** for the match: left stick pans, right stick zooms, A chooses what's under a brass
+    crosshair in the middle, D-pad up into the buttons (an offer's Agree, the island panel, Ready; Roblox's own
+    selection, A presses, B back), X Ready, Y Rules, B closes a card or deselects. The crosshair and the button
+    pictures show only while a controller is used. Tested by pressing buttons in code (Studio-only `DevPadPress`); the
+    look with a real pad still needs a controller.
+  - **B. The lobby's floor** (prototype): flagstone paving, a round plaza under the table, a boardwalk along the water.
+- **Afternoon light: decided** (your "keep afternoon yes").
+- **The harbor-town lobby is in the game** (your "work on the prototype more and then put in the game"):
+  - More life first: two market stalls with striped awnings, a fishing net drying, a crane with a crate over the moored
+    ship, lobster pots by the steps, gulls on the roofs (`prototypes/harbor-town/5-more-harbor-life.jpg`).
+  - Then in: Import 3D (about a minute of clicks in Studio, under the screen lock) and `assets/Props/HarborTown.rbxm`.
+    The bay builder puts it where the wooden deck was, with 38 invisible colliders (quay, steps, houses and roofs,
+    table, chairs, stalls, bell, board, net, crane), a moored ship, and the spawn behind the table facing it and the bay
+    (`6-in-the-game.jpg`). Your place is rebuilt and saved.
+  - Playtested: spawn, the steps down to the water and back up, walls stop you; 65 of 65 tests pass. A tall avatar can
+    step up onto the table (harmless, left as is).
+- Still yours: a real phone check on a published test place; the sky credit; merge PR #4 when happy.
+
 ## Noticed, not changed
-- **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
+- (Fixed since: afternoon light.) **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
   name labels. See "Which light?" above for the options; your call.
 - During the day Roblox's "Assistant" reset the prototype camera's type after each command; setting the camera's
   Focus together with its position fixed it (a brain lesson).

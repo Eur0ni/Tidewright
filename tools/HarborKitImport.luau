@@ -3,6 +3,10 @@
 -- Model per island, dock and ship, ready to live in assets/ (Islands/, Props/, Ships/) and be placed by
 -- tools/BuildWorld and the client's BoardView.
 --
+-- The harbor-town lobby comes the same way ("put it in", 28 Nov 2026): Import 3D of
+-- prototypes/harbor-town/out/HarborTown.glb, then split() gives Props/HarborTown (its pieces keep their own colours: the
+-- captains' cushions aren't a "Banner"; its colliders come from tools/LobbyColliders, built by tools/BuildWorld).
+--
 -- Edit mode, after Import 3D of HarborKit.glb (Scale Unit: Stud) left a model "Scene" (or "HarborKit") in the Workspace:
 --   require(game.ServerStorage.Tools.HarborKitImport:Clone()).split()
 -- Output: ServerStorage.HarborKitImport/{Islands,Props,Ships}/<Id>. Each model has:
@@ -17,7 +21,13 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 type ModelData = { pieces: { { material: string, color: string, verts: string, tris: string } }, lamps: { Vector3 }, anchors: { [string]: Vector3 }, triangles: number }
-local Data: { models: { [string]: ModelData } } = require((ServerStorage :: any).Tools.Prototypes.Phase3HarborData:Clone())
+local Data: { models: { [string]: ModelData } } = { models = {} }
+for _, source in { "Phase3HarborData", "LobbyData" } do
+	local data = require((ServerStorage :: any).Tools.Prototypes[source]:Clone()) :: { models: { [string]: ModelData } }
+	for id, model in data.models do
+		Data.models[id] = model
+	end
+end
 
 local HarborKitImport = {}
 
@@ -30,6 +40,7 @@ HarborKitImport.CATEGORY = {
 	Ship = "Ships",
 	ShipSmall = "Ships",
 	ShipLarge = "Ships",
+	HarborTown = "Props",
 }
 
 local REFLECT: { [string]: number } = { Basalt = 0.14, Metal = 0.12 } -- wet stone shines a little
@@ -53,19 +64,22 @@ end
 
 local function partName(id: string, material: string, hex: string): string
 	local name = `{material}_{hex}`
-	if name == RIM and HarborKitImport.CATEGORY[id] == "Islands" then
+	local category = HarborKitImport.CATEGORY[id]
+	if name == RIM and category == "Islands" then
 		return "Flag"
-	elseif name == PAINT then
-		return if HarborKitImport.CATEGORY[id] == "Ships" then "Sail" else "Banner"
+	elseif name == PAINT and category == "Ships" then
+		return "Sail"
+	elseif name == PAINT and category == "Islands" then
+		return "Banner"
 	end
 	return name
 end
 
 function HarborKitImport.split(): string
 	-- Import 3D names the model after its "Name" box: "Scene" unless changed (roblox-brain lesson import-3d-scene-wrapper)
-	local pack = Workspace:FindFirstChild("HarborKit") or Workspace:FindFirstChild("Scene")
+	local pack = Workspace:FindFirstChild("HarborKit") or Workspace:FindFirstChild("HarborTown") or Workspace:FindFirstChild("Scene")
 	if not pack then
-		return "no Workspace.HarborKit (or Scene): Import 3D prototypes/phase3-harbor/out/HarborKit.glb first"
+		return "no Workspace.HarborKit / HarborTown / Scene: Import 3D a pack (HarborKit.glb or HarborTown.glb) first"
 	end
 	-- group the imported parts by model id ("<Id>__...")
 	local groups: { [string]: { BasePart } } = {}

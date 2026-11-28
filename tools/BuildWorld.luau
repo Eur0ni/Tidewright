@@ -10,9 +10,11 @@
 -- tools/HarborKitImport.luau), with the same names and attributes, so the game code doesn't change: an invisible
 -- "Land" for taps and the name label, the pale stone rim as "Flag" (painted in the owner's colour by the client), a
 -- pier on the harbors. Without the assets it falls back to the grey blocks. The light is the prototype's "afternoon".
+-- The lobby is Jakub's harbor town (assets/Props/HarborTown.rbxm) with its colliders from tools/LobbyColliders.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Map = require(ReplicatedStorage.Shared.Config.Map)
@@ -234,27 +236,84 @@ end
 islands.Parent = bay
 bay.Parent = Workspace
 
--- The dock (lobby for now): a wooden pier south of the bay where players spawn.
+-- The lobby: Jakub's harbor town ("put it in", 28 Nov 2026; assets/Props/HarborTown.rbxm, made by
+-- prototypes/harbor-town/lobby.py and tools/HarborKitImport): a stone quay where the Phase 1 deck was, a row of houses,
+-- the Harbormaster's table with six chairs in the captains' colours, the Lock bell, market stalls, a net, a crane and a
+-- moored ship. Its pieces don't collide: tools/LobbyColliders (written by lobby.py from the same numbers) are the
+-- invisible quay, steps, walls, roofs and furniture players bump into. Players spawn behind the table, facing it and
+-- the bay. Without the asset: the Phase 1 wooden deck.
+local LOBBY = CFrame.new(0, WATER_Y, 430) -- the town's origin: the water under the quay's middle; its front (-Z) faces the bay
 local dock = Instance.new("Model")
 dock.Name = "Dock"
-local deck = part({
-	Name = "Deck",
-	Size = Vector3.new(60, 2, 40),
-	CFrame = CFrame.new(0, 3, 430),
-	Color = Color3.fromRGB(92, 70, 50),
-	Material = Enum.Material.WoodPlanks,
-})
-deck.Parent = dock
+local town = asset("Props", "HarborTown")
+local spawnAt = CFrame.new(0, 4.5, 440)
+if town then
+	local t = town:Clone()
+	t.PrimaryPart = t:FindFirstChild("Root") :: BasePart
+	t:PivotTo(LOBBY)
+	t.Name = "Town"
+	t.Parent = dock
+	type Solid = { shape: string, size: Vector3, at: Vector3, yaw: number }
+	local solids: { Solid } = require((ServerStorage :: any).Tools.LobbyColliders:Clone())
+	local colliders = Instance.new("Folder")
+	colliders.Name = "Colliders"
+	for i, solid in solids do
+		local c: BasePart = if solid.shape == "Wedge" then Instance.new("WedgePart") else Instance.new("Part")
+		c.Name = if i == 1 then "Quay" else "Collider"
+		c.Anchored = true
+		c.CanCollide = true
+		c.CanTouch = false
+		c.CastShadow = false
+		c.Transparency = 1
+		local at = LOBBY * CFrame.new(solid.at) * CFrame.Angles(0, math.rad(solid.yaw), 0)
+		if solid.shape == "Cylinder" then
+			local p = c :: Part
+			p.Shape = Enum.PartType.Cylinder -- a Roblox cylinder lies along X: stand it up
+			p.Size = Vector3.new(solid.size.Y, solid.size.X, solid.size.Z)
+			p.CFrame = at * CFrame.Angles(0, 0, math.rad(90))
+		else
+			c.Size = solid.size
+			c.CFrame = at
+		end
+		c.Parent = colliders
+	end
+	colliders.Parent = dock
+	dock.PrimaryPart = colliders:FindFirstChild("Quay") :: BasePart
+	-- the large ship moored by the crane, as in the prototype, its sails plain canvas (no captain's colour here)
+	local ship = asset("Ships", "ShipLarge")
+	if ship then
+		local s = ship:Clone()
+		s.PrimaryPart = s:FindFirstChild("Root") :: BasePart
+		s:PivotTo(LOBBY * CFrame.new(-16, 0, -33) * CFrame.Angles(0, math.rad(90), 0))
+		for _, p in s:GetChildren() do
+			if p:IsA("BasePart") and p.Name == "Sail" then
+				p.Color = Color3.fromRGB(210, 199, 174)
+			end
+		end
+		s.Name = "MooredShip"
+		s.Parent = dock
+	end
+	spawnAt = LOBBY * CFrame.new(0, 4.5, 4) -- between the stalls, the table and its chairs ahead, the bay beyond
+else
+	local deck = part({
+		Name = "Deck",
+		Size = Vector3.new(60, 2, 40),
+		CFrame = CFrame.new(0, 3, 430),
+		Color = Color3.fromRGB(92, 70, 50),
+		Material = Enum.Material.WoodPlanks,
+	})
+	deck.Parent = dock
+	dock.PrimaryPart = deck
+end
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "Spawn"
 spawn.Anchored = true
-spawn.Size = Vector3.new(10, 1, 10)
-spawn.CFrame = CFrame.new(0, 4.5, 440)
+spawn.Size = Vector3.new(6, 1, 6)
+spawn.CFrame = spawnAt -- facing -Z: the table and the bay
 spawn.Transparency = 1
 spawn.CanCollide = false
 spawn.Duration = 0
 spawn.Parent = dock
-dock.PrimaryPart = deck
 dock.Parent = Workspace
 
 -- The light: the Phase 3 prototype's "afternoon" look (Check when back/phase3-prototype/4-which-light.jpg): the sun

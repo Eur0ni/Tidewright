@@ -465,6 +465,8 @@ local CAMERAS: { { any } } = {
 	{ CFrame.lookAt(Vector3.new(4, 10.5, 15), Vector3.new(-1, 6, -12)), 60, "lobby" },
 	-- 10: the whole harbor town from the sea
 	{ CFrame.lookAt(Vector3.new(-40, 20, -64), Vector3.new(0, 6, 2)), 55, "lobby" },
+	-- 11: high over the boardwalk, the whole quay: houses, stalls, the net, the crane
+	{ CFrame.lookAt(Vector3.new(0, 26, -38), Vector3.new(0, 2, 6)), 60, "lobby" },
 }
 
 -- view(0) = the game's lighting back; view(1..4, look) = a prototype look (default "dusk") and a camera.

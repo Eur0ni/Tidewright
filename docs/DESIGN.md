@@ -71,6 +71,8 @@ guided match), 25%+ start a second match.
 ### 2.2 Look and feel (art style, lighting, sound)
 - Realistic but simple shapes: dark grey-blue stone, weathered wood, sails in each captain's colour (6 strong,
   colour-blind-safe colours, also shown as a crest shape so colour isn't the only sign).
+- **Light decided (Jakub, 2026-11-28): the "afternoon" look**, ClockTime 16.6, a thin sea fog, a sunset sky (values in
+  `tools/BuildWorld.luau`). Dusk at 17.7 left the bay dark from the strategy camera; golden (17.35) turned it brown.
 - Lighting: `Future`, dusk to night (ClockTime ~17.7, see lesson `clocktime-dusk-goes-black`), Atmosphere fog thin
   enough that the whole bay reads from the strategy camera (lesson `far-objects-in-fog`), warm lantern lights on harbors.
   **Fog turns** (turns 4 and 8) thicken the fog and hide enemy ships beyond your own islands.
@@ -238,6 +240,15 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-28 late (Claude), branch `jakub/console-controls-and-lobby-floor` (draft PR): PR #3 merged (onboarding,
+  icons, sounds, Phase 3 models, Tide sailing on). **Done here:** controller support for the match
+  (`Ui/GamepadControls`: sticks pan/zoom, A under a crosshair, D-pad up into the buttons, X Ready, Y Rules, B back;
+  tested with the Studio-only `DevPadPress`; needs a real pad for the look), and **the harbor-town lobby is in the
+  game** (Jakub: "work on the prototype more and then put in the game"): stalls, a net, a crane, lobster pots and gulls
+  added, then `assets/Props/HarborTown.rbxm` placed by `tools/BuildWorld` where the deck was, with 38 invisible
+  colliders from `tools/LobbyColliders.luau` (written by `prototypes/harbor-town/lobby.py`), a moored ship, the spawn
+  behind the table. Afternoon light decided. **Next:** the phone check on a published test place (Jakub); console TV
+  safe area (the HUD doesn't use `DeviceLayout`'s safe insets yet); Phase 4: chairs as seats, the notice board.
 - 2026-11-28 evening (Claude), same branch: **Phase 3 started, the models are in** (Jakub: "put it in"). The bay is
   built from Jakub's Blender models (`assets/Islands`, `assets/Props/Dock`, `assets/Ships`; source
   `prototypes/phase3-harbor/harbor.py`, split by `tools/HarborKitImport.luau`), afternoon light (golden tried: too
@@ -245,8 +256,8 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
   island tops. **Left in Phase 3, in order:** 1. phone FPS **and draw distance** on a published test place (in this
   laptop's big Studio window the far bay draws black: automatic graphics quality; the board is Persistent now, so
   streaming can't drop islands); 2. the Tide animation: **prototype done, waiting for Jakub** (`prototypes/tide-sailing`,
-  switch `Workspace.TideSailing`); 3. small/large ships if the rules ever get ship sizes; 4. the harbor-town lobby:
-  **prototype done, waiting for Jakub** (`prototypes/harbor-town`); 5. credit "93i Interactive" (CC BY-SA sky) in the
+  switch `Workspace.TideSailing`; later put in); 3. small/large ships if the rules ever get ship sizes; 4. the
+  harbor-town lobby (in the game, see above); 5. credit "93i Interactive" (CC BY-SA sky) in the
   game description before launch.
 - 2026-11-28 (Claude, Jakub away all day), branch `jakub/onboarding-and-harbor-prototype`, draft PR #3, everything
   pushed; the full report is `Check when back/REPORT.md`. **Done:** quick teaching (lobby line, goal banner, "Your

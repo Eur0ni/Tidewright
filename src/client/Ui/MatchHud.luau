@@ -93,6 +93,15 @@ local function toast(text: string, color: Color3?)
 end
 MatchHud.toast = toast
 
+-- Ready on / off: the Ready button, and a controller's X (Ui/GamepadControls).
+function MatchHud.pressReady()
+	if MatchState.phase ~= "orders" or MatchState.mySeat == 0 then
+		return
+	end
+	local me = MatchState.seats[MatchState.mySeat]
+	Remotes.get("Ready"):FireServer(not (me and me.ready))
+end
+
 local function build()
 	local player = Players.LocalPlayer
 	gui = Instance.new("ScreenGui")
@@ -234,10 +243,7 @@ local function build()
 	readyButton.frame.AnchorPoint = Vector2.new(1, 1)
 	readyButton.frame.Position = UDim2.new(1, -14, 1, -14)
 	readyButton.face.TextSize = Style.BIG
-	readyButton.face.Activated:Connect(function()
-		local me = MatchState.seats[MatchState.mySeat]
-		Remotes.get("Ready"):FireServer(not (me and me.ready))
-	end)
+	readyButton.face.Activated:Connect(MatchHud.pressReady)
 	readyButton.frame.Parent = gui
 
 	-- Lobby: Set Sail.
