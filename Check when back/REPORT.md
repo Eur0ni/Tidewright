@@ -135,11 +135,19 @@ New files: `src/shared/TipIds.luau`, `src/server/Tips/TipService.luau`, `src/ser
 - **Merge the brain PR** with today's lessons: https://github.com/Eur0ni/roblox-brain/pull/160 (draft: 4 lessons,
   the harbor sounds and the sky). Then "update the brain" (`install.ps1`) and restart Claude.
 
+## After lunch (you said "continue")
+- **Which light? Five looks compared:** `phase3-prototype/4-which-light.jpg`: dusk, blue hour, golden, moonlit and
+  late afternoon, each up close and from **the game's own camera** (600 studs, 52 degrees down). From the game camera
+  dusk, blue hour and moonlit stay too dark; **golden (17:20) and afternoon (16:35) read**, and still look moody up
+  close (the sunset sky glows behind). **My pick: golden or afternoon**, plus something light on each island that reads
+  from far (a pale stone rim, or a banner in the owner's colour): at match zoom an island is only a few dozen pixels.
+  Try any: `P.view(1, "golden")`, `P.view(4, "afternoon")` (README in `prototypes/phase3-harbor`). Only the prototype
+  changed; the real bay's light is untouched.
+- **The "203785492" warning is not ours:** nothing in the place, the server, the client or any script holds that id;
+  it fails while your avatar loads. Nothing to fix.
+
 ## Noticed, not changed
 - **The bay is too dark at dusk from the game's camera** (ClockTime 17.7): islands and water barely show, only their
-  name labels. The prototype has the same problem from high up (picture 2) though it looks great up close. Phase 3
-  needs a decision: a moon, more ambient light, a lighter sea, or an earlier hour.
-- **Studio logs "rbxassetid://203785492 ... Asset type does not match" 3 times at every start.** The id isn't in the
-  code, so it is somewhere in the saved place. Harmless; written in DESIGN.md "Notes for Claude".
+  name labels. See "Which light?" above for the options; your call.
 - During the day Roblox's "Assistant" reset the prototype camera's type after each command; setting the camera's
   Focus together with its position fixed it (a brain lesson).

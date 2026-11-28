@@ -320,7 +320,8 @@ each note into a to-do above at the start of a session.
   flags it (`Tests/Feedback.spec`). Also server-side: `Tips/TipService` (+ remote `TipSeen`, field `TipsSeen` in
   `DataTemplate`, one line in `init.server.luau`). Nothing else in your files changed.
 - 2026-11-28 (Jakub's Claude): Studio logs "rbxassetid://203785492 failed: Asset type does not match" 3 times at
-  every start. The id isn't in the code, so it's in the saved place (a texture or sky property?). Harmless; find it.
+  every Play. Checked: no instance in the place, the server or the client holds it, and no script mentions it; it
+  fails while Jakub's avatar loads (accessories). Not the game's; nothing to fix.
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:
