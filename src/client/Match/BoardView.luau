@@ -14,6 +14,7 @@ local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local MatchState = require(script.Parent.MatchState)
 local TideSailing = require(script.Parent.TideSailing)
+local ShipArt = require(script.Parent.ShipArt)
 
 local BoardView = {}
 
@@ -73,6 +74,21 @@ local function assetShip(): Model?
 end
 
 local function makeShip(ship: Rules.Ship): Model
+	-- The v2 ship (the Blender model) is a developer-only test: ShipArt.make gives nil unless it is switched on.
+	local v2 = ShipArt.make(ship.owner)
+	if v2 then
+		v2.Name = `Ship{ship.id}`
+		v2:SetAttribute("ShipId", ship.id)
+		-- the same tap target as the v1 ship, so selecting and berth heights do not change
+		local hull = part({ Name = "Hull", Size = Vector3.new(6, 3, 17), Transparency = 1, CanQuery = true })
+		hull:SetAttribute(HIDDEN, true)
+		hull.CFrame = (v2:FindFirstChild("Root") :: BasePart).CFrame * CFrame.new(0, 1.5, 0)
+		hull.Parent = v2
+		v2.PrimaryPart = hull
+		v2:PivotTo(BoardView.berth(ship.at))
+		v2.Parent = folder
+		return v2
+	end
 	local art = assetShip()
 	if art then
 		local model = art:Clone()

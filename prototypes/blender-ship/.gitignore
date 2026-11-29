@@ -11,3 +11,4 @@ textures/export/lod0/
 textures/export/lod1/
 __pycache__/
 *.blend1
+roblox_export/

@@ -1,0 +1,22 @@
+{
+  "properties": {
+    "SerializedOverrides": {
+      "BinaryString": ""
+    }
+  },
+  "attributes": {
+    "Body_blue": "rbxassetid://135597266548712",
+    "Body_copper": "rbxassetid://97075378746213",
+    "Body_ember": "rbxassetid://73562222711963",
+    "Body_green": "rbxassetid://113311827448301",
+    "Body_tarred": "rbxassetid://135042013395917",
+    "Body_white": "rbxassetid://117639530496151",
+    "Sail_charter": "rbxassetid://138289354525148",
+    "Sail_crimson": "rbxassetid://106334893761912",
+    "Sail_gull": "rbxassetid://83969223336125",
+    "Sail_night": "rbxassetid://98783477456214",
+    "Sail_plain": "rbxassetid://79528690990210",
+    "Sail_striped": "rbxassetid://80027767762636"
+  },
+  "className": "Configuration"
+}
