@@ -115,7 +115,9 @@ const wreck = blobs.find((b) => b.kind === 'bar');
 
 for (let j = 0; j < N; j++) {
   for (let i = 0; i < N; i++) {
-    const x = i - N / 2 + 0.5, z = j - N / 2 + 0.5, idx = j * N + i;
+    // Roblox lays a decal on a part's Top face turned half round from the file (seen in a playtest: the great ports'
+    // sand sat mirrored), so the picture's left column is +X and its top row +Z.
+    const x = N / 2 - 0.5 - i, z = N / 2 - 0.5 - j, idx = j * N + i;
     const r = Math.hypot(x, z);
     const wobble = fbm(n1, x, z, 1 / 64);
     // the board's water: deep teal, fading out into the plain (darker) water beyond the ring of harbors
@@ -180,13 +182,17 @@ fs.writeFileSync(path.join(__dirname, '..', '..', 'tools', 'Prototypes', 'BoardL
 console.log('BoardLookData.luau', whaleSpots.length, 'whale spots');
 
 // ---------------------------------------------------------------- the moving waves (seamless tiles)
-function waves(file, size, period, streak, alphaMax, seed, glints) {
+// Thin wave crests: `lines` wavy lines across the tile, bent by noise and broken into dashes. Every term repeats exactly
+// once per tile (whole numbers of lines, noise with the tile's period), so the tiles join without a seam.
+function waves(file, size, period, lines, alphaMax, seed, glints) {
   const cv = canvas(size, size);
-  const ns = [0, 1, 2].map((o) => makeNoise(seed + o, period * 2 ** o));
+  const bend = [0, 1, 2].map((o) => makeNoise(seed + o, period * 2 ** o));
+  const dash = [0, 1].map((o) => makeNoise(seed + 10 + o, period * 2 * 2 ** o));
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
-    const x = (i / size) * period, y = (j / size) * period;
-    const v = fbm(ns, x * streak, y, 1); // stretched along x: long soft crests
-    const crest = smooth(0.56, 0.72, v);
+    const u = (i / size) * period, v = j / size;
+    const phase = v * lines + 1.2 * fbm(bend, u, v * period, 1);
+    const s = 0.5 + 0.5 * Math.sin(2 * Math.PI * phase);
+    const crest = smooth(0.9, 0.99, s) * smooth(0.45, 0.7, fbm(dash, u * 2, v * period * 2, 1));
     let a = alphaMax * crest;
     if (glints) {
       const g = makeGlint(i, j, size, seed);
@@ -212,5 +218,5 @@ function makeGlint(i, j, size, seed) {
   }
   return a;
 }
-waves('waves-a.png', 512, 8, 0.45, 0.2, 101, false);
-waves('waves-b.png', 256, 8, 0.6, 0.14, 202, true);
+waves('waves-a.png', 512, 4, 6, 0.35, 101, false);
+waves('waves-b.png', 256, 4, 9, 0.18, 202, true);

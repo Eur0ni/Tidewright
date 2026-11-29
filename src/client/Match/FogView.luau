@@ -4,7 +4,6 @@
 -- island and its flag stay above it), a thicker Atmosphere, and a line when the fog rolls in and when it lifts.
 -- Everything is client-only (Workspace.ClientFog). Ship fades are in BoardView.playTide.
 
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -12,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Map = require(ReplicatedStorage.Shared.Config.Map)
 local MatchState = require(script.Parent.MatchState)
+local Haze = require(script.Parent.Haze)
 local Layout = require(script.Parent.Parent.Ui.Layout)
 
 local FogView = {}
@@ -19,12 +19,11 @@ local FogView = {}
 local SIZE = { home = 22, great = 19, cove = 14, reef = 13 } -- same as tools/BuildWorld
 local MIST = Color3.fromRGB(196, 202, 206)
 local MIST_ALPHA = 0.35
-local EXTRA_DENSITY = 0.15 -- thin enough that the far bay still reads (lesson far-objects-in-fog)
+local EXTRA_DENSITY = 0.08 -- on top of the match's thin haze (Match/Haze): the far bay must still read
 
 local folder: Folder
 local discs: { [string]: Part } = {}
 local fogged = false
-local baseDensity: number? = nil
 local line: TextLabel
 
 local function say(text: string)
@@ -40,12 +39,7 @@ local function say(text: string)
 end
 
 local function density(extra: number)
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
-	if not atmosphere then
-		return
-	end
-	baseDensity = baseDensity or atmosphere.Density
-	TweenService:Create(atmosphere, TweenInfo.new(2), { Density = (baseDensity :: number) + extra }):Play()
+	Haze.fog(extra)
 end
 
 local function disc(id: string): Part

@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Map = require(ReplicatedStorage.Shared.Config.Map)
+local Haze = require(script.Parent.Haze)
 
 local StrategyCamera = {}
 
@@ -164,6 +165,7 @@ function StrategyCamera.start(seat: number)
 	distance = 600
 	if not active then
 		active = true
+		Haze.match(true) -- a thinner haze: the camera looks right across the bay
 		local c = controls()
 		if c then
 			c:Disable()
@@ -176,6 +178,7 @@ function StrategyCamera.stop()
 		return
 	end
 	active = false
+	Haze.match(false)
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
 	camera.FieldOfView = 70

@@ -22,16 +22,16 @@ local B = {}
 
 B.FOLDER = "PROTOTYPE_BoardLook (not in the game)"
 -- Uploaded from Jakub's Studio (prototypes/board-look/out).
-B.SEA_PAINT = ""
-B.WAVES_A = ""
-B.WAVES_B = ""
+B.SEA_PAINT = "rbxassetid://106572938970629"
+B.WAVES_A = "rbxassetid://102329147287583"
+B.WAVES_B = "rbxassetid://125490980951009"
 B.WATER = Color3.fromRGB(22, 48, 58) -- the plain water past the painted board (the paint fades into it)
 B.WATER_DROP = 0.3 -- the real water sinks this much while the prototype is up, so the paint sits clear above it
 
 local WHALE = Color3.fromRGB(62, 70, 80)
 local WHALE_BELLY = Color3.fromRGB(88, 96, 104)
 local WET_WOOD = Color3.fromRGB(52, 41, 32)
-local ROCK = Color3.fromRGB(68, 70, 72)
+local ROCK = Color3.fromRGB(92, 94, 94)
 
 local function part(props: { [string]: any }, parent: Instance): BasePart
 	local className = props.ClassName or "Part"
@@ -59,7 +59,7 @@ end
 
 -- The moving waves: two seamless textures on a face, scrolled the opposite ways by the Animate script.
 local function waves(on: BasePart, z: number)
-	for i, spec in { { B.WAVES_A, 128, 0.2 }, { B.WAVES_B, 32, 0.35 } } do
+	for i, spec in { { B.WAVES_A, 64, 0.8 }, { B.WAVES_B, 32, 0.55 } } do -- faint: tuned in a playtest
 		local t = Instance.new("Texture")
 		t.Name = if i == 1 then "WavesA" else "WavesB"
 		t.Face = Enum.NormalId.Top
@@ -79,24 +79,23 @@ local function whale(parent: Instance, name: string): Model
 	local m = Instance.new("Model")
 	m.Name = name
 	local root = part({ Name = "Root", Size = Vector3.new(1, 1, 1), Transparency = 1 }, m)
-	local function piece(n: string, size: Vector3, at: CFrame, color: Color3?, shape: Enum.PartType?)
-		local p = part({ Name = n, Size = size, Color = color or WHALE, Material = Enum.Material.SmoothPlastic }, m)
-		if shape then
-			(p :: Part).Shape = shape
-		end
-		p.CFrame = at
+	-- every piece a smooth stretched sphere (a SpecialMesh fills the part's box), so the back that shows is a whale's
+	local function piece(n: string, size: Vector3, at: CFrame, color: Color3?)
+		local p = part({ Name = n, Size = size, Color = color or WHALE, Material = Enum.Material.SmoothPlastic, CFrame = at }, m)
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = p
 	end
-	local turn = CFrame.Angles(0, math.rad(90), 0) -- a Roblox cylinder lies along X: turn it along Z
-	piece("Head", Vector3.new(5.2, 5.0, 9.5), CFrame.new(0, 0.3, -8.5))
-	piece("Jaw", Vector3.new(2.4, 1.2, 7.5), CFrame.new(0, -2.5, -8.0), WHALE_BELLY)
-	piece("Body", Vector3.new(9, 5.2, 5.2), CFrame.new(0, 0, 0) * turn, nil, Enum.PartType.Cylinder)
-	piece("Hump", Vector3.new(1.4, 1.2, 3.0), CFrame.new(0, 2.6, 2.2))
-	piece("Stock", Vector3.new(6, 3.4, 3.4), CFrame.new(0, -0.2, 7.0) * turn, nil, Enum.PartType.Cylinder)
-	piece("Stock2", Vector3.new(4, 2.0, 2.0), CFrame.new(0, -0.3, 11.5) * turn, nil, Enum.PartType.Cylinder)
-	piece("FlukeL", Vector3.new(4.2, 0.4, 2.4), CFrame.new(-2.2, -0.3, 13.8) * CFrame.Angles(0, math.rad(-18), 0))
-	piece("FlukeR", Vector3.new(4.2, 0.4, 2.4), CFrame.new(2.2, -0.3, 13.8) * CFrame.Angles(0, math.rad(18), 0))
-	piece("FinL", Vector3.new(2.6, 0.3, 1.4), CFrame.new(-2.9, -1.4, -2.5) * CFrame.Angles(0, math.rad(-25), math.rad(-20)))
-	piece("FinR", Vector3.new(2.6, 0.3, 1.4), CFrame.new(2.9, -1.4, -2.5) * CFrame.Angles(0, math.rad(25), math.rad(20)))
+	piece("Body", Vector3.new(6.0, 5.0, 20), CFrame.new(0, 0, 1))
+	piece("Head", Vector3.new(5.8, 5.4, 11), CFrame.new(0, 0.4, -7.5)) -- the big blunt head
+	piece("Brow", Vector3.new(5.0, 4.0, 4), CFrame.new(0, 0.7, -12.2))
+	piece("Jaw", Vector3.new(2.0, 1.4, 9), CFrame.new(0, -2.3, -8.0), WHALE_BELLY)
+	piece("Hump", Vector3.new(1.8, 1.6, 3.4), CFrame.new(0, 2.3, 4.0))
+	piece("Stock", Vector3.new(2.8, 2.4, 9), CFrame.new(0, -0.2, 11.0))
+	piece("FlukeL", Vector3.new(4.6, 0.5, 2.6), CFrame.new(-2.2, -0.3, 15.4) * CFrame.Angles(0, math.rad(-22), 0))
+	piece("FlukeR", Vector3.new(4.6, 0.5, 2.6), CFrame.new(2.2, -0.3, 15.4) * CFrame.Angles(0, math.rad(22), 0))
+	piece("FinL", Vector3.new(2.8, 0.4, 1.4), CFrame.new(-3.1, -1.5, -2.5) * CFrame.Angles(0, math.rad(-25), math.rad(-20)))
+	piece("FinR", Vector3.new(2.8, 0.4, 1.4), CFrame.new(3.1, -1.5, -2.5) * CFrame.Angles(0, math.rad(25), math.rad(20)))
 	local blow = Instance.new("Attachment")
 	blow.Name = "Blow"
 	blow.Position = Vector3.new(-0.8, 2.9, -12.2)
@@ -260,11 +259,14 @@ function B.build(): string
 	rocks.Name = "Rocks"
 	local rng = Random.new(29)
 	for i, r in Data.rocks do
-		for k = 1, 2 do
+		for k = 1, 2 do -- a smooth boulder and a smaller one leaning on it (stretched spheres, not blocks)
 			local s = r.r * (if k == 1 then 1 else 0.6)
-			part({ Name = `Rock{i}_{k}`, Size = Vector3.new(s * 1.8, s * 1.1 + 1, s * 1.5), Color = ROCK, Material = Enum.Material.Slate,
-				CFrame = CFrame.new(r.x + (k - 1) * s * 0.8, top + s * 0.15 - 0.2, r.z + (k - 1) * s * 0.5)
-					* CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, math.pi), rng:NextNumber(-0.3, 0.3)) }, rocks)
+			local rock = part({ Name = `Rock{i}_{k}`, Size = Vector3.new(s * 2.0, s * 1.2 + 0.8, s * 1.6), Color = ROCK, Material = Enum.Material.Slate,
+				CFrame = CFrame.new(r.x + (k - 1) * s * 0.9, top - 0.15, r.z + (k - 1) * s * 0.6)
+					* CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, math.pi), rng:NextNumber(-0.25, 0.25)) }, rocks)
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = rock
 		end
 	end
 	rocks.Parent = folder

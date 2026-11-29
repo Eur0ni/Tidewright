@@ -17,9 +17,23 @@ Branch `ui/art-pack-29nov` (from main, not merged).
    Chandler, pier out to a lighthouse on rocks, rowing boats, the ship along the side, harbor folk and a cat.
    Quick Blender renders in `out/`. Waiting for "put it in".
 4. **Board look prototype** (`prototypes/board-look`, NOT in the game): a painted sea from the real island positions
-   (turquoise shallows, sand and foam round every island, kelp, sandbars, rocks, darker edges), moving waves, sperm
-   whales that surface, spout and dive, a wreck, fishing boats, buoys. The painted sea is one flat part, so it shows
-   even on low graphics. **Needs Studio:** upload 3 pictures, then screenshots.
+   (turquoise shallows, sand and foam round every island, kelp, sandbars, rocks, darker edges), faint moving waves and
+   glints, sperm whales that surface, spout and dive, a wreck, fishing boats, buoys. Seen in a real playtest match:
+   `board-before-after.jpg` (before, after, ChatGPT's picture, a whale spouting).
+5. **The dark "names only" bay, fixed** (`src/client/Match/Haze.luau`): the place's haze (Atmosphere 0.28) turned
+   everything 500+ studs away into dark brown fog. A match now thins it to 0.14 (fog turns add 0.08, was 0.15); the lobby
+   keeps its moody 0.28. Tested in a playtest: every island and lane reads from the start camera. (Studio's own edit
+   view also blurs things past ~500 studs; that's only the editor, a playtest shows them.)
+6. **Studio, all done:** the 32 pictures are uploaded (ids in the code), Rojo connected, shop pages checked in a
+   playtest (`prototypes/chandler-shop/compare/all-pages.jpg`), spawn harbor built and photographed
+   (`prototypes/spawn-harbor/chatgpt-vs-studio.jpg`, `studio-as-you-spawn.jpg`). Output: no new errors.
+7. **Music to pick** (free; open the link, press play on the page, tell me which):
+   town: Rakes Of Kildair (Irish folk) https://create.roblox.com/store/asset/1840384967 ·
+   match, quiet: Dvorak string quartet, slow movement https://create.roblox.com/store/asset/1842166359 or
+   The Pleasure Of Soaring https://create.roblox.com/store/asset/1843305351 ·
+   sea sound under both: Soothing ocean waves https://create.roblox.com/store/asset/78025480791776
+
+**Jakub, your answers:** "put it in" for the spawn harbor? for the board look? Which music?
 
 (28 Nov) **Everything is merged (Jakub said "merge").** PRs #3, #4, #5 and #6 are all in `main` (last merge 8fb0812).
 Nothing published. Branches were kept (not deleted). The folder still sits on `ui/chart-table-hud`, which is now

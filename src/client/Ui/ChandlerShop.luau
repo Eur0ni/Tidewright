@@ -54,36 +54,36 @@ export type Item = {
 -- One painting per item from Jakub's ChatGPT art pack (29 Nov 2026; cut by prototypes/chandler-shop/tools/cut-items.js,
 -- uploaded from Jakub's Studio). Crimson Canvas is the template the others were painted from.
 local PICTURE: { [string]: string } = {
-	["sails-plain"] = "",
+	["sails-plain"] = "rbxassetid://102408547030554",
 	["sails-crimson"] = "rbxassetid://94817498168740",
-	["sails-striped"] = "",
-	["sails-night"] = "",
-	["sails-charter"] = "",
-	["sails-gull"] = "",
-	["hull-tarred"] = "",
-	["hull-white"] = "",
-	["hull-green"] = "",
-	["hull-copper"] = "",
-	["hull-blue"] = "",
-	["hull-ember"] = "",
-	["fig-plain"] = "",
-	["fig-gull"] = "",
-	["fig-serpent"] = "",
-	["fig-whale"] = "",
-	["fig-lady"] = "",
-	["fig-kraken"] = "",
-	["lantern-brass"] = "",
-	["lantern-green"] = "",
-	["lantern-red"] = "",
-	["lantern-moon"] = "",
-	["lantern-twin"] = "",
-	["lantern-storm"] = "",
-	["banner-plain"] = "",
-	["banner-gull"] = "",
-	["banner-anchor"] = "",
-	["banner-compass"] = "",
-	["banner-oars"] = "",
-	["banner-lighthouse"] = "",
+	["sails-striped"] = "rbxassetid://85325064175930",
+	["sails-night"] = "rbxassetid://101531133985603",
+	["sails-charter"] = "rbxassetid://80850545497056",
+	["sails-gull"] = "rbxassetid://74037416775730",
+	["hull-tarred"] = "rbxassetid://92116422101989",
+	["hull-white"] = "rbxassetid://110227809131315",
+	["hull-green"] = "rbxassetid://101353558862940",
+	["hull-copper"] = "rbxassetid://76014164367990",
+	["hull-blue"] = "rbxassetid://105714045679007",
+	["hull-ember"] = "rbxassetid://135544653308760",
+	["fig-plain"] = "rbxassetid://132234762058602",
+	["fig-gull"] = "rbxassetid://73593468214409",
+	["fig-serpent"] = "rbxassetid://121126921612264",
+	["fig-whale"] = "rbxassetid://82668062170652",
+	["fig-lady"] = "rbxassetid://131906771534652",
+	["fig-kraken"] = "rbxassetid://77734660560595",
+	["lantern-brass"] = "rbxassetid://122405678752623",
+	["lantern-green"] = "rbxassetid://116638563745524",
+	["lantern-red"] = "rbxassetid://110977269075151",
+	["lantern-moon"] = "rbxassetid://89202286560273",
+	["lantern-twin"] = "rbxassetid://114224627633717",
+	["lantern-storm"] = "rbxassetid://82386601620341",
+	["banner-plain"] = "rbxassetid://73512088139704",
+	["banner-gull"] = "rbxassetid://115529403961935",
+	["banner-anchor"] = "rbxassetid://91668262835664",
+	["banner-compass"] = "rbxassetid://94192870961083",
+	["banner-oars"] = "rbxassetid://77481806816149",
+	["banner-lighthouse"] = "rbxassetid://94210587848499",
 }
 
 -- The demo stock (prices from docs/DESIGN.md 3.2: sails 800, hulls and figureheads 2,000, lanterns and banners 300).
@@ -166,6 +166,18 @@ local function text(name: string, s: string, size: number, color: Color3, pos: U
 	return l
 end
 
+-- 1240 -> "1,240"
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	while true do
+		local done
+		s, done = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+		if done == 0 then
+			return s
+		end
+	end
+end
+
 local function coinTag(parent: Instance, price: number, pos: UDim2, size: Vector2, fontSize: number): ImageLabel
 	local tag = img("PriceTag", Shop.IMAGE.priceTag, UDim2.fromOffset(size.X, size.Y), pos, parent)
 	sliced(tag, Rect.new(24, 20, 215, 70), size.Y / 90)
@@ -173,7 +185,7 @@ local function coinTag(parent: Instance, price: number, pos: UDim2, size: Vector
 	coin.AnchorPoint = Vector2.new(0, 0.5)
 	coin.Position = UDim2.new(0, math.round(size.Y * 0.32), 0.5, 0)
 	coin.Parent = tag
-	text("Price", `{price}`, fontSize, Skin.CREAM, UDim2.new(0, size.Y * 1.05, 0, 0), UDim2.new(1, -size.Y * 1.3, 1, 0), tag)
+	text("Price", commas(price), fontSize, Skin.CREAM, UDim2.new(0, size.Y * 1.05, 0, 0), UDim2.new(1, -size.Y * 1.3, 1, 0), tag)
 	return tag
 end
 
@@ -192,18 +204,6 @@ export type Options = {
 	onBuy: (Item) -> (), -- Buy was pressed for this item
 	onClose: (() -> ())?,
 }
-
--- 1240 -> "1,240"
-local function commas(n: number): string
-	local s = tostring(math.floor(n))
-	while true do
-		local done
-		s, done = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
-		if done == 0 then
-			return s
-		end
-	end
-end
 
 function Shop.build(parent: GuiObject, options: Options): Ledger
 	local root = Instance.new("Frame")
@@ -293,6 +293,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 	local ribbons: { ImageButton } = {}
 	local chosen = 1
 	local fillPage: () -> () -- below
+	local selectFirst: () -> () -- below: the page's first item to buy goes on the left page
 	local function placeRibbons()
 		for i, r in ribbons do
 			local on = i == chosen
@@ -313,6 +314,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 			chosen = i
 			placeRibbons()
 			fillPage()
+			selectFirst()
 		end)
 		ribbons[i] = r
 	end
@@ -488,6 +490,21 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 		end
 	end
 	select(selected)
+	function selectFirst()
+		local first: Item? = nil
+		for _, it in Shop.DEMO do
+			if it.category == RIBBONS[chosen].name then
+				if it.state == "buy" then
+					select(it)
+					return
+				end
+				first = first or it
+			end
+		end
+		if first then
+			select(first)
+		end
+	end
 
 	-- Buying: the screen only asks (options.onBuy); after the server sold it, markOwned turns the price into OWNED
 	-- and the wax seal stamps down on the card.
