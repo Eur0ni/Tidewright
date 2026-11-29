@@ -280,7 +280,7 @@ def wanted(name):
 # One plank layout, many finishes. Tile = 4 m along the planks (U) x 4 m across (V).
 PLANK_FINISHES = {
     # name: (base, base2, worn/under, grime, paint?, rough base)
-    "tarred": ("#17110c", "#221a13", "#4a3d2f", "#090705", False, 0.78),
+    "tarred": ("#120d09", "#1c1510", "#43372a", "#070504", False, 0.78),
     "blacktar": ("#17120f", "#211a15", "#4a3c2e", "#0a0807", False, 0.70),
     "white": ("#c9c2b2", "#b9b2a1", "#4a3a2a", "#3a342c", True, 0.78),
     "green": ("#2c4a36", "#365a40", "#3e2f22", "#141c16", True, 0.70),
@@ -343,7 +343,7 @@ def planks(rows, joints, finish, name, nails=None, maps=("albedo", "normal", "ro
         # weathering on bare tarred wood: a grey salt-and-sun bloom in patches, the odd plank dried paler where the
         # tar has gone, and dark tar runs below the seams
         bloom = g.ss(0.5, 0.78, g.noise(6, rows * 0.6, 4.0, 0.6, seed=31.0))
-        col = g.cmix(col, srgb("#57524a"), g.mul(bloom, 0.2))
+        col = g.cmix(col, srgb("#57524a"), g.mul(bloom, 0.15))
         dry = g.mul(g.ss(0.8, 0.9, pid), g.add(0.5, g.mul(grain, 0.5)))
         col = g.cmix(col, srgb("#3a3027"), g.mul(dry, 0.45))
         runs = g.mul(g.ss(0.62, 0.8, g.noise(70, 1.6, 2.0, 0.5, seed=37.0)), g.ss(1.0, 0.45, fv))
@@ -534,7 +534,7 @@ def sails():
         seam = g.ss(0.05, 0.015, g.m('MINIMUM', pf, g.sub(1.0, pf)))
         stitch = g.mul(g.ss(0.09, 0.06, g.m('ABSOLUTE', g.sub(g.m('MINIMUM', pf, g.sub(1.0, pf)), 0.075))),
                        g.ss(0.5, 0.3, g.m('ABSOLUTE', g.sub(g.fract(g.mul(g.v, 90.0)), 0.5))))
-        col = g.cmul(col, g.add(0.86, g.mul(pid, 0.28)))
+        col = g.cmul(col, g.add(0.91, g.mul(pid, 0.17)))
         fade = g.ss(0.45, 0.8, g.noise(3, 3, 4.0, 0.6, seed=11.0))
         col = g.cmix(col, g.cmul(g.cmix(col, srgb("#b9a58c"), 0.5), 1.12), g.mul(fade, 0.22))
         band = g.ss(0.022, 0.016, g.m('ABSOLUTE', g.sub(g.v, 0.62)))
@@ -543,7 +543,7 @@ def sails():
         edge = g.m('MINIMUM', g.m('MINIMUM', g.u, g.sub(1.0, g.u)), g.m('MINIMUM', g.v, g.sub(1.0, g.v)))
         tabling = g.ss(0.03, 0.02, edge)
         streak = g.mul(g.ss(0.55, 0.75, g.noise(40, 1.5, 2.0, 0.5, seed=19.0)), g.ss(0.2, 0.9, g.v))
-        col = g.cmul(col, g.sub(1.0, g.add(g.add(g.mul(seam, 0.28), g.mul(stitch, 0.18)),
+        col = g.cmul(col, g.sub(1.0, g.add(g.add(g.mul(seam, 0.16), g.mul(stitch, 0.09)),
                                            g.add(g.mul(band, 0.14), g.add(g.mul(points, 0.4), g.mul(tabling, 0.16))))))
         col = g.cmul(col, g.sub(1.0, g.mul(streak, 0.14)))
         col = g.cmix(col, srgb("#2a2019"), grime)

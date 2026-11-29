@@ -274,14 +274,28 @@ def stadium(cx, along, A, B, steps=10):
     return pts
 
 
+RING_STYLE = {"base": False}
+base_mats = [mat_flat("Base_" + n, lin(rgb), emit=0.5, alpha=0.5, rough=0.6) for (n, rgb) in SEATS]
+
+
 def add_ring(pos, along, mat):
-    outer = stadium(pos, along, RA, RB)
-    inner = stadium(pos, along, RA - RW, RB - RW)
+    """The captain ring. Style "base" (for small screens): a wider outline plus a see-through filled plate under the
+    hull, like the base of a board-game piece, because a 0.55-stud line is under half a point wide on a phone."""
+    wide = RING_STYLE["base"]
+    A, B, Wd = (8.4, 3.7, 1.0) if wide else (RA, RB, RW)
+    outer = stadium(pos, along, A, B)
+    inner = stadium(pos, along, A - Wd, B - Wd)
     verts = [p + Vector((0, 0, 0.25)) for p in outer] + [p + Vector((0, 0, 0.25)) for p in inner]
     n = len(outer)
     me = bpy.data.meshes.new("Ring")
-    me.from_pydata(verts, [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    if wide:
+        faces.append(tuple(range(n, 2 * n)))
+    me.from_pydata(verts, [], faces)
     me.materials.append(mat)
+    if wide:
+        me.materials.append(base_mats[ring_mats.index(mat)])
+        me.polygons[-1].material_index = 1
     ob = bpy.data.objects.new("Ring", me)
     scene.collection.objects.link(ob)
     return ob
@@ -408,13 +422,19 @@ render("board_pc_far")
 strategy(START, 600, 1688, 780)
 results["phone_start_600"] = coverage()
 render("board_phone_start")
-# candidates for a phone start view: (distance, how far towards home, sideways shift in studs)
-for (d, f, dx) in ((480, 0.5, 0), (480, 0.42, -35), (440, 0.42, -35), (420, 0.38, -40), (400, 0.36, -40)):
-    strategy(HOME * f + Vector((dx, 0, 0)), d, 1688, 780)
-    results["phone_%d_%.2f_%d" % (d, f, dx)] = coverage()
-PHONE = (440, 0.42, -35)
+# The best phone start view found by phone_view_search.js: same distance, re-centred into the free part of the
+# screen (20% of the way to home instead of 60%, 50 studs sideways). Rendered with the thin ring and with the base.
+PHONE = (600, 0.2, -50)
 strategy(HOME * PHONE[1] + Vector((PHONE[2], 0, 0)), PHONE[0], 1688, 780)
-render("board_phone_proposed")
+results["phone_recentred"] = coverage()
+render("board_phone_recentred")
+RING_STYLE["base"] = True
+build_fleet("2R")
+render("board_phone_recentred_base")
+strategy(START, 600, 1920, 1080)
+render("board_pc_start_base")
+RING_STYLE["base"] = False
+build_fleet("2R")
 r1, _ = berth("R1")
 strategy(r1 + Vector((0, 0, 0)), 260, 1920, 1080)
 render("board_pc_mid_lod2")

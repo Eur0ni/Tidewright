@@ -1,8 +1,17 @@
 # The main ship in Blender
 
-**Status (29 Nov 2026): geometry APPROVED. UVs, PBR textures and LODs are done and waiting for approval.** The
-existing Roblox ship and gameplay are untouched. Nothing is imported until the textured ship is approved. Figureheads
-(the sperm whale too) are not approved: each one gets its own geometry review.
+**Status (29 Nov 2026): geometry APPROVED. Textures, LODs and the technical review are done and waiting for approval.**
+The existing Roblox ship and gameplay are untouched. Nothing is imported until this is approved. Figureheads (the
+sperm whale too) are not approved: each one gets its own geometry review.
+
+Review round (after the first texture checkpoint):
+- **Sails:** the crimson dye was moved to the painting's burgundy (measured), and all sails got sewn cloth panels, a
+  reef band, doubled edges and fading.
+- **Hull:** the tarred oak is 26% darker, with more weathering.
+- **Copper Bottom:** the paint line was raised from 0.25 m to 0.55 m above the water, so the copper shows. Only the
+  material boundary moved; the hull surface is the approved shape.
+- **Real textures:** every picture uses the files that would be uploaded for that LOD (`textures/export/`).
+- **Board piece:** LOD2 is baked into 3 parts (`bake_lod2.py`).
 
 ![textured checkpoint](checkpoint-textured.jpg)
 
@@ -12,7 +21,10 @@ existing Roblox ship and gameplay are untouched. Nothing is imported until the t
 | `tidewright_ship.blend` | The source, in Blender 5.2. Collections `LOD0`, `LOD1`, `LOD2` hold the same approved ship at three detail levels. All materials use the textures in `textures/`, and the cosmetic variants are kept in the file. Edit it by hand like any Blender model. |
 | `build_ship.py`, `shipkit.py` | Build the .blend through Blender's Python API: hull lines, UVs, LODs, materials. |
 | `make_textures.py` | Makes every PBR texture in Blender (Cycles), as tileable shader-node graphs: colour, normal, roughness and metalness maps. |
-| `make_lod_textures.py` | Makes the 512 (LOD1) and 256 (LOD2) copies of the textures. |
+| `make_lod_textures.py` | Makes the upload texture sets in `textures/export/` (sizes by what each map shows). |
+| `bake_lod2.py` | Bakes the board piece into 3 parts with one atlas per hull look (collection `LOD2_Roblox`). |
+| `audit_assets.py`, `audit.json` | Parts, triangles, textures and memory per LOD. |
+| `phone_view_search.js`, `hud_overlay.ps1` | The phone start-view search, and the phone HUD drawn over a board render from the game's layout numbers. |
 | `render_textured.py`, `render_board.py`, `render_views.py` | The checkpoint pictures: textured, board test, clay. |
 | `verify_blend.py`, `verify_report.txt` | The source check: opens, LODs, slots, UVs, textures found, cosmetics, empties, edit, save, re-open. |
 | `renders_textured/`, `renders_board/`, `renders/` | Pictures: textured, board test, and the approved clay geometry. |
@@ -52,28 +64,43 @@ existing Roblox ship and gameplay are untouched. Nothing is imported until the t
 
 Cosmetics change only materials. They never change the shape, the click box or anything in the game rules.
 
-## LODs (actual triangle counts)
-| LOD | Use | Triangles | Textures |
-|---|---|---|---|
-| LOD0 | Chandler's shop, spawn harbour (one ship up close) | 37,830 | 1024 x 1024, colour + normal + roughness (+ metalness) |
-| LOD1 | Match, zoomed in (a few ships) | 9,448 | 512 x 512, all maps |
-| LOD2 | Strategy board (20+ ships) | 2,187 | 256 x 256, colour only |
+## LODs (counted by `audit_assets.py`, see `audit.json`)
+A Roblox MeshPart shows one material, so parts = material groups. No batching or instancing is assumed. Memory is the
+uncompressed upper bound (RGBA with mip maps); Roblox compresses textures, so real use is lower and gets measured in
+Studio.
 
-Board proposals (game code, after approval):
-- **Captain ring:** a thin captain-coloured ring hugging every ship, so ownership reads at every zoom and with every
-  sail.
-- **Shared berths:** ships that share a berth lie abreast instead of exactly on top of each other. Today one hides
-  the other.
-- **Touch screens:** start a little closer, at about 360 studs instead of 560.
+| LOD | Use | Triangles | Parts in Roblox | Textures | Memory |
+|---|---|---|---|---|---|
+| LOD0 | Chandler's shop, spawn harbour | 37,830 | 19 | 45: 1024 for hull, deck and sail colour and normal; 512 for roughness, metal, rope, spars; 64 for flat maps | 96.8 MB (237 MB at all-1024) |
+| LOD1 | Match, zoomed in | 9,448 | 18 | 45 at 512 / 256 / 64 | 24.3 MB |
+| LOD2_Roblox | Strategy board | 2,187 | 3: hull-and-rig, sails, pennant | one baked 512 atlas per hull look, one 256 sail map | 1.7 MB per look, 10 MB with all 12 looks |
+
+The collection `LOD2` is the board piece as modelled (11 parts); `LOD2_Roblox` is what gets imported. On it a bought
+banner does not show (it is 2 pixels at board distance); it shows from LOD1 inwards.
+
+## The strategy board (client view only; rules and server untouched)
+- **One ship per island** is a rule (`src/shared/Rules.luau`), so ships never share a berth. The closest two come is
+  a bounce, where the attacker turns back 55% of the way.
+- **Captain ring:** a thin captain-coloured outline hugging the hull (7.4 x 2.9 studs half-size, 0.55 wide), a
+  no-query, no-collision part inside the ship model, matte.
+- **Small screens:** a wider "base" ring with a see-through plate, because the thin line is under half a point wide
+  on a phone.
+- **Phone start view:** keep 600 studs but re-centre (20% of the way to home instead of 60%, 50 studs sideways):
+  18 of 21 islands clear of the HUD instead of 13 (`phone_view_search.js`). Starting closer makes it worse.
+- **Not solved here:** the phone HUD leaves a strip about 170 pt tall for the board. That is a HUD task.
+- **Hull items in the shop:** preview with the ship heeled 14 degrees (`render_textured.py` hulls_grid).
 
 ## Rebuild
 ```
 blender -b --factory-startup --python make_textures.py
 blender -b --factory-startup --python make_lod_textures.py
 blender -b --factory-startup --python build_ship.py -- tidewright_ship.blend
+blender -b tidewright_ship.blend --python bake_lod2.py
+blender -b tidewright_ship.blend --factory-startup --python audit_assets.py
+blender -b tidewright_ship.blend --factory-startup --python verify_blend.py
 blender -b tidewright_ship.blend --factory-startup --python render_textured.py -- renders_textured all 1600
 blender -b tidewright_ship.blend --factory-startup --python render_board.py -- renders_board
-blender -b tidewright_ship.blend --factory-startup --python verify_blend.py
+powershell -File hud_overlay.ps1 renders_board\board_phone_start.jpg renders_board\board_phone_start_hud.jpg 1
 ```
 (`blender` = `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`. The sail and banner textures need
 `art/TIDEWRIGHT_Art_Pack`, which is not in Git.)

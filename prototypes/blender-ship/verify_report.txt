@@ -1,4 +1,4 @@
-Source: tidewright_ship.blend (981 KB), opened in Blender 5.2.3 LTS
+Source: tidewright_ship.blend (980 KB), opened in Blender 5.2.3 LTS
 PASS  root empty 'Ship' (origin: midship on the waterline)
 
 LOD0 (collection 'LOD0'): objects, triangles, material slots, UVs
