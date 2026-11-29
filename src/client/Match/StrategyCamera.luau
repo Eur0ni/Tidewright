@@ -165,7 +165,8 @@ function StrategyCamera.start(seat: number)
 	yaw = math.atan2(home.x, home.z)
 	local homeAt = Vector3.new(home.x, 0, home.z)
 	focus = homeAt * 0.6
-	if ShipArt.enabled() and Layout.compact() and homeAt.Magnitude > 1 then
+	local slimHud = RunService:IsStudio() and Workspace:GetAttribute("DevPhoneHud") == "v2" -- Ui/MatchHud prototype
+	if (ShipArt.enabled() or slimHud) and Layout.compact() and homeAt.Magnitude > 1 then
 		-- Part of the v2 ship test (developer-only): on a phone the HUD plates cover much of the board, and this view
 		-- shows 18 of the 21 islands clear of them instead of 13 (prototypes/blender-ship/phone_view_search.js).
 		focus = homeAt * 0.2 + (-homeAt.Unit):Cross(Vector3.yAxis) * 50

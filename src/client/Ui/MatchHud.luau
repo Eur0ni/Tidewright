@@ -73,6 +73,32 @@ local banner: TextLabel
 local hint: TextLabel
 local toasts: Frame
 
+-- The slim phone HUD (a PROTOTYPE, prototypes/phone-hud): Studio only, Workspace attribute DevPhoneHud = "v2"; off for
+-- every player. On a phone (Layout.compact) it shrinks the clock, the coin plate and the captains list to SLIM_SCALE
+-- (a UIScale each, so their own layouts stay as they are), folds the captains list into a strip of colour, marks and
+-- score (tap it for the names), and keeps the toasts above Ready. Ready and the island buttons keep their full size.
+local SLIM_SCALE = 0.78
+local captainsOpen = false
+local captainsToggle: TextButton? = nil
+
+local function slim(): boolean
+	return COMPACT and RunService:IsStudio() and game:GetService("Workspace"):GetAttribute("DevPhoneHud") == "v2"
+end
+
+local function setScale(frame: GuiObject, s: number)
+	local existing = frame:FindFirstChild("SlimScale")
+	if s == 1 then
+		if existing then
+			existing:Destroy()
+		end
+		return
+	end
+	local scale = if existing and existing:IsA("UIScale") then existing else Instance.new("UIScale")
+	scale.Name = "SlimScale"
+	scale.Scale = s
+	scale.Parent = frame
+end
+
 local function ownerName(seat: number): string
 	if seat == 0 then
 		return "Nobody"
@@ -326,6 +352,11 @@ local function build()
 	Layout.onChanged(function()
 		refresh() -- refresh() calls fit() first
 	end)
+	-- the slim phone HUD prototype's switch (Studio only), live
+	game:GetService("Workspace"):GetAttributeChangedSignal("DevPhoneHud"):Connect(function()
+		captainsOpen = false
+		refresh()
+	end)
 	PactCards.init(screen)
 	Callouts.init(screen, toast)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -380,6 +411,8 @@ local function refreshCaptains()
 	local me = MatchState.mySeat
 	local count = #MatchState.standings
 	captains.Size = UDim2.fromOffset(px(243), px(24 + math.max(count, 1) * ROW))
+	local strip = slim() and not captainsOpen -- the slim phone HUD's folded list: no names
+	local stripNeed = 0 -- the widest row's marks and score (from the right), for the strip's width
 	for rank, seat in MatchState.standings do
 		local info = MatchState.seats[seat]
 		local row = Instance.new("Frame")
@@ -435,6 +468,8 @@ local function refreshCaptains()
 			right -= iconBadge(row, "Oath", "brokenChain", `-{breaks * Balance.BREAK_PENALTY}`, Color3.fromRGB(231, 160, 140), right)
 		end
 		name.Size = UDim2.new(1, right - px(44), 0, px(26))
+		name.Visible = not strip
+		stripNeed = math.max(stripNeed, -right)
 		local stat = Style.label("Score", `{Rules.score(board, seat)}`, px(30), Color3.fromRGB(232, 213, 184))
 		stat.FontFace = Style.FONT
 		stat.TextXAlignment = Enum.TextXAlignment.Right
@@ -456,6 +491,33 @@ local function refreshCaptains()
 			end
 		end
 		row.Parent = captains
+	end
+	-- The slim phone HUD: the strip is as wide as the dot plus the widest marks and score; a tap opens the names.
+	if strip then
+		captains.Size = UDim2.fromOffset(px(4 + 26 + 8) + stripNeed + px(24), captains.Size.Y.Offset)
+	end
+	if slim() then
+		local toggle = captainsToggle
+		if not toggle then
+			local t = Instance.new("TextButton")
+			t.Name = "CaptainsToggle"
+			t.Text = ""
+			t.BackgroundTransparency = 1
+			t.ZIndex = 10
+			t.Activated:Connect(function()
+				captainsOpen = not captainsOpen
+				refresh()
+			end)
+			t.Parent = screen
+			captainsToggle = t
+			toggle = t
+		end
+		local s = SLIM_SCALE
+		toggle.Position = captains.Position
+		toggle.Size = UDim2.fromOffset(captains.Size.X.Offset * s, captains.Size.Y.Offset * s)
+		toggle.Visible = captains.Visible
+	elseif captainsToggle then
+		captainsToggle.Visible = false
 	end
 end
 
@@ -720,7 +782,11 @@ function fit()
 	captains.Position = UDim2.fromOffset(10, if COMPACT then 8 else 8 + px(96) + 8)
 	captainsPad.PaddingTop, captainsPad.PaddingBottom = UDim.new(0, px(12)), UDim.new(0, px(12))
 	captainsPad.PaddingLeft, captainsPad.PaddingRight = UDim.new(0, px(12)), UDim.new(0, px(12))
-	local listBottom = captains.Position.Y.Offset + listH
+	local s = if slim() then SLIM_SCALE else 1
+	for _, frame in { top, mine, captains } do
+		setScale(frame, s)
+	end
+	local listBottom = captains.Position.Y.Offset + listH * s
 
 	-- Ready (and Set Sail)
 	local readyW, readyH = if COMPACT then px(311) else 326, if COMPACT then px(108) else 113
@@ -759,7 +825,17 @@ function fit()
 
 	banner.Size = UDim2.fromOffset(if inMatch then Layout.middle(640) else math.clamp(width - 40, 240, 640), 72)
 	hint.Size = UDim2.fromOffset(Layout.middle(560), 26)
-	toasts.Position = UDim2.new(1, -10, 0, 8 + px(61) + 12)
+	local toastsTop = 8 + px(61) * s + 12
+	toasts.Position = UDim2.new(1, -10, 0, toastsTop)
+	if slim() then
+		-- never under Ready (at 667 x 315 they overlapped, measured 29 Nov): as tall as the room above it
+		local room = height - 10 - readyH - 8 - toastsTop
+		toasts.Size = UDim2.fromOffset(260, math.max(40, math.min(170, room)))
+		toasts.ClipsDescendants = true
+	else
+		toasts.Size = UDim2.fromOffset(260, 170)
+		toasts.ClipsDescendants = false
+	end
 end
 
 function refresh()
@@ -768,6 +844,9 @@ function refresh()
 	fit()
 	top.Visible = inMatch
 	captains.Visible = inMatch
+	if captainsToggle and not inMatch then
+		captainsToggle.Visible = false
+	end
 	sailButton.frame.Visible = MatchState.phase == "lobby" or MatchState.phase == "over"
 	sailButton.setText(if MatchState.phase == "over" then "Sail again" else "Set Sail")
 	mine.Visible = inMatch and MatchState.mySeat > 0
