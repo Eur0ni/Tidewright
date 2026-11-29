@@ -1,5 +1,21 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+## 29 Nov (review round): ship technical and visual review (same link; `for-chatgpt/Tidewright-ship-review*`)
+Waiting for approval before any Roblox import. Done in `prototypes/blender-ship/`:
+- **Look:** burgundy sails matched to the painting (measured), sewn sail panels, a 26% darker hull.
+- **Copper Bottom:** now visible. The paint line was raised to 0.55 m, and hull items are previewed heeled 14°.
+- **Real textures:** every LOD is rendered with its real upload textures.
+- **Board piece:** baked into 3 parts (was 11).
+- **LOD0 textures:** 97 MB instead of 237 MB (upper bound).
+- **Import plan:** a reversible plan is written on the page.
+
+Corrections to the checkpoint below:
+- Ships never share a berth (one ship per island is a rule), so "side by side" is withdrawn.
+- The phone should not start closer. Re-centre the start view instead (18 of 21 islands clear of the HUD, not 13).
+
+Open: the phone HUD covers much of the board (a HUD task, not ship art). A render job was stopped once for low
+memory and then finished after your go.
+
 ## 29 Nov (late night): ship textures + LODs checkpoint (same link; files for ChatGPT in `Check when back/for-chatgpt/`)
 The geometry was approved. Next phase done in `prototypes/blender-ship/`, waiting for approval:
 - **UVs:** planks follow the strakes; the grain runs along the spars and ropes.
