@@ -230,9 +230,15 @@ for lod in LODS:
 ATT = {"ATT_Figurehead": "Figurehead", "ATT_Lantern_Stern": "LanternStern", "ATT_Lantern_Port": "LanternStarboard",
        "ATT_Lantern_Starboard": "LanternPort", "ATT_Banner": "Banner", "ATT_CaptainPennant": "CaptainPennant"}
 attach = {}
+axes = {}  # the empties' turn too (the figurehead mount leans with the stem, -25 deg about Blender X)
+M_RBX = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))  # rbx() as a matrix: Blender (x, y, z) -> Roblox (-x, z, y)
 for bname, rname in ATT.items():
     e = bpy.data.objects[bname]
     attach[rname] = rbx(e.matrix_world.translation)
+    r = M_RBX @ e.matrix_world.to_3x3().normalized() @ M_RBX  # the same turn in the Roblox frame
+    right, up = r.col[0], r.col[1]
+    if (right - Vector((1, 0, 0))).length > 1e-4 or (up - Vector((0, 1, 0))).length > 1e-4:
+        axes[rname] = (tuple(right), tuple(up))
 
 
 def v3(t):
@@ -249,6 +255,11 @@ lines = ["--!strict",
          "\tattachments = {"]
 for name, p in attach.items():
     lines.append("\t\t%s = %s," % (name, v3(p)))
+lines.append("\t},")
+lines.append("\t-- attachments that are turned: CFrame.fromMatrix(position, right, up) (the others face the ship's way)")
+lines.append("\taxes = {")
+for name, (right, up) in axes.items():
+    lines.append("\t\t%s = { right = %s, up = %s }," % (name, v3(right), v3(up)))
 lines.append("\t},")
 lines.append("\tlods = {")
 for lod in sorted(data):

@@ -13,6 +13,11 @@ return {
 		Banner = Vector3.new(-0.0000, 13.1163, 0.0464),
 		CaptainPennant = Vector3.new(-0.0000, 12.1513, -3.4569),
 	},
+	-- attachments that are turned: CFrame.fromMatrix(position, right, up) (the others face the ship's way)
+	-- (added 30 Nov to match the updated export, which writes this table; Blender ATT_Figurehead is -25 deg about X)
+	axes = {
+		Figurehead = { right = Vector3.new(1.0000, 0.0000, 0.0000), up = Vector3.new(0.0000, 0.9063, 0.4226) },
+	},
 	lods = {
 		[0] = {
 			min = Vector3.new(-3.5276, -1.4978, -10.9021),

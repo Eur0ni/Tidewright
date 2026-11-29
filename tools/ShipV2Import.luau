@@ -26,6 +26,7 @@ type LodData = { min: Vector3, max: Vector3, parts: { [string]: PartData }, look
 local Data = require((ServerStorage :: any).Tools.Prototypes.ShipV2Data:Clone()) :: {
 	scale: number,
 	attachments: { [string]: Vector3 },
+	axes: { [string]: { right: Vector3, up: Vector3 } }?,
 	lods: { [number]: LodData },
 }
 
@@ -183,7 +184,9 @@ local function buildShip(source: Model, lod: number, report: { string }): Model?
 	for name, at in Data.attachments do
 		local a = Instance.new("Attachment")
 		a.Name = name
-		a.Position = at
+		local turn = Data.axes and Data.axes[name]
+		-- turned mounts (the figurehead leans with the stem) keep their Blender turn; the rest face the ship's way
+		a.CFrame = if turn then CFrame.fromMatrix(at, turn.right, turn.up) else CFrame.new(at)
 		a.Parent = root
 	end
 	-- the check: every part where and as big as the data says
