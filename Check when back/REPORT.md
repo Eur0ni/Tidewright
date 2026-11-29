@@ -1,5 +1,20 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+## 29 Nov (late night): ship textures + LODs checkpoint (same link; files for ChatGPT in `Check when back/for-chatgpt/`)
+The geometry was approved. Next phase done in `prototypes/blender-ship/`, waiting for approval:
+- **UVs:** planks follow the strakes; the grain runs along the spars and ropes.
+- **PBR textures:** made in Blender (`make_textures.py`, seamless shader graphs). Tarred oak, tar, black-tarred wales,
+  deck, spars, rope, iron, brass and copper, plus the six sail designs from the art pack.
+- **Cosmetics:** 12 looks (6 sails, 6 hulls) as material swaps; the captain colour stays a reserved material.
+- **LODs:** LOD0 37,830 tris (1024 maps), LOD1 9,448 (512), LOD2 2,187 (256, colour only).
+- **Board test:** the real 21 islands, 45 lanes and strategy camera, with captain rings.
+  - Found: today a ship sharing a berth is hidden under the other.
+  - Proposed: shared berths lie abreast; a thin captain ring hugs each hull; phones start closer (360 studs).
+- **Source check:** `verify_report.txt`, all checks pass.
+
+Nothing imported into Roblox. The generated textures are ignored by Git. After a fresh clone, run `make_textures.py`
+and then `make_lod_textures.py` (the art-pack sail maps are committed).
+
 ## 29 Nov (night): ship checkpoint round 2 (same link; files for ChatGPT in `Check when back/for-chatgpt/`)
 Round 1 came back "changes requested". All five points are done in `prototypes/blender-ship/`:
 - **Jib:** the triangular headsail is added.
