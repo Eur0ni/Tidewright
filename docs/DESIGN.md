@@ -244,6 +244,15 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-29 evening (Claude), branch `ui/art-pack-29nov`: **the v2 ship (Blender) test import is in, behind the
+  Studio-only switch** (Workspace attribute `DevShipArt = "v2"`; v1 stays the default; Jakub approved a reversible
+  test import, not a public replacement). Models in `assets/ShipsV2` (built by `tools/ShipV2Import.luau` from
+  `prototypes/blender-ship/export_roblox.py`), board code in `src/client/Match/ShipArt.luau`. Checked without a
+  playtest: offline tests 66/66, waterline, a fog/zoom fade fix. **Next, in order:** 1. a playtest with the switch on
+  (PC + phone emulator: rings, selection, LOD swap at 225/265 studs, fog fades), with draw calls and memory read in the
+  Developer Console; 2. `runTests`; 3. v1 check with the switch off; 4. LOD0 in the shop and harbor (not wired yet);
+  5. Jakub's go before any public replacement; figureheads get their own checkpoints. Also made: the Captain's
+  Briefing for Zrzy69 (`Check when back/captains-briefing/`, artifact link in REPORT.md).
 - 2026-11-28 night (Claude): **Chandler shop: in the game** (Jakub: "put in"; was the prototype in `prototypes/chandler-shop/`): textures cut from
   ChatGPT's parts sheet, `ChandlerShop.luau` (layout, opening animation, buy stamp), compared with the reference. Waits
   for Jakub's "put it in"; then the real data needs Silver/cosmetics/BuyCosmetic from Zrzy69 (README there).

@@ -147,11 +147,25 @@ local function show(entry: Entry, lod: number)
 	if entry.shown == lod then
 		return
 	end
+	-- BoardView fades a ship by setting the Transparency of the parts it can see, so the detail level coming in takes
+	-- over the one going out: a ship fading into the fog never pops back fully visible when the camera zooms.
+	local alpha = 0
 	local old = entry.lods[entry.shown]
 	if old then
+		for _, p in old:GetDescendants() do
+			if p:IsA("BasePart") and not p:GetAttribute(HIDDEN) then
+				alpha = p.Transparency
+				break
+			end
+		end
 		old.Parent = nil
 	end
 	local new = entry.lods[lod]
+	for _, p in new:GetDescendants() do
+		if p:IsA("BasePart") and not p:GetAttribute(HIDDEN) then
+			p.Transparency = alpha
+		end
+	end
 	new:PivotTo(entry.root.CFrame)
 	new.Parent = entry.model
 	entry.shown = lod

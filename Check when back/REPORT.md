@@ -1,5 +1,24 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+## 29 Nov (evening): the Captain's Briefing + the ship test
+**The Captain's Briefing** (for Zrzy69): https://claude.ai/artifact/QiepL4UnrZiTvMCCfDe4Ta. It is private: open it,
+press Share, and add him. A standalone copy is in `captains-briefing/` (open `index.html`). Every picture is stamped
+Implemented / In development / Approved Blender asset / Concept. New Studio shots: the harbor from the sea, the
+table, today's v1 ship, and the imported v2 ship drawn by Roblox. Missing pictures (no playtest, memory was ~1.2 GB):
+a full-screen match with the chart-table HUD, that HUD on a phone, the v2 ship in a live match.
+
+**Ship test (v2, developer switch), done without a playtest:**
+- The models are in `assets/ShipsV2` (rojo syncback), synced to ReplicatedStorage.Assets.ShipsV2. v1 untouched.
+- Offline rules tests 66/66; the five changed Luau files compile.
+- Waterline checked: the hull bottom is 1.5 studs under the sea surface (v1: 1.6). It doesn't float.
+- Fixed: a ship fading into the fog could pop back fully visible when the camera crossed the LOD1/LOD2 zoom line
+  (`ShipArt.show` now carries the transparency over).
+- Not measurable in Edit mode: draw calls and graphics memory (Studio reports 0 MB for mesh parts outside a playtest).
+
+**Still to do (needs a playtest, so free memory over ~1.5 GB):** Workspace attribute `DevShipArt = "v2"` (and
+`DevShipLooks = "mix"`), `startMatch`, then look at PC and the phone emulator (rings, selection, zoom swap, fog),
+read draw calls and memory (Ctrl+Shift+F2 / Developer Console), run `runTests`, and check v1 with the attribute cleared.
+
 ## 29 Nov (review round): ship technical and visual review (same link; `for-chatgpt/Tidewright-ship-review*`)
 Waiting for approval before any Roblox import. Done in `prototypes/blender-ship/`:
 - **Look:** burgundy sails matched to the painting (measured), sewn sail panels, a 26% darker hull.
