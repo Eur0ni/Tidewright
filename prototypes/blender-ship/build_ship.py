@@ -164,6 +164,8 @@ GROUPS = {
     "Sails": ["Sail"],
     "Cosmetic_Lantern": ["Brass", "Lantern_Glass"],
     "Cosmetic_Banner": ["Banner"],
+    # Reserved for match identification: tinted to the captain's colour in Roblox, never touched by a cosmetic.
+    "Captain_Pennant": ["Captain_Colour"],
 }
 G = {k: Mesh() for k in GROUPS}
 COLORS = {
@@ -173,6 +175,7 @@ COLORS = {
     "Rope_Running": (0.52, 0.42, 0.28), "Deadeye": (0.20, 0.14, 0.09), "Iron": (0.10, 0.10, 0.10),
     "Fitting_Wood": (0.40, 0.29, 0.18), "Brass": (0.62, 0.46, 0.20), "Boat_Wood": (0.42, 0.31, 0.19),
     "Sail": (0.82, 0.76, 0.62), "Lantern_Glass": (0.95, 0.75, 0.40), "Banner": (0.55, 0.12, 0.10),
+    "Captain_Colour": (0.84, 0.37, 0.0),
 }
 ATTACH = {}   # name -> (location, rotation_euler, slot)
 
@@ -607,21 +610,26 @@ def build_masts(masts):
             tube(ms, [at(t1, tm_off), at(t1 + 1.6, tm_off)], [0.12 * s, 0.07 * s], n=8)
             M["truck"] = at(t1 + 1.6, tm_off)
 
-        # yards (dark, tapered towards the yardarms) with slings
+        # yards (dark, tapered towards the yardarms) with slings, braced a little: port yardarms forward,
+        # a touch more aloft, as on a ship running with the wind on her starboard quarter
         M["yards"] = {}
-        specs = [("course", M["course"], M["course_half"] * s, 0.25 * s, 0.0),
-                 ("topsail", M["topsail"], M["topsail_half"] * s, 0.19 * s, tm_off)]
+        specs = [("course", M["course"], M["course_half"] * s, 0.25 * s, 0.0, 11.0),
+                 ("topsail", M["topsail"], M["topsail_half"] * s, 0.19 * s, tm_off, 13.0)]
         if M["tgallant"]:
-            specs.append(("tg", M["tgyard"], M["tg_half"] * s, 0.12 * s, M["tg_off"]))
-        for (yn, h, half, r, off) in specs:
+            specs.append(("tg", M["tgyard"], M["tg_half"] * s, 0.12 * s, M["tg_off"], 15.0))
+        for (yn, h, half, r, off, brace) in specs:
             mast_r = {"course": 0.28, "topsail": 0.18, "tg": 0.1}[yn] * s
-            c = at(h, off + mast_r + r + 0.05)
-            pts = [c + V((x, 0, 0)) for x in (-half, -half * 0.92, -half * 0.5, 0, half * 0.5, half * 0.92, half)]
+            b = math.radians(brace)
+            D = V((math.cos(b), math.sin(b), 0))     # towards the starboard yardarm
+            F = V((math.sin(b), -math.cos(b), 0))    # forward, square to the yard
+            c = at(h, off) + F * (mast_r + r + 0.05)
+            pts = [c + D * x for x in (-half, -half * 0.92, -half * 0.5, 0, half * 0.5, half * 0.92, half)]
             rad = [r * 0.42, r * 0.5, r * 0.82, r, r * 0.82, r * 0.5, r * 0.42]
             tube(ms, pts, rad, n=8)
+            Rb = Matrix.Rotation(b, 3, 'Z')
             for sx in (-1, 1):
-                box(ms, c + V((sx * half * 0.96, 0, 0)), (0.08, r * 1.5, r * 1.5), bevel=0.01)
-            M["yards"][yn] = dict(c=c, half=half, r=r)
+                box(ms, c + D * (sx * half * 0.96), (0.08, r * 1.5, r * 1.5), Rb, 0.01)
+            M["yards"][yn] = dict(c=c, half=half, r=r, D=D, F=F)
 
 
 def build_bowsprit():
@@ -654,29 +662,49 @@ def build_bowsprit():
 # =================================================================== sails
 
 
-def sail(m, head_l, head_r, foot_l, foot_r, depth, roach, nu=14, nv=10):
+def sail(m, head_l, head_r, foot_l, foot_r, depth, roach, fw, nu=16, nv=12):
+    """A square sail: the head laced straight along a yard, the clews pulled to the yard below (or down to the rail),
+    the canvas bellied forward along fw. The leeches bow forward too and curve in; the foot rounds up."""
+    fw = V(fw).normalized()
     rows = []
     for j in range(nv + 1):
         v = j / nv
+        left = head_l.lerp(foot_l, v)
+        right = head_r.lerp(foot_r, v)
+        across = (right - left).normalized()
+        inset = 0.24 * math.sin(math.pi * v) ** 1.2
+        left = left + across * inset
+        right = right - across * inset
         row = []
         for i in range(nu + 1):
             u = i / nu
-            left = head_l.lerp(foot_l, v)
-            right = head_r.lerp(foot_r, v)
-            inset = 0.14 * math.sin(math.pi * v)   # the leeches curve in a little
-            left.x += inset
-            right.x -= inset
             p = left.lerp(right, u)
-            p.z += roach * math.sin(math.pi * u) * v ** 3
-            bil = depth * (0.22 + 0.78 * math.sin(math.pi * u) ** 0.9) * math.sin(math.pi * v * 0.9)
-            p.y -= bil
-            row.append(p)
+            p.z += roach * math.sin(math.pi * u) * v ** 2.5
+            side = 0.42 + 0.58 * math.sin(math.pi * u) ** 0.85
+            down = math.sin(math.pi * v * 0.88) ** 0.85
+            row.append(p + fw * (depth * side * down))
         rows.append(row)
-    grid(m, rows, (0, -1, 0), mode='along')
+    grid(m, rows, fw, mode='along')
+    return rows
+
+
+def bolt_ropes(edges):
+    """The rope sewn round a sail's free edges: it gives the canvas a firm, heavy outline."""
+    mr = G["Rigging"]
+    mr.mat = GROUPS["Rigging"].index("Rope_Running")
+    for line in edges:
+        tube(mr, line, 0.035, n=3, cap=False)
 
 
 def build_sails(masts):
     m = use("Sails", "Sail")
+
+    def head(Yd, f):
+        return [Yd["c"] + Yd["D"] * (sx * Yd["half"] * f) + Yd["F"] * (Yd["r"] + 0.04) - V((0, 0, Yd["r"])) for sx in (-1, 1)]
+
+    def on_yard(Yd, f, fwd, up):
+        return [Yd["c"] + Yd["D"] * (sx * Yd["half"] * f) + Yd["F"] * fwd + V((0, 0, up)) for sx in (-1, 1)]
+
     for name, M in masts.items():
         Y = M["yards"]
         s = M["s"]
@@ -684,26 +712,74 @@ def build_sails(masts):
         c = Y["course"]
         t = t_for_y(M["y"], 3.0)
         zfoot = rail(t) + (1.8 if name != "mizzen" else 1.6)
-        hl = c["c"] + V((-c["half"] * 0.94, -c["r"] - 0.04, -c["r"]))
-        hr = c["c"] + V((c["half"] * 0.94, -c["r"] - 0.04, -c["r"]))
-        fl = V((-c["half"] * 0.98, c["c"].y - 0.35, zfoot))
-        fr = V((c["half"] * 0.98, c["c"].y - 0.35, zfoot))
-        sail(m, hl, hr, fl, fr, 1.5 * s, 0.55 * s)
+        hl, hr = head(c, 0.94)
+        fl, fr = on_yard(c, 0.98, 0.45, 0.0)
+        fl.z = fr.z = zfoot
+        rows = sail(m, hl, hr, fl, fr, 1.8 * s, 0.7 * s, c["F"])
+        bolt_ropes([[r[0] for r in rows], [r[-1] for r in rows], rows[-1]])
         M["clews"] = (fl, fr)
         # topsail: foot spread on the course yard
         tsy = Y["topsail"]
-        hl = tsy["c"] + V((-tsy["half"] * 0.93, -tsy["r"] - 0.04, -tsy["r"]))
-        hr = tsy["c"] + V((tsy["half"] * 0.93, -tsy["r"] - 0.04, -tsy["r"]))
-        fl = c["c"] + V((-c["half"] * 0.9, -c["r"] - 0.3, c["r"] + 0.12))
-        fr = c["c"] + V((c["half"] * 0.9, -c["r"] - 0.3, c["r"] + 0.12))
-        sail(m, hl, hr, fl, fr, 1.55 * s, 0.4 * s)
+        hl, hr = head(tsy, 0.93)
+        fl, fr = on_yard(c, 0.9, c["r"] + 0.3, c["r"] + 0.12)
+        rows = sail(m, hl, hr, fl, fr, 1.7 * s, 0.45 * s, tsy["F"])
+        bolt_ropes([[r[0] for r in rows], [r[-1] for r in rows], rows[-1]])
         if "tg" in Y:
             g = Y["tg"]
-            hl = g["c"] + V((-g["half"] * 0.9, -g["r"] - 0.03, -g["r"]))
-            hr = g["c"] + V((g["half"] * 0.9, -g["r"] - 0.03, -g["r"]))
-            fl = tsy["c"] + V((-tsy["half"] * 0.88, -tsy["r"] - 0.25, tsy["r"] + 0.1))
-            fr = tsy["c"] + V((tsy["half"] * 0.88, -tsy["r"] - 0.25, tsy["r"] + 0.1))
-            sail(m, hl, hr, fl, fr, 0.95 * s, 0.25 * s, nu=12, nv=8)
+            hl, hr = head(g, 0.9)
+            fl, fr = on_yard(tsy, 0.88, tsy["r"] + 0.25, tsy["r"] + 0.1)
+            rows = sail(m, hl, hr, fl, fr, 1.05 * s, 0.28 * s, g["F"], nu=12, nv=9)
+            bolt_ropes([[r[0] for r in rows], [r[-1] for r in rows], rows[-1]])
+
+
+def build_jib(masts, bs):
+    """The triangular headsail, set on the inner jib stay from the fore topmast head to the jib-boom. Its luff runs
+    up the stay, its clew is sheeted back to port and the canvas bellies to port, with the wind on the starboard
+    quarter like the braced yards."""
+    F = masts["fore"]
+    top = F["at"](F["xtrees"] - 0.2, F["tm_off"])
+    tack0 = bs["jmid"] + bs["up"] * 0.12
+    tack = tack0.lerp(top, 0.03)
+    head = tack0.lerp(top, 0.84)
+    clew = V((-1.15, -14.3, 5.5))
+    n = (head - tack).cross(clew - tack).normalized()
+    if n.x > 0:
+        n = -n
+    m = use("Sails", "Sail")
+    N, K = 14, 10
+    rows = []
+    for k in range(N):
+        sk = k / N                       # 0 = foot, towards 1 = head
+        L = tack.lerp(head, sk)
+        E = clew.lerp(head, sk)
+        hollow = 0.32 * math.sin(math.pi * sk)
+        if (L - E).length > hollow + 0.1:
+            E = E + (L - E).normalized() * hollow
+        row = []
+        for j in range(K + 1):
+            u = j / K                    # 0 = luff (on the stay), 1 = leech
+            p = L.lerp(E, u)
+            p.z -= 0.35 * math.sin(math.pi * u) * (1 - sk) ** 3
+            belly = 1.35 * math.sin(math.pi * min(1.0, u * 0.82)) ** 0.9 * (1 - sk) ** 0.55
+            row.append(p + n * belly)
+        rows.append(row)
+    idx = grid(m, rows, n, mode='along')
+    hi = m.add(head)
+    last = idx[-1]
+    for j in range(K):
+        m.face([last[j], last[j + 1], hi], along=n)
+    bolt_ropes([[r[-1] for r in rows] + [head], rows[0]])
+    # sheets: the working one taut to the port forecastle rail, the lee one slack to starboard
+    mr = G["Rigging"]
+    mr.mat = GROUPS["Rigging"].index("Rope_Running")
+    for s, sag in ((-1, 0.0), (1, 0.7)):
+        t = 0.15
+        p = hull_pt(t, rail(t))
+        rope(mr, clew, V((s * (p.x - 0.1), p.y, p.z + 0.1)), 0.022, n=3, sag=sag, segs=6 if sag else 1)
+    M_JIB["head"], M_JIB["tack"], M_JIB["clew"] = head, tack, clew
+
+
+M_JIB = {}
 
 
 # =================================================================== rigging
@@ -778,37 +854,44 @@ def build_rigging(masts, bs):
         sym(m, shrouds)
 
         # running rigging per yard (lifts, braces, footropes)
-        def running(mm, M=M, name=name):
+        def running(mm, sd, M=M, name=name):
+            """Lifts, footropes, braces, sheets and tacks on one side (sd = +1 starboard, -1 port)."""
             mm.mat = RU
             Y = M["yards"]
+
+            def arm(Yd, f):
+                return Yd["c"] + Yd["D"] * (sd * Yd["half"] * f)
+
+            def rail_pt(t, dz):
+                p = hull_pt(t, rail(t))
+                return V((sd * p.x, p.y, p.z + dz))
             lift_to = {"course": at(M["lower"]), "topsail": at(M["topmast"][1], M["tm_off"])}
             if "tg" in Y:
                 lift_to["tg"] = at(M["tg"][1], M["tg_off"])
             for yn, Yd in Y.items():
-                arm = Yd["c"] + V((Yd["half"] * 0.95, 0, 0))
-                rope(mm, arm, lift_to[yn] + V((0.15, 0.1, 0)), 0.022, n=3)
-                # footrope
-                a = Yd["c"] + V((Yd["half"] * 0.93, 0.25, -0.15))
-                b = Yd["c"] + V((0.6, 0.25, -0.15))
+                rope(mm, arm(Yd, 0.95), lift_to[yn] + V((0.15 * sd, 0.1, 0)), 0.022, n=3)
+                a = arm(Yd, 0.93) - Yd["F"] * 0.25 - V((0, 0, 0.15))
+                b = Yd["c"] + Yd["D"] * (sd * 0.6) - Yd["F"] * 0.25 - V((0, 0, 0.15))
                 rope(mm, a, b, 0.022, n=3, sag=0.75, segs=6)
             # braces lead aft
             if name == "main":
-                rope(mm, Y["course"]["c"] + V((Y["course"]["half"] * 0.97, 0, 0)), hull_pt(0.86, rail(0.86)) + V((0, 0, 0.15)), 0.022, n=3)
-                rope(mm, Y["topsail"]["c"] + V((Y["topsail"]["half"] * 0.97, 0, 0)), masts["mizzen"]["at"](masts["mizzen"]["top"] + 0.3), 0.02, n=3)
-                rope(mm, Y["tg"]["c"] + V((Y["tg"]["half"] * 0.97, 0, 0)), masts["mizzen"]["at"](masts["mizzen"]["xtrees"], masts["mizzen"]["tm_off"]), 0.018, n=3)
+                rope(mm, arm(Y["course"], 0.97), rail_pt(0.86, 0.15), 0.022, n=3)
+                rope(mm, arm(Y["topsail"], 0.97), masts["mizzen"]["at"](masts["mizzen"]["top"] + 0.3), 0.02, n=3)
+                rope(mm, arm(Y["tg"], 0.97), masts["mizzen"]["at"](masts["mizzen"]["xtrees"], masts["mizzen"]["tm_off"]), 0.018, n=3)
             elif name == "fore":
-                rope(mm, Y["course"]["c"] + V((Y["course"]["half"] * 0.97, 0, 0)), hull_pt(0.36, rail(0.36)) + V((0, 0, 0.15)), 0.022, n=3)
-                rope(mm, Y["topsail"]["c"] + V((Y["topsail"]["half"] * 0.97, 0, 0)), masts["main"]["at"](masts["main"]["top"] + 0.3), 0.02, n=3)
-                rope(mm, Y["tg"]["c"] + V((Y["tg"]["half"] * 0.97, 0, 0)), masts["main"]["at"](masts["main"]["xtrees"], masts["main"]["tm_off"]), 0.018, n=3)
+                rope(mm, arm(Y["course"], 0.97), rail_pt(0.36, 0.15), 0.022, n=3)
+                rope(mm, arm(Y["topsail"], 0.97), masts["main"]["at"](masts["main"]["top"] + 0.3), 0.02, n=3)
+                rope(mm, arm(Y["tg"], 0.97), masts["main"]["at"](masts["main"]["xtrees"], masts["main"]["tm_off"]), 0.018, n=3)
             else:
-                rope(mm, Y["course"]["c"] + V((Y["course"]["half"] * 0.97, 0, 0)), hull_pt(0.97, rail(0.97)) + V((0, 0, 0.1)), 0.02, n=3)
-                rope(mm, Y["topsail"]["c"] + V((Y["topsail"]["half"] * 0.97, 0, 0)), hull_pt(0.99, rail(0.99)) + V((0, 0, 0.1)), 0.018, n=3)
+                rope(mm, arm(Y["course"], 0.97), rail_pt(0.97, 0.1), 0.02, n=3)
+                rope(mm, arm(Y["topsail"], 0.97), rail_pt(0.99, 0.1), 0.018, n=3)
             # course sheets (aft) and tacks (forward)
-            fl, fr = M["clews"]
+            clew = M["clews"][1] if sd > 0 else M["clews"][0]
             ts = {"fore": (0.33, 0.06), "main": (0.6, 0.3), "mizzen": (0.9, 0.7)}[name]
-            rope(mm, fr, hull_pt(ts[0], rail(ts[0])) + V((0, 0, 0.1)), 0.022, n=3)
-            rope(mm, fr, hull_pt(ts[1], rail(ts[1])) + V((0, 0, 0.1)), 0.022, n=3)
-        sym(m, running)
+            rope(mm, clew, rail_pt(ts[0], 0.1), 0.022, n=3)
+            rope(mm, clew, rail_pt(ts[1], 0.1), 0.022, n=3)
+        for sd in (1, -1):
+            running(m, sd)
 
     # stays along the centre line
     m.mat = ST
@@ -1040,17 +1123,36 @@ def build_cosmetics(masts):
     m.mat = 1
     lathe(m, b + V((0, 0, 0.07)), [(0.18, 0.0), (0.18, 0.5)], n=6, caps=True)
 
-    # default banner: a long pennant at the main truck, streaming forward with the wind
+    # default banner (cosmetic): a long pennant at the main truck, streaming forward with the wind
     mb = use("Cosmetic_Banner", "Banner")
     tr = masts["main"]["truck"]
     ATTACH["ATT_Banner"] = (tr + V((0, 0, -0.1)), (0, 0, 0), "banner")
-    rows = []
-    for k in range(13):
-        u = k / 12
-        w = lerp(0.6, 0.05, u)
-        c = tr + V((0.25 * math.sin(2.2 * math.pi * u) * u, -0.12 - u * 5.2, -0.35 - 0.7 * u * u))
-        rows.append([c + V((0, 0, w / 2)), c, c - V((0, 0, w / 2))])
-    grid(mb, rows, (1, 0, 0), mode='along')
+    pennant(mb, tr, 5.2, 0.6, 0.05)
+
+    # captain's pennant (identification, never a cosmetic): bigger and swallow-tailed, at the fore truck
+    mc = use("Captain_Pennant", "Captain_Colour")
+    ft = masts["fore"]["truck"]
+    ATTACH["ATT_CaptainPennant"] = (ft + V((0, 0, -0.1)), (0, 0, 0), "captain_colour")
+    pennant(mc, ft, 7.6, 1.1, 0.55, fork=0.24, n=18)
+
+
+def pennant(m, root, length, hoist, tip, fork=0.0, n=14):
+    """A cloth streamer flying forward (-Y) and a little to port from `root`, waving and drooping towards its tip.
+    With fork > 0 the last part splits into a swallow tail. Two strips (upper and lower half) so the fork is clean."""
+    def centre(u):
+        return root + V((0.28 * math.sin(2.1 * math.pi * u) * u - 0.5 * u * u, -0.12 - u * length, -0.3 - 0.8 * u * u))
+    top, mtop, mbot, bot = [], [], [], []
+    for k in range(n + 1):
+        u = k / n
+        c = centre(u)
+        h = lerp(hoist, tip, u ** 0.8) / 2
+        top.append(c + V((0, 0, h)))
+        bot.append(c - V((0, 0, h)))
+        f = (u - (1 - fork)) / fork if fork > 0 and u > 1 - fork else 0.0
+        mtop.append(c + V((0, 0, h * 0.62 * f)))
+        mbot.append(c - V((0, 0, h * 0.62 * f)))
+    grid(m, [top, mtop], (1, 0, 0), mode='along')
+    grid(m, [mbot, bot], (1, 0, 0), mode='along')
 
 
 # =================================================================== Blender objects
@@ -1100,7 +1202,7 @@ def main():
     root_coll = bpy.data.collections.new("TidewrightShip")
     scene.collection.children.link(root_coll)
     colls = {}
-    for cn in ("Hull", "Rig", "Deck", "Cosmetics", "Attach"):
+    for cn in ("Hull", "Rig", "Deck", "Cosmetics", "Identity", "Attach"):
         c = bpy.data.collections.new(cn)
         root_coll.children.link(c)
         colls[cn] = c
@@ -1120,13 +1222,14 @@ def main():
     build_head_rails(tip)
     bs = build_bowsprit()
     build_sails(masts)
+    build_jib(masts, bs)
     build_rigging(masts, bs)
     build_fittings(masts)
     build_cosmetics(masts)
 
     where = {"Hull": "Hull", "Hull_Trim": "Hull", "Hull_Inner": "Hull", "Windows": "Hull", "Ironwork": "Hull",
              "Spars": "Rig", "Rigging": "Rig", "Sails": "Rig", "Fittings": "Deck", "Boat": "Deck",
-             "Cosmetic_Lantern": "Cosmetics", "Cosmetic_Banner": "Cosmetics"}
+             "Cosmetic_Lantern": "Cosmetics", "Cosmetic_Banner": "Cosmetics", "Captain_Pennant": "Identity"}
     total = 0
     report = []
     for name, mats in GROUPS.items():
