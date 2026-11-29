@@ -1,5 +1,8 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+**Overnight 29-30 Nov:** read `OVERNIGHT-REPORT.md` first (draft PRs #7 rejoin and #8 economy core, phone HUD
+prototype behind `DevPhoneHud`, figurehead mount fix; no playtests: low memory all night).
+
 ## 29 Nov (night): Ship V2 import and validation (`ship-v2-review/README.md`, sheet `Tidewright-ship-v2-import-review.jpg`)
 V1 stays the default; `DevShipArt` = "v2"/"v1" in Studio switches the board, the harbor ship and the shop preview live.
 Playtested: runTests 65/65, a full v2 match (orders, Tide, fights, pact, forts, fog, win), LOD swaps clean, v1 restored

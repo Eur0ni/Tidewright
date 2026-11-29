@@ -244,6 +244,10 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-30 overnight (Claude): see `Check when back/OVERNIGHT-REPORT.md`. **Next, in order:** 1. the Ship V2 playtest
+  checks (shop re-shoot, harbor LOD re-measure, Xbox / 1920x1080); 2. phone HUD prototype (`DevPhoneHud`) screenshots
+  and islands-clear counts; 3. Zrzy69: review draft PR #7 (rejoin) and #8 (economy core), then wire Silver and
+  BuyCosmetic; 4. the tutorial prototype (not started).
 - 2026-11-29 night (Claude): **Ship V2 validation pass** (`Check when back/ship-v2-review/README.md`): central switch
   `ShipArt.DEFAULT = "v1"` + live Studio override, harbor ship (`Lobby/HarborShip`, LOD0 near / LOD2 far), shop
   preview (`Ui/ShipPreview`), playtested and measured. **Next:** re-shoot the shop preview, re-measure the harbor fix,
