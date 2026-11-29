@@ -280,7 +280,7 @@ def wanted(name):
 # One plank layout, many finishes. Tile = 4 m along the planks (U) x 4 m across (V).
 PLANK_FINISHES = {
     # name: (base, base2, worn/under, grime, paint?, rough base)
-    "tarred": ("#211912", "#2e2319", "#574634", "#0e0a07", False, 0.76),
+    "tarred": ("#17110c", "#221a13", "#4a3d2f", "#090705", False, 0.78),
     "blacktar": ("#17120f", "#211a15", "#4a3c2e", "#0a0807", False, 0.70),
     "white": ("#c9c2b2", "#b9b2a1", "#4a3a2a", "#3a342c", True, 0.78),
     "green": ("#2c4a36", "#365a40", "#3e2f22", "#141c16", True, 0.70),
@@ -327,7 +327,7 @@ def planks(rows, joints, finish, name, nails=None, maps=("albedo", "normal", "ro
     col = g.cmul(col, g.add(0.62, g.mul(grain, 0.7)))
     col = g.cmul(col, g.add(0.9, g.mul(rings, 0.2)))
     # the top edge of each strake catches the light and wears paler; the seam below it stays dark
-    col = g.cmix(col, srgb(under), g.mul(g.ss(0.84, 0.97, fv), 0.22))
+    col = g.cmix(col, srgb(under), g.mul(g.ss(0.84, 0.97, fv), 0.22 if paint else 0.14))
     # vertical grime streaks running down the side, and dirt in the grooves
     streak = g.mul(g.noise(46, 2.2, 3.0, 0.5, seed=9.0), g.noise(7, 1.4, 2.0, 0.5, seed=13.0))
     grime = g.m('MAXIMUM', g.mul(g.ss(0.2, 0.5, streak), 0.55), g.mul(groove, 0.8))
@@ -340,9 +340,14 @@ def planks(rows, joints, finish, name, nails=None, maps=("albedo", "normal", "ro
         col = g.cmix(col, srgb(under), g.mul(wear, 0.22))
     col = g.cmix(col, srgb(grime_c), g.mul(grime, 0.85))
     if not paint:
-        # salt and sun: a grey bloom on weathered bare wood
-        bloom = g.ss(0.55, 0.8, g.noise(6, rows * 0.6, 4.0, 0.6, seed=31.0))
-        col = g.cmix(col, srgb("#6a645a"), g.mul(bloom, 0.16))
+        # weathering on bare tarred wood: a grey salt-and-sun bloom in patches, the odd plank dried paler where the
+        # tar has gone, and dark tar runs below the seams
+        bloom = g.ss(0.5, 0.78, g.noise(6, rows * 0.6, 4.0, 0.6, seed=31.0))
+        col = g.cmix(col, srgb("#57524a"), g.mul(bloom, 0.2))
+        dry = g.mul(g.ss(0.8, 0.9, pid), g.add(0.5, g.mul(grain, 0.5)))
+        col = g.cmix(col, srgb("#3a3027"), g.mul(dry, 0.45))
+        runs = g.mul(g.ss(0.62, 0.8, g.noise(70, 1.6, 2.0, 0.5, seed=37.0)), g.ss(1.0, 0.45, fv))
+        col = g.cmix(col, srgb("#070504"), g.mul(runs, 0.6))
     if nails == "brass":
         col = g.cmix(col, srgb("#9a7a3a"), nail)
     elif nails:
@@ -496,6 +501,11 @@ def cloth(name, base="#d8d2c4"):
 
 SAILS = {"plain": "plain_canvas_texture", "crimson": "crimson_canvas_texture", "striped": "striped_storm_texture",
          "night": "night_sails_texture", "charter": "charter_sails_texture", "gull": "gull_sails_texture"}
+# A dye correction per design: (colour to move towards, how far). The art pack's crimson cloth is a pure saturated
+# red (about rgb 109,12,14); the canonical painting's sails are a deeper, duller burgundy (about rgb 100,40,42), so
+# the crimson is moved most of the way there. The others keep their painted colours.
+SAIL_DYE = {"crimson": ("#6c2630", 0.72)}
+PANELS = 12   # cloths (vertical panels) across one sail
 
 
 def sails():
@@ -512,11 +522,36 @@ def sails():
         clew = g.mul(g.ss(0.3, 0.0, g.v), g.ss(0.75, 1.0, g.m('ABSOLUTE', g.sub(g.mul(g.u, 2.0), 1.0))))
         blot = g.ss(0.55, 0.8, g.noise(4, 4, 4.0, 0.6, seed=3.0))
         grime = g.m('MAXIMUM', g.mul(foot, 0.22), g.add(g.mul(clew, 0.3), g.mul(blot, 0.1)))
-        col = g.cmix(art, srgb("#2e2418"), grime)
+        col = art
+        if key in SAIL_DYE:
+            col = g.cmix(col, srgb(SAIL_DYE[key][0]), SAIL_DYE[key][1])
+        # the sail is sewn from vertical cloths: each one takes the dye a little differently, with a doubled seam
+        # between them; sun fades the cloth in broad patches; a reef band (a doubled strip with reef points) crosses
+        # it 38% down; the edges are doubled (tabling); rain streaks run down from the head
+        pu = g.mul(g.u, PANELS)
+        pid = g.rnd(g.floor(pu), 5.0)
+        pf = g.fract(pu)
+        seam = g.ss(0.05, 0.015, g.m('MINIMUM', pf, g.sub(1.0, pf)))
+        stitch = g.mul(g.ss(0.09, 0.06, g.m('ABSOLUTE', g.sub(g.m('MINIMUM', pf, g.sub(1.0, pf)), 0.075))),
+                       g.ss(0.5, 0.3, g.m('ABSOLUTE', g.sub(g.fract(g.mul(g.v, 90.0)), 0.5))))
+        col = g.cmul(col, g.add(0.86, g.mul(pid, 0.28)))
+        fade = g.ss(0.45, 0.8, g.noise(3, 3, 4.0, 0.6, seed=11.0))
+        col = g.cmix(col, g.cmul(g.cmix(col, srgb("#b9a58c"), 0.5), 1.12), g.mul(fade, 0.22))
+        band = g.ss(0.022, 0.016, g.m('ABSOLUTE', g.sub(g.v, 0.62)))
+        points = g.mul(g.mul(g.ss(0.62, 0.615, g.v), g.ss(0.565, 0.575, g.v)),
+                       g.ss(0.06, 0.03, g.m('ABSOLUTE', g.sub(g.fract(g.add(pu, 0.5)), 0.5))))
+        edge = g.m('MINIMUM', g.m('MINIMUM', g.u, g.sub(1.0, g.u)), g.m('MINIMUM', g.v, g.sub(1.0, g.v)))
+        tabling = g.ss(0.03, 0.02, edge)
+        streak = g.mul(g.ss(0.55, 0.75, g.noise(40, 1.5, 2.0, 0.5, seed=19.0)), g.ss(0.2, 0.9, g.v))
+        col = g.cmul(col, g.sub(1.0, g.add(g.add(g.mul(seam, 0.28), g.mul(stitch, 0.18)),
+                                           g.add(g.mul(band, 0.14), g.add(g.mul(points, 0.4), g.mul(tabling, 0.16))))))
+        col = g.cmul(col, g.sub(1.0, g.mul(streak, 0.14)))
+        col = g.cmix(col, srgb("#2a2019"), grime)
         g.render(col, "sail_%s_albedo" % key, False)
-        # seams: the art's own seam lines give the panel edges; a soft crease field gives the cloth some life
+        # normal map: the art's own cloth relief, the sewn seams and reef band standing proud, soft creases
         crease = g.noise(5, 3, 3.0, 0.5, seed=7.0)
-        height = g.add(g.mul(lum, 1.6), g.mul(crease, 0.5))
+        height = g.add(g.add(g.mul(lum, 1.2), g.mul(crease, 0.5)),
+                       g.add(g.mul(seam, 0.5), g.add(g.mul(band, 0.4), g.mul(tabling, 0.4))))
         g.render(g.normal_from(height, 1.0, 0.006), "sail_%s_normal" % key, True)
     if ONLY is None or "sails" in ONLY or "sail_rough" in ONLY:
         g = Graph("sail_rough")

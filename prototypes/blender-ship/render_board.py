@@ -1,11 +1,13 @@
-"""The crowded strategy board with the real optimized ship (LOD2) and captain-coloured rings.
+"""The crowded strategy board with the real Roblox LODs and captain-coloured rings.
 
 blender -b tidewright_ship.blend --factory-startup --python render_board.py -- <out_dir>
 
-Layout: the 21 islands and 45 lanes from src/shared/Config/Map.luau, island sizes and the berth rule from
-src/client/Match/BoardView.luau (a ship rests at the island's edge + 8 studs, facing along the shore). Island models:
-the current Phase 3 blockouts (prototypes/phase3-harbor/out/HarborKit.glb), only to show where islands are.
-Camera: src/client/Match/StrategyCamera.luau (52 degrees down, field of view 50, distance 560 by default).
+Layout: the 21 islands and 45 lanes from src/shared/Config/Map.luau; island sizes and the berth rule from
+src/client/Match/BoardView.luau (a ship rests 8 studs off the island's edge, lying along the shore); one ship per
+island, as the rules say (src/shared/Rules.luau). Island models: the current Phase 3 blockouts, only to show where
+the islands are. Camera: src/client/Match/StrategyCamera.luau (52 degrees down, field of view 50; the match starts
+at distance 600 looking at a point 60% of the way to your home, which sits at the bottom of the screen).
+Ships: LOD2_Roblox (the 3-part board piece with its baked atlas) and, for the closest zoom, LOD1 with its 512 set.
 Units here are studs. Roblox (x, z) becomes Blender (x, -z).
 """
 import bpy
@@ -199,31 +201,62 @@ for (a, c) in LANES:
     me.materials.append(lane_mat)
     scene.collection.objects.link(bpy.data.objects.new("Lane_%s_%s" % (a, c), me))
 
-# ------------------------------------------------------------------ ships (LOD2) and rings
-lod2 = [o for o in bpy.data.collections["LOD2"].objects if o.type == 'MESH']
+# ------------------------------------------------------------------ ships (the real Roblox LODs) and rings
+from bpy_extras.object_utils import world_to_camera_view
+import json
+
+EXPORT = os.path.join(HERE, "textures", "export")
+SRC = {"2R": [o for o in bpy.data.collections["LOD2_Roblox"].objects if o.type == 'MESH'],
+       "1": [o for o in bpy.data.collections["LOD1"].objects if o.type == 'MESH']}
 mn = Vector((1e9, 1e9, 1e9))
 mx = Vector((-1e9, -1e9, -1e9))
-for o in lod2:
+for o in SRC["2R"]:
     for cc in o.bound_box:
         w = o.matrix_world @ Vector(cc)
         mn = Vector((min(mn[i], w[i]) for i in range(3)))
         mx = Vector((max(mx[i], w[i]) for i in range(3)))
 SCALE = SHIP_LONGEST / max(mx.x - mn.x, mx.y - mn.y, mx.z - mn.z)
-HULL_MID_Y = 0.0   # hull middle in ship metres (the hull runs about -13.4 .. +14.1)
 SEATS = [("Red", (213, 94, 0)), ("Blue", (86, 180, 233)), ("Yellow", (240, 228, 66)),
          ("Green", (0, 158, 115)), ("Purple", (204, 121, 167)), ("White", (237, 230, 214))]
-SAIL_FOR = ["plain", "crimson", "night", "striped", "gull", "charter"]   # a different cosmetic per captain
-cap_mats = []
-for (name, rgb) in SEATS:
-    m = bpy.data.materials["Captain_Colour"].copy()
-    m.name = "Captain_" + name
-    node = m.node_tree.nodes.get("CaptainTint")
-    if node:
-        node.outputs[0].default_value = lin(rgb)
-    cap_mats.append(m)
+SAIL_FOR = ["plain", "crimson", "night", "striped", "gull", "charter"]   # a different sail cosmetic per captain
+HULL_FOR = ["tarred", "white", "copper", "green", "blue", "ember"]       # and a different hull cosmetic
+
+
+def tinted(src_name, seat):
+    name = "%s_%s" % (src_name, SEATS[seat][0])
+    m = bpy.data.materials.get(name)
+    if not m:
+        m = bpy.data.materials[src_name].copy()
+        m.name = name
+        node = m.node_tree.nodes.get("CaptainTint")
+        if node:
+            node.outputs[0].default_value = lin(SEATS[seat][1])
+    return m
+
+
+def flat_sail(key):
+    name = "SailFlat." + key
+    mat = bpy.data.materials.get(name)
+    if not mat:
+        mat = mat_flat(name, (1, 1, 1, 1), rough=0.88)
+        nt = mat.node_tree
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(EXPORT, "lod2", "sail_%s_albedo.png" % key))
+        bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        nt.links.new(t.outputs["Color"], bs.inputs["Base Color"])
+    return mat
+
+
+# LOD1 materials read the LOD1 upload set (512 / 256); the LOD2 atlas and flat sails already are their upload files
+for img in bpy.data.images:
+    if img.source == 'FILE' and img.filepath:
+        cand = os.path.join(EXPORT, "lod1", os.path.basename(bpy.path.abspath(img.filepath)))
+        if os.path.exists(cand) and "lod2" not in img.filepath:
+            img.filepath = cand
+            img.reload()
 ring_mats = [mat_flat("Ring_" + n, lin(rgb), emit=0.9, alpha=0.9, rough=0.5) for (n, rgb) in SEATS]
 
-# the ring: a thin rounded outline hugging the hull on the water (studs): 7.4 long x 2.9 wide half-sizes
+# the ring: a thin rounded outline hugging the hull on the water (studs): half-sizes 7.4 x 2.9, 0.55 wide
 RA, RB, RW = 7.4, 2.9, 0.55
 
 
@@ -246,9 +279,8 @@ def add_ring(pos, along, mat):
     inner = stadium(pos, along, RA - RW, RB - RW)
     verts = [p + Vector((0, 0, 0.25)) for p in outer] + [p + Vector((0, 0, 0.25)) for p in inner]
     n = len(outer)
-    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
     me = bpy.data.meshes.new("Ring")
-    me.from_pydata(verts, [], faces)
+    me.from_pydata(verts, [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
     me.materials.append(mat)
     ob = bpy.data.objects.new("Ring", me)
     scene.collection.objects.link(ob)
@@ -258,65 +290,58 @@ def add_ring(pos, along, mat):
 placed = []
 
 
-def add_ship(seat, pos, heading):
-    """seat 0..5; heading = the direction the bow points (Blender, unit)."""
+def add_ship(seat, pos, heading, lod):
     yaw = math.atan2(heading.y, heading.x) + math.pi / 2   # the model's bow is -Y
     M = Matrix.Translation(pos) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Scale(SCALE, 4)
     objs = []
-    for o in lod2:
+    for o in SRC[lod]:
         c = o.copy()
         c.parent = None
         c.matrix_world = M @ o.matrix_world
         for slot in c.material_slots:
             base = slot.material.name.split(".")[0] if slot.material else ""
+            new = None
             if base == "Sail":
+                new = flat_sail(SAIL_FOR[seat]) if lod == "2R" else bpy.data.materials["Sail." + SAIL_FOR[seat]]
+            elif base == "Body_LOD2":
+                new = bpy.data.materials["Body_LOD2." + HULL_FOR[seat]]
+            elif base in ("Hull_Planks", "Hull_Bottom", "Trim"):
+                new = bpy.data.materials["%s.%s" % (base, HULL_FOR[seat])]
+            elif base in ("Captain_Colour", "Captain_Flat"):
+                new = tinted(base, seat)
+            if new:
                 slot.link = 'OBJECT'
-                slot.material = bpy.data.materials["Sail." + SAIL_FOR[seat]]
-            elif base == "Captain_Colour":
-                slot.link = 'OBJECT'
-                slot.material = cap_mats[seat]
+                slot.material = new
         scene.collection.objects.link(c)
         c.hide_render = False
         objs.append(c)
-    ring = add_ring(pos, heading, ring_mats[seat])
-    placed.append((objs, ring))
-    return objs + [ring]
+    placed.append(objs + [add_ring(pos, heading, ring_mats[seat])])
 
 
-STACK_GAP = 6.6   # proposal: ships sharing a berth lie abreast (side by side), not on top of each other
-FLEET = [  # (seat 0..5, island) ; two entries for one island = a shared berth
-    (0, "H1"), (0, "R1"), (0, "R1"), (0, "C1"), (1, "C1"),
-    (1, "H2"), (1, "R2"), (1, "G1"),
-    (2, "H3"), (2, "R3"), (2, "C3"),
-    (3, "H4"), (3, "R4"), (3, "C4"), (3, "G2"),
-    (4, "H5"), (4, "C5"), (4, "R5"),
-    (5, "H6"), (5, "R6"), (5, "C6"), (5, "G3"),
-]
-TRANSIT = [(2, "R3", "G2", 0.55), (3, "C4", "R5", 0.4), (5, "R6", "R1", 0.62), (1, "R2", "R1", 0.35)]
+# The rules allow ONE ship per island (src/shared/Rules.luau), so at rest every ship has an island to itself.
+FLEET = [(0, "H1"), (0, "R1"), (0, "C1"), (0, "C6"),
+         (1, "H2"), (1, "R2"), (1, "G1"),
+         (2, "H3"), (2, "R3"), (2, "C2"),
+         (3, "H4"), (3, "R4"), (3, "C3"), (3, "G2"),
+         (4, "H5"), (4, "C4"), (4, "R5"),
+         (5, "H6"), (5, "R6"), (5, "C5"), (5, "G3")]          # all 21 islands taken: the most crowded the board gets
+# Ships under way in the tide: three mid-lane, and a bounce (TideSailing.bounce turns back at 0.55 of the way):
+# the closest two ships ever come to each other.
+TRANSIT = [(2, "R3", "G2", 0.5), (3, "C3", "R4", 0.4), (1, "R2", "R1", 0.55), (5, "R6", "R1", 0.55)]
 
 
-def build_fleet(stacked_exactly=False):
-    for objs, ring in placed:
-        for o in objs:
+def build_fleet(lod):
+    for group in placed:
+        for o in group:
             bpy.data.objects.remove(o, do_unlink=True)
-        bpy.data.objects.remove(ring, do_unlink=True)
     placed.clear()
-    count = {}
-    for seat, iid in FLEET:
-        count[iid] = count.get(iid, 0) + 1
-    seen = {}
     for seat, iid in FLEET:
         pos, side = berth(iid)
-        n = count[iid]
-        k = seen.get(iid, 0)
-        seen[iid] = k + 1
-        if n > 1 and not stacked_exactly:
-            pos = pos + berth.out * ((k - (n - 1) / 2) * STACK_GAP)
-        add_ship(seat, pos + Vector((0, 0, 0)), side)
+        add_ship(seat, pos, side, lod)
     for seat, a, c, f in TRANSIT:
         pa, _ = berth(a)
         pc, _ = berth(c)
-        add_ship(seat, pa.lerp(pc, f), (pc - pa).normalized())
+        add_ship(seat, pa.lerp(pc, f), (pc - pa).normalized(), lod)
 
 
 cam_data = bpy.data.cameras.new("StrategyCam")
@@ -327,17 +352,19 @@ cam_data.clip_end = 6000
 cam = bpy.data.objects.new("StrategyCam", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
+HOME = b(*ISL["H1"][1:])     # seat 1's home; StrategyCamera.start turns the camera so it is at the bottom
 
 
 def strategy(focus, distance, w, h):
-    """StrategyCamera.luau: eye = focus + back*cos(52)*distance + up*sin(52)*distance; seat 1 looks from its home."""
+    """StrategyCamera.luau: eye = focus + back*cos(52)*distance + up*sin(52)*distance, field of view 50."""
     pitch = math.radians(52)
-    back = Vector((0, 1, 0))   # towards H1 (Roblox z = -300 -> Blender y = +300): home at the bottom of the screen
+    back = HOME.normalized()
     eye = Vector(focus) + back * math.cos(pitch) * distance + Vector((0, 0, math.sin(pitch) * distance))
     cam.location = eye
     cam.rotation_euler = (Vector(focus) - eye).normalized().to_track_quat('-Z', 'Y').to_euler()
     scene.render.resolution_x = w
     scene.render.resolution_y = h
+    bpy.context.view_layer.update()
 
 
 def render(name):
@@ -346,22 +373,58 @@ def render(name):
     print("RENDERED", name)
 
 
-build_fleet()
-strategy((0, 0, 0), 560, 1920, 1080)
-render("board_pc_default")
-strategy((0, 0, 0), 560, 844, 390)
-render("board_phone_default")
-# proposal for touch screens: start closer (about 360 studs), centred a little towards your own side
-strategy((0, 90, 0), 360, 844, 390)
-render("board_phone_closer")
-strategy((0, 0, 0), 760, 1920, 1080)
+# The phone HUD (844 x 390 pt), from src/client/Ui/MatchHud.luau fit() and Ui/Layout.luau: scale 0.72, the Roblox top
+# bar 58 pt, compact arrangement. Screen points, y from the top. "panel" shows only while an island is selected.
+HUD = {"captains": (7.2, 63.8, 182.2, 284.1), "clock": (268.3, 63.8, 459.8, 132.9), "coin": (545.9, 63.8, 836.8, 107.7),
+       "ready": (612.9, 305.0, 836.8, 382.8), "panel": (215.4, 266.2, 604.2, 382.8)}
+
+
+def coverage(w=844, h=390):
+    """Which islands sit under the phone HUD, and how long a ship is on screen (points)."""
+    out = {"hidden": [], "off": [], "panel_only": []}
+    for iid, (kind, x, z) in ISL.items():
+        v = world_to_camera_view(scene, cam, b(x, z))
+        px, py = v.x * w, (1 - v.y) * h
+        if not (0 <= px <= w and 58 <= py <= h):
+            out["off"].append(iid)
+            continue
+        for key, (x0, y0, x1, y1) in HUD.items():
+            if x0 <= px <= x1 and y0 <= py <= y1:
+                out["panel_only" if key == "panel" else "hidden"].append(iid)
+                break
+    p0 = world_to_camera_view(scene, cam, Vector((0, 0, 0)))
+    p1 = world_to_camera_view(scene, cam, Vector((SHIP_LONGEST, 0, 0)))
+    out["ship_pt_at_centre"] = round(abs(p1.x - p0.x) * w, 1)
+    return out
+
+
+START = HOME * 0.6          # StrategyCamera.start: focus 60% of the way to your home, distance 600
+results = {}
+build_fleet("2R")
+strategy(START, 600, 1920, 1080)
+render("board_pc_start")
+strategy(START, 760, 1920, 1080)
 render("board_pc_far")
-c1, _ = berth("C1")
+strategy(START, 600, 1688, 780)
+results["phone_start_600"] = coverage()
+render("board_phone_start")
+# candidates for a phone start view: (distance, how far towards home, sideways shift in studs)
+for (d, f, dx) in ((480, 0.5, 0), (480, 0.42, -35), (440, 0.42, -35), (420, 0.38, -40), (400, 0.36, -40)):
+    strategy(HOME * f + Vector((dx, 0, 0)), d, 1688, 780)
+    results["phone_%d_%.2f_%d" % (d, f, dx)] = coverage()
+PHONE = (440, 0.42, -35)
+strategy(HOME * PHONE[1] + Vector((PHONE[2], 0, 0)), PHONE[0], 1688, 780)
+render("board_phone_proposed")
 r1, _ = berth("R1")
-focus = (c1 + r1) / 2
-strategy(focus, 200, 1920, 1080)
-render("board_pc_close_proposed")
-build_fleet(stacked_exactly=True)
-strategy(focus, 200, 1920, 1080)
-render("board_pc_close_as_now")
+strategy(r1 + Vector((0, 0, 0)), 260, 1920, 1080)
+render("board_pc_mid_lod2")
+build_fleet("1")
+strategy(r1, 140, 1920, 1080)
+render("board_pc_closest_lod1")
+strategy(r1, 140, 1688, 780)
+render("board_phone_closest_lod1")
+with open(os.path.join(OUT, "phone_coverage.json"), "w") as fh:
+    json.dump(results, fh, indent=1)
+for k, v in results.items():
+    print("COVER", k, v)
 print("SCALE", SCALE, "DONE")

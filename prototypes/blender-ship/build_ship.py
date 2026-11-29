@@ -51,7 +51,9 @@ D = dict(LODS[0])
 # =================================================================== hull lines (approved geometry; do not change)
 BMAX = 3.6        # half beam (7.2 m beam)
 ZMB = 0.7         # height of the widest point
-ZC = 0.25         # the paint line between bottom and topsides (copper bottom cosmetic)
+ZC = 0.55         # the paint line between bottom and topsides: the band above the water is the boot topping, so the
+                  # Copper Bottom cosmetic shows from every camera (was 0.25; only this material edge moved, the hull
+                  # surface is the same approved shape)
 ZTB = 1.0         # bottom of the transom (top of the counter)
 KEEL_HALF = 0.14
 TM = 0.42         # fraction of the length where the hull is widest

@@ -3,6 +3,7 @@
 blender -b tidewright_ship.blend --factory-startup --python render_textured.py -- <out_dir> [views] [width]
 views (comma list, default all): shop, shop_phone, three_quarter, side, front, rear, close_hull, close_sails,
   close_rigging, close_deck, lods, lods_wire, sails_grid, hulls_grid
+Every picture uses the texture set that will really be uploaded for that LOD (textures/export/lod0, lod1, lod2).
 Nothing is saved back into the .blend.
 """
 import bpy
@@ -78,7 +79,7 @@ wn.links.new(bg.outputs[0], wo.inputs["Surface"])
 
 sun_data = bpy.data.lights.new("LowSun", 'SUN')
 sun_data.energy = 4.6
-sun_data.color = (1.0, 0.74, 0.50)
+sun_data.color = (1.0, 0.84, 0.70)   # warm, but not so orange that it turns burgundy cloth to orange-red
 sun_data.angle = math.radians(1.5)
 sun = bpy.data.objects.new("LowSun", sun_data)
 # low in the west, behind the camera's left shoulder: lights the port side and the sails' faces, long shadows
@@ -153,40 +154,76 @@ def render(name):
     print("RENDERED", name)
 
 
-# ------------------------------------------------------------------ the ship, LODs and cosmetics
+# ------------------------------------------------------------------ the ship, LODs, texture sets and cosmetics
+HERE = os.path.dirname(os.path.abspath(bpy.data.filepath))
+EXPORT = os.path.join(HERE, "textures", "export")
 COLLS = {c.name: c for c in bpy.data.collections}
+SHIP_COLLS = ["LOD0", "LOD1", "LOD2", "LOD2_Roblox"]
+ROOT = bpy.data.objects["Ship"]
 
 
-def show_lod(lod, offset=(0, 0, 0)):
-    for k in (0, 1, 2):
-        c = COLLS["LOD%d" % k]
-        c.hide_render = k != lod
-        c.hide_viewport = k != lod
-    root = bpy.data.objects["Ship"]
-    root.location = offset
+def show(name, heel=0.0):
+    """Show one version of the ship. heel (degrees) leans her to starboard so the port bottom lifts out of the water."""
+    for k in SHIP_COLLS:
+        if k in COLLS:
+            COLLS[k].hide_render = k != name
+            COLLS[k].hide_viewport = k != name
+    ROOT.rotation_euler = (0, math.radians(heel), 0)
+    ROOT.location = (0, 0, 0.25 if heel else 0.0)
 
 
-def objects(lod):
-    return [o for o in COLLS["LOD%d" % lod].objects if o.type == 'MESH']
+def objects(name):
+    return [o for o in COLLS[name].objects if o.type == 'MESH']
 
 
-def dress(sail="crimson", hull="tarred", lods=(0, 1, 2)):
-    """Put a sail and a hull cosmetic on the ship (swapping the slot materials, as the game will)."""
-    for lod in lods:
-        for o in objects(lod):
+def use_textures(folder):
+    """Point every material at the texture set that will really be uploaded for this LOD (same file names)."""
+    for img in bpy.data.images:
+        if img.source != 'FILE' or not img.filepath:
+            continue
+        cand = os.path.join(EXPORT, folder, os.path.basename(bpy.path.abspath(img.filepath)))
+        if os.path.exists(cand):
+            img.filepath = cand
+            img.reload()
+
+
+def flat_sail(key):
+    """LOD2: the sail as it is uploaded for the board piece: the 256 px colour map only, one roughness value."""
+    name = "SailFlat." + key
+    mat = bpy.data.materials.get(name)
+    if mat:
+        return mat
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Roughness"].default_value = 0.88
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(os.path.join(EXPORT, "lod2", "sail_%s_albedo.png" % key), check_existing=False)
+    nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    return mat
+
+
+def dress(sail="crimson", hull="tarred"):
+    """Put a sail and a hull cosmetic on every version (swapping slot materials, as the game will)."""
+    for name in SHIP_COLLS:
+        for o in objects(name):
             for slot in o.material_slots:
                 base = slot.material.name.split(".")[0] if slot.material else None
-                if base == "Sail":
-                    slot.material = bpy.data.materials["Sail." + sail]
+                if base in ("Sail", "SailFlat"):
+                    slot.material = flat_sail(sail) if name == "LOD2_Roblox" else bpy.data.materials["Sail." + sail]
                 elif base in ("Hull_Planks", "Hull_Bottom", "Trim"):
                     slot.material = bpy.data.materials["%s.%s" % (base, hull)]
+                elif base == "Body_LOD2":
+                    slot.material = bpy.data.materials["Body_LOD2." + hull]
 
 
 def captain(rgb):
-    m = bpy.data.materials["Captain_Colour"]
-    node = m.node_tree.nodes.get("CaptainTint")
-    if node:
-        node.outputs[0].default_value = rgb
+    for mname in ("Captain_Colour", "Captain_Flat"):
+        m = bpy.data.materials.get(mname)
+        node = m.node_tree.nodes.get("CaptainTint") if m else None
+        if node:
+            node.outputs[0].default_value = rgb
 
 
 def lin(c):
@@ -198,9 +235,14 @@ SEATS = [("Red", (213, 94, 0)), ("Blue", (86, 180, 233)), ("Yellow", (240, 228, 
          ("Green", (0, 158, 115)), ("Purple", (204, 121, 167)), ("White", (237, 230, 214))]
 captain(lin(SEATS[0][1]))
 SHOP_DIR, SHOP_T, SHOP_D = (-0.80, -0.59, 0.07), (0, -4.0, 13.0), 96
+TQ_DIR, TQ_T, TQ_D = (-0.68, -0.58, 0.30), (0, -3.0, 11.0), 92
+HULL_DIR, HULL_T, HULL_D = (-0.86, -0.48, 0.08), (0, -2.0, 3.6), 46
+SAIL_KEYS = ("plain", "crimson", "striped", "night", "charter", "gull")
+HULL_KEYS = ("tarred", "white", "green", "copper", "blue", "ember")
 
 for v in VIEWS:
-    show_lod(0)
+    show("LOD0")
+    use_textures("lod0")          # every LOD0 picture uses the set that will be uploaded for LOD0
     dress("crimson", "tarred")
     SEA.hide_render = False
     if v == "shop":
@@ -208,13 +250,12 @@ for v in VIEWS:
         look(SHOP_DIR, SHOP_T, SHOP_D)
         render("shop_pc")
     elif v == "shop_phone":
-        # the shop's picture frame on a phone (about 640 x 320 px) and the whole screen of a phone (844 x 390 pt)
         size(640, 0.5)
         look(SHOP_DIR, SHOP_T, SHOP_D)
         render("shop_phone_frame")
     elif v == "three_quarter":
         size(WIDTH, 0.625)
-        look((-0.68, -0.58, 0.30), (0, -3.0, 11.0), 92)
+        look(TQ_DIR, TQ_T, TQ_D)
         render("three_quarter")
     elif v == "side":
         size(WIDTH, 0.625)
@@ -245,15 +286,18 @@ for v in VIEWS:
         aim(Vector((-2.6, 12.6, 7.4)), Vector((0.4, 1.5, 2.8)), lens=30)
         render("close_deck")
     elif v == "lods":
-        # each version alone, same camera: LOD0 (close-up), LOD1 (mid distance), LOD2 (board piece)
+        # each version with its REAL texture set: LOD0 1024/512, LOD1 512/256, LOD2 the 512 atlas + 256 sails.
+        # Two pictures each: the same three-quarter camera, and a bow close-up where the texture size shows most.
         size(WIDTH, 0.625)
-        for k in (0, 1, 2):
-            show_lod(k)
+        for name, folder, tag in (("LOD0", "lod0", "lod0"), ("LOD1", "lod1", "lod1"), ("LOD2_Roblox", "lod2", "lod2")):
+            show(name)
+            use_textures(folder)
             dress("crimson", "tarred")
-            look((-0.68, -0.58, 0.30), (0, -3.0, 11.0), 92)
-            render("lod%d" % k)
+            look(TQ_DIR, TQ_T, TQ_D)
+            render(tag + "_real")
+            look((-0.85, -0.42, 0.16), (-1.0, -8.5, 4.5), 26, lens=45)
+            render(tag + "_real_close")
     elif v == "lods_wire":
-        # wireframe of each version (Workbench), so the real triangle density shows
         size(WIDTH, 0.625)
         eng = scene.render.engine
         scene.render.engine = 'BLENDER_WORKBENCH'
@@ -266,10 +310,10 @@ for v in VIEWS:
         SEA.hide_render = True
         vt = scene.view_settings.view_transform
         scene.view_settings.view_transform = 'Standard'
-        for k in (0, 1, 2):
-            show_lod(k)
+        for name, tag in (("LOD0", "lod0"), ("LOD1", "lod1"), ("LOD2_Roblox", "lod2")):
+            show(name)
             wires = []
-            for o in objects(k):
+            for o in objects(name):
                 o.color = (0.86, 0.85, 0.82, 1.0)
                 w = o.copy()
                 w.data = o.data
@@ -278,24 +322,35 @@ for v in VIEWS:
                 mod.use_even_offset = True
                 mod.use_replace = True
                 w.color = (0.08, 0.08, 0.09, 1.0)
-                COLLS["LOD%d" % k].objects.link(w)
+                COLLS[name].objects.link(w)
                 wires.append(w)
-            look((-0.68, -0.58, 0.30), (0, -3.0, 11.0), 92)
-            render("lod%d_wire" % k)
+            look(TQ_DIR, TQ_T, TQ_D)
+            render(tag + "_wire")
             for w in wires:
                 bpy.data.objects.remove(w, do_unlink=True)
         scene.render.engine = eng
         scene.view_settings.view_transform = vt
     elif v == "sails_grid":
         size(800, 0.5)
-        for key in ("plain", "crimson", "striped", "night", "charter", "gull"):
+        for key in SAIL_KEYS:
             dress(key, "tarred")
             look(SHOP_DIR, SHOP_T, SHOP_D)
             render("sail_" + key)
     elif v == "hulls_grid":
+        # hull items are shown with the ship heeled 14 degrees (as when she leans in the wind), from a low camera:
+        # the whole side and part of the bottom lift out of the water, so a bottom cosmetic can be judged
         size(800, 0.5)
-        for key in ("tarred", "white", "green", "copper", "blue", "ember"):
+        for key in HULL_KEYS:
+            show("LOD0", heel=14.0)
             dress("plain", key)
-            look((-0.86, -0.48, 0.10), (0, -2.0, 4.0), 46, lens=50)
+            look(HULL_DIR, HULL_T, HULL_D)
             render("hull_" + key)
+        show("LOD0")
+        dress("plain", "copper")
+        look(HULL_DIR, HULL_T, HULL_D)
+        render("hull_copper_upright")
+        size(WIDTH, 0.5)
+        dress("crimson", "copper")
+        look(SHOP_DIR, SHOP_T, SHOP_D)
+        render("shop_copper")
 print("DONE")

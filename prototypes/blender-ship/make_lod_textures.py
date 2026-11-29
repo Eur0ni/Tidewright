@@ -1,43 +1,58 @@
-"""Smaller texture sets for the gameplay LODs, scaled in Blender from textures/ (run after make_textures.py).
+"""The texture sets that will really be uploaded to Roblox, scaled in Blender from textures/ (the 1024 masters).
 
 blender -b --factory-startup --python make_lod_textures.py
 
-  LOD0  textures/          1024 x 1024 (banner 1024 x 512): every map (colour, normal, roughness, metalness)
-  LOD1  textures/lod1/      512 x 512: every map, a quarter of the memory
-  LOD2  textures/lod2/      256 x 256: colour maps only (at board distance normal and roughness maps add
-                                       nothing you can see; roughness becomes one value per part)
+Writes textures/export/lod0 and textures/export/lod1 (same file names as the masters, so a material can be pointed at
+either folder). LOD2's hull-and-rig atlas is baked by bake_lod2.py into textures/export/lod2; this script adds the
+256 px sail colour maps there.
+
+Sizes are chosen by what the map shows, not one size for everything:
+  detail  the maps you read up close: hull planks, trim, deck, sails, copper (colour and normal)
+  support roughness and metalness maps, ropes, iron, brass, spars, flags: half the detail size
+  flat    maps that are one plain value (glass, lantern glass, deadeye, sail roughness): 64 px
 """
 import bpy
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "textures")
-# the colour maps the board piece (LOD2) needs: its parts, plus every sail and hull cosmetic
-LOD2_MAPS = ["planks_tarred", "planks_tar", "trim_tarred", "planks_inner", "deck", "spar_wood", "spar_dark",
-             "rope_standing", "captain", "banner_plain", "planks_white", "planks_green", "planks_blue", "planks_ember",
-             "copper", "trim_white", "trim_ember"] + ["sail_" + k for k in ("plain", "crimson", "striped", "night", "charter", "gull")]
+OUT = os.path.join(SRC, "export")
+SIZES = {0: {"detail": 1024, "support": 512, "flat": 64}, 1: {"detail": 512, "support": 256, "flat": 64}}
+FLAT = re.compile(r"^(glass|lantern_glass|deadeye)_|^sail_rough$")
+DETAIL = re.compile(r"^(planks_\w+|trim_\w+|deck|copper|sail_\w+)_(albedo|normal)$")
 
 
-def scaled(name, size, out_dir):
-    src = os.path.join(SRC, name + ".png")
+def kind(name):
+    if FLAT.search(name):
+        return "flat"
+    if DETAIL.search(name):
+        return "detail"
+    return "support"
+
+
+def scaled(src, size, dst):
     img = bpy.data.images.load(src)
     w, h = img.size
     f = size / max(w, h)
-    img.scale(max(1, int(w * f)), max(1, int(h * f)))
-    os.makedirs(out_dir, exist_ok=True)
-    img.filepath_raw = os.path.join(out_dir, name + ".png")
+    if f < 1.0:
+        img.scale(max(1, int(round(w * f))), max(1, int(round(h * f))))
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    img.filepath_raw = dst
     img.file_format = 'PNG'
     img.save()
     bpy.data.images.remove(img)
 
 
-n1 = n2 = 0
+count = {0: 0, 1: 0, 2: 0}
 for f in sorted(os.listdir(SRC)):
-    if f.endswith(".png"):
-        scaled(f[:-4], 512, os.path.join(SRC, "lod1"))
-        n1 += 1
-for base in LOD2_MAPS:
-    if os.path.exists(os.path.join(SRC, base + "_albedo.png")):
-        scaled(base + "_albedo", 256, os.path.join(SRC, "lod2"))
-        n2 += 1
-print("LOD_TEXTURES lod1=%d lod2=%d" % (n1, n2))
+    if not f.endswith(".png"):
+        continue
+    name = f[:-4]
+    for lod in (0, 1):
+        scaled(os.path.join(SRC, f), SIZES[lod][kind(name)], os.path.join(OUT, "lod%d" % lod, f))
+        count[lod] += 1
+    if re.match(r"^sail_\w+_albedo$", name):
+        scaled(os.path.join(SRC, f), 256, os.path.join(OUT, "lod2", f))
+        count[2] += 1
+print("EXPORT_TEXTURES lod0=%d lod1=%d lod2_sails=%d" % (count[0], count[1], count[2]))

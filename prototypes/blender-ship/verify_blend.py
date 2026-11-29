@@ -58,6 +58,28 @@ for lod in (0, 1, 2):
     lines.append(f"      LOD{lod} total: {total} triangles")
 
 lines.append("")
+lines.append("LOD2_Roblox (the board piece as it will be imported: 3 parts, 1 material each):")
+rc = bpy.data.collections.get("LOD2_Roblox")
+check(rc is not None, "collection LOD2_Roblox exists (made by bake_lod2.py)")
+if rc:
+    total = 0
+    for name in ("Body_LOD2R", "Sails_LOD2R", "Captain_Pennant_LOD2R"):
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            check(False, f"{name}: missing")
+            continue
+        me = ob.data
+        tris = sum(len(p.vertices) - 2 for p in me.polygons)
+        total += tris
+        uv = me.uv_layers[0].data
+        lo = min(min(d.uv.x, d.uv.y) for d in uv)
+        hi = max(max(d.uv.x, d.uv.y) for d in uv)
+        check(len(ob.material_slots) == 1 and len(me.uv_layers) == 1 and lo >= -1e-4 and hi <= 1 + 1e-4,
+              f"{name}: {tris} tris; 1 material ({ob.material_slots[0].material.name}); UVs inside 0-1 ({lo:.2f}..{hi:.2f})")
+    lines.append(f"      LOD2_Roblox total: {total} triangles")
+    check(all(bpy.data.materials.get("Body_LOD2." + k) for k in HULLS), "6 baked hull atlases: " + ", ".join("Body_LOD2." + k for k in HULLS))
+
+lines.append("")
 lines.append("Materials and textures:")
 missing = []
 used = set()

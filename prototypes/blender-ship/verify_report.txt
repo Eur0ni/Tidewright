@@ -1,4 +1,4 @@
-Source: tidewright_ship.blend (941 KB), opened in Blender 5.2.3 LTS
+Source: tidewright_ship.blend (981 KB), opened in Blender 5.2.3 LTS
 PASS  root empty 'Ship' (origin: midship on the waterline)
 
 LOD0 (collection 'LOD0'): objects, triangles, material slots, UVs
@@ -47,9 +47,17 @@ PASS  Cosmetic_Banner_LOD2: 16 tris; slots ['Banner']; UVMap; mesh valid
 PASS  Captain_Pennant_LOD2: 24 tris; slots ['Captain_Colour']; UVMap; mesh valid
       LOD2 total: 2187 triangles
 
+LOD2_Roblox (the board piece as it will be imported: 3 parts, 1 material each):
+PASS  collection LOD2_Roblox exists (made by bake_lod2.py)
+PASS  Body_LOD2R: 1854 tris; 1 material (Body_LOD2.tarred); UVs inside 0-1 (0.00..1.00)
+PASS  Sails_LOD2R: 309 tris; 1 material (Sail); UVs inside 0-1 (0.00..1.00)
+PASS  Captain_Pennant_LOD2R: 24 tris; 1 material (Captain_Flat); UVs inside 0-1 (0.00..1.00)
+      LOD2_Roblox total: 2187 triangles
+PASS  6 baked hull atlases: Body_LOD2.tarred, Body_LOD2.white, Body_LOD2.green, Body_LOD2.copper, Body_LOD2.blue, Body_LOD2.ember
+
 Materials and textures:
-PASS  every texture file is found (70 images used by the materials)
-      texture sizes: 1024x1024, 1024x512
+PASS  every texture file is found (76 images used by the materials)
+      texture sizes: 1024x1024, 1024x512, 512x512
 PASS  6 sail cosmetics: Sail.plain, Sail.crimson, Sail.striped, Sail.night, Sail.charter, Sail.gull
 PASS  6 hull cosmetics x 3 slots (Hull_Planks / Hull_Bottom / Trim): tarred, white, green, copper, blue, ember
 PASS  Captain_Colour is one reserved material with a tint (no cosmetic variant of it exists)
