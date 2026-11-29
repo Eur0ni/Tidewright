@@ -488,6 +488,19 @@ function BoardView.init()
 	})
 	selectionRing.Parent = folder
 
+	-- The ship art switch (ShipArt, v1/v2) changed: draw every ship again from the same board. Looks only; the board,
+	-- the berths and the tap boxes are the same for both.
+	ShipArt.onChanged(function()
+		for id, model in ships do
+			model:Destroy()
+			ships[id] = nil
+		end
+		if MatchState.inMatch() and MatchState.phase ~= "tide" then
+			BoardView.syncShips(MatchState.board)
+			BoardView.drawOrders()
+		end
+	end)
+
 	MatchState.onChanged(function(phaseChanged)
 		local board = MatchState.board
 		if not MatchState.inMatch() then

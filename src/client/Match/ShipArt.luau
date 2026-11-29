@@ -3,7 +3,9 @@
 -- (prototypes/blender-ship, imported by tools/ShipV2Import into Assets.ShipsV2): a TEST, behind a developer-only
 -- switch, so nothing changes for players.
 --
--- The switch (Studio only): set the Workspace attribute DevShipArt = "v2" before a match starts. Optional:
+-- The switch: ShipArt.DEFAULT ("v1"; for everyone). In Studio, the Workspace attribute DevShipArt = "v2" / "v1"
+-- overrides it at any time; the board, the harbor ship (Lobby/HarborShip) and the shop preview (Ui/ShipPreview)
+-- redraw at once. Optional:
 --   DevShipLooks = "mix"            every captain gets a different sail and hull (to test that cosmetics never hide
 --                                   whose ship it is), or "crimson,copper" = that sail and hull for everyone
 --   DevShipRing  = "base" | "thin"  force the small-screen or the PC captain ring
@@ -40,13 +42,37 @@ local function assets(): Instance?
 	return folder and folder:FindFirstChild("ShipsV2")
 end
 
--- Is the v2 test on? Only in Studio, only with the attribute, and only when the models are there.
+-- THE switch. "v1" = the ship in the game today, "v2" = the Blender ship. Players always get DEFAULT; change it only
+-- after the owners approve the public replacement. In Studio the Workspace attribute DevShipArt ("v1" / "v2")
+-- overrides it, live: boards, the harbor ship and the shop preview follow at once (ShipArt.onChanged).
+ShipArt.DEFAULT = "v1"
+
+function ShipArt.mode(): string
+	if RunService:IsStudio() then
+		local dev = Workspace:GetAttribute("DevShipArt")
+		if dev == "v1" or dev == "v2" then
+			return dev
+		end
+	end
+	return ShipArt.DEFAULT
+end
+
+-- Is v2 on (and are its models there)?
 function ShipArt.enabled(): boolean
-	if not RunService:IsStudio() or Workspace:GetAttribute("DevShipArt") ~= "v2" then
+	if ShipArt.mode() ~= "v2" then
 		return false
 	end
 	local folder = assets()
 	return folder ~= nil and folder:FindFirstChild("ShipV2_LOD2") ~= nil and folder:FindFirstChild("ShipV2_LOD1") ~= nil
+end
+
+-- Runs fn whenever the switch (or the test's look/ring settings) changes.
+function ShipArt.onChanged(fn: () -> ()): RBXScriptConnection
+	return Workspace.AttributeChanged:Connect(function(name)
+		if name == "DevShipArt" or name == "DevShipLooks" or name == "DevShipRing" then
+			fn()
+		end
+	end)
 end
 
 local function look(seat: number): Look
@@ -63,10 +89,10 @@ local function look(seat: number): Look
 	return { sail = "plain", hull = "tarred" }
 end
 
--- LOD1: a look is a ready-made SurfaceAppearance, cloned onto the part.
-local function dress1(model: Model, wear: Look)
+-- LOD0 and LOD1: a look is a ready-made SurfaceAppearance (from Looks_LOD0 / Looks_LOD1), cloned onto the part.
+local function dress1(model: Model, wear: Look, sheet: string?)
 	local folder = assets()
-	local looks = folder and folder:FindFirstChild("Looks_LOD1")
+	local looks = folder and folder:FindFirstChild(sheet or "Looks_LOD1")
 	if not looks then
 		return
 	end
@@ -222,6 +248,50 @@ function ShipArt.make(seat: number): Model?
 		end
 	end)
 	return model
+end
+
+-- The close-up ship (LOD0, 37,830 triangles) for the harbor and the shop preview: upright, its Root at the
+-- waterline, bow at -Z, 17 studs long (scale it with Model:ScaleTo). sail / hull are look ids ("crimson",
+-- "copper"); nil = the free ones every ship has. The captain cloth takes `colour`. nil when v2 is off.
+function ShipArt.closeUp(sail: string?, hull: string?, colour: Color3): Model?
+	if not ShipArt.enabled() then
+		return nil
+	end
+	local source = (assets() :: Instance):FindFirstChild("ShipV2_LOD0")
+	if not (source and source:IsA("Model")) then
+		return nil
+	end
+	local model = source:Clone()
+	local inner = model:FindFirstChild("Root")
+	if inner and inner:IsA("BasePart") then
+		inner:SetAttribute(HIDDEN, true)
+	end
+	dress1(model, { sail = sail or "plain", hull = hull or "tarred" }, "Looks_LOD0")
+	captain(model, colour)
+	return model
+end
+
+-- The light ship (LOD2, 2,187 triangles, 3 parts) with the same look, for anything seen from far away (the harbor
+-- ship while a match camera looks across the bay). Same frame and size as closeUp. nil when v2 is off.
+function ShipArt.farPiece(sail: string?, hull: string?, colour: Color3): Model?
+	if not ShipArt.enabled() then
+		return nil
+	end
+	local model = ((assets() :: Instance):FindFirstChild("ShipV2_LOD2") :: Model):Clone()
+	local inner = model:FindFirstChild("Root")
+	if inner and inner:IsA("BasePart") then
+		inner:SetAttribute(HIDDEN, true)
+	end
+	dress2(model, { sail = sail or "plain", hull = hull or "tarred" })
+	captain(model, colour)
+	return model
+end
+
+-- The look a seat's ship wears on the board (the server has no equipped cosmetics yet: the free ones, or the
+-- Studio test's DevShipLooks).
+function ShipArt.lookFor(seat: number): (string, string)
+	local wear = look(seat)
+	return wear.sail, wear.hull
 end
 
 -- One check for all ships: the strategy camera's distance decides the detail level (with a dead band).

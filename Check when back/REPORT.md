@@ -1,5 +1,12 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+## 29 Nov (night): Ship V2 import and validation (`ship-v2-review/README.md`, sheet `Tidewright-ship-v2-import-review.jpg`)
+V1 stays the default; `DevShipArt` = "v2"/"v1" in Studio switches the board, the harbor ship and the shop preview live.
+Playtested: runTests 65/65, a full v2 match (orders, Tide, fights, pact, forts, fog, win), LOD swaps clean, v1 restored
+live. Measured v1 vs v2 triangles/draw calls on PC and two phone sizes; found and fixed the harbor ship costing ~36k
+triangles from the match camera. Stopped early (Jakub gaming, ~400 MB free): left are the shop re-shoot, the harbor
+fix re-measure, Xbox / 1920x1080. Waiting for approval; nothing is on for players.
+
 ## 29 Nov (evening): the Captain's Briefing + the ship test
 **The Captain's Briefing** (for Zrzy69): https://claude.ai/artifact/QiepL4UnrZiTvMCCfDe4Ta. It is private: open it,
 press Share, and add him. A standalone copy is in `captains-briefing/` (open `index.html`). Every picture is stamped

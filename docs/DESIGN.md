@@ -244,6 +244,10 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-29 night (Claude): **Ship V2 validation pass** (`Check when back/ship-v2-review/README.md`): central switch
+  `ShipArt.DEFAULT = "v1"` + live Studio override, harbor ship (`Lobby/HarborShip`, LOD0 near / LOD2 far), shop
+  preview (`Ui/ShipPreview`), playtested and measured. **Next:** re-shoot the shop preview, re-measure the harbor fix,
+  Xbox / 1920x1080 pass, then stop for approval. Phone HUD (Ready over the toasts at 667x315) is its own stage.
 - 2026-11-29 evening (Claude), branch `ui/art-pack-29nov`: **the v2 ship (Blender) test import is in, behind the
   Studio-only switch** (Workspace attribute `DevShipArt = "v2"`; v1 stays the default; Jakub approved a reversible
   test import, not a public replacement). Models in `assets/ShipsV2` (built by `tools/ShipV2Import.luau` from

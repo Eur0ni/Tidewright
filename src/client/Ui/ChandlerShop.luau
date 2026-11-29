@@ -203,6 +203,9 @@ export type Options = {
 	silver: () -> number?, -- the player's Silver, or nil while the server doesn't send it
 	onBuy: (Item) -> (), -- Buy was pressed for this item
 	onClose: (() -> ())?,
+	-- optional: draw this item in the big preview (it gets the preview frame); true = drawn, so the painting hides.
+	-- Used by the v2 ship test (Ui/ShipPreview); nil or false keeps the painting.
+	preview: ((holder: ImageLabel, item: Item) -> boolean)?,
 }
 
 function Shop.build(parent: GuiObject, options: Options): Ledger
@@ -480,7 +483,8 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 
 	function select(item: Item)
 		selected = item
-		big.Image = item.picture
+		local drawn = options.preview ~= nil and options.preview(big, item)
+		big.Image = if drawn then "" else item.picture
 		itemName.Text = item.name
 		itemLine.Text = item.line
 		bigPriceHolder:ClearAllChildren()
@@ -565,6 +569,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 		isOpen = true
 		note.Text = ""
 		showSilver()
+		select(selected) -- the preview follows the ship art switch, which may have changed since the last visit
 		root.Visible = true
 		setOpenParts(false)
 		dim.BackgroundTransparency = 1
