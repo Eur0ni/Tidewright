@@ -16,6 +16,7 @@ local BotDiplomat = require(script.Parent.BotDiplomat)
 local View = require(script.Parent.View)
 local PactService = require(script.Parent.PactService)
 local TalkService = require(script.Parent.TalkService)
+local Rejoin = require(script.Parent.Rejoin)
 local Check = require(script.Parent.Parent.Util.Check)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Analytics = require(script.Parent.Parent.Analytics)
@@ -417,6 +418,12 @@ function MatchService.init()
 
 	Players.PlayerAdded:Connect(function(player)
 		Analytics.onboarding(player, "Loaded")
+		-- Back in a match they left: the AI captain gives their seat back (Rejoin).
+		local running = state.board ~= nil and state.phase ~= "lobby" and state.phase ~= "over"
+		if running and Rejoin.reclaim(state.seats :: any, player.UserId, player, player.DisplayName) then
+			broadcast()
+			return
+		end
 		send(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
@@ -424,8 +431,7 @@ function MatchService.init()
 		local seat = seatOf(player)
 		if seat then
 			-- An AI captain takes the seat for the rest of the match, with its pacts and promises.
-			local s = state.seats[seat]
-			s.kind, s.player, s.ready, s.name = "bot", nil, true, `{s.name} (AI)`
+			Rejoin.takeOver(state.seats[seat] :: any)
 			PactService.onSeatLeft(seat)
 			broadcast()
 		end
