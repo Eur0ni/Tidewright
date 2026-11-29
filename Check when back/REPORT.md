@@ -1,5 +1,16 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+## 29 Nov (night): ship checkpoint round 2 (same link; files for ChatGPT in `Check when back/for-chatgpt/`)
+Round 1 came back "changes requested". All five points are done in `prototypes/blender-ship/`:
+- **Jib:** the triangular headsail is added.
+- **Square sails:** heavier and braced, with bolt ropes.
+- **Captain colour:** a separate captain pennant on a reserved material, plus a proposed captain ring on the board.
+- **Source file:** `verify_report.txt` shows the .blend opens, edits, saves and re-opens, and there is a screenshot
+  of it in a real Blender window.
+- **New views:** the reference angle next to the crimson original, and a board preview at true screen sizes.
+
+Still geometry only, and nothing in Roblox changed. Waiting for approval before UVs, textures and LODs.
+
 ## 29 Nov (evening): Phase 2 checkpoint, the main ship in Blender (https://claude.ai/artifact/BPLqvLg15auDeRvQT78iNV)
 **Waiting for your OK on the shape.** The untextured model is in `prototypes/blender-ship/`:
 - `tidewright_ship.blend`, built by `build_ship.py` in headless Blender: no window, so it doesn't disturb your game.
