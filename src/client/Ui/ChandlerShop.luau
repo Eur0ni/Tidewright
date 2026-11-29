@@ -45,21 +45,96 @@ export type Item = {
 	name: string,
 	line: string,
 	price: number,
-	picture: string,
+	picture: string, -- the painting, shown whole on the left page
+	focus: number?, -- where the card's window into the painting sits, 0 = left edge, 1 = right edge (0.5 if nil)
 	state: string, -- "owned" | "buy" | "locked"
 	reason: string?,
 }
 
--- The demo page (the pictures are the ChatGPT paintings; the game will show the real ship).
+-- One painting per item from Jakub's ChatGPT art pack (29 Nov 2026; cut by prototypes/chandler-shop/tools/cut-items.js,
+-- uploaded from Jakub's Studio). Crimson Canvas is the template the others were painted from.
+local PICTURE: { [string]: string } = {
+	["sails-plain"] = "",
+	["sails-crimson"] = "rbxassetid://94817498168740",
+	["sails-striped"] = "",
+	["sails-night"] = "",
+	["sails-charter"] = "",
+	["sails-gull"] = "",
+	["hull-tarred"] = "",
+	["hull-white"] = "",
+	["hull-green"] = "",
+	["hull-copper"] = "",
+	["hull-blue"] = "",
+	["hull-ember"] = "",
+	["fig-plain"] = "",
+	["fig-gull"] = "",
+	["fig-serpent"] = "",
+	["fig-whale"] = "",
+	["fig-lady"] = "",
+	["fig-kraken"] = "",
+	["lantern-brass"] = "",
+	["lantern-green"] = "",
+	["lantern-red"] = "",
+	["lantern-moon"] = "",
+	["lantern-twin"] = "",
+	["lantern-storm"] = "",
+	["banner-plain"] = "",
+	["banner-gull"] = "",
+	["banner-anchor"] = "",
+	["banner-compass"] = "",
+	["banner-oars"] = "",
+	["banner-lighthouse"] = "",
+}
+
+-- The demo stock (prices from docs/DESIGN.md 3.2: sails 800, hulls and figureheads 2,000, lanterns and banners 300).
+-- The first of each page is what every ship has from the start. Until the server sends Config/Cosmetics.
+type Extra = { focus: number?, reason: string? }
+local function item(category: string, id: string, name: string, line: string, price: number, state: string, extra: Extra?): Item
+	return {
+		category = category,
+		id = id,
+		name = name,
+		line = line,
+		price = price,
+		picture = PICTURE[id] or "",
+		focus = extra and extra.focus,
+		state = state,
+		reason = extra and extra.reason,
+	}
+end
+local BOW: Extra = { focus = 0.62 } -- figureheads, lanterns and banners sit right of the middle
 Shop.DEMO = {
-	{ category = "Sails", id = "plain", name = "Plain Canvas", line = "Undyed sailcloth", price = 0, picture = "rbxassetid://113411860132173", state = "owned" },
-	{ category = "Sails", id = "crimson", name = "Crimson Canvas", line = "Sails dyed in harbor red", price = 800, picture = "rbxassetid://123367678251332", state = "buy" },
-	{ category = "Sails", id = "striped", name = "Striped Storm", line = "Blue and cream, storm stripes", price = 800, picture = "rbxassetid://77847368705222", state = "buy" },
-	{ category = "Sails", id = "night", name = "Night Sails", line = "Black canvas for dark waters", price = 800, picture = "rbxassetid://103839790200880", state = "buy" },
-	{ category = "Sails", id = "charter", name = "Charter Sails", line = "For Harbor Charter captains", price = 0, picture = "rbxassetid://106717696077652", state = "locked", reason = "Harbor Charter" },
-	{ category = "Sails", id = "gull", name = "Gull Sails", line = "A gull painted on cream", price = 800, picture = "rbxassetid://119074687693959", state = "buy" },
-} :: { Item }
-local BIG_PICTURE: { [string]: string } = { crimson = "rbxassetid://94817498168740" }
+	item("Sails", "sails-plain", "Plain Canvas", "Undyed sailcloth", 0, "owned"),
+	item("Sails", "sails-crimson", "Crimson Canvas", "Sails dyed in harbor red", 800, "buy", { focus = 0.45 }),
+	item("Sails", "sails-striped", "Striped Storm", "Blue and cream, storm stripes", 800, "buy"),
+	item("Sails", "sails-night", "Night Sails", "Black canvas for dark waters", 800, "buy"),
+	item("Sails", "sails-charter", "Charter Sails", "Sea green, a gold edge, a compass", 0, "locked", { reason = "Harbor Charter" }),
+	item("Sails", "sails-gull", "Gull Sails", "A gull painted on cream", 800, "buy"),
+	item("Hull", "hull-tarred", "Tarred Oak", "Dark oak, sealed with tar", 0, "owned"),
+	item("Hull", "hull-white", "Whitewashed", "Pale boards, worn by salt", 2000, "buy"),
+	item("Hull", "hull-green", "Harbor Green", "Painted the harbor's green", 2000, "buy"),
+	item("Hull", "hull-copper", "Copper Bottom", "Green copper below the waterline", 2000, "buy"),
+	item("Hull", "hull-blue", "Blue and Brass", "Navy boards, brass nails", 0, "locked", { reason = "Sea Chest" }),
+	item("Hull", "hull-ember", "Ember Black", "A black hull, one red stripe", 2000, "buy"),
+	item("Figureheads", "fig-plain", "Plain Bow", "A carved scroll", 0, "owned", BOW),
+	item("Figureheads", "fig-gull", "The Gull", "A white gull, wings swept back", 2000, "buy", { focus = 0.55 }),
+	item("Figureheads", "fig-serpent", "Sea Serpent", "Green coils round the bow", 2000, "buy", BOW),
+	item("Figureheads", "fig-whale", "The Whale", "A sperm whale carved in oak", 2000, "buy", { focus = 0.66 }),
+	item("Figureheads", "fig-lady", "Lady of the Lantern", "She lights the way home", 2000, "buy", BOW),
+	item("Figureheads", "fig-kraken", "The Kraken", "Arms wrapped round the bow", 2000, "buy", BOW),
+	item("Lanterns", "lantern-brass", "Brass Lantern", "Warm light, polished brass", 0, "owned", { focus = 0.66 }),
+	item("Lanterns", "lantern-green", "Sea Green", "Green glass, a cool glow", 300, "buy", { focus = 0.68 }),
+	item("Lanterns", "lantern-red", "Harbor Red", "Red glass, a deep glow", 300, "buy", { focus = 0.68 }),
+	item("Lanterns", "lantern-moon", "Moonlight", "A cold silver light", 300, "buy", { focus = 0.66 }),
+	item("Lanterns", "lantern-twin", "Twin Lanterns", "Two lights on the stern", 500, "buy", BOW),
+	item("Lanterns", "lantern-storm", "Storm Lantern", "Caged glass for rough nights", 300, "buy", { focus = 0.38 }),
+	item("Banners", "banner-plain", "Plain Pennant", "A cream swallow-tail", 0, "owned", BOW),
+	item("Banners", "banner-gull", "Gull and Wave", "A gull over one blue wave", 300, "buy", BOW),
+	item("Banners", "banner-anchor", "Anchor", "A dark anchor on cream", 300, "buy", BOW),
+	item("Banners", "banner-compass", "Compass Rose", "Eight points on deep blue", 300, "buy", BOW),
+	item("Banners", "banner-oars", "Crossed Oars", "Two oars on green", 300, "buy", BOW),
+	item("Banners", "banner-lighthouse", "Lighthouse", "Flown by admirals", 0, "locked", { focus = 0.62, reason = "Admiral badge" }),
+}
 
 local INK = Skin.INK
 local W, H = 1366, 768
@@ -350,8 +425,22 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 		card.Size = UDim2.fromOffset(176, 207)
 		card.Position = UDim2.fromOffset(694 - 44 + col * 183, 233 - 108 + row * 217)
 		card.Parent = pageR
-		text("Name", item.name, 19, INK, UDim2.fromOffset(6, 8), UDim2.new(1, -12, 0, 24), card)
-		local pic = img("Picture", item.picture, UDim2.new(1, -26, 0, 108), UDim2.fromOffset(13, 36), card)
+		local cardName = text("Name", item.name, 19, INK, UDim2.fromOffset(6, 8), UDim2.new(1, -12, 0, 24), card)
+		cardName.TextScaled = true -- "Lady of the Lantern" is wider than the card at 19
+		local fitName = Instance.new("UITextSizeConstraint")
+		fitName.MaxTextSize = 19
+		fitName.Parent = cardName
+		-- a window (150 x 108) into the painting (220 x 108 at this height), slid to the item's focus
+		local window = Instance.new("Frame")
+		window.Name = "Window"
+		window.BackgroundTransparency = 1
+		window.ClipsDescendants = true
+		window.Size = UDim2.new(1, -26, 0, 108)
+		window.Position = UDim2.fromOffset(13, 36)
+		window.Parent = card
+		local paintW = math.round(108 * 1000 / 490)
+		local shift = math.clamp(75 - (item.focus or 0.5) * paintW, 150 - paintW, 0)
+		local pic = img("Picture", item.picture, UDim2.fromOffset(paintW, 108), UDim2.fromOffset(shift, 0), window)
 		pic.ScaleType = Enum.ScaleType.Crop
 		if item.state == "locked" then
 			pic.ImageColor3 = Color3.fromRGB(170, 170, 170)
@@ -389,7 +478,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 
 	function select(item: Item)
 		selected = item
-		big.Image = BIG_PICTURE[item.id] or item.picture
+		big.Image = item.picture
 		itemName.Text = item.name
 		itemLine.Text = item.line
 		bigPriceHolder:ClearAllChildren()

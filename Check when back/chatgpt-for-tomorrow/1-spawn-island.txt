@@ -1,0 +1,37 @@
+I'm making a Roblox game called Tidewright: a calm, moody, realistic harbor strategy game (players 15+). Before a
+match, players spawn on a small harbor-town island (the lobby). The two attached pictures show it now: a stone quay,
+a row of six houses, the Harbormaster's long table with six chairs in the captains' colours (you sit down to start a
+match), a bell on a post, a notice board, market stalls (one of them is "the Chandler", the shop), a net, a small
+crane, lobster pots, a moored sailing ship, gulls, warm afternoon sun.
+
+It feels empty and stiff. Make it feel like a small, lived-in fishing harbor where people actually work and live,
+while keeping the same calm, realistic, slightly moody look (age of sail, around 1700s-1800s, northern Europe /
+New England coast). Afternoon sun, golden light, long soft shadows, a little sea haze.
+
+Keep these in the same places so the game still works: the six-chair table in the middle of the quay (the most
+important spot, it should feel like a "captains' meeting table" under an awning or a big sail canopy), the spawn
+point just behind it, the Chandler's stall to the right of the spawn (make it look like a proper little ship
+chandler's shop front: coils of rope, lanterns, folded sail cloth, paint pots, a hanging sign with a picture of a
+lantern, no words), the moored ship along the quay.
+
+Add life, for example (pick what looks best):
+- People going about their day (simple, realistic, not cartoon): a fisherman mending a net, a dock worker rolling a
+  barrel, a fish seller at a stall, an old sailor on a bench, a kid with a cat. They stand where they don't block
+  the walkways.
+- Colour: painted doors and shutters (muted blue, green, red), flower boxes, laundry on lines between houses,
+  striped market awnings, small bunting flags in the six captain colours (red, blue, green, yellow, purple, white)
+  over the quay.
+- Small details: stacked crates and barrels, fish baskets, oars, buoys, an anchor, a rowing boat pulled up on a
+  slipway, ropes on bollards, puddles on the stone, moss in the cracks, chimney smoke, warm lit windows.
+- One or two landmarks you can see from far away: a small stone lighthouse at the tip, a tavern with a hanging sign
+  (picture only, no words), a crooked wooden pier with fishing boats bobbing.
+- Nature around the edges: rocks with seaweed, a bit of grass and wild flowers behind the houses, gulls on posts.
+- Rules: no crowns, no skulls, no weapons on show, no religious symbols, no readable words anywhere.
+
+Please make 3 images:
+1. A wide picture at eye level, standing at the spawn point behind the captains' table, looking across the quay
+   (16:9, like a game screenshot, no interface).
+2. A top-down plan of the whole island (straight down, like a map), with simple numbered markers on each area and a
+   short legend under the picture saying what each number is (this one may have text). Show the walkways clearly.
+3. A props sheet on a plain light-grey background: the new objects one by one (stall, awning, bunting, lighthouse,
+   rowing boat, crates, barrels, baskets, lamp posts, bench, people poses), each separated with space around it.

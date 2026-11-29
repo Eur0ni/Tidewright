@@ -11,4 +11,12 @@ return {
 	"fog", -- the turn before the first fog turn: fog on turns 4 and 8
 	"blockade", -- turn 4, with a ship next to another captain's island: blockade
 	"oath", -- the first pact you break: -1 from your score
+	-- 29 Nov (Jakub: "make the tutorial for all situations"): the strategy, each the first time it matters
+	"grab", -- an empty island next to your ship: free islands need no fight
+	"launch", -- enough coin and room for a ship: Launch at your harbor
+	"twoships", -- two of your ships next to the same enemy island: move + support wins 2 against 1
+	"guard", -- an enemy ship next to your empty home harbor
+	"peace", -- turn 3+, another captain's island next to yours: offer peace
+	"leader", -- another captain is 3 islands from winning: gang up on them
+	"lastturns", -- the last two turns: the best score wins
 }

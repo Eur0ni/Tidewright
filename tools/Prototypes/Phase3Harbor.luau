@@ -10,6 +10,8 @@
 --   P.view(1)      -- the prototype's dusk light + a camera: 1 harbor, 2 zoomed-in game tilt, 3 at the water,
 --                     4 exactly the game's camera; P.view(4, "bluehour") = another look (P.LOOKS lists them)
 --   P.buildBay({ ownerRim = true })  -- the whole bay: 21 islands at their real places, docks, lanes, ships; P.view(5..7)
+--   P.buildSpawn() -- the reworked spawn harbor (prototypes/spawn-harbor, 29 Nov 2026); P.view(12..15);
+--                     P.buildSpawn({ colliders = true }) also shows what players would bump into, in see-through red
 --   P.view(0)      -- puts the game's own lighting back (do this before saving the place)
 --   P.remove()     -- deletes the folder
 -- Meshes made in code are not saved with the place: after reopening Studio, run P.build() again.
@@ -41,6 +43,9 @@ P.BAY_FOLDER = "PROTOTYPE_Phase3_Bay (not the real bay)"
 P.BAY_ORIGIN = Vector3.new(3000, 0, 2500) -- the whole prototype bay, its water clear of the harbor's
 P.LOBBY_FOLDER = "PROTOTYPE_HarborTown_Lobby (not in the game)"
 P.LOBBY_ORIGIN = Vector3.new(3000, 0, -2500)
+P.SPAWN_FOLDER = "PROTOTYPE_SpawnHarbor (not in the game)"
+P.SPAWN_ORIGIN = Vector3.new(3000, 0, -5000) -- its water clear of the lobby prototype's
+P.SPAWN_SHIP_YAW = 0 -- degrees: the moored ShipLarge along the quay's side, its bow towards the front (-Z)
 
 local UV_STUDS = 6 -- one repeat of a material's grain every 6 studs
 local REFLECT: { [string]: number } = { Basalt = 0.14, Metal = 0.12 } -- wet stone shines a little
@@ -126,6 +131,7 @@ function P.remove()
 	remove(P.FOLDER)
 	remove(P.BAY_FOLDER)
 	remove(P.LOBBY_FOLDER)
+	remove(P.SPAWN_FOLDER)
 end
 
 -- One model from the data, at the origin (WorldPivot = identity), with a PointLight in every lamp. Clone it to place it:
@@ -334,6 +340,62 @@ function P.buildLobby(): string
 	return `lobby built: {LobbyData.models.HarborTown.triangles} triangles`
 end
 
+-- The reworked spawn harbor (prototypes/spawn-harbor/town.py, from Jakub's ChatGPT pictures): the square of townhouses,
+-- the tavern, the captains' table under its canopy, the fish market and the Chandler, the pier and the lighthouse,
+-- harbor folk; the real ShipLarge moored along its side. opts.colliders: the colliders in see-through red.
+function P.buildSpawn(opts: { colliders: boolean? }?): string
+	local data = require((ServerStorage :: any).Tools.Prototypes.SpawnHarborData:Clone())
+	remove(P.SPAWN_FOLDER)
+	local folder = Instance.new("Folder")
+	folder.Name = P.SPAWN_FOLDER
+	local centre = CFrame.new(P.SPAWN_ORIGIN)
+	place({}, "SpawnHarbor", centre, 0, false, data).Parent = folder
+	local anchors = data.models.SpawnHarbor.anchors
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local ship = assets and assets:FindFirstChild("Ships") and assets.Ships:FindFirstChild("ShipLarge")
+	if ship and anchors.ship then
+		local s = ship:Clone()
+		s.PrimaryPart = s:FindFirstChild("Root") :: BasePart
+		s:PivotTo(centre * CFrame.new(anchors.ship) * CFrame.Angles(0, math.rad(P.SPAWN_SHIP_YAW), 0))
+		for _, p in s:GetChildren() do
+			if p:IsA("BasePart") and p.Name == "Sail" then
+				p.Color = Color3.fromRGB(210, 199, 174) -- plain canvas in the lobby, as the game's
+			end
+		end
+		s.Parent = folder
+	end
+	if opts and opts.colliders then
+		local solids = require((ServerStorage :: any).Tools.Prototypes.SpawnHarborColliders:Clone())
+		local shown = Instance.new("Folder")
+		shown.Name = "Colliders"
+		for _, solid in solids do
+			local c: BasePart = if solid.shape == "Wedge" then Instance.new("WedgePart") else Instance.new("Part")
+			c.Name = solid.name or "Collider"
+			c.Anchored = true
+			c.CanCollide = false
+			c.CanQuery = false
+			c.Transparency = 0.6
+			c.Color = Color3.fromRGB(220, 60, 60)
+			c.Material = Enum.Material.SmoothPlastic
+			local at = centre * CFrame.new(solid.at) * CFrame.Angles(0, math.rad(solid.yaw), 0)
+			if solid.shape == "Cylinder" then
+				local p = c :: Part
+				p.Shape = Enum.PartType.Cylinder
+				p.Size = Vector3.new(solid.size.Y, solid.size.X, solid.size.Z)
+				p.CFrame = at * CFrame.Angles(0, 0, math.rad(90))
+			else
+				c.Size = solid.size
+				c.CFrame = at
+			end
+			c.Parent = shown
+		end
+		shown.Parent = folder
+	end
+	water(centre).Parent = folder
+	folder.Parent = Workspace
+	return `spawn harbor built: {data.models.SpawnHarbor.triangles} triangles, {#data.models.SpawnHarbor.lamps} lamps`
+end
+
 -- The prototype's looks, to compare how the harbor reads, above all from the game's high camera. All at dusk
 -- (ClockTime <= 17.8: roblox-brain/lessons/clocktime-dusk-goes-black). Every look sets the same Lighting and
 -- Atmosphere properties, so the game's own values are saved once and put back by view(0).
@@ -467,6 +529,14 @@ local CAMERAS: { { any } } = {
 	{ CFrame.lookAt(Vector3.new(-40, 20, -64), Vector3.new(0, 6, 2)), 55, "lobby" },
 	-- 11: high over the boardwalk, the whole quay: houses, stalls, the net, the crane
 	{ CFrame.lookAt(Vector3.new(0, 26, -38), Vector3.new(0, 2, 6)), 60, "lobby" },
+	-- 12-15: the reworked spawn harbor. 12: a player just spawned (Roblox's camera behind them), looking out to sea
+	{ CFrame.lookAt(Vector3.new(0, 11, 15.5), Vector3.new(0, 6.5, -8)), 70, "spawn" },
+	-- 13: from high over the sea in front, as ChatGPT's numbered plan
+	{ CFrame.lookAt(Vector3.new(0, 70, -78), Vector3.new(0, 2, -2)), 38, "spawn" },
+	-- 14: at eye level in front of the table, looking back at the houses, as ChatGPT's scene
+	{ CFrame.lookAt(Vector3.new(-6, 8.5, -27), Vector3.new(2, 7, 10)), 50, "spawn" },
+	-- 15: from the sea, three-quarters, past the moored ship
+	{ CFrame.lookAt(Vector3.new(62, 22, -66), Vector3.new(0, 6, 0)), 55, "spawn" },
 }
 
 -- view(0) = the game's lighting back; view(1..4, look) = a prototype look (default "dusk") and a camera.
@@ -476,9 +546,14 @@ function P.view(which: number, lookName: string?): string
 	local cam = CAMERAS[which] or CAMERAS[1]
 	local harbor, bay = Workspace:FindFirstChild(P.FOLDER), Workspace:FindFirstChild(P.BAY_FOLDER)
 	local lobby = Workspace:FindFirstChild(P.LOBBY_FOLDER)
-	local scene = if cam[3] == "bay" then bay elseif cam[3] == "lobby" then lobby else harbor
+	local spawnHarbor = Workspace:FindFirstChild(P.SPAWN_FOLDER)
+	local scene = if cam[3] == "bay" then bay elseif cam[3] == "lobby" then lobby elseif cam[3] == "spawn" then spawnHarbor else harbor
 	if which ~= 0 and not scene then
-		return if cam[3] == "bay" then "build it first: P.buildBay()" elseif cam[3] == "lobby" then "build it first: P.buildLobby()" else "build it first: P.build()"
+		return if cam[3] == "bay"
+			then "build it first: P.buildBay()"
+			elseif cam[3] == "lobby" then "build it first: P.buildLobby()"
+			elseif cam[3] == "spawn" then "build it first: P.buildSpawn()"
+			else "build it first: P.build()"
 	end
 	local store: Instance = Lighting
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -527,7 +602,7 @@ function P.view(which: number, lookName: string?): string
 		sky.CelestialBodiesShown = false
 		sky.StarCount = 0
 	end
-	for _, folder in { harbor, bay, lobby } do
+	for _, folder in { harbor, bay, lobby, spawnHarbor } do
 		local water = if folder then folder:FindFirstChild("Water") :: BasePart? else nil
 		if water then
 			water.Color = look.water.color
@@ -535,7 +610,11 @@ function P.view(which: number, lookName: string?): string
 		end
 	end
 	-- In Edit mode Studio's camera keeps its type; setting the focus with the frame keeps it looking where we say.
-	local origin = if cam[3] == "bay" then P.BAY_ORIGIN elseif cam[3] == "lobby" then P.LOBBY_ORIGIN else P.ORIGIN
+	local origin = if cam[3] == "bay"
+		then P.BAY_ORIGIN
+		elseif cam[3] == "lobby" then P.LOBBY_ORIGIN
+		elseif cam[3] == "spawn" then P.SPAWN_ORIGIN
+		else P.ORIGIN
 	local frame = CFrame.new(origin) * (cam[1] :: CFrame)
 	local camera = Workspace.CurrentCamera
 	camera.FieldOfView = cam[2] :: number

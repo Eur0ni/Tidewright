@@ -245,6 +245,90 @@ local function canBlockade(): boolean
 	return false
 end
 
+-- The strategy tips (29 Nov): each looks at the board as I plan my orders.
+local function countIslands(board: any, seat: number): number
+	local n = 0
+	for _, owner in board.owners do
+		if owner == seat then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function strategyTips(board: any, me: number)
+	local mine: { any } = {}
+	local shipOn: { [string]: number } = {} -- island -> the owner of the ship on it
+	for _, ship in board.ships do
+		shipOn[ship.at] = ship.owner
+		if ship.owner == me then
+			table.insert(mine, ship)
+		end
+	end
+	-- an empty island next to one of my ships
+	for _, ship in mine do
+		for _, n in Map.neighbours(ship.at) do
+			if board.owners[n] == 0 and shipOn[n] == nil then
+				Tips.offer("grab")
+				break
+			end
+		end
+	end
+	-- enough coin and room for another ship
+	local islands = countIslands(board, me)
+	if board.turn >= 2 and (board.coin[me] or 0) >= Balance.SHIP_COST and #mine < islands + 1 then
+		Tips.offer("launch")
+	end
+	-- two of my ships next to the same island held by another captain (or with another captain's ship on it)
+	local near: { [string]: number } = {}
+	for _, ship in mine do
+		for _, n in Map.neighbours(ship.at) do
+			local owner = board.owners[n]
+			local other = (owner ~= 0 and owner ~= me) or (shipOn[n] ~= nil and shipOn[n] ~= me)
+			if other then
+				near[n] = (near[n] or 0) + 1
+				if near[n] >= 2 then
+					Tips.offer("twoships")
+				end
+			end
+		end
+	end
+	-- an enemy ship next to my home harbor while none of mine is on it
+	local home = Map.home(me)
+	if board.owners[home] == me and shipOn[home] ~= me then
+		for _, n in Map.neighbours(home) do
+			if shipOn[n] ~= nil and shipOn[n] ~= me then
+				Tips.offer("guard")
+				break
+			end
+		end
+	end
+	-- another captain's island next to one of mine, from turn 3
+	if board.turn >= 3 then
+		for island, owner in board.owners do
+			if owner == me then
+				for _, n in Map.neighbours(island) do
+					local other = board.owners[n]
+					if other ~= 0 and other ~= me then
+						Tips.offer("peace")
+						break
+					end
+				end
+			end
+		end
+	end
+	-- another captain three islands from winning
+	for seat = 1, board.seats do
+		if seat ~= me and countIslands(board, seat) >= Balance.WIN_ISLANDS - 3 then
+			Tips.offer("leader")
+			break
+		end
+	end
+	if board.turn >= Balance.MAX_TURNS - 1 then
+		Tips.offer("lastturns")
+	end
+end
+
 -- What happened in the last Tide that a tip explains (called a moment after the Tide, with the report).
 local function afterTide(events: { any })
 	local me = MatchState.mySeat
@@ -292,6 +376,7 @@ function Tips.init()
 			if canBlockade() then
 				Tips.offer("blockade")
 			end
+			strategyTips(board, MatchState.mySeat)
 			if Orders.selected ~= nil and goal.Visible then
 				goal.Visible = false -- the island panel opens in that spot
 			end

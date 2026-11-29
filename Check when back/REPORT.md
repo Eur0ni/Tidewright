@@ -1,7 +1,42 @@
-# Check when back (Tidewright, 28 Nov 2026)
+# Check when back (Tidewright, 29 Nov 2026)
 
-Branch `jakub/onboarding-and-harbor-prototype`, draft PR #3 "WIP (Jakub's Claude): onboarding + Phase 3 prototype"
-(https://github.com/Eur0ni/Tidewright/pull/3). Nothing merged, nothing published, main untouched.
+## 29 Nov: Jakub's ChatGPT art pack (`art/TIDEWRIGHT_Art_Pack`, 74 pictures, not in Git: 182 MB)
+Branch `ui/art-pack-29nov` (from main, not merged).
+1. **The shop book is full** (`src/client/Ui/ChandlerShop.luau`): all 5 ribbons now have 6 items each (30), every one
+   with its own ChatGPT painting (cut by `prototypes/chandler-shop/tools/cut-items.js` into `textures/items/`, torn
+   paper edge removed). The card shows a window into the painting aimed at the item (the figurehead, the lantern, the
+   flag); the big picture shows it all. Prices from DESIGN 3.2 (sails 800, hull/figurehead 2,000, lantern/banner 300).
+   Locked: Charter Sails (Harbor Charter), Blue and Brass hull (Sea Chest), Lighthouse banner (Admiral badge).
+   Still placeholders until Zrzy69's server sells (Notes for Claude). **Needs Studio:** upload the 29 pictures.
+2. **More teaching in the match** (`Ui/Tips.luau`, `Ui/Strings.luau`, `shared/TipIds.luau`): 7 new once-ever tips,
+   each the first time it matters: Free islands first, Build a ship (when you can), Two ships beat one (move +
+   support), Guard your harbor (enemy next to your empty harbor), Make a friend (offer peace, from turn 3), Someone is
+   close to winning (a captain at 8 islands), The last turns.
+3. **Spawn harbor prototype** (`prototypes/spawn-harbor`, NOT in the game): ChatGPT's plan built in Blender: square of
+   six townhouses, the tavern, table under a sail canopy with bunting in the captains' colours, fish market, the
+   Chandler, pier out to a lighthouse on rocks, rowing boats, the ship along the side, harbor folk and a cat.
+   Quick Blender renders in `out/`. Waiting for "put it in".
+4. **Board look prototype** (`prototypes/board-look`, NOT in the game): a painted sea from the real island positions
+   (turquoise shallows, sand and foam round every island, kelp, sandbars, rocks, darker edges), moving waves, sperm
+   whales that surface, spout and dive, a wreck, fishing boats, buoys. The painted sea is one flat part, so it shows
+   even on low graphics. **Needs Studio:** upload 3 pictures, then screenshots.
+
+(28 Nov) **Everything is merged (Jakub said "merge").** PRs #3, #4, #5 and #6 are all in `main` (last merge 8fb0812).
+Nothing published. Branches were kept (not deleted). The folder still sits on `ui/chart-table-hud`, which is now
+exactly the same as `main`, so Rojo keeps working. Next time: `git checkout main` when Rojo is stopped.
+**Zrzy69:** pull `main`, then run BuildWorld again (`require(game.ServerStorage.Tools.BuildWorld:Clone())`) and save,
+so the goods stall is called "Chandler" and gets the "Open the ledger" prompt. What the server needs to really sell is
+in docs/DESIGN.md, "Notes for Claude".
+
+**For tomorrow (29 Nov):** Jakub brings the ChatGPT pictures from `chatgpt-for-tomorrow/` (README there).
+`HOW-TO-PLAY.txt` explains the game. Claude's list: 1. the dark "names only" bay: Studio's graphics quality was left
+on 2 by my earlier test (now set back to Automatic), and fog turns 4 and 8 thicken the haze; fix: lighter fog haze
+far away + a closer, steeper match camera, tested at low graphics quality. 2. Music: 3-4 free APM sea tracks for
+Jakub to pick (town + quiet match). 3. Prototypes from the pictures: spawn island, board look (shallows, moving sea,
+whales), the shop pages and a good big picture per item. 4. Teach in the game whatever Jakub still finds confusing.
+
+(Older notes below.) Branch `jakub/onboarding-and-harbor-prototype`, PR #3 "WIP (Jakub's Claude): onboarding + Phase 3
+prototype" (https://github.com/Eur0ni/Tidewright/pull/3).
 How to try, merge or undo: `MERGE_STEPS.txt` (same folder).
 
 ## Status: all 4 tasks done

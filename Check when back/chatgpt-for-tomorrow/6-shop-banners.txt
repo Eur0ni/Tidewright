@@ -1,0 +1,20 @@
+I'm making a Roblox game called Tidewright (calm, moody, realistic age-of-sail harbor strategy). Its shop is a
+leather book; each item gets a big painting. The attached picture is the style template (a small three-masted ship
+near a coastal town, golden afternoon light, painterly but realistic).
+
+Make the BANNER page (a long flag flying from the top of the main mast, and the same flag over the player's home
+harbor). For each item: the same ship, sea, town and light as the template, the camera looking up a little so the
+flag flying in the wind is big and clear against the sky. Size 2:1 landscape (1600 x 800). No text, no frame.
+
+The banner page (6 items), cloth flags, slightly faded by sun and salt:
+1. Plain Pennant - a long plain swallow-tail pennant, cream (the normal one).
+2. Gull and Wave - a white gull over one blue wave on a cream flag.
+3. Anchor - a simple dark anchor on a cream flag.
+4. Compass Rose - an eight-point compass rose on a deep blue flag.
+5. Crossed Oars - two crossed oars on a green flag.
+6. Lighthouse - a small lighthouse with light rays on a dark navy flag (a reward, special).
+Rules: no crowns, no skulls, no religious symbols, no words or letters.
+
+Then one extra image per flag: the flag flat, straight-on, no wind, no shadows, filling the whole image edge to edge
+(2:1, 1024 x 512), so it can be printed onto a flag in the game. The emblem should leave space at the top and bottom
+for a thin strip in the player's own colour.

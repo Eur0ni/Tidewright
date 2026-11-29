@@ -1,0 +1,23 @@
+I'm making a Roblox game called Tidewright: a calm, moody, realistic harbor strategy game. Up to six captains play
+on a bay with 21 small islands (a ring of six home harbors on the edge with coves between them, six small reefs
+further in, three great ports in the middle). Players look down at the bay from high up at an angle, like a board game
+on a table. Ships sail between islands along faint lanes. The attached picture shows the bay now.
+
+The problem: it's one flat colour and feels dead. Make the same bay, seen from the same high angle, feel alive and
+beautiful, while staying calm and realistic (not cartoon) and keeping every island, ship and lane easy to read:
+- Water with depth: light turquoise shallows and sand around every island, fading to deep teal-blue between islands
+  and dark blue-green at the edges of the bay. Gentle wave patterns, soft sun glints, white foam lines where waves
+  touch the shores.
+- Sea life: two or three sperm whales (one surfacing with a spout of spray, one diving with its tail out of the
+  water), a few gulls, a school of fish as a dark ripple.
+- Details between the islands: sandbars, rocks with foam, kelp beds, an old shipwreck in shallow water, a few small
+  fishing boats and buoys, drifting patches of light sea mist.
+- Keep: warm afternoon sun, the islands in their places, each island's stone edge coloured by its owner.
+- No interface, no text.
+
+Please make 3 images:
+1. The whole bay from the high angle (16:9), as described.
+2. A close-up of one island and the water around it from the same angle, so I can see the shallows, sand, foam and
+   rocks clearly.
+3. A sperm whale model sheet: plain light-grey background, the whale from the side, from above and from the front,
+   plus its tail fluke out of the water and the spout of spray, flat even light, no perspective.

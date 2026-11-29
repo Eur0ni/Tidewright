@@ -1,0 +1,20 @@
+I'm making a Roblox game called Tidewright (calm, moody, realistic age-of-sail harbor strategy). Its shop is a
+leather book; each item gets a big painting. The attached picture is the style template (a small three-masted ship
+near a coastal town, golden afternoon light, painterly but realistic).
+
+Make the FIGUREHEAD page (the carved wooden figure on the front of the ship, under the bowsprit). For each item: the
+same ship, sea, town and light as the template, but the camera close to the bow so the figurehead is big and clear,
+the rest of the ship behind it. Size 2:1 landscape (1600 x 800). No text, no frame, no interface.
+
+The figurehead page (6 items), all carved and painted wood, a bit weathered:
+1. Plain Bow - no figure, just a simple carved scroll at the bow (the normal ship).
+2. The Gull - a seagull with wings swept back along the hull.
+3. Sea Serpent - a coiled sea serpent, head forward, calm not scary.
+4. The Whale - the head of a sperm whale coming out of the bow.
+5. Lady of the Lantern - a woman in a long sea cloak holding a lantern forward (modest, realistic).
+6. The Kraken - tentacles curling round the bow (this one is a reward, it should look special).
+Rules: no crowns, no skulls, no religious symbols.
+
+Then, for 3D models, one MODEL SHEET per figurehead: plain light-grey background, the figurehead alone (no ship),
+shown from the front, the left side, the back and from above, all the same size, side by side, flat even light,
+no perspective (like a sculptor's reference sheet). Simple shapes that would work as a small low-poly game model.
