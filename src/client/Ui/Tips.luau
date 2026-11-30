@@ -119,6 +119,12 @@ function Tips.next()
 	if showing or #queue == 0 or not MatchState.inMatch() then
 		return
 	end
+	-- the first-match coach prototype is teaching: one teaching card at a time (tried again when it hides)
+	local coach = script.Parent:FindFirstChild("Coach")
+	if coach and coach:IsA("ModuleScript") and (require(coach) :: any).active() then
+		task.delay(3, Tips.next)
+		return
+	end
 	local id = table.remove(queue, 1) :: string
 	local tip = Strings.TIPS[id]
 	if not tip then
