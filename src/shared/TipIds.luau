@@ -19,4 +19,12 @@ return {
 	"peace", -- turn 3+, another captain's island next to yours: offer peace
 	"leader", -- another captain is 3 islands from winning: gang up on them
 	"lastturns", -- the last two turns: the best score wins
+	-- 30 Nov: the first-match coach's finished lessons (client Ui/CoachProgress; saved here so the coach shows in a
+	-- player's first match only and a rejoin carries on). Not shown as tips: Ui/Strings has no words for them.
+	"coach_harbor", -- lesson 1: your harbor
+	"coach_order", -- lesson 2: give an order
+	"coach_ready", -- lesson 3: press Ready
+	"coach_tide", -- lesson 4: the Tide
+	"coach_result", -- lesson 5: what happened
+	"coach_trust", -- the card about the first peace offer or call for help
 }
