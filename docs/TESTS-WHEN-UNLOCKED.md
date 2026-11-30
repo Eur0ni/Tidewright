@@ -58,10 +58,25 @@ the "Result" line, then commit this file.
 10. `runTests`: everything passes. Output window: no red errors. Result: **PASS**: 65/65; Output only the usual
     notes (no DataStores in Studio, pass ids not set, one old avatar asset warning).
 
+## The private test copy (for tests 2, 3, 6.3 and 7)
+Jakub said yes (30 Nov). The code side is done (`67ea1d3`): the Dev* switches also work in a place whose Workspace
+has the attribute `TestBuild = true`, and that place shows a small "TEST BUILD · not the real game" tag. The real
+game's place never gets that attribute.
+1. **The file:** `Tidewright-PhoneTest.rbxl` in the Tidewright folder (a copy of `Tidewright.rbxl`; git-ignored).
+   Never publish `Tidewright.rbxl` itself for this.
+2. **Make it (Claude, needs Studio):** open the copy, connect Rojo 34880 and Accept (so it has the latest code). In
+   the command bar (Edit mode), set `workspace:SetAttribute(...)` for `"TestBuild", true`, `"DevPhoneFirst", "on"`,
+   `"DevTutorial", "on"` and `"DevShipArt", "v2"`. Then File > Save.
+3. **Publish it (Jakub only):** in that Studio window, File > Publish to Roblox As... > **Create new experience**,
+   name "Tidewright Phone Test", owner your account. New experiences start **private**: leave it that way. Then Home
+   > Game Settings > Basic Info > Devices: Phone and Tablet ticked. Never publish over the real game.
+4. **Join on the phone:** Creations page > Tidewright Phone Test > Play (only you can join a private experience).
+   The "TEST BUILD" tag at the top proves you're in the right place.
+5. For test 7's v1 comparison: in the copy set `"DevShipArt", "v1"`, save, File > Publish to Roblox (same place),
+   test, then set it back to `"v2"`.
+
 ## 2. Real phone: speed and touch
-The switches work only in Studio, so a phone sees the old HUD, v1 ships and no coach. **Needs Jakub's decision:** a
-private test copy (a separate, unlisted place, never the live game) built with `PhoneFirst.DEFAULT = "on"` (and for
-test 7 `ShipArt.DEFAULT = "v2"`). Publishing it is Jakub's step.
+Run in the private test copy (above): Layout B, the coach and Ship V2 are on there.
 1. Join on the phone, play two full turns with a 6-captain match. Every button hits on the first tap; nothing is
    under a thumb, the notch or the home bar; text reads at arm's length. Result:
 2. Speed: type `/console` in chat (Developer Console) > Memory, and watch the FPS during a Tide. Write down FPS and
