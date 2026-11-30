@@ -3,7 +3,8 @@
 -- prototypes/phone-first-hud). Jakub and ChatGPT approved B as the phone DESIGN DIRECTION on 30 Nov 2026, not as the
 -- players' default: players keep the old phone HUD (DEFAULT = "off") until B passes the Studio and real-phone tests
 -- and Jakub approves it for players. Then DEFAULT = "on" is the whole change (and "off" again is the rollback).
--- Studio preview: the Workspace attribute DevPhoneFirst = "on" / "off" overrides DEFAULT, live (Studio only).
+-- Studio preview: the Workspace attribute DevPhoneFirst = "on" / "off" overrides DEFAULT, live (Studio only, and the
+-- private test copy for real phones: TestBuild).
 -- Used only on a short screen (Layout.compact: phones) while a match runs; PC, tablets and consoles never change.
 -- Tests: test/client/PhoneFirst.spec.luau (node test/client/run.js).
 -- Ui/PhoneHud draws it; Ui/MatchHud, Ui/PactCards, Ui/RulesCard, Ui/Tips, Ui/Coach and Match/StrategyCamera ask
@@ -16,10 +17,10 @@
 --   PhoneFirst.pointAt(target)                  the coach's brass ring: a GuiObject, a Vector3 on the bay, or nil
 
 local GuiService = game:GetService("GuiService")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Layout = require(script.Parent.Layout)
+local TestBuild = require(script.Parent.Parent.TestBuild)
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 
 local PhoneFirst = {}
@@ -35,7 +36,7 @@ local pointer: ((any) -> ())? = nil
 
 -- "on" or "off": DEFAULT, or in Studio the DevPhoneFirst attribute when it is set to one of the two.
 function PhoneFirst.mode(): string
-	if RunService:IsStudio() then
+	if TestBuild.devSwitches() then -- Studio, or the private test copy (TestBuild)
 		local override = Workspace:GetAttribute("DevPhoneFirst")
 		if override == "on" or override == "off" then
 			return override

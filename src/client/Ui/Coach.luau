@@ -9,7 +9,6 @@
 -- "replay the lessons" button.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local Players = game:GetService("Players")
@@ -21,6 +20,7 @@ local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
 local PhoneFirst = require(script.Parent.PhoneFirst)
+local TestBuild = require(script.Parent.Parent.TestBuild)
 local Tips = require(script.Parent.Tips) -- Tips asks the coach back only at run time, so no require loop
 local CoachProgress = require(script.Parent.CoachProgress)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -57,7 +57,7 @@ local pendingStart: number? = nil -- the lesson this match starts at, once its m
 
 function Coach.enabled(): boolean
 	local mode = Workspace:GetAttribute("DevTutorial")
-	return RunService:IsStudio() and (mode == "on" or mode == "replay")
+	return TestBuild.devSwitches() and (mode == "on" or mode == "replay") -- Studio, or the private test copy
 end
 
 local function home(): Map.Island

@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local Layout = require(script.Parent.Parent.Ui.Layout)
+local TestBuild = require(script.Parent.Parent.TestBuild)
 
 local ShipArt = {}
 
@@ -48,7 +49,7 @@ end
 ShipArt.DEFAULT = "v1"
 
 function ShipArt.mode(): string
-	if RunService:IsStudio() then
+	if TestBuild.devSwitches() then -- Studio, or the private test copy (TestBuild)
 		local dev = Workspace:GetAttribute("DevShipArt")
 		if dev == "v1" or dev == "v2" then
 			return dev

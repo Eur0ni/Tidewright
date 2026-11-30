@@ -25,9 +25,11 @@ return function(t)
 		local MatchState = setmetatable({ inMatch = function() return w.inMatch end }, {
 			__index = function(_, k) return if k == "phase" then w.phase else nil end,
 		})
+		local game = { GetService = function(_, n) return assert(services[n], n) end }
+		local TestBuild = t.loadClient("TestBuild", { game = game }) -- the real module, on this world
 		w.PhoneFirst = t.loadClient("Ui/PhoneFirst", {
-			game = { GetService = function(_, n) return assert(services[n], n) end },
-			script = { Parent = { Layout = Layout, Parent = { Match = { MatchState = MatchState } } } },
+			game = game,
+			script = { Parent = { Layout = Layout, Parent = { Match = { MatchState = MatchState }, TestBuild = TestBuild } } },
 			require = function(m) return m end,
 			Vector2 = { new = function(x, y) return { X = x, Y = y } end },
 		})
@@ -55,6 +57,27 @@ return function(t)
 		w.studio = false
 		w.attrs.DevPhoneFirst = "on"
 		expect.falsy(w.PhoneFirst.enabled())
+	end)
+
+	t.test("the private test copy (Workspace TestBuild = true) on a real phone: the switch works there", function()
+		local w = world()
+		w.studio = false
+		w.attrs.TestBuild = true
+		expect.falsy(w.PhoneFirst.enabled()) -- the copy alone changes nothing: DEFAULT (off)
+		w.attrs.DevPhoneFirst = "on"
+		expect.truthy(w.PhoneFirst.enabled())
+		w.compact = false -- a PC or tablet joining the test copy: never Layout B
+		expect.falsy(w.PhoneFirst.enabled())
+	end)
+
+	t.test("a TestBuild mark that isn't exactly true never counts (the real game stays on its defaults)", function()
+		local w = world()
+		w.studio = false
+		w.attrs.DevPhoneFirst = "on"
+		for _, almost in { "true", 1, "yes", false } do
+			w.attrs.TestBuild = almost
+			expect.falsy(w.PhoneFirst.enabled())
+		end
 	end)
 
 	t.test("Studio phone with no switch: old phone HUD", function()
