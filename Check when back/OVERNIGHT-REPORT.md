@@ -8,6 +8,11 @@
 - **Phone HUD prototype measured** (`prototypes/phone-hud`): islands clear at the start view, all six seats:
   844x390 **9 -> 16** of 21, 667x315 **8 -> 15**. Ready/toasts overlap gone, PC unchanged. Say "put it in" to make it the
   phone default.
+- **Tutorial prototype** (`prototypes/tutorial-coach`, switch `DevTutorial = "on"`): a coach that teaches the first
+  turn through real play (your harbor, give an order, Ready, the Tide, what really happened to your ship, then the
+  first peace offer or call for help). Playtested end to end on PC, 6 pictures. Not on a phone yet.
+- Rojo stopped twice (once while I was away from it, once when two quick edits hit the same file); both times
+  restarted and reconnected with a desktop click under the screen lock. Everything is in Studio and pushed.
 - Studio's graphics quality is back on level 1.
 
 **In one line:** most of the night had no room for Studio playtests (Kingdom Come stayed open; free memory 340-700 MB
