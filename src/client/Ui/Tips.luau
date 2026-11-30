@@ -40,11 +40,32 @@ local shownAt = 0 -- os.clock() when the current tip appeared
 local CARD_W = 228
 -- Right of the captains list (Ui/MatchHud: 10 from the edge, 243 wide, times Layout.k on a phone): level with the
 -- list's top on a PC (under the offer card), under the clock on a phone. It covers neither the list nor the clock.
+-- The slim phone HUD prototype (Ui/MatchHud, Studio-only DevPhoneHud = "v2"): the captains list is a narrow strip,
+-- so the card sits right of it at the top, a little smaller, instead of over the middle of the bay.
+local SLIM_CARD = 0.85
+local function slim(): boolean
+	return Layout.compact() and game:GetService("RunService"):IsStudio()
+		and game:GetService("Workspace"):GetAttribute("DevPhoneHud") == "v2"
+end
 local function cardX(): number
-	return 10 + math.round(243 * Layout.k()) + 10
+	return if slim() then 10 + math.round(90 * Layout.k()) + 10 else 10 + math.round(243 * Layout.k()) + 10
 end
 local function cardY(): number
+	if slim() then
+		return 8
+	end
 	return if Layout.compact() then 8 + math.round(96 * Layout.k()) + 10 else 112
+end
+local function cardScale(c: GuiObject)
+	local existing = c:FindFirstChild("SlimScale")
+	if slim() then
+		local s = if existing and existing:IsA("UIScale") then existing else Instance.new("UIScale")
+		s.Name = "SlimScale"
+		s.Scale = SLIM_CARD
+		s.Parent = c
+	elseif existing then
+		existing:Destroy()
+	end
 end
 local GOAL_W = 420
 
@@ -110,6 +131,7 @@ function Tips.next()
 	cardTitle.Text = tip.title
 	cardText.Text = tip.text
 	card.Visible = true
+	cardScale(card)
 	card.Position = UDim2.fromOffset(-CARD_W - 20, cardY())
 	TweenService:Create(card, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		Position = UDim2.fromOffset(cardX(), cardY()),

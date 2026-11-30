@@ -79,8 +79,16 @@ Triangles and draw calls from SceneAnalysisService (Studio's own render stats), 
 - At 667x315 the HUD's Ready button overlaps the toasts, and the cards cover most of the board (phone HUD stage).
 - At graphics quality 1, nothing past ~470 studs is drawn (known, Phase 3 list).
 
-## Not done yet (needs a playtest with free memory > 1.5 GB)
-1. Re-shoot the shop preview after its fix, at 1920x1080 (crimson, a hull, copper upright).
-2. Re-measure the harbor LOD fix from the match camera.
-3. Xbox One (1920x1080) layout and controller in the device simulator. A real console can't be checked here.
-4. A 1920x1080 PC measurement (this pass ran at Studio's 1782x812 window).
+## Finished 30 Nov (morning)
+1. **Shop preview re-shot** at 1920x1080 (Xbox One device): `shots/15-shop-v2-crimson-1920.jpg`, `16-...copper`,
+   `19-shop-v2-copper-strip.jpg`. Found and fixed: the sky's UIGradient sat on the ViewportFrame and tinted the ship
+   nearly black; the sky is its own frame now. Hull items lower the preview water 0.6 studs so the copper bottom shows
+   (ship upright, not heeled).
+2. **Harbor LOD fix measured**: from the match camera the harbor ship is LOD2. Phone 844x390 start view: v2
+   85,227 tris / 131 draws (was 119,226 / 147), v1 61,074 / 135. PC 1782x812 unchanged: v1 38,786 / 88, v2 61,562 / 93.
+3. **Xbox One** (Studio device, 1919x1080): console layout in the TV safe area, controller hints shown (Y Rules,
+   X Ready, A crosshair). Through the game's Studio-only DevPadPress: A selected the island under the crosshair
+   (`18-xbox-controller-A-select.jpg`), X pressed Ready (the turn went to the Tide). Studio's device has no real
+   gamepad (`GamepadEnabled` false): sticks and a real pad need a console or a controller. Seen: the tips card was
+   half off-screen left once (maybe mid-animation) - to check.
+4. 1920x1080 PC: Studio's custom desktop device gave the game a 1x1 viewport, so PC numbers stay at 1782x812.

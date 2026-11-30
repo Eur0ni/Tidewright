@@ -19,10 +19,23 @@ Studio only: Workspace attribute `DevPhoneHud` = `"v2"` (live; clear it to go ba
 - The start camera is re-centred on the free area (the same move as the ship test, `StrategyCamera.start`),
   at the game's normal distance.
 
-## Not done / to check (needed a playtest; the laptop had ~400 MB free all night)
-- Screenshots at 844x390 and 667x315, PC unchanged, with islands-clear counts for all six seats (the measuring script
-  is in `Check when back/ship-v2-review/README.md` C.).
-- Touch target of the Rules button at 78% (should stay >= 44 pt).
-- The offer card and the tips card still use their own places (Ui/PactCards, Ui/Tips): next step is to make them
-  smaller on phones or dock them in the right column.
+- The tips card (Ui/Tips) sits right of the strip at the top, at 85%, instead of over the middle of the bay.
+
+## Measured 30 Nov (Studio playtests, custom devices of exactly these sizes, real HUD)
+Islands clear of the permanent plates (clock, coin, captains, Ready) at the start camera, every seat:
+
+| Screen | Before (old HUD, old view) | Re-centred view only | Slim HUD + re-centred |
+|---|---:|---:|---:|
+| 844 x 390 | 9 / 21 | 15 / 21 | **16 / 21** |
+| 667 x 315 | 8 / 21 | 12 / 21 | **15 / 21** |
+
+All six seats gave the same count. Plate sizes at 844x390: captains 164 -> 62 points wide, clock 178x65 -> 141x50,
+coin plate 272x41 -> 214x32; Ready unchanged. The toasts now end above Ready (overlap gone). PC with the switch on:
+every plate full size, no strip (checked). Tapping the strip opens the named list; another tap folds it.
+Pictures: `shots/` (before / after at both sizes, list open).
+
+## Still to do
+- The offer card and the toasts share the right column at 667x315 (they overlapped before this prototype too).
+- Touch target of the Rules button at 78% (should stay >= 44 pt; not measured).
 - An opening animation for the expanded captains list (Jakub's rule: each menu its own, agreed in words first).
+- Jakub's verdict: "put it in" makes it the phone default (one line: drop the IsStudio/attribute check in slim()).

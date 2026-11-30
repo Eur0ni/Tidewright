@@ -32,19 +32,28 @@ local function frame(holder: ImageLabel): ViewportFrame
 	if existing and existing:IsA("ViewportFrame") then
 		return existing
 	end
+	-- The sky is its own frame behind the ship: a UIGradient on the ViewportFrame itself tints everything in it, and
+	-- made the ship nearly black (seen 30 Nov).
+	local sky = Instance.new("Frame")
+	sky.Name = NAME .. "Sky"
+	sky.Size = UDim2.fromScale(1, 1)
+	sky.BackgroundColor3 = Color3.new(1, 1, 1)
+	sky.BorderSizePixel = 0
+	local skyGradient = Instance.new("UIGradient")
+	skyGradient.Rotation = 90
+	skyGradient.Color = ColorSequence.new(SKY_TOP, SKY_LOW)
+	skyGradient.Parent = sky
+	sky.Parent = holder
 	local v = Instance.new("ViewportFrame")
 	v.Name = NAME
 	v.Size = UDim2.fromScale(1, 1)
-	v.BackgroundColor3 = Color3.new(1, 1, 1)
+	v.BackgroundTransparency = 1
 	v.BorderSizePixel = 0
+	v.ZIndex = sky.ZIndex + 1
 	-- a ViewportFrame has no sky light or sun: a strong ambient and a warm key light from the camera's side
 	v.Ambient = Color3.fromRGB(205, 192, 176)
 	v.LightColor = Color3.fromRGB(255, 236, 206)
 	v.LightDirection = Vector3.new(-1, -0.75, 0.2)
-	local sky = Instance.new("UIGradient")
-	sky.Rotation = 90
-	sky.Color = ColorSequence.new(SKY_TOP, SKY_LOW)
-	sky.Parent = v
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 34
 	camera.Parent = v
@@ -58,9 +67,11 @@ function ShipPreview.draw(holder: ImageLabel, item: { id: string }): boolean
 	local sail, hull = lookOf(item.id)
 	local ship = if sail or hull then ShipArt.closeUp(sail, hull, Seats.color(math.max(MatchState.mySeat, 1))) else nil
 	if not ship then
-		local old = holder:FindFirstChild(NAME)
-		if old then
-			old:Destroy()
+		for _, name in { NAME, NAME .. "Sky" } do
+			local old = holder:FindFirstChild(name)
+			if old then
+				old:Destroy()
+			end
 		end
 		return false
 	end
@@ -76,7 +87,8 @@ function ShipPreview.draw(holder: ImageLabel, item: { id: string }): boolean
 	water.Name = "Water"
 	water.Anchored = true
 	water.Size = Vector3.new(400, 0.2, 400)
-	water.CFrame = CFrame.new(0, -0.1, 0)
+	-- a hull item shows a strip below the waterline too (the Copper Bottom's copper; the ship stays upright)
+	water.CFrame = CFrame.new(0, if hull then -0.7 else -0.1, 0)
 	water.Color = SEA
 	water.Material = Enum.Material.SmoothPlastic
 	water.Parent = v

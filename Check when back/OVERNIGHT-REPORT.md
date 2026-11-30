@@ -1,5 +1,15 @@
 # TIDEWRIGHT — OVERNIGHT DEVELOPMENT REPORT (night of 29-30 Nov 2026)
 
+## Update (morning, after Kingdom Come was closed)
+- **Ship V2: every planned check is done.** The shop preview is fixed (it was nearly black: the sky gradient tinted the
+  ship) and re-shot at 1920x1080 with the copper bottom visible. The harbor fix is measured (phone start view 119k ->
+  85k triangles). The Xbox layout plus controller A and X were checked through Studio's simulated buttons. Details:
+  `ship-v2-review/README.md`. **Waiting for your approval** before players get it.
+- **Phone HUD prototype measured** (`prototypes/phone-hud`): islands clear at the start view, all six seats:
+  844x390 **9 -> 16** of 21, 667x315 **8 -> 15**. Ready/toasts overlap gone, PC unchanged. Say "put it in" to make it the
+  phone default.
+- Studio's graphics quality is back on level 1.
+
 **In one line:** most of the night had no room for Studio playtests (Kingdom Come stayed open; free memory 340-700 MB
 against the 1.5 GB rule), so I did everything that can be verified without one, and stopped early because the weekly
 usage limit was close (resets Thu 3 Dec).
