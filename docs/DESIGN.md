@@ -244,6 +244,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-30 night (Claude): **stopped here, "we will do this later" (Jakub).** Built: the private test copy
+  `Tidewright-PhoneTest.rbxl` (git-ignored, in the Tidewright folder; Workspace `TestBuild = true` + Layout B, coach,
+  Ship V2 on; "TEST BUILD" tag; checked in Studio). **Next:** Jakub publishes it as a NEW private experience
+  (`docs/TESTS-WHEN-UNLOCKED.md`, "The private test copy"), then tests 2, 3, 6.3 and 7 on his phone; test 4 (two
+  players) and 5 (rejoin, branch with PR #7 + #9) in Studio. Then decisions: Layout B for players
+  (`PhoneFirst.DEFAULT = "on"`), the four opening animations. **Zrzy69:** draft PRs #7 / #9 (rejoin) and #8 / #10
+  (Silver) wait for his review; not merged.
 - 2026-11-30 later (Claude): **Layout B is the approved phone design direction, NOT the players' default** (Jakub's
   correction: a commit had briefly made it the default; reverted). `Ui/PhoneFirst.DEFAULT = "off"`: players keep the
   old phone HUD; Studio preview with `DevPhoneFirst = "on"`. Client tests: `node test/client/run.js` (33/33).
