@@ -1,5 +1,8 @@
 # Check when back (Tidewright, 29 Nov 2026)
 
+**30 Nov, acceptance package:** `acceptance-package/` (PDF `Tidewright-acceptance-package.pdf` for ChatGPT, 3 picture
+sheets, README with every status, test and decision). `OVERNIGHT-REPORT.md` now has one final status per task.
+
 **Overnight 29-30 Nov:** read `OVERNIGHT-REPORT.md` first (draft PRs #7 rejoin and #8 economy core, phone HUD
 prototype behind `DevPhoneHud`, figurehead mount fix; no playtests: low memory all night).
 
