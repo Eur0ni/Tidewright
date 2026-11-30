@@ -33,22 +33,30 @@ the "Result" line, then commit this file.
    bottom left. Result: **PASS** (30 Nov): PhoneHud on, old plates hidden (only the invisible turn banner left).
 3. Tap your harbor, then a glowing island: orders appear in the log, two buttons per row, all at least thumb-sized.
    Ready, then the Tide plays. Result: **half done** (30 Nov): harbor orders Hold / Support / Launch 4 / Callout,
-   each 66x44, two per row; the server got "ship 1: move C1". Ready and the Tide not run yet (Studio handed to
-   Odyssey 9).
+   each 66x44, two per row; the server got "ship 1: move C1". **PASS** (second session): Ready, then Tide >
+   report > turn 2 with a fresh 15:00 clock and Ready reset.
 4. `botOffer` (peace): the offer card slides in from the left. Open Captains, then tap Pacts: the offer card shows
    (fixed 30 Nov). Tap Agree twice fast: `pacts` shows ONE new pact. Result: **half done** (30 Nov): Captains open,
-   then Pacts: the ledger closed and the offer card showed ("A call for help") = PASS. The double-tap on Agree is not
-   run yet.
+   then Pacts: the ledger closed and the offer card showed ("A call for help") = PASS. Double tap on Agree (80 ms):
+   **FAILED first**: the second tap agreed to the NEXT offer, whose card opened under the finger (two pacts). Fixed
+   (`af4faff`, AnswerGuard.card: the next card waits 0.6 s, a new card ignores taps for 0.6 s). **Re-test PASS**:
+   one pact; the next offer opened about 1 s later and stayed unanswered.
 5. `DevTutorial = "on"`, start a new match: the lessons and the brass ring on harbor / island / Ready; `botOffer`
    gives the trust lesson with the ring on Agree. Close the offer card (tap Pacts): the ring moves to the Pacts seal.
-   Result:
+   Result: **PASS** (30 Nov): lessons 1-5 in order, ring on harbor / island / exactly on Ready; trust ring on Agree,
+   then on the Pacts seal when the card closed.
 6. Open Captains, let the match end (`skipPhase` until over, or `startMatch` again): in the next match the coach
-   still shows (fixed 30 Nov). Result:
+   still shows (fixed 30 Nov). Result: **PASS**: the match ended with the ledger open; the next match (`"replay"`)
+   showed lesson 1.
 7. `DevPhoneFirst = "off"` mid-match: the old HUD comes straight back. Back `"on"` while an offer is up: only one
-   offer card. Result:
-8. Repeat steps 2-4 on 667x315 (the log's top folds to one line while orders are open). Result:
-9. No device (PC size) with `DevPhoneFirst = "on"`: the PC HUD is unchanged. Result:
-10. `runTests`: everything passes. Output window: no red errors. Result:
+   offer card. Result: **PASS**: off = Clock, Mine, Captains, Hint, Ready and its own offer card; on = the phone card
+   only.
+8. Repeat steps 2-4 on 667x315 (the log's top folds to one line while orders are open). Result: **PASS**: "T 1/12"
+   header 34 tall; 4 orders + hint, then 5 orders without the hint; all 66x44; nothing off screen.
+9. No device (PC size) with `DevPhoneFirst = "on"`: the PC HUD is unchanged. Result: **PASS** (1782x812: PC HUD,
+   phone HUD off).
+10. `runTests`: everything passes. Output window: no red errors. Result: **PASS**: 65/65; Output only the usual
+    notes (no DataStores in Studio, pass ids not set, one old avatar asset warning).
 
 ## 2. Real phone: speed and touch
 The switches work only in Studio, so a phone sees the old HUD, v1 ships and no coach. **Needs Jakub's decision:** a
@@ -86,9 +94,10 @@ The rejoin code is not on `ui/art-pack-29nov`. **Stop Rojo first** (never switch
 ## 6. Tutorial: first match only
 Studio can't save (no DataStores for an unpublished place), so only one session can be tested here:
 1. `DevTutorial = "on"`, match 1: finish all five lessons and the trust card. Match 2 (same Play session): no coach.
-   Result:
+   Result: **PASS** (30 Nov): TipsSeen got coach_harbor ... coach_result, then coach_trust; the next match showed no
+   coach.
 2. `D:Invoke("resetTips", p)`, then a new match: the coach is back from lesson 1. `DevTutorial = "replay"`: it
-   replays every match. Result:
+   replays every match. Result: **PASS**: both showed lesson 1.
 3. Rejoin and real saving: only on the private test copy (test 2): finish lessons 1-3, leave, rejoin: it carries on
    at lesson 4 (in a Tide). Leave after finishing, rejoin: no coach. Result:
 

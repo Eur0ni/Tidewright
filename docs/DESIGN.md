@@ -246,8 +246,11 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 ### Unfinished (written at the end of each session)
 - 2026-11-30 later (Claude): **Layout B is the approved phone design direction, NOT the players' default** (Jakub's
   correction: a commit had briefly made it the default; reverted). `Ui/PhoneFirst.DEFAULT = "off"`: players keep the
-  old phone HUD; Studio preview with `DevPhoneFirst = "on"`. Switch tests: `node test/client/run.js` (10/10).
-  **Next:** the checklist `docs/TESTS-WHEN-UNLOCKED.md`; Layout B goes to players only after those tests and Jakub's OK.
+  old phone HUD; Studio preview with `DevPhoneFirst = "on"`. Client tests: `node test/client/run.js` (33/33).
+  **Studio test 1 PASSED (30 Nov evening, all 10 steps; results in `docs/TESTS-WHEN-UNLOCKED.md`)**. It found and fixed
+  one bug: a double tap on Agree agreed to the next offer too (`af4faff`). The tutorial's first-match-only memory also
+  passed within a Studio session (test 6.1, 6.2). **Next:** tests 2-5 and 7 (real phone via a private test copy:
+  Jakub's decision; two clients; rejoin branch), then Jakub's OK to set `PhoneFirst.DEFAULT = "on"`.
 - 2026-11-30 day (Claude): **Phone HUD V2** (`prototypes/phone-first-hud/README.md`). Two layouts mocked up on real
   Studio backgrounds; Layout B "Ship's Log" built behind the Studio-only switch `DevPhoneFirst = "on"` (phones and
   matches only; off for players; PC and the old phone HUD unchanged). Tested in the Device Simulator at 844x390 and
