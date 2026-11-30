@@ -27,13 +27,18 @@ the "Result" line, then commit this file.
 
 ## 1. Layout B in Studio (the blocked test)
 1. Phone 844x390, Play, `startMatch`. **No switch set:** the OLD phone HUD shows (turn plate at the top, captains
-   list). Result:
+   list). Result: **PASS** (30 Nov, Claude via MCP): PhoneHud off; old HUD pieces Clock, Mine, Captains, Hint,
+   Ready shown; no coach.
 2. `DevPhoneFirst = "on"`: the Ship's Log on the right, Ready at the bottom right, Captains / Pacts / Rules at the
-   bottom left. Result:
+   bottom left. Result: **PASS** (30 Nov): PhoneHud on, old plates hidden (only the invisible turn banner left).
 3. Tap your harbor, then a glowing island: orders appear in the log, two buttons per row, all at least thumb-sized.
-   Ready, then the Tide plays. Result:
+   Ready, then the Tide plays. Result: **half done** (30 Nov): harbor orders Hold / Support / Launch 4 / Callout,
+   each 66x44, two per row; the server got "ship 1: move C1". Ready and the Tide not run yet (Studio handed to
+   Odyssey 9).
 4. `botOffer` (peace): the offer card slides in from the left. Open Captains, then tap Pacts: the offer card shows
-   (fixed 30 Nov). Tap Agree twice fast: `pacts` shows ONE new pact. Result:
+   (fixed 30 Nov). Tap Agree twice fast: `pacts` shows ONE new pact. Result: **half done** (30 Nov): Captains open,
+   then Pacts: the ledger closed and the offer card showed ("A call for help") = PASS. The double-tap on Agree is not
+   run yet.
 5. `DevTutorial = "on"`, start a new match: the lessons and the brass ring on harbor / island / Ready; `botOffer`
    gives the trust lesson with the ring on Agree. Close the offer card (tap Pacts): the ring moves to the Pacts seal.
    Result:
