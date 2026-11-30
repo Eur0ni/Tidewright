@@ -1,0 +1,122 @@
+-- Ui/PhoneFirst: who gets the phone-first HUD (Layout B). Players keep the old phone HUD until Jakub approves B for
+-- them; Studio can preview it with the Workspace attribute DevPhoneFirst = "on"; PC, tablets and consoles never change.
+return function(t)
+	local expect = t.expect
+
+	-- A fresh copy of the real module, with a world the test controls.
+	local function world()
+		local w = { attrs = {}, studio = true, compact = true, inMatch = true, phase = "orders" }
+		local attrSignal = t.signal()
+		local Workspace = {
+			GetAttribute = function(_, k) return w.attrs[k] end,
+			GetAttributeChangedSignal = function() return attrSignal end,
+		}
+		local services = {
+			Workspace = Workspace,
+			RunService = { IsStudio = function() return w.studio end },
+			GuiService = { GetGuiInset = function() return { Y = 58 } end },
+		}
+		local layoutSignal = t.signal()
+		local Layout = {
+			compact = function() return w.compact end,
+			onChanged = function(fn) layoutSignal:Connect(fn) end,
+			scale = function() return 0.72 end,
+		}
+		local MatchState = setmetatable({ inMatch = function() return w.inMatch end }, {
+			__index = function(_, k) return if k == "phase" then w.phase else nil end,
+		})
+		w.PhoneFirst = t.loadClient("Ui/PhoneFirst", {
+			game = { GetService = function(_, n) return assert(services[n], n) end },
+			script = { Parent = { Layout = Layout, Parent = { Match = { MatchState = MatchState } } } },
+			require = function(m) return m end,
+			Vector2 = { new = function(x, y) return { X = x, Y = y } end },
+		})
+		function w.set(name, value)
+			w.attrs[name] = value
+			attrSignal:Fire()
+		end
+		w.layoutChanged = function() layoutSignal:Fire() end
+		return w
+	end
+
+	t.test("the default is OFF: players keep the old phone HUD", function()
+		expect.equal(world().PhoneFirst.DEFAULT, "off")
+	end)
+
+	t.test("a phone in a live game: old phone HUD", function()
+		local w = world()
+		w.studio = false
+		expect.falsy(w.PhoneFirst.enabled())
+		expect.falsy(w.PhoneFirst.active())
+	end)
+
+	t.test("a phone in a live game ignores the Studio switch", function()
+		local w = world()
+		w.studio = false
+		w.attrs.DevPhoneFirst = "on"
+		expect.falsy(w.PhoneFirst.enabled())
+	end)
+
+	t.test("Studio phone with no switch: old phone HUD", function()
+		expect.falsy(world().PhoneFirst.enabled())
+	end)
+
+	t.test("Studio phone, DevPhoneFirst on: Layout B", function()
+		local w = world()
+		w.attrs.DevPhoneFirst = "on"
+		expect.truthy(w.PhoneFirst.enabled())
+		expect.truthy(w.PhoneFirst.active())
+	end)
+
+	t.test("Studio phone, DevPhoneFirst off or another value: old phone HUD", function()
+		local w = world()
+		w.attrs.DevPhoneFirst = "off"
+		expect.falsy(w.PhoneFirst.enabled())
+		w.attrs.DevPhoneFirst = "v2"
+		expect.falsy(w.PhoneFirst.enabled())
+		w.attrs.DevPhoneFirst = true
+		expect.falsy(w.PhoneFirst.enabled())
+	end)
+
+	t.test("PC, tablet or console (not compact): never Layout B, even with the switch on", function()
+		local w = world()
+		w.compact = false
+		w.attrs.DevPhoneFirst = "on"
+		expect.falsy(w.PhoneFirst.enabled())
+		w.studio = false
+		expect.falsy(w.PhoneFirst.enabled())
+	end)
+
+	t.test("only during a match: not in the lobby or on the over screen", function()
+		local w = world()
+		w.attrs.DevPhoneFirst = "on"
+		w.phase = "over"
+		expect.falsy(w.PhoneFirst.active())
+		w.inMatch, w.phase = false, "lobby"
+		expect.falsy(w.PhoneFirst.active())
+		w.inMatch, w.phase = true, "tide"
+		expect.truthy(w.PhoneFirst.active())
+	end)
+
+	t.test("approval later = one line: DEFAULT on gives phones Layout B, Studio off still previews the old HUD", function()
+		local w = world()
+		w.PhoneFirst.DEFAULT = "on"
+		w.studio = false
+		expect.truthy(w.PhoneFirst.enabled())
+		w.studio = true
+		w.attrs.DevPhoneFirst = "off"
+		expect.falsy(w.PhoneFirst.enabled())
+		w.compact = false
+		w.attrs.DevPhoneFirst = nil
+		expect.falsy(w.PhoneFirst.enabled())
+	end)
+
+	t.test("onChanged runs on the switch and on a screen change", function()
+		local w = world()
+		local calls = 0
+		w.PhoneFirst.onChanged(function() calls += 1 end)
+		w.set("DevPhoneFirst", "on")
+		w.layoutChanged()
+		expect.equal(calls, 2)
+	end)
+end

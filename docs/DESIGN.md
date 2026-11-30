@@ -244,13 +244,10 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
-- 2026-11-30 later (Claude): **Jakub chose Layout B** ("do the phone hud layout B"): the phone-first HUD is now ON by
-  default on phones (`Ui/PhoneFirst.DEFAULT = "on"`; rollback = "off"; Studio preview of the old HUD:
-  `DevPhoneFirst = "off"`). PC, tablets, consoles unchanged; the coach stays behind `DevTutorial`. Checked offline only (the
-  real PhoneFirst source in the Luau CLI with stand-ins: 14/14); not yet in Studio, because the PC was on the lock
-  screen (no Rojo connect). **Next:** a Studio playtest on the phone simulator with no switch set, then
-  `DevPhoneFirst = "off"`, then PC size. **Before the next publish:** a check on a real phone, and a 2-player test of
-  the "waiting for others" state.
+- 2026-11-30 later (Claude): **Layout B is the approved phone design direction, NOT the players' default** (Jakub's
+  correction: a commit had briefly made it the default; reverted). `Ui/PhoneFirst.DEFAULT = "off"`: players keep the
+  old phone HUD; Studio preview with `DevPhoneFirst = "on"`. Switch tests: `node test/client/run.js` (10/10).
+  **Next:** the checklist `docs/TESTS-WHEN-UNLOCKED.md`; Layout B goes to players only after those tests and Jakub's OK.
 - 2026-11-30 day (Claude): **Phone HUD V2** (`prototypes/phone-first-hud/README.md`). Two layouts mocked up on real
   Studio backgrounds; Layout B "Ship's Log" built behind the Studio-only switch `DevPhoneFirst = "on"` (phones and
   matches only; off for players; PC and the old phone HUD unchanged). Tested in the Device Simulator at 844x390 and

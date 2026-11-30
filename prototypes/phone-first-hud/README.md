@@ -1,20 +1,22 @@
 # Phone HUD V2: phone-first match screen (prototype)
 
-**Status (30 Nov 2026):** Jakub chose Layout B ("do the phone hud layout B"). It is now **on by default on phones**
-(`PhoneFirst.DEFAULT = "on"`); players see it from the next publish. PC, tablets and consoles are unchanged. Still
-owed before publishing: a check on a real phone (see "Not tested").
+**Status (30 Nov 2026):** Jakub and ChatGPT approved Layout B "Ship's Log" as the phone **design direction**, not as
+the players' default. **Players keep the old phone HUD** (`PhoneFirst.DEFAULT = "off"`). B is shown only in Studio
+with the switch below. PC, tablets and consoles are unchanged. Turning B on for players needs Jakub's explicit OK
+after the Studio and real-phone tests (`docs/TESTS-WHEN-UNLOCKED.md`).
 
 ## How to see it
-On a phone, or in Studio with the Device Simulator on a phone (landscape): start a match. Nothing to switch on.
-It is used when the screen is phone-sized (`Layout.compact()`: under about 490 points tall) and a match is running.
+Studio only, with the Device Simulator on a phone (landscape), during a match:
 
 ```lua
-workspace:SetAttribute("DevPhoneFirst", "off")  -- Studio: preview the old phone HUD ("on" or nil = Layout B)
-workspace:SetAttribute("DevTutorial", "on")     -- Studio: the first-match coach on top (still off for players)
+workspace:SetAttribute("DevPhoneFirst", "on")   -- Layout B ("off" or nil = the old phone HUD)
+workspace:SetAttribute("DevTutorial", "on")     -- optional: the first-match coach on top (off for players)
 ```
 
-**Rollback for everyone:** set `PhoneFirst.DEFAULT = "off"` in `src/client/Ui/PhoneFirst.luau`; phones get the old
-phone HUD back. The Studio switch works live, also mid-match.
+It is used only when the screen is phone-sized (`Layout.compact()`: under about 490 points tall) and a match is running.
+The switch works live, also mid-match. **When approved for players:** `PhoneFirst.DEFAULT = "on"` in
+`src/client/Ui/PhoneFirst.luau` is the whole change; `"off"` again is the rollback. Tests of the switch:
+`node test/client/run.js` (`test/client/PhoneFirst.spec.luau`).
 
 ## Phase A: two layouts (mockups, real Studio backgrounds)
 `mockups/index.html` (viewer), `mockups/compare-844.jpg` and `compare-667.jpg` (A on the left, B on the right, one row
@@ -87,8 +89,8 @@ match against 5 AI captains, Ship V2 art on. Mouse clicks stand in for taps. Scr
 - Portrait: the game is landscape only.
 
 ## Decisions for Jakub
-1. ~~Layout B as the direction for phones?~~ Yes, and on by default on phones (Jakub, 30 Nov).
+1. ~~Layout B as the direction for phones?~~ Yes, as the design direction (Jakub and ChatGPT, 30 Nov).
 2. The four opening animations above, in words: yes / change? (built as described; easy to change)
-3. ~~Make it the default phone HUD?~~ Done in code; a real-phone check before the next publish is still owed.
+3. Turn B on for players (`DEFAULT = "on"`): only after the Studio and real-phone tests pass and Jakub says so.
 4. First-match-only tutorial: see docs/DESIGN.md "Notes for Claude" (needs one shared tip id; can only be proven
    once the place is published, because Studio has no saving).

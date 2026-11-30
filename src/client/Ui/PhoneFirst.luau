@@ -1,9 +1,11 @@
 --!strict
 -- The phone-first match HUD's switch, and what the other layers need to know about it (Layout B "the Ship's Log",
--- prototypes/phone-first-hud; Jakub chose it on 30 Nov 2026: "do the phone hud layout B").
--- ON by default on phones: a short screen (Layout.compact), while a match runs (not in the lobby or on the over screen).
--- PC, tablets and consoles never change. Rollback for everyone: PhoneFirst.DEFAULT = "off" (phones get the old phone
--- HUD back). Studio preview: the Workspace attribute DevPhoneFirst = "on" / "off" overrides DEFAULT, live.
+-- prototypes/phone-first-hud). Jakub and ChatGPT approved B as the phone DESIGN DIRECTION on 30 Nov 2026, not as the
+-- players' default: players keep the old phone HUD (DEFAULT = "off") until B passes the Studio and real-phone tests
+-- and Jakub approves it for players. Then DEFAULT = "on" is the whole change (and "off" again is the rollback).
+-- Studio preview: the Workspace attribute DevPhoneFirst = "on" / "off" overrides DEFAULT, live (Studio only).
+-- Used only on a short screen (Layout.compact: phones) while a match runs; PC, tablets and consoles never change.
+-- Tests: test/client/PhoneFirst.spec.luau (node test/client/run.js).
 -- Ui/PhoneHud draws it; Ui/MatchHud, Ui/PactCards, Ui/RulesCard, Ui/Tips, Ui/Coach and Match/StrategyCamera ask
 -- PhoneFirst.active() / enabled() and step aside, or move to their phone place.
 --
@@ -24,7 +26,7 @@ local PhoneFirst = {}
 
 export type Rect = { x: number, y: number, w: number, h: number }
 
-PhoneFirst.DEFAULT = "on" -- "off" = every phone gets the old phone HUD again (the rollback)
+PhoneFirst.DEFAULT = "off" -- players: the old phone HUD. "on" only after Jakub approves Layout B for players
 PhoneFirst.rects = {} :: { [string]: Rect }
 PhoneFirst.targets = {} :: { [string]: GuiObject }
 PhoneFirst.ledgerOpen = false -- the captains' ledger is open (the coach's card steps aside)

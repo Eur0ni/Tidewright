@@ -1,6 +1,6 @@
 --!strict
--- The phone-first match HUD, Layout B "the Ship's Log" (prototypes/phone-first-hud). On by default on phones; switch
--- and rollback: Ui/PhoneFirst.
+-- The phone-first match HUD, Layout B "the Ship's Log" (prototypes/phone-first-hud): the approved phone design
+-- direction, off for players until approved for them; switch: Ui/PhoneFirst (Studio: DevPhoneFirst = "on").
 -- Made for a phone held sideways in two hands. The bay is round, so the sea left and right of it is free:
 --   right hand, the Ship's Log: turn and clock, coin and islands; the chosen island's orders in two columns of
 --     thumb-sized buttons; Ready at the bottom (the biggest, brightest thing on the screen).
