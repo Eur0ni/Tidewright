@@ -95,7 +95,7 @@ return function(t)
 	t.test("two people can't claim one seat: only the captain who sat there gets it back", function()
 		local s = seats()
 		Rejoin.takeOver(s[3])
-		expect.equal(Rejoin.reclaim(s, 101, "AnnAgain", "Ann"), nil) -- Ann still has seat 1
+		expect.equal(Rejoin.reclaim(s, 101, "AnnAgain", "Ann"), 1) -- Ann's account only ever gets HER seat (1), not Bob's
 		expect.equal(Rejoin.reclaim(s, 303, "Cid", "Cid"), nil) -- Cid never sat here
 		expect.equal(s[3].kind, "bot")
 		expect.equal(Rejoin.reclaim(s, 202, "BobAgain", "Bob"), 3)

@@ -419,7 +419,7 @@ function MatchService.init()
 	Players.PlayerAdded:Connect(function(player)
 		Analytics.onboarding(player, "Loaded")
 		-- Back in a match they left: the AI captain gives their seat back (Rejoin).
-		local running = state.board ~= nil and state.phase ~= "lobby" and state.phase ~= "over"
+		local running = Rejoin.matchRunning(state.phase, state.board ~= nil)
 		if running and Rejoin.reclaim(state.seats :: any, player.UserId, player, player.DisplayName) then
 			broadcast()
 			return
