@@ -403,12 +403,16 @@ each note into a to-do above at the start of a session.
 - 2026-11-28 (Jakub's Claude): Studio logs "rbxassetid://203785492 failed: Asset type does not match" 3 times at
   every Play. Checked: no instance in the place, the server or the client holds it, and no script mentions it; it
   fails while Jakub's avatar loads (accessories). Not the game's; nothing to fix.
-- 2026-11-30 (Jakub's Claude), for Zrzy69 (no change made in your files): **first-match-only tutorial.** The coach
-  (`Ui/Coach`, behind `DevTutorial`) shows its lessons in every match. Cheapest way to show it once ever: reuse the
-  tips' saving. Add one id `"coach"` to `shared/TipIds`; the coach fires `TipSeen("coach")` when its last lesson ends
-  and skips itself when the player attribute `TipsSeen` lists `coach`. TipService already checks the id against
-  TipIds, saves it in PlayerData and survives a rejoin, so no server change. Only provable once the place is published
-  (Studio has no saving). Jakub decides first whether the coach goes to players.
+- 2026-11-30 (Jakub's Claude), for Zrzy69 to review: **first-match-only tutorial, prepared** (still Studio-only behind
+  `DevTutorial`). Each finished lesson is saved like a tip: six ids added at the END of `src/shared/TipIds.luau`
+  (`coach_harbor`, `coach_order`, `coach_ready`, `coach_tide`, `coach_result`, `coach_trust`). **No change in your
+  files**: TipService, PlayerData and the `TipsSeen` save format are untouched; the coach sends `TipSeen(id)` like Tips
+  does (rate limit 1/s, burst 8 is enough). Side effect: Analytics gets a "Tip seen" event per finished lesson (a free
+  tutorial funnel). Logic in `src/client/Ui/CoachProgress.luau` (pure, tests `test/client/CoachProgress.spec`):
+  start at the first unfinished lesson, wait for its moment (Tide lessons in a Tide), never repeat finished ones,
+  `Coach.replay()` restarts from lesson 1 for a session without erasing. Studio: `DevTutorial = "replay"` replays every
+  match. **Not verified with real saving** (Studio has no DataStores): needs the published place, see
+  `docs/TESTS-WHEN-UNLOCKED.md` test 6.
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:

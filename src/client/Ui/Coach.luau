@@ -3,8 +3,10 @@
 -- play, one short card at a time, and moves on when the player does the thing: tap your harbor, give a ship an order,
 -- press Ready, watch the Tide, read what happened, and (whenever the first one arrives) what a peace offer means.
 -- It never gives orders or changes a rule; the match is an ordinary one.
--- Switch (Studio only, off for every player): Workspace attribute DevTutorial = "on". Later: on for a player's first
--- match only (a saved flag, like TipsSeen), once Jakub approves it.
+-- Switch (Studio only, off for every player): Workspace attribute DevTutorial = "on" (first match only: finished
+-- lessons are saved like tips, Ui/CoachProgress, so a rejoin carries on and a finished coach never repeats) or "replay"
+-- (from lesson 1 every match). For players later, once Jakub approves: the same memory, and Coach.replay() for a
+-- "replay the lessons" button.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -20,6 +22,8 @@ local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
 local PhoneFirst = require(script.Parent.PhoneFirst)
 local Tips = require(script.Parent.Tips) -- Tips asks the coach back only at run time, so no require loop
+local CoachProgress = require(script.Parent.CoachProgress)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Coach = {}
 
@@ -46,9 +50,14 @@ local trustShown = false
 local trustAcknowledged = false
 local waiting = false -- phone-first: the card waits while the goal banner has the teaching strip (still "active")
 local recheck = false -- a re-check of the wait is already scheduled
+local seen: CoachProgress.Seen = {} -- finished lessons (from the player attribute TipsSeen)
+local replaying = false -- this match teaches from lesson 1, whatever was finished
+local replayNext = false -- Coach.replay(): the next match replays
+local pendingStart: number? = nil -- the lesson this match starts at, once its moment comes (CoachProgress.canStart)
 
 function Coach.enabled(): boolean
-	return RunService:IsStudio() and Workspace:GetAttribute("DevTutorial") == "on"
+	local mode = Workspace:GetAttribute("DevTutorial")
+	return RunService:IsStudio() and (mode == "on" or mode == "replay")
 end
 
 local function home(): Map.Island
@@ -213,6 +222,20 @@ local function hide()
 	current = 0
 end
 
+-- A finished lesson is saved like a tip (the TipSeen remote; the server takes only ids in shared/TipIds).
+local function save(id: string)
+	if seen[id] then
+		return
+	end
+	seen[id] = true
+	Remotes.get("TipSeen"):FireServer(id)
+end
+
+-- Teach again from lesson 1 in the next match (nothing saved is erased). For a later "Replay the lessons" button.
+function Coach.replay()
+	replayNext = true
+end
+
 local function updateInner()
 	if not Coach.enabled() or not MatchState.inMatch() or MatchState.mySeat == 0 then
 		if card.Visible then
@@ -220,13 +243,18 @@ local function updateInner()
 		end
 		return
 	end
-	if MatchState.match ~= matchSeen then -- a new match: start from lesson 1
+	if MatchState.match ~= matchSeen then -- a new match (or a rejoin): start at the first lesson not finished
 		matchSeen = MatchState.match
 		tideTurn = 0
 		tideResult = nil
 		trustShown, trustAcknowledged = false, false
-		show(1)
-		return
+		replaying = replayNext or Workspace:GetAttribute("DevTutorial") == "replay"
+		replayNext = false
+		seen = CoachProgress.parse(Players.LocalPlayer:GetAttribute("TipsSeen"))
+		pendingStart = CoachProgress.startAt(seen, replaying)
+		if card.Visible then
+			hide()
+		end
 	end
 	if (MatchState.phase == "tide" or MatchState.phase == "report") and MatchState.board then
 		tideTurn = MatchState.board.turn
@@ -237,13 +265,26 @@ local function updateInner()
 	end
 	if current == -1 then
 		if trustAcknowledged or #MatchState.offers == 0 then
+			save(CoachProgress.TRUST) -- read (or the offer answered): it never shows again
 			hide()
 		end
 		return
 	end
+	if pendingStart and current == 0 then -- this match's first lesson, once its moment comes
+		if CoachProgress.canStart(pendingStart, MatchState.phase, tideTurn > 0) then
+			local first = pendingStart
+			pendingStart = nil
+			show(first)
+			return
+		end
+	end
 	if current > 0 then
 		local step = STEPS[current]
 		if step.done() then
+			local id = CoachProgress.idOf(current)
+			if id then
+				save(id)
+			end
 			if current < #STEPS then
 				show(current + 1)
 			else
@@ -259,7 +300,7 @@ local function updateInner()
 	end
 	-- the trust card: when the first offer is up and the first-turn lessons are done (checked after they move on, so
 	-- an offer that came in during them shows straight after "Got it")
-	if current == 0 and not trustShown and #MatchState.offers > 0 then
+	if current == 0 and not trustShown and #MatchState.offers > 0 and CoachProgress.showTrust(seen, replaying) then
 		showTrust(MatchState.offers[1].kind)
 	end
 end
@@ -378,6 +419,21 @@ function Coach.init()
 	Orders.onChanged(update)
 	Workspace:GetAttributeChangedSignal("DevTutorial"):Connect(function()
 		matchSeen = -1
+		update()
+	end)
+	-- the saved lessons can arrive after the match does (a rejoin straight into a match): skip what is finished
+	player:GetAttributeChangedSignal("TipsSeen"):Connect(function()
+		if replaying then
+			return
+		end
+		seen = CoachProgress.parse(player:GetAttribute("TipsSeen"))
+		local start = CoachProgress.startAt(seen, false)
+		if current > 0 and (start == nil or start > current) then
+			hide()
+			pendingStart = start
+		elseif current == 0 and pendingStart then
+			pendingStart = start
+		end
 		update()
 	end)
 	gui.Parent = player:WaitForChild("PlayerGui")

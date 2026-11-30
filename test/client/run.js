@@ -27,13 +27,16 @@ function read(file) {
   return fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 }
 
+// src/client modules by their path ("Ui/PhoneFirst"), src/shared ones under "Shared/" ("Shared/TipIds").
 const sources = {};
-(function walk(dir, rel) {
+function walk(dir, rel) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) walk(path.join(dir, e.name), rel + e.name + "/");
     else if (e.name.endsWith(".luau")) sources[rel + e.name.replace(/\.(server|client)\.luau$/, "").replace(/\.luau$/, "")] = read(path.join(dir, e.name));
   }
-})(path.join(ROOT, "src", "client"), "");
+}
+walk(path.join(ROOT, "src", "client"), "");
+walk(path.join(ROOT, "src", "shared"), "Shared/");
 
 const specs = fs.readdirSync(__dirname).filter((f) => f.endsWith(".spec.luau") && f.includes(filter)).sort();
 let lua = "local SOURCES = {}\nlocal SPECS = {}\n";

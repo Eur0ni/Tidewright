@@ -73,7 +73,14 @@ end
 
 local run, passed, failures = 0, 0, {}
 for _, spec in SPECS do
-	local t = { expect = expect, loadClient = loadClient, signal = signal }
+	local t = {
+		expect = expect,
+		loadClient = loadClient,
+		signal = signal,
+		source = function(rel: string): string -- a module's text, to check what can't be run here
+			return assert(SOURCES[rel], rel)
+		end,
+	}
 	function t.test(caseName, fn)
 		run += 1
 		local ok, err = pcall(fn)
