@@ -181,7 +181,11 @@ local function placeRing()
 		corner.CornerRadius = UDim.new(1, 0)
 	elseif typeof(t) == "Instance" and t:IsA("GuiObject") then
 		local g = t :: GuiObject
-		ring.Visible = g.Visible and g.AbsoluteSize.X > 0
+		-- the offer card closed during the trust lesson: point at the Pacts seal that opens it again
+		if g == PhoneFirst.targets.Agree and not PhoneFirst.shown(g) then
+			g = pactsButton.frame
+		end
+		ring.Visible = PhoneFirst.shown(g) and g.AbsoluteSize.X > 0
 		-- AbsolutePosition: both measured from under the top bar, whatever layer they are in
 		local c = g.AbsolutePosition + g.AbsoluteSize / 2 - root.AbsolutePosition
 		ring.Size = UDim2.fromOffset(g.AbsoluteSize.X + 14, g.AbsoluteSize.Y + 14)
@@ -481,7 +485,7 @@ local function showOffer()
 		if offerOpen then
 			SoundLevels.play("Paper", 0.35)
 			offerCard.Visible = true
-			local home = offerCard.Position
+			local home = UDim2.fromOffset(M, GuiService:GetGuiInset().Y + 8) -- its place (place()), not a half-done slide
 			offerCard.Position = home - UDim2.fromOffset(offerCard.Size.X.Offset + 12, 0)
 			TweenService:Create(offerCard, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = home }):Play()
 		end
@@ -495,6 +499,26 @@ local function showOffer()
 	agree.setText(if why then `🔒 {why}` else "Agree")
 	agree.setColor(if why then Style.LOCKED else Style.GREEN)
 	agree.face.TextSize = if why then 11 else 15
+end
+
+-- Agree / No on this card: it closes at once (Ui/PactCards' guard drops a second tap on the same offer); a refused
+-- Agree shakes this card's button (the PC card's own button is hidden here).
+local function answer(yes: boolean)
+	local offer = MatchState.offers[1]
+	if not offer then
+		return
+	end
+	if yes and PactCards.blocked(offer) then
+		local f = agree.frame
+		local x = f.Position
+		TweenService:Create(f, TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 3, true), {
+			Position = x + UDim2.fromOffset(6, 0),
+		}):Play()
+		return
+	end
+	PactCards.answer(yes)
+	offerOpen = false
+	offerCard.Visible = false
 end
 
 -- ---------------------------------------------------------------- the captains' ledger
@@ -629,7 +653,7 @@ local function setLedger(on: boolean)
 		offerCard.Visible = false
 		showLedger()
 		-- rises from the buttons at the bottom left
-		local home = ledger.Position
+		local home = UDim2.fromOffset(M, GuiService:GetGuiInset().Y + 8) -- its place (place()), not a half-done slide
 		ledger.Position = home + UDim2.fromOffset(0, 40)
 		TweenService:Create(ledger, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = home }):Play()
 	else
@@ -644,8 +668,23 @@ function PhoneHud.refresh()
 	local on = PhoneFirst.active()
 	gui.Enabled = on
 	if not on then
+		-- off (the match ended, or the switch or the screen changed): forget this match's state, so the next match
+		-- starts clean (offer ids start again at 1 in every match; the coach reads PhoneFirst.ledgerOpen)
 		ledgerOpen = false
 		ledger.Visible = false
+		if PhoneFirst.ledgerOpen then
+			PhoneFirst.ledgerOpen = false
+			local coach = PhoneFirst.refreshCoach
+			if coach then
+				task.spawn(coach)
+			end
+		end
+		offerOpen = false
+		offerCard.Visible = false
+		seenOffer = nil
+		lastSelected = nil
+		pageIsland = nil
+		page = 1
 		return
 	end
 	local panel = MatchHud.panelState()
@@ -791,8 +830,10 @@ local function build()
 		if MatchState.phase == "orders" and #MatchState.offers > 0 then
 			if ledgerOpen then
 				setLedger(false)
+				offerOpen = true -- from the captains' ledger straight to the offer, never to nothing
+			else
+				offerOpen = not offerOpen
 			end
-			offerOpen = not offerOpen
 			offerCard.Visible = offerOpen
 		else
 			toast("No pact offers waiting. Offer peace from another captain's island.", Style.PARCHMENT)
@@ -843,7 +884,7 @@ local function build()
 	no.face.ZIndex = 5
 	no.face.TextSize = 15
 	no.face.Activated:Connect(function()
-		PactCards.answer(false)
+		answer(false)
 	end)
 	no.frame.Parent = offerCard
 	agree = Style.button("Agree", "Agree", UDim2.fromOffset(62, 44), Style.GREEN)
@@ -854,7 +895,7 @@ local function build()
 	agree.face.ZIndex = 5
 	agree.face.TextWrapped = true
 	agree.face.Activated:Connect(function()
-		PactCards.answer(true)
+		answer(true)
 	end)
 	agree.frame.Parent = offerCard
 	offerCard.Parent = root

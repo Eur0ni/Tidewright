@@ -68,6 +68,23 @@ function PhoneFirst.pointAt(target: any)
 	end
 end
 
+-- Is a control really on screen: it and every frame above it Visible, and its ScreenGui Enabled. (A button's own
+-- Visible stays true while the card around it is hidden: the coach's ring must not point at it then.)
+function PhoneFirst.shown(g: GuiObject): boolean
+	local node: Instance? = g
+	while node do
+		if node:IsA("GuiObject") then
+			if not (node :: GuiObject).Visible then
+				return false
+			end
+		elseif node:IsA("LayerCollector") then
+			return (node :: LayerCollector).Enabled
+		end
+		node = node.Parent
+	end
+	return false -- not in a ScreenGui at all
+end
+
 -- A screen point (points, top bar included) in a Layout-scaled layer's own units (Ui/Layout: below the top bar).
 function PhoneFirst.toHud(x: number, y: number): Vector2
 	return Vector2.new(x, y - GuiService:GetGuiInset().Y) / Layout.scale()

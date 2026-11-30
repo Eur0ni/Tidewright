@@ -111,6 +111,43 @@ return function(t)
 		expect.falsy(w.PhoneFirst.enabled())
 	end)
 
+	-- stand-ins for GUI instances: a class, Visible / Enabled and a Parent
+	local function gui(class: string, props: { [string]: any }): any
+		local node = props
+		node.IsA = function(_, what)
+			if what == "GuiObject" then
+				return class == "Frame" or class == "TextButton"
+			elseif what == "LayerCollector" then
+				return class == "ScreenGui"
+			end
+			return class == what
+		end
+		return node
+	end
+
+	t.test("shown: a button on a visible card in an enabled ScreenGui", function()
+		local screen = gui("ScreenGui", { Enabled = true })
+		local card = gui("Frame", { Visible = true, Parent = screen })
+		local agree = gui("TextButton", { Visible = true, Parent = card })
+		expect.truthy(world().PhoneFirst.shown(agree))
+	end)
+
+	t.test("shown: the card around the button is hidden -> not shown (the coach's ring must not float there)", function()
+		local screen = gui("ScreenGui", { Enabled = true })
+		local card = gui("Frame", { Visible = false, Parent = screen })
+		local agree = gui("TextButton", { Visible = true, Parent = card })
+		expect.falsy(world().PhoneFirst.shown(agree))
+	end)
+
+	t.test("shown: the ScreenGui is off, or the button is not in one", function()
+		local screen = gui("ScreenGui", { Enabled = false })
+		local card = gui("Frame", { Visible = true, Parent = screen })
+		local agree = gui("TextButton", { Visible = true, Parent = card })
+		local PhoneFirst = world().PhoneFirst
+		expect.falsy(PhoneFirst.shown(agree))
+		expect.falsy(PhoneFirst.shown(gui("TextButton", { Visible = true })))
+	end)
+
 	t.test("onChanged runs on the switch and on a screen change", function()
 		local w = world()
 		local calls = 0

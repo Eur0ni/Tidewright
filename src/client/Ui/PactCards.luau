@@ -24,6 +24,7 @@ local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
 local Skin = require(script.Parent.Skin)
 local PhoneFirst = require(script.Parent.PhoneFirst)
+local AnswerGuard = require(script.Parent.AnswerGuard)
 
 local PactCards = {}
 
@@ -35,6 +36,7 @@ local offerMore: TextLabel
 local agreeButton: Style.Button
 local noButton: Style.Button
 local shownOffer: number? = nil
+local allowAnswer = AnswerGuard.new(3) -- one answer per offer, even after a double tap
 
 local confirmCard: ImageLabel
 local confirmScale: UIScale
@@ -217,6 +219,9 @@ local function answer(yes: boolean)
 			Position = x + UDim2.fromOffset(6, 0),
 		}):Play()
 		return
+	end
+	if not allowAnswer(offer.id, os.clock()) then
+		return -- a second tap on the same offer before the server's reply arrived
 	end
 	Remotes.get("AnswerPact"):FireServer(offer.id, yes)
 	offerCard.Visible = false

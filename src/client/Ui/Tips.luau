@@ -125,6 +125,19 @@ function Tips.dismiss(): boolean
 	return false
 end
 
+-- One pending "try again" at a time (every call of Tips.next while the coach taught used to add another loop).
+local retryPending = false
+local function retryLater(seconds: number)
+	if retryPending then
+		return
+	end
+	retryPending = true
+	task.delay(seconds, function()
+		retryPending = false
+		Tips.next()
+	end)
+end
+
 -- Shows the next queued tip, if none is up.
 function Tips.next()
 	if showing or #queue == 0 or not MatchState.inMatch() then
@@ -133,12 +146,12 @@ function Tips.next()
 	-- the first-match coach prototype is teaching: one teaching card at a time (tried again when it hides)
 	local coach = script.Parent:FindFirstChild("Coach")
 	if coach and coach:IsA("ModuleScript") and (require(coach) :: any).active() then
-		task.delay(3, Tips.next)
+		retryLater(3)
 		return
 	end
 	-- the phone-first HUD's teaching strip holds one card: the goal banner goes first
 	if PhoneFirst.active() and goal and goal.Visible then
-		task.delay(2, Tips.next)
+		retryLater(2)
 		return
 	end
 	local id = table.remove(queue, 1) :: string

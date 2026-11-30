@@ -45,6 +45,7 @@ local tideResult: string? = nil -- what happened to my ships in that Tide (read 
 local trustShown = false
 local trustAcknowledged = false
 local waiting = false -- phone-first: the card waits while the goal banner has the teaching strip (still "active")
+local recheck = false -- a re-check of the wait is already scheduled
 
 function Coach.enabled(): boolean
 	return RunService:IsStudio() and Workspace:GetAttribute("DevTutorial") == "on"
@@ -311,9 +312,13 @@ local function update()
 	if PhoneFirst.active() and (Tips.goalShowing() or PhoneFirst.ledgerOpen) and current ~= 0 then
 		card.Visible = false
 		waiting = true
-		task.delay(1, function()
-			update()
-		end)
+		if not recheck then -- one pending re-check at a time (each update while waiting used to add another loop)
+			recheck = true
+			task.delay(1, function()
+				recheck = false
+				update()
+			end)
+		end
 	elseif waiting then
 		waiting = false
 		if current ~= 0 then
