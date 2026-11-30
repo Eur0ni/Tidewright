@@ -32,7 +32,11 @@ local function seatColour(): Color3
 end
 
 -- How much bigger the moored ship is than the board ship (the v1 asset), along its length.
-local function scale(ship: Model): number
+local retries = 0 -- apply() waits for the moored ship to stream in (once a second, at most 30 times)
+
+-- The moored ship's size against the board ship's (v1). nil while the moored ship hasn't streamed in yet: with
+-- StreamingEnabled its model can arrive before its parts, its bounding box is then empty, and ScaleTo(0) errors.
+local function scale(ship: Model): number?
 	local v1 = ReplicatedStorage:FindFirstChild("Assets") and ReplicatedStorage.Assets:FindFirstChild("Ships")
 	local board = v1 and v1:FindFirstChild("Ship")
 	if not (board and board:IsA("Model")) then
@@ -40,7 +44,10 @@ local function scale(ship: Model): number
 	end
 	local _, mooredSize = ship:GetBoundingBox()
 	local _, boardSize = board:GetBoundingBox()
-	return if boardSize.Z > 0 then mooredSize.Z / boardSize.Z else 1
+	if mooredSize.Z <= 0.01 or boardSize.Z <= 0.01 then
+		return nil
+	end
+	return mooredSize.Z / boardSize.Z
 end
 
 local function showOriginal(ship: Model, visible: boolean)
@@ -107,6 +114,17 @@ local function apply()
 		return
 	end
 	local factor = scale(ship)
+	if not factor then -- not streamed in yet: keep the moored ship as it is and try again shortly
+		c:Destroy()
+		f:Destroy()
+		showOriginal(ship, true)
+		if retries < 30 then
+			retries += 1
+			task.delay(1, apply)
+		end
+		return
+	end
+	retries = 0
 	place(c, ship, factor, true)
 	place(f, ship, factor, false)
 	close, far = c, f
