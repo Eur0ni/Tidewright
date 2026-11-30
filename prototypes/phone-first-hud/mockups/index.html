@@ -1,0 +1,260 @@
+<title>Tidewright Phone HUD Layouts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&display=swap">
+<style>
+/* Layout: a chart-table viewer. Dark stained wood desk; each phone frame is a real Studio capture of the bay with the
+   game's own HUD textures cut on top, at exact point sizes. One deliberate dark look. */
+:root {
+  --desk: #15100b; --desk2: #201811; --brass: #c49c58; --brass-dim: #8c6f3e; --parch: #eadfc4; --dim: #b3a487;
+  --cream: #eee4d0; --tan: #dcbd96; --ink: #24160b; --ready-ink: #432204; --shadow: #0e0905;
+  --f: "Merriweather", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--parch); font-family: var(--f); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+h1 { font-weight: 900; letter-spacing: .14em; font-size: 26px; margin: 0; }
+.sub { color: var(--brass); font-style: italic; margin: 2px 0 14px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.tabs button { font: 700 13px var(--f); color: var(--dim); background: var(--desk2); border: 1px solid var(--brass-dim); border-radius: 3px; padding: 7px 12px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: var(--ink); background: var(--brass); border-color: var(--brass); }
+.tabs button:focus-visible { outline: 2px solid var(--parch); outline-offset: 2px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 640px), 1fr)); gap: 22px; margin-top: 14px; }
+.cell { min-width: 0; }
+.cell h2 { font-size: 16px; margin: 0 0 6px; font-weight: 700; }
+.cell h2 small { color: var(--dim); font-weight: 400; }
+.fit { width: 100%; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px rgba(196,156,88,.35), 0 12px 28px rgba(0,0,0,.5); }
+.note { color: var(--dim); font-size: 13px; margin-top: 6px; }
+.legend { color: var(--dim); font-size: 13px; }
+/* ---------- the phone frame ---------- */
+.phone { position: relative; overflow: hidden; background: #22313c; transform-origin: 0 0; }
+.phone > .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.abs { position: absolute; }
+.plate { border-style: solid; border-width: 0; border-image: url(tex/plate.png) 48 fill / 23px stretch; }
+.plate.tall { border-image: url(tex/plate-tall.png) 48 fill / 23px stretch; }
+.card { border-style: solid; border-width: 0; border-image: url(tex/card.png) 34 44 fill / 26px 33px stretch; }
+.b { display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; border-style: solid; border-width: 0; font-weight: 700; color: var(--cream); text-shadow: 0 0 2px var(--shadow), 0 1px 1px var(--shadow); line-height: 1.05; }
+.b.wood { border-image: url(tex/button-wood.png) 14 30 14 26 fill / 10px 22px 10px 19px stretch; }
+.b.gold { border-image: url(tex/button-gold.png) 14 42 14 40 fill / 15px 46px 15px 44px stretch; color: var(--ready-ink); text-shadow: 0 0 1px rgba(255,231,160,.7); font-weight: 900; }
+.b.green { border-image: url(tex/button-green.png) 14 41 14 30 fill / 9px 27px 9px 20px stretch; }
+.b.locked { border-image: url(tex/button-locked.png) 14 25 14 22 fill / 10px 18px 10px 16px stretch; color: #ded9d0; }
+.i { display: inline-block; background: url(tex/icons.png) no-repeat; flex: none; }
+.seal { display: inline-block; flex: none; background: url(tex/seal.png) center/contain no-repeat, var(--c); background-blend-mode: multiply;
+  -webkit-mask: url(tex/seal.png) center/contain no-repeat; mask: url(tex/seal.png) center/contain no-repeat; }
+.dot { display: inline-block; border-radius: 50%; flex: none; box-shadow: inset 0 -2px 2px rgba(0,0,0,.45), inset 0 2px 2px rgba(255,255,255,.35), 0 0 0 1.5px rgba(14,9,5,.8); }
+.t { position: absolute; white-space: nowrap; color: var(--cream); text-shadow: 0 0 2px var(--shadow), 0 1px 1px var(--shadow); }
+.ink { color: var(--ink); text-shadow: none; }
+.tan { color: var(--tan); }
+.reserved { position: absolute; border: 1px dashed rgba(234,223,196,.35); color: rgba(234,223,196,.55); font: 400 9px var(--f); display: flex; align-items: center; justify-content: center; text-shadow: none; }
+.notch { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.18) 0 6px, transparent 6px 12px); }
+.ring { position: absolute; border-radius: 50%; border: 3px solid #f1c56a; box-shadow: 0 0 0 3px rgba(14,9,5,.6), 0 0 14px rgba(241,197,106,.7); }
+.tag { position: absolute; right: 50%; transform: translateX(50%); top: 2px; font: 700 10px var(--f); letter-spacing: .1em; color: rgba(234,223,196,.85); background: rgba(14,9,5,.7); padding: 2px 6px; border-radius: 2px; text-shadow: none; }
+.shot body, body.shot { background: #000; }
+body.shot .wrap { display: none; }
+@media (prefers-reduced-motion: no-preference) { .ring { animation: pulse 1.4s ease-in-out infinite; } }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+</style>
+
+<div class="wrap" id="viewer">
+  <h1>TIDEWRIGHT</h1>
+  <p class="sub">Phone-first HUD: two layouts, side by side</p>
+  <p class="legend">MOCKUPS. Each frame is a real Roblox Studio capture of the bay (HUD hidden) with the game's own HUD textures placed at exact point sizes. Dashed boxes: space Roblox keeps for its own buttons. Hatching: the notch's safe area on 844×390 iPhones.</p>
+  <div class="tabs" role="group" aria-label="Phone size"><button type="button" data-size="844" aria-pressed="true">844 × 390</button><button type="button" data-size="667" aria-pressed="false">667 × 315</button></div>
+  <div class="tabs" role="group" aria-label="State" id="states"></div>
+  <div class="pair" id="pair"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SEAT = { red: "#d55e00", blue: "#56b4e9", yellow: "#f0e442", green: "#009e73", purple: "#cc79a7", white: "#ede6d6" };
+  var ICON = { coin: [0, 0], island: [128, 0], anchor: [256, 0], oars: [384, 0], chain: [512, 0], ship: [0, 128], knot: [128, 128], brokenChain: [256, 128], seal: [384, 128], padlock: [512, 128] };
+  var STATES = [
+    ["normal", "1 · Map"], ["orders", "2 · Island selected"], ["offer", "3 · Peace offer"],
+    ["captains", "4 · Captains open"], ["tutorial", "5 · Tutorial"], ["ready", "6 · Orders sealed"]
+  ];
+  var SIZES = {
+    844: { w: 844, h: 390, L: 47, R: 797, band: 58, roblox: 200, bottom: 368, home: [421, 349], notch: 47 },
+    667: { w: 667, h: 315, L: 8, R: 659, band: 58, roblox: 170, bottom: 307, home: [332, 287], notch: 0 }
+  };
+  function px(n) { return Math.round(n) + "px"; }
+  function box(cls, x, y, w, h, inner, extra) {
+    return '<div class="abs ' + cls + '" style="left:' + px(x) + ';top:' + px(y) + ';width:' + px(w) + ';height:' + px(h) + ';' + (extra || "") + '">' + (inner || "") + "</div>";
+  }
+  function icon(name, s) {
+    var c = ICON[name], k = s / 128;
+    return '<span class="i" style="width:' + px(s) + ';height:' + px(s) + ';background-size:' + px(640 * k) + ' ' + px(256 * k) + ';background-position:' + px(-c[0] * k) + ' ' + px(-c[1] * k) + '"></span>';
+  }
+  function seal(c, s) { return '<span class="seal" style="--c:' + c + ';width:' + px(s) + ';height:' + px(s) + '"></span>'; }
+  function dot(c, s) { return '<span class="dot" style="background:' + c + ';width:' + px(s) + ';height:' + px(s) + '"></span>'; }
+  function text(x, y, s, txt, extra) { return '<div class="t" style="left:' + px(x) + ';top:' + px(y) + ';font-size:' + px(s) + ';' + (extra || "") + '">' + txt + "</div>"; }
+  function btn(kind, x, y, w, h, label, ic, fs) {
+    var inner = (ic ? (ic === "tower" ? '<span style="font-size:' + px(h * .42) + ';line-height:1;color:#d8c7a2">♜</span>' : icon(ic, Math.round(h * .46))) : "") +
+      '<span style="font-size:' + px(fs || 12) + ';margin-top:' + (ic ? "2px" : "0") + '">' + label + "</span>";
+    return box("b " + kind, x, y, w, h, inner);
+  }
+  // ---------- shared pieces ----------
+  function reserved(S) {
+    var r = box("reserved", S.L - (S.notch ? 0 : 0) + 4, 9, S.roblox - S.L - 10, 40, "Roblox menu · chat");
+    if (S.notch) r += '<div class="notch" style="left:0;width:' + px(S.notch) + '"></div><div class="notch" style="right:0;width:' + px(S.notch) + '"></div>';
+    if (S.h - S.bottom > 10) r += box("reserved", S.w * .3, S.bottom + 4, S.w * .4, S.h - S.bottom - 6, "", "border-style:dotted;border-width:1px 0 0 0");
+    return r;
+  }
+  var CAPTAINS = [
+    ["You", "red", 3, ""], ["Fenn", "blue", 4, "knot2"], ["Carrow", "yellow", 3, ""],
+    ["Dunmore", "green", 3, ""], ["Locke", "purple", 2, "oath"], ["Teague", "white", 2, ""]
+  ];
+  function captainRows(x, y, w, rowH, names) {
+    var s = "";
+    CAPTAINS.forEach(function (c, i) {
+      var ry = y + i * rowH;
+      s += '<div class="abs" style="left:' + px(x) + ';top:' + px(ry) + ';width:' + px(w) + ';height:' + px(rowH) + ';display:flex;align-items:center;gap:7px;border-bottom:' + (i < 5 ? "1px solid rgba(26,17,10,.8)" : "0") + '">' +
+        dot(SEAT[c[1]], Math.round(rowH * .52)) +
+        (names ? '<span class="t" style="position:static;font-size:' + px(rowH * .42) + ';font-weight:700;flex:1">' + c[0] + (i > 0 ? ' <span class="tan" style="font-size:9px;font-weight:400">AI</span>' : "") + "</span>" : '<span style="flex:1"></span>') +
+        (c[3] === "knot2" ? '<span style="display:flex;align-items:flex-end">' + icon("knot", Math.round(rowH * .62)) + '<span class="t" style="position:static;font-size:10px;color:#d2a64a">2</span></span>' : "") +
+        (c[3] === "oath" ? '<span style="display:flex;align-items:flex-end">' + icon("brokenChain", Math.round(rowH * .62)) + '<span class="t" style="position:static;font-size:10px;color:#e7a08c">-1</span></span>' : "") +
+        '<span class="t" style="position:static;font-size:' + px(rowH * .5) + ';font-weight:700;min-width:14px;text-align:right">' + c[2] + "</span></div>";
+    });
+    return s;
+  }
+  function coachCard(S, x, w) {
+    var h = 92;
+    return box("plate", x, 8, w, h,
+      text(18, 12, 10, "Lesson 1 of 5", "color:var(--tan)") +
+      text(18, 26, 16, "Your harbor", "color:#e7c47a;font-weight:700") +
+      '<div class="t" style="left:18px;top:50px;width:' + px(w - 36) + ';white-space:normal;font-size:12px;line-height:1.3">Saltmere, the island with the gold ring, is yours. It pays 3 coin every turn. Tap it.</div>') +
+      '<div class="ring" style="left:' + px(S.home[0] - 26) + ';top:' + px(S.home[1] - 26) + ';width:52px;height:52px"></div>';
+  }
+  function offerCard(x, y, w, h) {
+    return box("card", x, y, w, h,
+      '<div class="abs" style="left:12px;top:10px">' + seal(SEAT.yellow, 40) + "</div>" +
+      '<div class="t ink" style="left:58px;top:12px;width:' + px(w - 70) + ';white-space:normal;font-size:12.5px;line-height:1.3;font-weight:700">Widow Carrow offers peace</div>' +
+      '<div class="t ink" style="left:14px;top:56px;width:' + px(w - 28) + ';white-space:normal;font-size:12px;line-height:1.35">3 turns of peace · +1 coin each turn. Breaking it marks you Oathbreaker.</div>' +
+      btn("wood", 12, h - 56, (w - 30) / 2, 44, "No", "", 15) + btn("green", 18 + (w - 30) / 2, h - 56, (w - 30) / 2, 44, "Agree", "", 15) +
+      text(w - 46, 6, 9, "1 more", "color:#5a4a38;text-shadow:none"));
+  }
+  // ---------- layout A: corner plaques + deck tray ----------
+  function layoutA(S, st) {
+    var s = "", small = S.w < 700;
+    var pw = 212, px0 = S.R - pw;
+    var turn = st === "tutorial" ? "Turn 1 / 12" : "Turn 3 / 12", clock = st === "tutorial" ? "1:15" : "0:52";
+    s += box("plate", px0, 8, pw, 46,
+      text(16, 7, 13, turn, "font-weight:700") + text(16, 24, 11, "Orders " + clock, "color:var(--tan)") +
+      '<div class="abs" style="left:108px;top:10px;display:flex;align-items:center;gap:3px">' + icon("coin", 22) + '<span class="t" style="position:static;font-size:15px;font-weight:700">' + (st === "tutorial" ? 4 : 7) + "</span></div>" +
+      '<div class="abs" style="left:150px;top:9px;display:flex;align-items:center;gap:2px">' + icon("island", 24) + '<span class="t" style="position:static;font-size:13px;font-weight:700">' + (st === "tutorial" ? "2" : "3") + "/11</span></div>");
+    // left rail: captains, pacts (+ rules on the big phone)
+    var rx = S.L, ry = 66, bs = small ? 46 : 52;
+    s += btn("wood", rx, ry, bs, bs, "", "", 1).replace("</span></div>", '</span><span style="display:grid;grid-template-columns:repeat(3,10px);gap:3px">' + ["red", "blue", "yellow", "green", "purple", "white"].map(function (c) { return dot(SEAT[c], 9); }).join("") + "</span></div>");
+    s += btn("wood", rx, ry + bs + 6, bs, bs, "", "", 1).replace("</span></div>", seal(st === "offer" ? SEAT.yellow : "#a8854a", Math.round(bs * .62)) + "</span></div>");
+    if (!small) s += btn("wood", rx, ry + 2 * (bs + 6), bs, 40, "Rules", "", 11);
+    var rw = small ? 150 : 160, rh = small ? 54 : 60;
+    var ready = st === "ready" ? btn("green", S.R - rw, S.bottom - rh, rw, rh, "Ready ✓", "", 22) : btn("gold", S.R - rw, S.bottom - rh, rw, rh, "Ready", "", small ? 26 : 30);
+    if (st !== "tide") s += ready;
+    if (st === "ready") s += text(S.R - rw, S.bottom - rh - 20, 11, "Orders sealed · tap to change", "color:var(--tan)");
+    if (st === "normal" || st === "offer") s += text(S.L, S.bottom - 18, 11, "Tap one of your ships", "");
+    if (st === "orders") {
+      var tx = S.L, tw = S.R - rw - 8 - S.L, th = small ? 102 : 106, ty = S.bottom - th;
+      var keys = [["Hold", "anchor"], ["Support", "oars"], ["Launch 4", "ship"], ["Fort 6", "tower"], ["Callout ▸", ""]];
+      var bw = small ? 72 : 76, bh = 52;
+      var row = "";
+      keys.forEach(function (k, i) { row += btn("wood", 12 + i * (bw + 6), th - bh - 8, bw, bh, k[0], k[1], 11.5); });
+      s += box("plate", tx, ty, tw, th, text(14, 8, 13, 'Saltmere <span class="tan">· Yours</span>', "font-weight:700") + text(14, 25, 10, "Home harbor · pays 3 · tap a glowing neighbour to sail", "color:var(--tan)") + row);
+    }
+    if (st === "offer") s += offerCard(S.R - (small ? 150 : 160), small ? 60 : 96, small ? 150 : 160, small ? 186 : 196);
+    if (st === "captains") s += box("plate tall", S.L, 66, small ? 226 : 250, S.bottom - 66, text(16, 12, 13, "Captains", "font-weight:700;color:#e7c47a") + text(small ? 150 : 172, 14, 10, "✕ close", "color:var(--tan)") + captainRows(14, 36, (small ? 226 : 250) - 28, small ? 32 : 40, true));
+    if (st === "tutorial") s += coachCard(S, S.roblox + 10, small ? 270 : 360);
+    return s;
+  }
+  // ---------- layout B: the ship's log (right) + diplomacy (left) ----------
+  function layoutB(S, st) {
+    var s = "", small = S.w < 700;
+    var lw = 150, lx = S.R - lw;
+    var rh = small ? 54 : 60;
+    var turn = st === "tutorial" ? "Turn 1 / 12" : "Turn 3 / 12", clock = st === "tutorial" ? "1:15" : "0:52";
+    var collapsed = small && st === "orders";
+    var headH = collapsed ? 34 : 72;
+    if (collapsed) {
+      s += box("plate", lx, 8, lw, headH, text(13, 8, 12, turn.replace("Turn ", "T ") + ' <span class="tan">· ' + clock + "</span>", "font-weight:700") +
+        '<div class="abs" style="left:96px;top:6px;display:flex;align-items:center;gap:2px">' + icon("coin", 18) + '<span class="t" style="position:static;font-size:12px;font-weight:700">7</span></div>');
+    } else {
+      s += box("plate", lx, 8, lw, headH,
+        text(14, 9, 14, turn, "font-weight:700") + text(lw - 50, 11, 12, clock, "color:var(--tan)") +
+        '<div class="abs" style="left:12px;top:36px;display:flex;align-items:center;gap:3px">' + icon("coin", 22) + '<span class="t" style="position:static;font-size:15px;font-weight:700">' + (st === "tutorial" ? 4 : 7) + "</span></div>" +
+        '<div class="abs" style="left:66px;top:35px;display:flex;align-items:center;gap:2px">' + icon("island", 24) + '<span class="t" style="position:static;font-size:13px;font-weight:700">' + (st === "tutorial" ? "2" : "3") + "/11</span></div>");
+    }
+    // the log's middle: orders grid, or a quiet status slip
+    var midTop = 8 + headH + 8, midBottom = S.bottom - rh - 8;
+    if (st === "orders") {
+      var keys = [["Hold", "anchor"], ["Support", "oars"], ["Launch 4", "ship"], ["Fort 6", "tower"], ["Callout ▸", ""]];
+      var bw = 66, bh = 48, gy = 40, inner = "";
+      keys.forEach(function (k, i) { inner += btn("wood", 6 + (i % 2) * (bw + 6), gy + Math.floor(i / 2) * (bh + 6), bw, bh, k[0], k[1], 11); });
+      s += box("plate tall", lx, midTop, lw, midBottom - midTop, text(12, 9, 12.5, 'Saltmere <span class="tan">· Yours</span>', "font-weight:700") + text(12, 24, 9.5, "Home harbor · pays 3", "color:var(--tan)") + inner);
+    } else if (st === "normal" || st === "offer" || st === "captains") {
+      s += box("card", lx + 6, midTop + 4, lw - 12, 62, '<div class="t ink" style="left:14px;top:9px;width:110px;white-space:normal;font-size:11px;line-height:1.3">Ships ordered <b>0 of 2</b><br>Tap a ship to command it</div>');
+    } else if (st === "ready") {
+      s += box("card", lx + 6, midTop + 4, lw - 12, 62, '<div class="t ink" style="left:14px;top:9px;width:110px;white-space:normal;font-size:11px;line-height:1.3">Ships ordered <b>2 of 2</b><br>Orders sealed</div>');
+    }
+    s += st === "ready" ? btn("green", lx, S.bottom - rh, lw, rh, "Ready ✓", "", 22) : btn("gold", lx, S.bottom - rh, lw, rh, "Ready", "", small ? 26 : 30);
+    // the left hand: captains, pacts, rules (bottom left, under the thumb)
+    var bs = small ? 46 : 48, by = S.bottom - bs, bx = S.L;
+    s += btn("wood", bx, by, bs, bs, "", "", 1).replace("</span></div>", '</span><span style="display:grid;grid-template-columns:repeat(3,9px);gap:3px">' + ["red", "blue", "yellow", "green", "purple", "white"].map(function (c) { return dot(SEAT[c], 8); }).join("") + "</span></div>");
+    s += btn("wood", bx + bs + 6, by, bs, bs, "", "", 1).replace("</span></div>", seal(st === "offer" ? SEAT.yellow : "#a8854a", Math.round(bs * .6)) + "</span></div>");
+    s += btn("wood", bx + 2 * (bs + 6), by, bs, bs, "Rules", "", 11);
+    if (st === "offer") s += offerCard(S.L, 66, small ? 150 : 158, small ? 182 : by - 66 - 10);
+    // the captains ledger covers the whole left column while it is open (its ✕ closes it)
+    if (st === "captains") s += box("plate tall", S.L, 66, small ? 226 : 250, S.bottom - 66, text(16, 12, 13, "Captains", "font-weight:700;color:#e7c47a") + btn("wood", (small ? 226 : 250) - 54, 6, 44, 30, "✕", "", 14) + captainRows(14, 40, (small ? 226 : 250) - 28, small ? 31 : 40, true));
+    if (st === "tutorial") s += coachCard(S, S.roblox + 10, small ? (lx - 8 - S.roblox - 10) : 400);
+    return s;
+  }
+  var BG = { normal: "normal", orders: "selected", offer: "normal", captains: "normal", tutorial: "normal", ready: "arrow" };
+  function frame(layout, size, st) {
+    var S = SIZES[size];
+    var bg = BG[st];
+    if (layout === "A" && st === "orders") bg = "nudged";
+    var html = '<img class="bg" alt="" src="bg/' + size + "-" + bg + '.jpg">' + reserved(S) + (layout === "A" ? layoutA(S, st) : layoutB(S, st)) +
+      '<div class="tag">MOCKUP · ' + (layout === "A" ? "A Deck Tray" : "B Ship's Log") + " · " + S.w + "×" + S.h + "</div>";
+    return '<div class="phone" style="width:' + px(S.w) + ';height:' + px(S.h) + '">' + html + "</div>";
+  }
+  // ---------- screenshot mode: #shot-B-844-orders ----------
+  var m = /^#shot-([AB])-(844|667)-(\w+)$/.exec(location.hash);
+  if (m) {
+    document.body.className = "shot";
+    document.body.style.margin = "0";
+    document.body.insertAdjacentHTML("beforeend", frame(m[1], m[2], m[3]));
+    return;
+  }
+  // ---------- viewer ----------
+  var size = "844", state = "normal";
+  var statesBox = document.getElementById("states");
+  statesBox.innerHTML = STATES.map(function (s) { return '<button type="button" data-state="' + s[0] + '" aria-pressed="' + (s[0] === state) + '">' + s[1] + "</button>"; }).join("");
+  var NOTES = {
+    A: "Corner plaques; orders slide up in a deck tray along the bottom. The camera pans so the chosen island sits above the tray.",
+    B: "The right hand commands: one ship's log with the clock, purse, orders and Ready. The left hand handles diplomacy: captains, pacts, rules. The bay never moves."
+  };
+  function render() {
+    var pair = document.getElementById("pair");
+    pair.innerHTML = ["A", "B"].map(function (L) {
+      return '<div class="cell"><h2>' + (L === "A" ? "A · Deck Tray" : "B · Ship's Log") + ' <small>' + NOTES[L] + '</small></h2><div class="fit" data-w="' + SIZES[size].w + '">' + frame(L, size, state) + "</div></div>";
+    }).join("");
+    fit();
+  }
+  function fit() {
+    document.querySelectorAll(".fit").forEach(function (f) {
+      var ph = f.querySelector(".phone"), w = +f.getAttribute("data-w");
+      var k = Math.min(1, f.clientWidth / w);
+      ph.style.transform = "scale(" + k + ")";
+      f.style.height = Math.round(ph.offsetHeight * k) + "px";
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    if (b.dataset.size) { size = b.dataset.size; document.querySelectorAll("[data-size]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); render(); }
+    if (b.dataset.state) { state = b.dataset.state; document.querySelectorAll("[data-state]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); render(); }
+  });
+  window.addEventListener("resize", fit);
+  render();
+})();
+</script>

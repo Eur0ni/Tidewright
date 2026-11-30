@@ -27,8 +27,11 @@ local Strings = require(script.Parent.Strings)
 local Icons = require(script.Parent.Icons)
 local Layout = require(script.Parent.Layout)
 local Skin = require(script.Parent.Skin)
+local PhoneFirst = require(script.Parent.PhoneFirst)
 
 local MatchHud = {}
+-- the phone-first HUD's report lines (Ui/PhoneHud sets it; used only while Ui/PhoneFirst is active)
+MatchHud.toastSink = nil :: ((string, Color3?) -> ())?
 
 local gui: ScreenGui
 local screen: Frame -- the layer's frame (Ui/Layout): the whole screen, or a console's TV safe area
@@ -72,6 +75,10 @@ local sailButton: Style.Button
 local banner: TextLabel
 local hint: TextLabel
 local toasts: Frame
+local actions: { [string]: () -> () } = {} -- the island panel's button actions by key (MatchHud.pressPanel)
+local lastShow: { string } = {} -- the panel's buttons before paging (MatchHud.panelState)
+local panelOpen = false
+local refreshedListeners: { () -> () } = {}
 
 -- The slim phone HUD (a PROTOTYPE, prototypes/phone-hud): Studio only, Workspace attribute DevPhoneHud = "v2"; off for
 -- every player. On a phone (Layout.compact) it shrinks the clock, the coin plate and the captains list to SLIM_SCALE
@@ -109,6 +116,11 @@ local function ownerName(seat: number): string
 end
 
 local function toast(text: string, color: Color3?)
+	local sink = MatchHud.toastSink
+	if sink and PhoneFirst.active() then -- the phone-first HUD shows its own report lines
+		sink(text, color)
+		return
+	end
 	local l = Style.label("Toast", text, Style.SMALL, color)
 	l.Size = UDim2.new(1, 0, 0, 0)
 	l.AutomaticSize = Enum.AutomaticSize.Y
@@ -147,6 +159,38 @@ function MatchHud.pressReady()
 	end
 	local me = MatchState.seats[MatchState.mySeat]
 	Remotes.get("Ready"):FireServer(not (me and me.ready))
+end
+
+export type PanelButton = { key: string, text: string, color: Color3 }
+export type PanelState = { title: string, hint: string, buttons: { PanelButton } }
+
+-- The chosen island's panel as this HUD worked it out (title, hint, every button that applies, before paging), for the
+-- phone-first HUD (Ui/PhoneHud); nil when no panel shows.
+function MatchHud.panelState(): PanelState?
+	if not panelOpen then
+		return nil
+	end
+	local list: { PanelButton } = {}
+	for _, key in lastShow do
+		local b = buttons[key]
+		if b then
+			table.insert(list, { key = key, text = b.face.Text, color = b.getColor() })
+		end
+	end
+	return { title = panelTitle.Text, hint = panelHint.Text, buttons = list }
+end
+
+-- Presses a panel button by its key, exactly as a tap on this HUD's button does.
+function MatchHud.pressPanel(key: string)
+	local action = actions[key]
+	if action then
+		action()
+	end
+end
+
+-- fn() after every refresh of this HUD (the phone-first HUD redraws from it).
+function MatchHud.onRefreshed(fn: () -> ())
+	table.insert(refreshedListeners, fn)
 end
 
 -- A number in the HUD's own pixels times K (the compact pieces shrink on the smallest phones).
@@ -291,6 +335,7 @@ local function build()
 			icon.Parent = b.frame
 			buttonIcons[spec[1]] = icon
 		end
+		actions[spec[1]] = spec[3]
 		b.face.Activated:Connect(spec[3])
 		b.frame.Parent = row
 		buttons[spec[1]] = b
@@ -354,6 +399,11 @@ local function build()
 	end)
 	-- the slim phone HUD prototype's switch (Studio only), live
 	game:GetService("Workspace"):GetAttributeChangedSignal("DevPhoneHud"):Connect(function()
+		captainsOpen = false
+		refresh()
+	end)
+	-- the phone-first HUD prototype's switch (Studio only): its plates come back when it goes off mid-match
+	game:GetService("Workspace"):GetAttributeChangedSignal("DevPhoneFirst"):Connect(function()
 		captainsOpen = false
 		refresh()
 	end)
@@ -560,6 +610,8 @@ local function refreshPanel()
 	local island = Orders.selected
 	if not board or not island or PactCards.isConfirming() then
 		panel.Visible = false
+		lastShow = {}
+		panelOpen = false
 		Callouts.close()
 		pageIsland = nil
 		hint.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0 and not PactCards.isConfirming()
@@ -683,6 +735,8 @@ local function refreshPanel()
 	if me > 0 and MatchState.phase ~= "over" then
 		table.insert(show, "Callout")
 	end
+	lastShow = show
+	panelOpen = true
 	showButtons(show)
 end
 
@@ -838,7 +892,7 @@ function fit()
 	end
 end
 
-function refresh()
+local function refreshAll()
 	local board = MatchState.board
 	local inMatch = MatchState.inMatch()
 	fit()
@@ -888,6 +942,32 @@ function refresh()
 	end
 	refreshCaptains()
 	refreshPanel()
+end
+
+-- The phone-first HUD (Ui/PhoneHud, a prototype behind Ui/PhoneFirst) draws its own: these plates step aside. The
+-- panel's buttons still work out what applies (MatchHud.panelState); the offer and confirm cards are Ui/PactCards'.
+local function stepAside()
+	local away = PhoneFirst.active()
+	if away then
+		top.Visible = false
+		mine.Visible = false
+		captains.Visible = false
+		panel.Visible = false
+		readyButton.frame.Visible = false
+		hint.Visible = false
+		if captainsToggle then
+			captainsToggle.Visible = false
+		end
+	end
+	toasts.Visible = not away
+end
+
+function refresh()
+	refreshAll()
+	stepAside()
+	for _, fn in refreshedListeners do
+		task.spawn(fn)
+	end
 end
 
 -- Short report lines after each Tide: what happened to me, and big news.

@@ -21,6 +21,7 @@ local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Strings = require(script.Parent.Strings)
 local Layout = require(script.Parent.Layout)
+local PhoneFirst = require(script.Parent.PhoneFirst)
 
 local Tips = {}
 
@@ -48,10 +49,15 @@ local function slim(): boolean
 		and game:GetService("Workspace"):GetAttribute("DevPhoneHud") == "v2"
 end
 local function cardX(): number
+	if PhoneFirst.active() then -- the phone-first HUD's teaching strip, top middle (the screen's middle until measured)
+		local teach = PhoneFirst.rects.teach
+		local middle = if teach then PhoneFirst.toHud(teach.x + teach.w / 2, 0).X else Layout.width() / 2
+		return middle - CARD_W / 2
+	end
 	return if slim() then 10 + math.round(90 * Layout.k()) + 10 else 10 + math.round(243 * Layout.k()) + 10
 end
 local function cardY(): number
-	if slim() then
+	if slim() or PhoneFirst.active() then
 		return 8
 	end
 	return if Layout.compact() then 8 + math.round(96 * Layout.k()) + 10 else 112
@@ -68,6 +74,11 @@ local function cardScale(c: GuiObject)
 	end
 end
 local GOAL_W = 420
+
+-- Is the goal banner up? (The phone-first coach waits for it: one teaching card at a time.)
+function Tips.goalShowing(): boolean
+	return goal ~= nil and goal.Visible
+end
 
 local function seen(id: string): boolean
 	if shownThisSession[id] then
@@ -125,6 +136,11 @@ function Tips.next()
 		task.delay(3, Tips.next)
 		return
 	end
+	-- the phone-first HUD's teaching strip holds one card: the goal banner goes first
+	if PhoneFirst.active() and goal and goal.Visible then
+		task.delay(2, Tips.next)
+		return
+	end
 	local id = table.remove(queue, 1) :: string
 	local tip = Strings.TIPS[id]
 	if not tip then
@@ -176,6 +192,13 @@ function Tips.offer(id: string)
 end
 
 local function showGoal()
+	if PhoneFirst.active() then -- the phone-first HUD's teaching strip, top middle (the harbor is at the bottom)
+		goal.AnchorPoint = Vector2.new(0.5, 0)
+		goal.Position = UDim2.new(0.5, 0, 0, 8)
+	else
+		goal.AnchorPoint = Vector2.new(0.5, 1)
+		goal.Position = UDim2.new(0.5, 0, 1, -58)
+	end
 	goal.Visible = true
 	goal.Size = UDim2.fromOffset(20, 64)
 	TweenService:Create(goal, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
@@ -230,6 +253,9 @@ local function build()
 	goal = Style.plate("Goal", UDim2.fromOffset(GOAL_W, 64), UDim2.new(0.5, 0, 1, -58), Vector2.new(0.5, 1))
 	goal.ClipsDescendants = true
 	goal.Visible = false
+	-- the phone-first HUD keeps its report lines under whichever teaching card is up
+	PhoneFirst.targets.TipCard = card
+	PhoneFirst.targets.Goal = goal
 	local goalTitle = Style.label("Title", Strings.GOAL, Style.MID, Style.BRASS)
 	goalTitle.TextXAlignment = Enum.TextXAlignment.Center
 	goalTitle.TextScaled = true -- one line whatever the language

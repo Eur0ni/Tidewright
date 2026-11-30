@@ -244,6 +244,14 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-30 day (Claude): **Phone HUD V2** (`prototypes/phone-first-hud/README.md`). Two layouts mocked up on real
+  Studio backgrounds; Layout B "Ship's Log" built behind the Studio-only switch `DevPhoneFirst = "on"` (phones and
+  matches only; off for players; PC and the old phone HUD unchanged). Tested in the Device Simulator at 844x390 and
+  667x315: tutorial, orders, offers, ledger, Tide, fog, six homes (21/21 islands clear), 44-point targets, PC check,
+  runTests 65/65, offline 66/66. The slim phone HUD (`DevPhoneHud`) is rejected by Jakub and stays off. **Waiting for
+  Jakub:** Layout B yes/no, the four opening animations in words, then a real-phone test before "put it in".
+  **Not tested yet:** a real phone; the "orders sealed, waiting" state (needs 2 players); the top-right corner vs
+  Roblox's top bar on a real phone.
 - 2026-11-30 (Claude): see `Check when back/OVERNIGHT-REPORT.md`. Ship V2 checks done, phone HUD prototype measured
   (9 -> 16 / 8 -> 15 islands clear), tutorial coach prototype playtested. **Next, waiting for Jakub:** approve Ship V2
   for players; "put it in" (or not) for the slim phone HUD and the coach. **Zrzy69:** draft PR #7 (rejoin) and #8
@@ -391,6 +399,12 @@ each note into a to-do above at the start of a session.
 - 2026-11-28 (Jakub's Claude): Studio logs "rbxassetid://203785492 failed: Asset type does not match" 3 times at
   every Play. Checked: no instance in the place, the server or the client holds it, and no script mentions it; it
   fails while Jakub's avatar loads (accessories). Not the game's; nothing to fix.
+- 2026-11-30 (Jakub's Claude), for Zrzy69 (no change made in your files): **first-match-only tutorial.** The coach
+  (`Ui/Coach`, behind `DevTutorial`) shows its lessons in every match. Cheapest way to show it once ever: reuse the
+  tips' saving. Add one id `"coach"` to `shared/TipIds`; the coach fires `TipSeen("coach")` when its last lesson ends
+  and skips itself when the player attribute `TipsSeen` lists `coach`. TipService already checks the id against
+  TipIds, saves it in PlayerData and survives a rejoin, so no server change. Only provable once the place is published
+  (Studio has no saving). Jakub decides first whether the coach goes to players.
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:

@@ -18,6 +18,8 @@ local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
+local PhoneFirst = require(script.Parent.PhoneFirst)
+local Tips = require(script.Parent.Tips) -- Tips asks the coach back only at run time, so no require loop
 
 local Coach = {}
 
@@ -42,6 +44,7 @@ local tideTurn = 0 -- the turn whose Tide the player has watched
 local tideResult: string? = nil -- what happened to my ships in that Tide (read while its events were there)
 local trustShown = false
 local trustAcknowledged = false
+local waiting = false -- phone-first: the card waits while the goal banner has the teaching strip (still "active")
 
 function Coach.enabled(): boolean
 	return RunService:IsStudio() and Workspace:GetAttribute("DevTutorial") == "on"
@@ -131,7 +134,11 @@ local STEPS: { Step } = {
 
 -- Where the card sits: top middle, clear of the bay's middle. PC: at the top (the clock is top left, the coin plate
 -- top right), below the offer card while one is up. Phone: under the clock, which sits top middle there.
+local low = false -- phone-first: the card moved down because its target sits under the top strip
 local function cardY(): number
+	if PhoneFirst.active() then -- the teaching strip, top middle (or the bottom middle when its target is up there)
+		return if low then Layout.height() - card.Size.Y.Offset - 8 else 8
+	end
 	if Layout.compact() then
 		return 8 + math.round(96 * Layout.k()) + 8
 	end
@@ -139,18 +146,28 @@ local function cardY(): number
 end
 
 -- The card is as tall as its words (and the button), measured once the text has been laid out.
+local function resizeCard()
+	if not card then
+		return
+	end
+	-- Got it: at least 44 points tall on a phone (the HUD's 0.72 scale made it 29, too small to tap reliably)
+	local bh = if Layout.compact() then math.ceil(44 / Layout.scale()) else 40
+	okButton.frame.Size = UDim2.fromOffset(if Layout.compact() then 130 else 120, bh)
+	local words = textLabel.TextBounds.Y
+	card.Size = UDim2.fromOffset(Layout.middle(460), 58 + words + (if okButton.frame.Visible then bh + 22 else 18))
+end
+
+-- The label stays tall (a short label reports clipped text bounds) and the card follows the words' real height, also
+-- when the text is laid out a frame later (the TextBounds signal, Coach.init).
 local function fitHeight()
-	textLabel.Size = UDim2.new(1, -36, 0, 400) -- room first: a short label reports clipped text bounds
-	task.defer(function()
-		local words = textLabel.TextBounds.Y
-		local button = okButton.frame.Visible
-		textLabel.Size = UDim2.new(1, -36, 0, words + 4)
-		card.Size = UDim2.fromOffset(Layout.middle(460), 58 + words + (if button then 62 else 18))
-	end)
+	textLabel.Size = UDim2.new(1, -36, 0, 400)
+	resizeCard()
+	task.defer(resizeCard)
 end
 
 local function show(index: number)
 	current = index
+	low = false -- each lesson starts in the top strip; pointNow moves it down if its target is up there
 	acknowledged = false
 	local step = STEPS[index]
 	stepLabel.Text = `Lesson {index} of {#STEPS}`
@@ -187,7 +204,7 @@ end
 
 -- Is the coach showing a card? (Ui/Tips holds its once-ever tips back meanwhile: one teaching card at a time.)
 function Coach.active(): boolean
-	return card ~= nil and card.Visible
+	return card ~= nil and (card.Visible or waiting)
 end
 
 local function hide()
@@ -195,7 +212,7 @@ local function hide()
 	current = 0
 end
 
-local function update()
+local function updateInner()
 	if not Coach.enabled() or not MatchState.inMatch() or MatchState.mySeat == 0 then
 		if card.Visible then
 			hide()
@@ -246,6 +263,66 @@ local function update()
 	end
 end
 
+-- Phone-first: a brass ring on the real control each lesson needs (Ui/PhoneHud draws it). Lesson 1 your harbor,
+-- 2 a glowing neighbour (a free one first), 3 Ready, trust the Agree button. The card never covers its target.
+local function pointNow()
+	if not PhoneFirst.active() or not card or not card.Visible then
+		PhoneFirst.pointAt(nil)
+		return
+	end
+	local target: any = nil
+	if current == 1 then
+		local h = home()
+		target = Vector3.new(h.x, 4, h.z)
+	elseif current == 2 then
+		local from = Orders.selected or home().id
+		local board = MatchState.board
+		local pick: string? = nil
+		for _, id in Map.neighbours(from) do
+			if board and board.owners[id] == 0 then
+				pick = id
+				break
+			end
+		end
+		pick = pick or Map.neighbours(from)[1]
+		local info = if pick then Map.get(pick) else nil
+		target = if info then Vector3.new(info.x, 4, info.z) else nil
+	elseif current == 3 then
+		target = PhoneFirst.targets.Ready
+	elseif current == -1 then
+		target = PhoneFirst.targets.Agree
+	end
+	PhoneFirst.pointAt(target)
+	-- never over its target: an island under the top strip sends the card to the bottom middle
+	local wantLow = false
+	if typeof(target) == "Vector3" then
+		local p = Workspace.CurrentCamera:WorldToViewportPoint(target)
+		local q = PhoneFirst.toHud(p.X, p.Y)
+		wantLow = q.Y < 8 + card.Size.Y.Offset + 30 and math.abs(q.X - Layout.width() / 2) < card.Size.X.Offset / 2 + 30
+	end
+	if wantLow ~= low then
+		low = wantLow
+		card.Position = UDim2.new(0.5, 0, 0, cardY())
+	end
+end
+
+local function update()
+	updateInner()
+	if PhoneFirst.active() and (Tips.goalShowing() or PhoneFirst.ledgerOpen) and current ~= 0 then
+		card.Visible = false
+		waiting = true
+		task.delay(1, function()
+			update()
+		end)
+	elseif waiting then
+		waiting = false
+		if current ~= 0 then
+			card.Visible = true
+		end
+	end
+	pointNow()
+end
+
 function Coach.init()
 	local player = Players.LocalPlayer
 	gui = Instance.new("ScreenGui")
@@ -259,6 +336,7 @@ function Coach.init()
 	card = Style.plate("CoachCard", UDim2.fromOffset(Layout.middle(460), 132), UDim2.new(0.5, 0, 0, 150), Vector2.new(0.5, 0))
 	card.Visible = false
 	card.Parent = screen
+	PhoneFirst.targets.CoachCard = card
 	stepLabel = Style.label("Step", "", 15, Style.TAN)
 	stepLabel.Position = UDim2.fromOffset(18, 10)
 	stepLabel.Size = UDim2.new(1, -36, 0, 18)
@@ -288,6 +366,8 @@ function Coach.init()
 		update()
 	end)
 	okButton.frame.Parent = card
+	textLabel:GetPropertyChangedSignal("TextBounds"):Connect(resizeCard)
+	PhoneFirst.refreshCoach = update
 
 	MatchState.onChanged(update)
 	Orders.onChanged(update)

@@ -78,7 +78,7 @@ function Style.label(name: string, text: string, size: number, color: Color3?): 
 	return l
 end
 
-export type Button = { frame: Frame, face: TextButton, setColor: (Color3) -> (), setText: (string) -> () }
+export type Button = { frame: Frame, face: TextButton, setColor: (Color3) -> (), setText: (string) -> (), getColor: () -> Color3 }
 
 -- Which button texture a colour means: green = agree / planned, brass = Ready (gold), locked = grey, anything else wood.
 local function kindFor(color: Color3): string
@@ -120,6 +120,7 @@ function Style.button(name: string, text: string, size: UDim2, color: Color3, te
 	edge.Thickness = 1.2
 	edge.Parent = face
 	local kind = kindFor(color)
+	local current = color
 	local pressed = false
 	local function paint()
 		Skin.slice(skin, if pressed and kind == "wood" then "woodPressed" else kind)
@@ -156,6 +157,7 @@ function Style.button(name: string, text: string, size: UDim2, color: Color3, te
 		frame = holder,
 		face = face,
 		setColor = function(c: Color3)
+			current = c
 			local k = kindFor(c)
 			if k ~= kind then
 				kind = k
@@ -164,6 +166,9 @@ function Style.button(name: string, text: string, size: UDim2, color: Color3, te
 		end,
 		setText = function(t: string)
 			face.Text = t
+		end,
+		getColor = function(): Color3
+			return current
 		end,
 	}
 end

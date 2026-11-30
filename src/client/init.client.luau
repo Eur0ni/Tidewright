@@ -20,6 +20,7 @@ local Chairs = require(Lobby:WaitForChild("Chairs"))
 local Chandler = require(Lobby:WaitForChild("Chandler"))
 local HarborShip = require(Lobby:WaitForChild("HarborShip"))
 local Coach = require(Ui:WaitForChild("Coach"))
+local PhoneHud = require(Ui:WaitForChild("PhoneHud"))
 
 BoardView.init()
 Orders.init()
@@ -36,6 +37,7 @@ Chairs.init() -- the lobby: "Take a seat" at the Harbormaster's table sets sail
 Chandler.init() -- the lobby: "Open the ledger" at the Chandler's stall opens the shop
 HarborShip.init() -- the moored ship at the quay follows the ship art switch (v1 / v2, Match/ShipArt)
 Coach.init() -- the first-match coach (prototype; Studio only, Workspace attribute DevTutorial = "on")
+PhoneHud.init() -- the phone-first match HUD (prototype; Studio only, Workspace attribute DevPhoneFirst = "on", phones)
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0

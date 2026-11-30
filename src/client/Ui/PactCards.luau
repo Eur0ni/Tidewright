@@ -23,6 +23,7 @@ local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
 local Skin = require(script.Parent.Skin)
+local PhoneFirst = require(script.Parent.PhoneFirst)
 
 local PactCards = {}
 
@@ -168,6 +169,11 @@ local function shapeOffer()
 end
 
 local function showOffer()
+	if PhoneFirst.active() then -- the phone-first HUD shows offers in its own card (Ui/PhoneHud)
+		offerCard.Visible = false
+		shownOffer = nil
+		return
+	end
 	local offers = MatchState.offers
 	local offer = if MatchState.phase == "orders" then offers[1] else nil
 	if not offer then
@@ -215,6 +221,10 @@ local function answer(yes: boolean)
 	Remotes.get("AnswerPact"):FireServer(offer.id, yes)
 	offerCard.Visible = false
 end
+-- for the phone-first HUD's own offer card (Ui/PhoneHud): the same words, the same checks, the same answer
+PactCards.answer = answer
+PactCards.words = offerWords
+PactCards.blocked = blocked
 
 function PactCards.closeConfirm()
 	confirmCard.Visible = false
@@ -238,6 +248,17 @@ function PactCards.confirm(pact: Pacts.Pact, yes: () -> ())
 		keepButton.setText("Keep promise")
 	end
 	onBreak = yes
+	local map = PhoneFirst.rects.map
+	if PhoneFirst.active() and map then -- the middle of the free bay, clear of the Ship's Log and Ready
+		local c = PhoneFirst.toHud(map.x + map.w / 2, map.y + map.h / 2)
+		confirmCard.AnchorPoint = Vector2.new(0.5, 0.5)
+		confirmCard.Position = UDim2.fromOffset(c.X, c.Y)
+		confirmCard.Size = UDim2.fromOffset(450, 180)
+	else
+		confirmCard.AnchorPoint = Vector2.new(0.5, 1)
+		confirmCard.Position = UDim2.new(0.5, 0, 1, -12)
+		confirmCard.Size = UDim2.fromOffset(520, 170)
+	end
 	confirmCard.Visible = true
 	-- Settles like a wax seal.
 	confirmScale.Scale = 1.08
@@ -319,6 +340,7 @@ function PactCards.init(gui: GuiObject) -- the HUD's Screen frame (Ui/Layout)
 		end
 		showOffer()
 	end)
+	PhoneFirst.onChanged(showOffer) -- the phone-first switch or the screen changed: one offer card, never two
 	showOffer()
 end
 
