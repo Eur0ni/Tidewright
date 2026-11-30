@@ -37,6 +37,8 @@ local agreeButton: Style.Button
 local noButton: Style.Button
 local shownOffer: number? = nil
 local allowAnswer = AnswerGuard.new(3) -- one answer per offer, even after a double tap
+-- a card never opens under the finger that just answered, and ignores taps in its first moment (both HUDs' cards)
+local gate = AnswerGuard.card(0.6)
 
 local confirmCard: ImageLabel
 local confirmScale: UIScale
@@ -192,7 +194,14 @@ local function showOffer()
 	agreeButton.face.TextSize = if why then Style.SMALL else (if Layout.offerOnTop() then 26 else px(21))
 	agreeButton.face.TextWrapped = true
 	if shownOffer ~= offer.id then
+		local wait = gate.waitBeforeOpen(os.clock())
+		if wait > 0 then -- just answered another offer: this one opens a moment later, never under the same click
+			offerCard.Visible = false
+			task.delay(wait + 0.05, showOffer)
+			return
+		end
 		shownOffer = offer.id
+		gate.opened(os.clock())
 		offerCard.Visible = true
 		-- Slides down from under the clock, with a small paper flutter and a soft rustle.
 		SoundLevels.play("Paper", 0.35)
@@ -206,10 +215,14 @@ local function showOffer()
 	end
 end
 
-local function answer(yes: boolean)
+-- Returns true when the answer went to the server.
+local function answer(yes: boolean): boolean
 	local offer = MatchState.offers[1]
 	if not offer then
-		return
+		return false
+	end
+	if not gate.acceptsTap(os.clock()) then
+		return false -- the card only just opened, or another offer was only just answered: a stray second tap
 	end
 	if yes and blocked(offer) then
 		-- A refusal says why: the button shakes.
@@ -218,16 +231,19 @@ local function answer(yes: boolean)
 		TweenService:Create(f, TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 3, true), {
 			Position = x + UDim2.fromOffset(6, 0),
 		}):Play()
-		return
+		return false
 	end
 	if not allowAnswer(offer.id, os.clock()) then
-		return -- a second tap on the same offer before the server's reply arrived
+		return false -- a second tap on the same offer before the server's reply arrived
 	end
 	Remotes.get("AnswerPact"):FireServer(offer.id, yes)
+	gate.answered(os.clock())
 	offerCard.Visible = false
+	return true
 end
 -- for the phone-first HUD's own offer card (Ui/PhoneHud): the same words, the same checks, the same answer
 PactCards.answer = answer
+PactCards.gate = gate
 PactCards.words = offerWords
 PactCards.blocked = blocked
 

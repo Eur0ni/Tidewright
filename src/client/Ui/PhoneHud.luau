@@ -475,6 +475,12 @@ local function showOffer()
 		return
 	end
 	if seenOffer ~= offer.id then
+		local wait = PactCards.gate.waitBeforeOpen(os.clock())
+		if wait > 0 then -- just answered another offer: this one opens a moment later, never under the same finger
+			offerCard.Visible = false
+			task.delay(wait + 0.05, PhoneHud.refresh)
+			return
+		end
 		seenOffer = offer.id
 		offerOpen = not ledgerOpen -- a new offer opens its card, unless the captains' ledger is open
 		-- the seal gives one small bounce
@@ -483,6 +489,7 @@ local function showOffer()
 		s.Scale = 1.3
 		TweenService:Create(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 		if offerOpen then
+			PactCards.gate.opened(os.clock())
 			SoundLevels.play("Paper", 0.35)
 			offerCard.Visible = true
 			local home = UDim2.fromOffset(M, GuiService:GetGuiInset().Y + 8) -- its place (place()), not a half-done slide
@@ -516,9 +523,10 @@ local function answer(yes: boolean)
 		}):Play()
 		return
 	end
-	PactCards.answer(yes)
-	offerOpen = false
-	offerCard.Visible = false
+	if PactCards.answer(yes) then -- false: a stray tap the gate dropped (the card stays)
+		offerOpen = false
+		offerCard.Visible = false
+	end
 end
 
 -- ---------------------------------------------------------------- the captains' ledger
