@@ -244,6 +244,10 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-30 later (Claude): **Jakub chose Layout B** ("do the phone hud layout B"): the phone-first HUD is now ON by
+  default on phones (`Ui/PhoneFirst.DEFAULT = "on"`; rollback = "off"; Studio preview of the old HUD:
+  `DevPhoneFirst = "off"`). PC, tablets, consoles unchanged; the coach stays behind `DevTutorial`. **Before the next
+  publish:** a check on a real phone, and a 2-player test of the "waiting for others" state.
 - 2026-11-30 day (Claude): **Phone HUD V2** (`prototypes/phone-first-hud/README.md`). Two layouts mocked up on real
   Studio backgrounds; Layout B "Ship's Log" built behind the Studio-only switch `DevPhoneFirst = "on"` (phones and
   matches only; off for players; PC and the old phone HUD unchanged). Tested in the Device Simulator at 844x390 and

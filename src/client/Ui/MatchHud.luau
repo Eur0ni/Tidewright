@@ -402,7 +402,7 @@ local function build()
 		captainsOpen = false
 		refresh()
 	end)
-	-- the phone-first HUD prototype's switch (Studio only): its plates come back when it goes off mid-match
+	-- the phone-first HUD's Studio override (DevPhoneFirst): its plates come back when it goes off mid-match
 	game:GetService("Workspace"):GetAttributeChangedSignal("DevPhoneFirst"):Connect(function()
 		captainsOpen = false
 		refresh()
@@ -944,7 +944,7 @@ local function refreshAll()
 	refreshPanel()
 end
 
--- The phone-first HUD (Ui/PhoneHud, a prototype behind Ui/PhoneFirst) draws its own: these plates step aside. The
+-- The phone-first HUD (Ui/PhoneHud, on phones; switch Ui/PhoneFirst) draws its own: these plates step aside. The
 -- panel's buttons still work out what applies (MatchHud.panelState); the offer and confirm cards are Ui/PactCards'.
 local function stepAside()
 	local away = PhoneFirst.active()

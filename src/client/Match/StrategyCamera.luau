@@ -184,7 +184,7 @@ function StrategyCamera.start(seat: number)
 		focus = homeAt * 0.2 + (-homeAt.Unit):Cross(Vector3.yAxis) * 50
 	end
 	if PhoneFirst.enabled() and homeAt.Magnitude > 1 then
-		-- the phone-first HUD (prototype): the whole bay centred on the screen; the Ship's Log and the left buttons sit in
+		-- the phone-first HUD (phones): the whole bay centred on the screen; the Ship's Log and the left buttons sit in
 		-- the free sea at its sides (prototypes/phone-first-hud/README.md)
 		focus = homeAt * 0.26
 	end

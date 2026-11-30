@@ -1,9 +1,11 @@
 --!strict
--- The phone-first match HUD's switch, and what the other layers need to know about it (a PROTOTYPE,
--- prototypes/phone-first-hud). Studio only, off for every player: the Workspace attribute DevPhoneFirst = "on".
--- It is used on phones only (Layout.compact: a short screen) and only while a match runs (not in the lobby or on the over
--- screen), so PC, tablets and consoles never change. Ui/PhoneHud draws it; Ui/MatchHud, Ui/PactCards, Ui/RulesCard,
--- Ui/Tips, Ui/Coach and Match/StrategyCamera ask PhoneFirst.active() and step aside, or move to their phone place.
+-- The phone-first match HUD's switch, and what the other layers need to know about it (Layout B "the Ship's Log",
+-- prototypes/phone-first-hud; Jakub chose it on 30 Nov 2026: "do the phone hud layout B").
+-- ON by default on phones: a short screen (Layout.compact), while a match runs (not in the lobby or on the over screen).
+-- PC, tablets and consoles never change. Rollback for everyone: PhoneFirst.DEFAULT = "off" (phones get the old phone
+-- HUD back). Studio preview: the Workspace attribute DevPhoneFirst = "on" / "off" overrides DEFAULT, live.
+-- Ui/PhoneHud draws it; Ui/MatchHud, Ui/PactCards, Ui/RulesCard, Ui/Tips, Ui/Coach and Match/StrategyCamera ask
+-- PhoneFirst.active() / enabled() and step aside, or move to their phone place.
 --
 -- Shared places (screen points, the whole screen, top bar included; set by Ui/PhoneHud):
 --   PhoneFirst.rects.map / log / left / teach   the free bay / the Ship's Log (right) / the diplomacy column (left) /
@@ -22,14 +24,26 @@ local PhoneFirst = {}
 
 export type Rect = { x: number, y: number, w: number, h: number }
 
+PhoneFirst.DEFAULT = "on" -- "off" = every phone gets the old phone HUD again (the rollback)
 PhoneFirst.rects = {} :: { [string]: Rect }
 PhoneFirst.targets = {} :: { [string]: GuiObject }
 PhoneFirst.ledgerOpen = false -- the captains' ledger is open (the coach's card steps aside)
 PhoneFirst.refreshCoach = nil :: (() -> ())? -- Ui/Coach's update, called when the ledger opens or closes
 local pointer: ((any) -> ())? = nil
 
+-- "on" or "off": DEFAULT, or in Studio the DevPhoneFirst attribute when it is set to one of the two.
+function PhoneFirst.mode(): string
+	if RunService:IsStudio() then
+		local override = Workspace:GetAttribute("DevPhoneFirst")
+		if override == "on" or override == "off" then
+			return override
+		end
+	end
+	return PhoneFirst.DEFAULT
+end
+
 function PhoneFirst.enabled(): boolean
-	return RunService:IsStudio() and Workspace:GetAttribute("DevPhoneFirst") == "on" and Layout.compact()
+	return PhoneFirst.mode() == "on" and Layout.compact()
 end
 
 function PhoneFirst.active(): boolean
