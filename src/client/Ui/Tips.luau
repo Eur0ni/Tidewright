@@ -21,6 +21,7 @@ local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Strings = require(script.Parent.Strings)
 local Layout = require(script.Parent.Layout)
+local PhoneFirst = require(script.Parent.PhoneFirst)
 
 local Tips = {}
 
@@ -40,13 +41,44 @@ local shownAt = 0 -- os.clock() when the current tip appeared
 local CARD_W = 228
 -- Right of the captains list (Ui/MatchHud: 10 from the edge, 243 wide, times Layout.k on a phone): level with the
 -- list's top on a PC (under the offer card), under the clock on a phone. It covers neither the list nor the clock.
+-- The slim phone HUD prototype (Ui/MatchHud, Studio-only DevPhoneHud = "v2"): the captains list is a narrow strip,
+-- so the card sits right of it at the top, a little smaller, instead of over the middle of the bay.
+local SLIM_CARD = 0.85
+local function slim(): boolean
+	return Layout.compact() and game:GetService("RunService"):IsStudio()
+		and game:GetService("Workspace"):GetAttribute("DevPhoneHud") == "v2"
+end
 local function cardX(): number
-	return 10 + math.round(243 * Layout.k()) + 10
+	if PhoneFirst.active() then -- the phone-first HUD's teaching strip, top middle (the screen's middle until measured)
+		local teach = PhoneFirst.rects.teach
+		local middle = if teach then PhoneFirst.toHud(teach.x + teach.w / 2, 0).X else Layout.width() / 2
+		return middle - CARD_W / 2
+	end
+	return if slim() then 10 + math.round(90 * Layout.k()) + 10 else 10 + math.round(243 * Layout.k()) + 10
 end
 local function cardY(): number
+	if slim() or PhoneFirst.active() then
+		return 8
+	end
 	return if Layout.compact() then 8 + math.round(96 * Layout.k()) + 10 else 112
 end
+local function cardScale(c: GuiObject)
+	local existing = c:FindFirstChild("SlimScale")
+	if slim() then
+		local s = if existing and existing:IsA("UIScale") then existing else Instance.new("UIScale")
+		s.Name = "SlimScale"
+		s.Scale = SLIM_CARD
+		s.Parent = c
+	elseif existing then
+		existing:Destroy()
+	end
+end
 local GOAL_W = 420
+
+-- Is the goal banner up? (The phone-first coach waits for it: one teaching card at a time.)
+function Tips.goalShowing(): boolean
+	return goal ~= nil and goal.Visible
+end
 
 local function seen(id: string): boolean
 	if shownThisSession[id] then
@@ -93,9 +125,33 @@ function Tips.dismiss(): boolean
 	return false
 end
 
+-- One pending "try again" at a time (every call of Tips.next while the coach taught used to add another loop).
+local retryPending = false
+local function retryLater(seconds: number)
+	if retryPending then
+		return
+	end
+	retryPending = true
+	task.delay(seconds, function()
+		retryPending = false
+		Tips.next()
+	end)
+end
+
 -- Shows the next queued tip, if none is up.
 function Tips.next()
 	if showing or #queue == 0 or not MatchState.inMatch() then
+		return
+	end
+	-- the first-match coach prototype is teaching: one teaching card at a time (tried again when it hides)
+	local coach = script.Parent:FindFirstChild("Coach")
+	if coach and coach:IsA("ModuleScript") and (require(coach) :: any).active() then
+		retryLater(3)
+		return
+	end
+	-- the phone-first HUD's teaching strip holds one card: the goal banner goes first
+	if PhoneFirst.active() and goal and goal.Visible then
+		retryLater(2)
 		return
 	end
 	local id = table.remove(queue, 1) :: string
@@ -110,6 +166,7 @@ function Tips.next()
 	cardTitle.Text = tip.title
 	cardText.Text = tip.text
 	card.Visible = true
+	cardScale(card)
 	card.Position = UDim2.fromOffset(-CARD_W - 20, cardY())
 	TweenService:Create(card, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		Position = UDim2.fromOffset(cardX(), cardY()),
@@ -148,6 +205,13 @@ function Tips.offer(id: string)
 end
 
 local function showGoal()
+	if PhoneFirst.active() then -- the phone-first HUD's teaching strip, top middle (the harbor is at the bottom)
+		goal.AnchorPoint = Vector2.new(0.5, 0)
+		goal.Position = UDim2.new(0.5, 0, 0, 8)
+	else
+		goal.AnchorPoint = Vector2.new(0.5, 1)
+		goal.Position = UDim2.new(0.5, 0, 1, -58)
+	end
 	goal.Visible = true
 	goal.Size = UDim2.fromOffset(20, 64)
 	TweenService:Create(goal, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
@@ -202,6 +266,9 @@ local function build()
 	goal = Style.plate("Goal", UDim2.fromOffset(GOAL_W, 64), UDim2.new(0.5, 0, 1, -58), Vector2.new(0.5, 1))
 	goal.ClipsDescendants = true
 	goal.Visible = false
+	-- the phone-first HUD keeps its report lines under whichever teaching card is up
+	PhoneFirst.targets.TipCard = card
+	PhoneFirst.targets.Goal = goal
 	local goalTitle = Style.label("Title", Strings.GOAL, Style.MID, Style.BRASS)
 	goalTitle.TextXAlignment = Enum.TextXAlignment.Center
 	goalTitle.TextScaled = true -- one line whatever the language
@@ -243,6 +310,90 @@ local function canBlockade(): boolean
 		end
 	end
 	return false
+end
+
+-- The strategy tips (29 Nov): each looks at the board as I plan my orders.
+local function countIslands(board: any, seat: number): number
+	local n = 0
+	for _, owner in board.owners do
+		if owner == seat then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function strategyTips(board: any, me: number)
+	local mine: { any } = {}
+	local shipOn: { [string]: number } = {} -- island -> the owner of the ship on it
+	for _, ship in board.ships do
+		shipOn[ship.at] = ship.owner
+		if ship.owner == me then
+			table.insert(mine, ship)
+		end
+	end
+	-- an empty island next to one of my ships
+	for _, ship in mine do
+		for _, n in Map.neighbours(ship.at) do
+			if board.owners[n] == 0 and shipOn[n] == nil then
+				Tips.offer("grab")
+				break
+			end
+		end
+	end
+	-- enough coin and room for another ship
+	local islands = countIslands(board, me)
+	if board.turn >= 2 and (board.coin[me] or 0) >= Balance.SHIP_COST and #mine < islands + 1 then
+		Tips.offer("launch")
+	end
+	-- two of my ships next to the same island held by another captain (or with another captain's ship on it)
+	local near: { [string]: number } = {}
+	for _, ship in mine do
+		for _, n in Map.neighbours(ship.at) do
+			local owner = board.owners[n]
+			local other = (owner ~= 0 and owner ~= me) or (shipOn[n] ~= nil and shipOn[n] ~= me)
+			if other then
+				near[n] = (near[n] or 0) + 1
+				if near[n] >= 2 then
+					Tips.offer("twoships")
+				end
+			end
+		end
+	end
+	-- an enemy ship next to my home harbor while none of mine is on it
+	local home = Map.home(me)
+	if board.owners[home] == me and shipOn[home] ~= me then
+		for _, n in Map.neighbours(home) do
+			if shipOn[n] ~= nil and shipOn[n] ~= me then
+				Tips.offer("guard")
+				break
+			end
+		end
+	end
+	-- another captain's island next to one of mine, from turn 3
+	if board.turn >= 3 then
+		for island, owner in board.owners do
+			if owner == me then
+				for _, n in Map.neighbours(island) do
+					local other = board.owners[n]
+					if other ~= 0 and other ~= me then
+						Tips.offer("peace")
+						break
+					end
+				end
+			end
+		end
+	end
+	-- another captain three islands from winning
+	for seat = 1, board.seats do
+		if seat ~= me and countIslands(board, seat) >= Balance.WIN_ISLANDS - 3 then
+			Tips.offer("leader")
+			break
+		end
+	end
+	if board.turn >= Balance.MAX_TURNS - 1 then
+		Tips.offer("lastturns")
+	end
 end
 
 -- What happened in the last Tide that a tip explains (called a moment after the Tide, with the report).
@@ -292,6 +443,7 @@ function Tips.init()
 			if canBlockade() then
 				Tips.offer("blockade")
 			end
+			strategyTips(board, MatchState.mySeat)
 			if Orders.selected ~= nil and goal.Visible then
 				goal.Visible = false -- the island panel opens in that spot
 			end

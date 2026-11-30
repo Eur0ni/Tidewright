@@ -27,8 +27,11 @@ local Strings = require(script.Parent.Strings)
 local Icons = require(script.Parent.Icons)
 local Layout = require(script.Parent.Layout)
 local Skin = require(script.Parent.Skin)
+local PhoneFirst = require(script.Parent.PhoneFirst)
 
 local MatchHud = {}
+-- the phone-first HUD's report lines (Ui/PhoneHud sets it; used only while Ui/PhoneFirst is active)
+MatchHud.toastSink = nil :: ((string, Color3?) -> ())?
 
 local gui: ScreenGui
 local screen: Frame -- the layer's frame (Ui/Layout): the whole screen, or a console's TV safe area
@@ -72,6 +75,36 @@ local sailButton: Style.Button
 local banner: TextLabel
 local hint: TextLabel
 local toasts: Frame
+local actions: { [string]: () -> () } = {} -- the island panel's button actions by key (MatchHud.pressPanel)
+local lastShow: { string } = {} -- the panel's buttons before paging (MatchHud.panelState)
+local panelOpen = false
+local refreshedListeners: { () -> () } = {}
+
+-- The slim phone HUD (a PROTOTYPE, prototypes/phone-hud): Studio only, Workspace attribute DevPhoneHud = "v2"; off for
+-- every player. On a phone (Layout.compact) it shrinks the clock, the coin plate and the captains list to SLIM_SCALE
+-- (a UIScale each, so their own layouts stay as they are), folds the captains list into a strip of colour, marks and
+-- score (tap it for the names), and keeps the toasts above Ready. Ready and the island buttons keep their full size.
+local SLIM_SCALE = 0.78
+local captainsOpen = false
+local captainsToggle: TextButton? = nil
+
+local function slim(): boolean
+	return COMPACT and RunService:IsStudio() and game:GetService("Workspace"):GetAttribute("DevPhoneHud") == "v2"
+end
+
+local function setScale(frame: GuiObject, s: number)
+	local existing = frame:FindFirstChild("SlimScale")
+	if s == 1 then
+		if existing then
+			existing:Destroy()
+		end
+		return
+	end
+	local scale = if existing and existing:IsA("UIScale") then existing else Instance.new("UIScale")
+	scale.Name = "SlimScale"
+	scale.Scale = s
+	scale.Parent = frame
+end
 
 local function ownerName(seat: number): string
 	if seat == 0 then
@@ -83,6 +116,11 @@ local function ownerName(seat: number): string
 end
 
 local function toast(text: string, color: Color3?)
+	local sink = MatchHud.toastSink
+	if sink and PhoneFirst.active() then -- the phone-first HUD shows its own report lines
+		sink(text, color)
+		return
+	end
 	local l = Style.label("Toast", text, Style.SMALL, color)
 	l.Size = UDim2.new(1, 0, 0, 0)
 	l.AutomaticSize = Enum.AutomaticSize.Y
@@ -121,6 +159,38 @@ function MatchHud.pressReady()
 	end
 	local me = MatchState.seats[MatchState.mySeat]
 	Remotes.get("Ready"):FireServer(not (me and me.ready))
+end
+
+export type PanelButton = { key: string, text: string, color: Color3 }
+export type PanelState = { title: string, hint: string, buttons: { PanelButton } }
+
+-- The chosen island's panel as this HUD worked it out (title, hint, every button that applies, before paging), for the
+-- phone-first HUD (Ui/PhoneHud); nil when no panel shows.
+function MatchHud.panelState(): PanelState?
+	if not panelOpen then
+		return nil
+	end
+	local list: { PanelButton } = {}
+	for _, key in lastShow do
+		local b = buttons[key]
+		if b then
+			table.insert(list, { key = key, text = b.face.Text, color = b.getColor() })
+		end
+	end
+	return { title = panelTitle.Text, hint = panelHint.Text, buttons = list }
+end
+
+-- Presses a panel button by its key, exactly as a tap on this HUD's button does.
+function MatchHud.pressPanel(key: string)
+	local action = actions[key]
+	if action then
+		action()
+	end
+end
+
+-- fn() after every refresh of this HUD (the phone-first HUD redraws from it).
+function MatchHud.onRefreshed(fn: () -> ())
+	table.insert(refreshedListeners, fn)
 end
 
 -- A number in the HUD's own pixels times K (the compact pieces shrink on the smallest phones).
@@ -265,6 +335,7 @@ local function build()
 			icon.Parent = b.frame
 			buttonIcons[spec[1]] = icon
 		end
+		actions[spec[1]] = spec[3]
 		b.face.Activated:Connect(spec[3])
 		b.frame.Parent = row
 		buttons[spec[1]] = b
@@ -326,6 +397,16 @@ local function build()
 	Layout.onChanged(function()
 		refresh() -- refresh() calls fit() first
 	end)
+	-- the slim phone HUD prototype's switch (Studio only), live
+	game:GetService("Workspace"):GetAttributeChangedSignal("DevPhoneHud"):Connect(function()
+		captainsOpen = false
+		refresh()
+	end)
+	-- the phone-first HUD's Studio override (DevPhoneFirst): its plates come back when it goes off mid-match
+	game:GetService("Workspace"):GetAttributeChangedSignal("DevPhoneFirst"):Connect(function()
+		captainsOpen = false
+		refresh()
+	end)
 	PactCards.init(screen)
 	Callouts.init(screen, toast)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -380,6 +461,8 @@ local function refreshCaptains()
 	local me = MatchState.mySeat
 	local count = #MatchState.standings
 	captains.Size = UDim2.fromOffset(px(243), px(24 + math.max(count, 1) * ROW))
+	local strip = slim() and not captainsOpen -- the slim phone HUD's folded list: no names
+	local stripNeed = 0 -- the widest row's marks and score (from the right), for the strip's width
 	for rank, seat in MatchState.standings do
 		local info = MatchState.seats[seat]
 		local row = Instance.new("Frame")
@@ -435,6 +518,8 @@ local function refreshCaptains()
 			right -= iconBadge(row, "Oath", "brokenChain", `-{breaks * Balance.BREAK_PENALTY}`, Color3.fromRGB(231, 160, 140), right)
 		end
 		name.Size = UDim2.new(1, right - px(44), 0, px(26))
+		name.Visible = not strip
+		stripNeed = math.max(stripNeed, -right)
 		local stat = Style.label("Score", `{Rules.score(board, seat)}`, px(30), Color3.fromRGB(232, 213, 184))
 		stat.FontFace = Style.FONT
 		stat.TextXAlignment = Enum.TextXAlignment.Right
@@ -456,6 +541,33 @@ local function refreshCaptains()
 			end
 		end
 		row.Parent = captains
+	end
+	-- The slim phone HUD: the strip is as wide as the dot plus the widest marks and score; a tap opens the names.
+	if strip then
+		captains.Size = UDim2.fromOffset(px(4 + 26 + 8) + stripNeed + px(24), captains.Size.Y.Offset)
+	end
+	if slim() then
+		local toggle = captainsToggle
+		if not toggle then
+			local t = Instance.new("TextButton")
+			t.Name = "CaptainsToggle"
+			t.Text = ""
+			t.BackgroundTransparency = 1
+			t.ZIndex = 10
+			t.Activated:Connect(function()
+				captainsOpen = not captainsOpen
+				refresh()
+			end)
+			t.Parent = screen
+			captainsToggle = t
+			toggle = t
+		end
+		local s = SLIM_SCALE
+		toggle.Position = captains.Position
+		toggle.Size = UDim2.fromOffset(captains.Size.X.Offset * s, captains.Size.Y.Offset * s)
+		toggle.Visible = captains.Visible
+	elseif captainsToggle then
+		captainsToggle.Visible = false
 	end
 end
 
@@ -498,6 +610,8 @@ local function refreshPanel()
 	local island = Orders.selected
 	if not board or not island or PactCards.isConfirming() then
 		panel.Visible = false
+		lastShow = {}
+		panelOpen = false
 		Callouts.close()
 		pageIsland = nil
 		hint.Visible = MatchState.phase == "orders" and MatchState.mySeat > 0 and not PactCards.isConfirming()
@@ -621,6 +735,8 @@ local function refreshPanel()
 	if me > 0 and MatchState.phase ~= "over" then
 		table.insert(show, "Callout")
 	end
+	lastShow = show
+	panelOpen = true
 	showButtons(show)
 end
 
@@ -720,7 +836,11 @@ function fit()
 	captains.Position = UDim2.fromOffset(10, if COMPACT then 8 else 8 + px(96) + 8)
 	captainsPad.PaddingTop, captainsPad.PaddingBottom = UDim.new(0, px(12)), UDim.new(0, px(12))
 	captainsPad.PaddingLeft, captainsPad.PaddingRight = UDim.new(0, px(12)), UDim.new(0, px(12))
-	local listBottom = captains.Position.Y.Offset + listH
+	local s = if slim() then SLIM_SCALE else 1
+	for _, frame in { top, mine, captains } do
+		setScale(frame, s)
+	end
+	local listBottom = captains.Position.Y.Offset + listH * s
 
 	-- Ready (and Set Sail)
 	local readyW, readyH = if COMPACT then px(311) else 326, if COMPACT then px(108) else 113
@@ -759,15 +879,28 @@ function fit()
 
 	banner.Size = UDim2.fromOffset(if inMatch then Layout.middle(640) else math.clamp(width - 40, 240, 640), 72)
 	hint.Size = UDim2.fromOffset(Layout.middle(560), 26)
-	toasts.Position = UDim2.new(1, -10, 0, 8 + px(61) + 12)
+	local toastsTop = 8 + px(61) * s + 12
+	toasts.Position = UDim2.new(1, -10, 0, toastsTop)
+	if slim() then
+		-- never under Ready (at 667 x 315 they overlapped, measured 29 Nov): as tall as the room above it
+		local room = height - 10 - readyH - 8 - toastsTop
+		toasts.Size = UDim2.fromOffset(260, math.max(40, math.min(170, room)))
+		toasts.ClipsDescendants = true
+	else
+		toasts.Size = UDim2.fromOffset(260, 170)
+		toasts.ClipsDescendants = false
+	end
 end
 
-function refresh()
+local function refreshAll()
 	local board = MatchState.board
 	local inMatch = MatchState.inMatch()
 	fit()
 	top.Visible = inMatch
 	captains.Visible = inMatch
+	if captainsToggle and not inMatch then
+		captainsToggle.Visible = false
+	end
 	sailButton.frame.Visible = MatchState.phase == "lobby" or MatchState.phase == "over"
 	sailButton.setText(if MatchState.phase == "over" then "Sail again" else "Set Sail")
 	mine.Visible = inMatch and MatchState.mySeat > 0
@@ -809,6 +942,32 @@ function refresh()
 	end
 	refreshCaptains()
 	refreshPanel()
+end
+
+-- The phone-first HUD (Ui/PhoneHud, on phones; switch Ui/PhoneFirst) draws its own: these plates step aside. The
+-- panel's buttons still work out what applies (MatchHud.panelState); the offer and confirm cards are Ui/PactCards'.
+local function stepAside()
+	local away = PhoneFirst.active()
+	if away then
+		top.Visible = false
+		mine.Visible = false
+		captains.Visible = false
+		panel.Visible = false
+		readyButton.frame.Visible = false
+		hint.Visible = false
+		if captainsToggle then
+			captainsToggle.Visible = false
+		end
+	end
+	toasts.Visible = not away
+end
+
+function refresh()
+	refreshAll()
+	stepAside()
+	for _, fn in refreshedListeners do
+		task.spawn(fn)
+	end
 end
 
 -- Short report lines after each Tide: what happened to me, and big news.

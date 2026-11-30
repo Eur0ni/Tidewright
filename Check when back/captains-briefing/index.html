@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Tidewright Captain's Briefing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a captain's journal. A dark stained-wood desk holds parchment chapters (I-XI) behind a brass
+   chapter rail; every picture carries a stamp saying what it really is. One dark look, chosen on purpose. */
+:root {
+  --wood: #16100b;
+  --wood-2: #1f1710;
+  --leather: #2b2017;
+  --leather-2: #36281c;
+  --parchment: #eadfc4;
+  --parchment-2: #d9caa6;
+  --ink: #2b2118;
+  --ink-soft: #5a4a38;
+  --text: #e6dac0;
+  --text-dim: #b3a487;
+  --brass: #c49c58;
+  --brass-dim: #8c6f3e;
+  --sea: #4e6777;
+  --sea-deep: #22313c;
+  --sun: #e2a35c;
+  --st-live: #86b394;
+  --st-dev: #dcab52;
+  --st-blender: #7fb0c2;
+  --st-plan: #b0a5c4;
+  --rule: rgba(196, 156, 88, 0.28);
+  --f-display: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --f-caps: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --f-body: "Spectral", "Iowan Old Style", Georgia, serif;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--wood);
+  background-image:
+    repeating-linear-gradient(92deg, rgba(255, 230, 190, 0.012) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 23px);
+  color: var(--text);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--wood-2); }
+a { color: var(--brass); }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+h1, h2, h3 { font-weight: 400; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+/* ---------- chapter rail ---------- */
+.rail {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--wood-2);
+  border-bottom: 1px solid var(--brass-dim);
+  box-shadow: 0 1px 0 rgba(0,0,0,.6), 0 8px 18px rgba(0,0,0,.35);
+}
+.rail-in {
+  display: flex; align-items: center; gap: 18px;
+  padding-left: var(--gutter-l); padding-right: var(--gutter-r); padding-block: 10px;
+  max-width: 1240px; margin: 0 auto;
+}
+.mark { font-family: var(--f-caps); letter-spacing: .22em; color: var(--brass); font-size: 15px; white-space: nowrap; text-decoration: none; }
+.rail nav { overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.rail nav::-webkit-scrollbar { display: none; }
+.rail ol { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+.rail a.ch {
+  display: flex; gap: 7px; align-items: baseline; white-space: nowrap;
+  padding: 6px 10px; border-radius: 3px; text-decoration: none;
+  color: var(--text-dim); font-size: 14px; border: 1px solid transparent;
+  transition: color .25s, border-color .25s, background-color .25s;
+}
+.rail a.ch b { font-family: var(--f-caps); font-weight: 400; color: var(--brass-dim); font-size: 13px; }
+.rail a.ch:hover { color: var(--text); }
+.rail a.ch[aria-current="true"] { color: var(--parchment); border-color: var(--brass-dim); background: var(--leather); }
+.rail a.ch[aria-current="true"] b { color: var(--brass); }
+
+/* ---------- cover ---------- */
+.cover { position: relative; background: var(--sea-deep); overflow: hidden; }
+.cover img { display: block; width: 100%; height: clamp(360px, 62vw, 640px); object-fit: cover; object-position: 50% 62%; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,16,11,0) 30%, rgba(22,16,11,.55) 62%, var(--wood) 100%); pointer-events: none; }
+.cover-text {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding-left: var(--gutter-l); padding-right: var(--gutter-r); padding-block: 0 34px;
+  max-width: 1240px; margin: 0 auto;
+}
+.cover h1 { font-family: var(--f-caps); font-size: clamp(46px, 9vw, 112px); letter-spacing: .16em; line-height: 1; color: var(--parchment); text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+.cover .sub { font-family: var(--f-display); font-style: italic; font-size: clamp(22px, 3.4vw, 34px); color: var(--sun); margin-top: 6px; }
+.cover .lede { max-width: 60ch; margin-top: 14px; font-size: clamp(16px, 1.9vw, 19px); color: var(--text); text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+.cover .stamp { position: absolute; top: 18px; right: var(--gutter-r); z-index: 2; }
+.cover .prepared { margin-top: 16px; font-size: 13px; color: var(--text-dim); letter-spacing: .04em; }
+@media (prefers-reduced-motion: no-preference) {
+  .cover-text > * { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .cover-text > :nth-child(2) { animation-delay: .12s; }
+  .cover-text > :nth-child(3) { animation-delay: .24s; }
+  .cover-text > :nth-child(4) { animation-delay: .36s; }
+  .cover img { animation: drift 24s ease-out both; }
+}
+@keyframes rise { from { opacity: .35; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: scale(1.06); } to { transform: scale(1); } }
+
+/* ---------- stamps (status labels) ---------- */
+.stamp {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--f-caps); font-size: 12.5px; letter-spacing: .12em; line-height: 1;
+  padding: 6px 9px 5px; border: 1.5px solid currentColor; border-radius: 2px;
+  background: rgba(22, 16, 11, .82); white-space: nowrap;
+}
+.stamp i { width: 9px; height: 9px; display: inline-block; flex: none; }
+.s-live { color: var(--st-live); } .s-live i { background: currentColor; border-radius: 50%; }
+.s-dev { color: var(--st-dev); } .s-dev i { border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.s-blender { color: var(--st-blender); } .s-blender i { background: currentColor; transform: rotate(45deg) scale(.82); }
+.s-plan { color: var(--st-plan); } .s-plan i { border: 1.5px solid currentColor; border-radius: 50%; }
+
+/* ---------- page frame ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.legend { padding-block: 26px 10px; display: grid; gap: 14px; }
+.legend h2 { font-family: var(--f-caps); font-size: 14px; letter-spacing: .2em; color: var(--brass); }
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 22px; }
+.legend li { display: grid; gap: 6px; font-size: 14.5px; color: var(--text-dim); }
+
+.chapter { padding-block: 64px 22px; border-top: 1px solid var(--rule); }
+.chapter:first-of-type { border-top: 0; }
+.ch-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; align-items: end; margin-bottom: 26px; }
+.ch-num { font-family: var(--f-caps); font-size: 15px; letter-spacing: .2em; color: var(--brass); grid-column: 1 / -1; }
+.ch-head h2 { font-family: var(--f-display); font-size: clamp(32px, 5vw, 52px); line-height: 1.05; color: var(--parchment); grid-column: 1 / -1; }
+.ch-head .kick { grid-column: 1 / -1; font-style: italic; color: var(--text-dim); font-size: 18px; max-width: 62ch; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 900px) { .cols.two { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; } }
+.prose { display: grid; gap: 14px; max-width: 64ch; min-width: 0; }
+.prose p { color: var(--text); }
+.dim { color: var(--text-dim); }
+
+/* parchment sheet */
+.sheet {
+  background: var(--parchment); color: var(--ink);
+  background-image: radial-gradient(120% 90% at 50% 40%, rgba(255,255,255,.22), rgba(120, 90, 40, .12) 100%);
+  border-radius: 3px; padding: 22px 24px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 12px 28px rgba(0,0,0,.45);
+  min-width: 0;
+}
+.sheet h3 { font-family: var(--f-display); font-size: 25px; color: var(--ink); line-height: 1.15; }
+.sheet .caps { font-family: var(--f-caps); letter-spacing: .14em; font-size: 13px; color: var(--ink-soft); }
+.sheet p, .sheet li { color: var(--ink); font-size: 16px; }
+.sheet ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* figures */
+figure { margin: 0; min-width: 0; }
+.fig { display: grid; gap: 9px; }
+.fig .frame {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+  background: var(--sea-deep); border-radius: 2px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(196,156,88,.35), 0 0 0 5px var(--wood-2), 0 0 0 6px rgba(196,156,88,.18), 0 14px 30px rgba(0,0,0,.5);
+}
+.fig .frame img { display: block; width: 100%; height: auto; max-width: 100%; transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .6s; }
+.fig .frame:hover img { transform: scale(1.02); filter: brightness(1.05); }
+.fig .frame .stamp { position: absolute; left: 10px; top: 10px; }
+.fig .frame .zoom { position: absolute; right: 10px; bottom: 10px; font-size: 12px; font-family: var(--f-caps); letter-spacing: .12em; color: var(--parchment); background: rgba(22,16,11,.7); padding: 4px 8px; border-radius: 2px; opacity: 0; transition: opacity .3s; }
+.fig .frame:hover .zoom, .fig .frame:focus-visible .zoom { opacity: 1; }
+figcaption { font-size: 14.5px; color: var(--text-dim); line-height: 1.5; }
+figcaption b { color: var(--text); font-weight: 500; }
+figcaption .src { display: block; font-size: 12.5px; letter-spacing: .03em; color: var(--brass-dim); margin-top: 2px; }
+.crop-wide .frame img { aspect-ratio: 16 / 7; object-fit: cover; }
+.grid-2 { display: grid; gap: 26px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.grid-3 { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+
+/* fact ledger */
+.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-block: 6px 30px; }
+.ledger div { padding: 14px 12px; border-right: 1px solid var(--rule); display: grid; gap: 2px; }
+.ledger div:last-child { border-right: 0; }
+.ledger strong { font-family: var(--f-display); font-size: 34px; font-weight: 400; color: var(--parchment); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ledger span { font-family: var(--f-caps); letter-spacing: .12em; font-size: 13px; color: var(--brass); }
+
+/* the turn loop */
+.loop { display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 860px) { .loop { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); } }
+.loop-svg { width: 100%; max-width: 440px; height: auto; margin: 0 auto; display: block; overflow: visible; }
+.station { cursor: pointer; }
+.station circle.dot { fill: var(--leather); stroke: var(--brass-dim); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.station text { fill: var(--text-dim); font-family: var(--f-caps); font-size: 15px; letter-spacing: .08em; transition: fill .3s; }
+.station text.n { fill: var(--brass); font-family: var(--f-display); font-size: 18px; letter-spacing: 0; }
+.station.on circle.dot { fill: var(--brass); stroke: var(--sun); }
+.station.on text { fill: var(--parchment); }
+.station.on text.n { fill: var(--ink); }
+.station:focus-visible { outline: none; }
+.station:focus-visible circle.dot { stroke: var(--sun); stroke-width: 3; }
+.loop-detail { min-height: 220px; }
+.loop-detail .caps { display: block; margin-bottom: 4px; }
+.loop-detail h3 { margin-bottom: 8px; }
+.loop-detail .time { font-family: var(--f-caps); color: var(--ink-soft); letter-spacing: .1em; font-size: 13px; margin-top: 10px; display: block; }
+.loop-ctrl { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-family: var(--f-caps); letter-spacing: .12em; font-size: 13px;
+  background: transparent; color: var(--ink); border: 1px solid var(--ink-soft); border-radius: 2px;
+  padding: 7px 12px; cursor: pointer;
+}
+.btn:hover { background: rgba(43,33,24,.08); }
+.btn.dark { color: var(--text); border-color: var(--brass-dim); }
+.btn.dark:hover { background: var(--leather); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--parchment); }
+.btn.dark[aria-pressed="true"] { background: var(--brass); color: var(--ink); border-color: var(--brass); }
+
+/* sea chart */
+.chart-box { background: var(--sea-deep); border: 1px solid var(--rule); border-radius: 3px; padding: 14px; min-width: 0; }
+.chart-box svg { width: 100%; height: auto; display: block; max-width: 560px; margin: 0 auto; }
+.lane { stroke: rgba(234, 223, 196, .26); stroke-width: 1.4; stroke-dasharray: 4 5; transition: stroke .25s, stroke-width .25s; }
+.lane.hot { stroke: var(--sun); stroke-width: 2.4; stroke-dasharray: none; }
+.isle { cursor: pointer; }
+.isle .body { stroke: rgba(22,16,11,.85); stroke-width: 2; transition: transform .25s; transform-box: fill-box; transform-origin: center; }
+.isle .rim { fill: none; stroke-width: 3; }
+.isle:hover .body, .isle.on .body { transform: scale(1.18); }
+.isle:focus-visible { outline: none; }
+.isle:focus-visible .body { stroke: var(--sun); stroke-width: 3; }
+.isle .ship { fill: var(--wood); stroke: var(--parchment); stroke-width: .8; pointer-events: none; }
+.chart-info { display: grid; gap: 4px; margin-top: 12px; min-height: 76px; padding: 10px 12px; border-left: 2px solid var(--brass-dim); background: rgba(22,16,11,.45); }
+.chart-info strong { font-family: var(--f-display); font-weight: 400; font-size: 22px; color: var(--parchment); }
+.chart-info span { color: var(--text-dim); font-size: 14.5px; }
+.chart-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; color: var(--text-dim); margin-top: 10px; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.6); }
+
+.rules-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rules-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.rules-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.rules-list b { font-family: var(--f-caps); font-weight: 400; letter-spacing: .1em; color: var(--brass); font-size: 14px; padding-top: 2px; }
+@media (max-width: 480px) { .rules-list li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* trust */
+.articles { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.article { display: grid; gap: 10px; align-content: start; position: relative; }
+.article .seal { width: 46px; height: 46px; }
+.article.oath { background-color: #d8c9a8; }
+.article .rule-line { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed rgba(43,33,24,.35); padding-top: 8px; font-size: 14.5px; color: var(--ink-soft); }
+.article .rule-line b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pact-line { margin-top: 30px; display: grid; gap: 12px; }
+.pact-line h3 { font-family: var(--f-caps); font-size: 14px; letter-spacing: .2em; color: var(--brass); }
+.turns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.turn { border: 1px solid var(--rule); border-radius: 2px; padding: 10px 8px; background: var(--wood-2); display: grid; gap: 4px; align-content: start; min-height: 112px; }
+.turn .t { font-family: var(--f-caps); color: var(--brass); letter-spacing: .1em; font-size: 13px; }
+.turn p { font-size: 13.5px; color: var(--text-dim); line-height: 1.4; }
+.turn.peace { border-color: rgba(134,179,148,.6); background: rgba(134,179,148,.08); }
+.turn.break { border-color: rgba(214, 110, 80, .75); background: rgba(214,110,80,.1); }
+.turn.break .t { color: #e08b6a; }
+@media (max-width: 640px) { .turns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.quote { font-family: var(--f-display); font-style: italic; font-size: clamp(22px, 3vw, 30px); color: var(--parchment); line-height: 1.3; max-width: 34ch; border-left: 2px solid var(--brass); padding-left: 18px; }
+.quote small { display: block; font-family: var(--f-body); font-style: normal; font-size: 14px; color: var(--text-dim); margin-top: 8px; }
+
+/* ships */
+.progress { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.progress li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding-bottom: 14px; position: relative; }
+.progress li::before { content: ""; position: absolute; left: 10px; top: 18px; bottom: 0; width: 1px; background: var(--rule); }
+.progress li:last-child::before { display: none; }
+.progress .pip { width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid var(--brass-dim); margin-top: 2px; background: var(--wood); display: grid; place-items: center; }
+.progress .done .pip { background: var(--st-live); border-color: var(--st-live); }
+.progress .done .pip::after { content: ""; width: 7px; height: 4px; border-left: 2px solid var(--wood); border-bottom: 2px solid var(--wood); transform: rotate(-45deg) translate(1px, -1px); }
+.progress .now .pip { border-color: var(--st-dev); }
+.progress .now .pip::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st-dev); }
+.progress b { font-weight: 500; color: var(--parchment); }
+.progress span { display: block; font-size: 14.5px; color: var(--text-dim); }
+.swatches { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+.swatch { display: grid; gap: 6px; }
+.swatch .frame img { aspect-ratio: 2 / 1; object-fit: cover; }
+.swatch p { font-size: 14px; color: var(--text); }
+.swatch p small { color: var(--text-dim); display: block; font-size: 12.5px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.lods { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.tri { font-variant-numeric: tabular-nums; font-family: var(--f-display); font-size: 28px; color: var(--parchment); line-height: 1; }
+.note-box { border: 1px solid var(--rule); border-left: 3px solid var(--st-dev); padding: 14px 16px; background: rgba(220,171,82,.06); display: grid; gap: 6px; border-radius: 2px; }
+.note-box h3 { font-family: var(--f-caps); font-size: 14px; letter-spacing: .16em; color: var(--st-dev); }
+.note-box p { font-size: 15.5px; }
+
+/* ledger shop */
+.price-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.price-table th, .price-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(43,33,24,.2); }
+.price-table th { font-family: var(--f-caps); font-weight: 400; letter-spacing: .1em; font-size: 13px; color: var(--ink-soft); }
+.price-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.items { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+.items .frame img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* hud anatomy */
+.anatomy { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: a; }
+.anatomy li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; }
+.anatomy li::before { counter-increment: a; content: counter(a); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--brass); color: var(--brass); font-family: var(--f-display); display: grid; place-items: center; font-size: 15px; }
+.anatomy b { color: var(--parchment); font-weight: 500; }
+.anatomy span { color: var(--text-dim); font-size: 15px; display: block; }
+
+/* tutorial */
+.first-steps { display: grid; gap: 0; border: 1px dashed rgba(176,165,196,.55); border-radius: 3px; overflow: hidden; }
+.first-steps div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 11px 14px; border-bottom: 1px dashed rgba(176,165,196,.3); }
+.first-steps div:last-child { border-bottom: 0; }
+.first-steps b { font-family: var(--f-caps); letter-spacing: .08em; color: var(--st-plan); font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
+.first-steps span { color: var(--text); font-size: 15px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; font-size: 15.5px; }
+.checks li::before { content: ""; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--st-live); }
+
+/* roadmap */
+.board { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.lane-col { background: var(--wood-2); border: 1px solid var(--rule); border-top: 3px solid currentColor; border-radius: 2px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.lane-col h3 { font-family: var(--f-caps); letter-spacing: .12em; font-size: 15px; }
+.lane-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.lane-col li { color: var(--text); font-size: 15px; line-height: 1.45; padding-left: 12px; border-left: 1px solid var(--rule); }
+.lane-col li small { display: block; color: var(--text-dim); font-size: 13px; }
+.phases { margin-top: 30px; display: grid; gap: 8px; }
+.phase { display: grid; grid-template-columns: 34px minmax(0, 190px) minmax(0, 1fr); gap: 12px; align-items: center; }
+.phase .pn { font-family: var(--f-display); color: var(--brass); font-size: 20px; }
+.phase .pt { font-size: 15px; color: var(--parchment); }
+.phase .pt small { display: block; font-size: 12.5px; color: var(--text-dim); }
+.bar { height: 10px; background: var(--wood-2); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--brass-dim), var(--brass)); border-radius: 6px; }
+@media (max-width: 560px) { .phase { grid-template-columns: 26px minmax(0, 1fr); } .phase .bar { grid-column: 2; } }
+
+/* questions */
+.questions { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); counter-reset: q; }
+.questions .sheet { display: grid; gap: 8px; align-content: start; }
+.questions .sheet::before { counter-increment: q; content: "Question " counter(q); font-family: var(--f-caps); letter-spacing: .14em; font-size: 13px; color: var(--ink-soft); }
+.questions h3 { font-size: 22px; }
+
+footer { border-top: 1px solid var(--rule); margin-top: 50px; padding-block: 26px 46px; color: var(--text-dim); font-size: 14px; display: grid; gap: 8px; }
+footer .missing { display: grid; gap: 4px; }
+footer ul { margin: 0; padding-left: 18px; }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 50; background: rgba(10, 7, 5, .94); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: calc(14px + env(safe-area-inset-top, 0px)) var(--gutter-r) calc(14px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); opacity: 0; transition: opacity .3s; }
+.lb.open { opacity: 1; }
+.lb-stage { display: grid; place-items: center; min-height: 0; position: relative; }
+.lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 0 0 1px rgba(196,156,88,.4), 0 20px 60px rgba(0,0,0,.7); transition: opacity .25s, transform .35s cubic-bezier(.2,.7,.2,1); }
+.lb-bar { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 12px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.lb-cap { flex: 1 1 320px; min-width: 0; display: grid; gap: 6px; }
+.lb-cap p { color: var(--text); font-size: 15px; }
+.lb-nav { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .fig .frame img, .lb, .lb-stage img { transition: none; } }
+</style>
+
+<header class="rail">
+  <div class="rail-in">
+    <a class="mark" href="#cover">Tidewright</a>
+    <nav aria-label="Chapters">
+      <ol>
+        <li><a class="ch" href="#what"><b>II</b>The game</a></li>
+        <li><a class="ch" href="#chart"><b>III</b>Sea chart</a></li>
+        <li><a class="ch" href="#trust"><b>IV</b>Trust</a></li>
+        <li><a class="ch" href="#harbor"><b>V</b>Harbor</a></li>
+        <li><a class="ch" href="#ships"><b>VI</b>Ships</a></li>
+        <li><a class="ch" href="#ledger"><b>VII</b>Ledger</a></li>
+        <li><a class="ch" href="#hud"><b>VIII</b>Interface</a></li>
+        <li><a class="ch" href="#tutorial"><b>IX</b>First match</a></li>
+        <li><a class="ch" href="#roadmap"><b>X</b>Roadmap</a></li>
+        <li><a class="ch" href="#questions"><b>XI</b>Questions</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<section class="cover" id="cover" aria-label="Cover">
+  <img src="img/cover.jpg" alt="The Harbormaster's table and six chairs on the stone quay at sunset, islands on the sea beyond" data-lb data-status="live" data-cap="The Harbormaster's table on the spawn quay, where captains take a seat to start a match." data-src-note="Roblox Studio, 29 Nov 2026 (edit view)">
+  <span class="stamp s-live"><i></i>In the game · Studio, 29 Nov</span>
+  <div class="cover-text">
+    <h1>Tidewright</h1>
+    <p class="sub">A Captain's Briefing</p>
+    <p class="lede">Up to six captains, one bay, twelve turns. Every order is written in secret and every ship sails at once, so the captain who reads people best takes the harbor.</p>
+    <p class="prepared">Prepared 29 November 2026 from the repository and Roblox Studio, for the co-owners</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="legend" aria-label="How to read the stamps">
+    <h2>How to read the stamps</h2>
+    <ul>
+      <li><span class="stamp s-live"><i></i>Implemented</span>In the game today. Pictures come from Roblox Studio.</li>
+      <li><span class="stamp s-dev"><i></i>In development</span>Built, but waiting for review, behind a developer switch, or on an unmerged branch.</li>
+      <li><span class="stamp s-blender"><i></i>Approved Blender asset</span>A render of an approved model. Not what players see yet.</li>
+      <li><span class="stamp s-plan"><i></i>Concept / planned</span>Concept art or a design on paper. Nothing built.</li>
+    </ul>
+  </section>
+
+  <!-- II -->
+  <section class="chapter" id="what">
+    <div class="ch-head">
+      <span class="ch-num">Chapter II</span>
+      <h2>What is Tidewright?</h2>
+      <p class="kick">A short, readable game of naval strategy and broken promises, built for phones as much as PCs.</p>
+    </div>
+    <div class="ledger" role="list">
+      <div role="listitem"><strong>21</strong><span>Islands</span></div>
+      <div role="listitem"><strong>45</strong><span>Sea lanes</span></div>
+      <div role="listitem"><strong>4–6</strong><span>Captains</span></div>
+      <div role="listitem"><strong>12</strong><span>Turns</span></div>
+      <div role="listitem"><strong>~20</strong><span>Minutes</span></div>
+      <div role="listitem"><strong>11</strong><span>Islands to win</span></div>
+    </div>
+    <div class="cols two">
+      <div class="prose">
+        <p>Each captain starts with a home harbor, a reef and two ships. Every turn, all captains give their ships orders in secret. Then the tide turns and every ship moves at the same moment.</p>
+        <p>Ships fight over islands, and islands pay coin that builds more ships. Captains can agree peace, ask each other for help, and break their word when it pays. Breaking it marks them as an Oathbreaker for the rest of the match.</p>
+        <p>Own 11 of the 21 islands to win at once, or hold the best score when turn 12 ends. Empty seats are filled by AI captains with names and voices of their own, so a match always starts.</p>
+        <p class="dim">Nothing is fast, so reading people counts for more than quick clicking. That is the gap we are aiming at: on Roblox, strategy games are either real-time clicking or chess.</p>
+      </div>
+      <div class="loop" style="grid-template-columns: minmax(0,1fr);">
+        <svg class="loop-svg" id="loop" viewBox="-300 -215 600 430" role="group" aria-label="One turn of Tidewright, in five steps"></svg>
+        <div class="sheet loop-detail" id="loopDetail" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- III -->
+  <section class="chapter" id="chart">
+    <div class="ch-head">
+      <span class="ch-num">Chapter III</span>
+      <h2>The living sea chart</h2>
+      <p class="kick">Twenty-one islands in a six-fold ring, joined by forty-five lanes. Your home always sits at the bottom of your screen.</p>
+    </div>
+    <div class="cols two">
+      <div class="chart-box">
+        <div class="chart-tabs" role="group" aria-label="What the chart shows">
+          <button class="btn dark" type="button" id="viewStart" aria-pressed="true">Start of a match</button>
+          <button class="btn dark" type="button" id="viewKinds" aria-pressed="false">Island kinds</button>
+        </div>
+        <svg id="chartSvg" viewBox="-345 -345 690 690" role="group" aria-label="The bay: 21 islands and 45 sea lanes. Choose an island to read about it."></svg>
+        <div class="chart-info" id="chartInfo" aria-live="polite"><strong>Choose an island</strong><span>Tap or hover any island to see its name, what it pays and where its lanes go.</span></div>
+        <div class="key" id="chartKey"></div>
+        <p class="dim" style="font-size:13px;margin-top:8px;">Drawn from the game's own map file (Config/Map.luau): real names, positions and lanes.</p>
+      </div>
+      <div class="prose">
+        <ul class="rules-list">
+          <li><b>Islands</b><span>A home harbor pays 3 coin a turn, the three great ports in the middle pay 2, and the reefs and coves pay 1. The coves sit between two homes, so the first fights come early.</span></li>
+          <li><b>Sea lanes</b><span>A ship moves one lane a turn. Lanes are the only roads: the shape of the ring decides who can reach whom.</span></li>
+          <li><b>Ships</b><span>One ship per island. A new ship costs 4 coin and is launched at your home or a great port you own. You can have at most one more ship than you have islands.</span></li>
+          <li><b>Owning</b><span>A ship that ends the turn on an island nobody else holds takes it. Islands stay yours after your ship sails on, until someone takes them.</span></li>
+          <li><b>The Tide</b><span>All orders resolve at once. Strength is 1, plus 1 for every ship supporting, plus 1 for a fort when the owner's ship holds it. Attacking a supporter's island cuts its support. The stronger side wins and the loser is pushed back, or sinks if it has nowhere to go. A tie means nobody moves.</span></li>
+          <li><b>Depth</b><span>Forts from turn 3 (6, then 9, 12 coin), blockades from turn 4 stop an island paying, and on turns 4 and 8 fog hides enemy ships beyond your own islands. Every order is a guess about everyone else's.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:34px;">
+      <figure class="fig">
+        <button class="frame" type="button"><img src="img/board-28nov.jpg" alt="The bay from the strategy camera in a playtest at turn 7, captains list and turn plate visible" data-status="live" data-src-note="Roblox Studio playtest, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+        <figcaption><b>The bay in a real playtest, turn 7.</b> Islands from our Blender models, rims in the owner's colour, ships berthed beside them. This frame still shows the HUD before its chart-table skin. <span class="src">Roblox Studio playtest · 28 Nov 2026</span></figcaption>
+      </figure>
+      <figure class="fig">
+        <button class="frame" type="button"><img src="img/board-proto.jpg" alt="A prototype of the bay with a painted turquoise sea, shallows and foam around each island, and the chart-table HUD" data-status="dev" data-src-note="Roblox Studio playtest of the board-look prototype, 29 Nov 2026"><span class="stamp s-dev"><i></i>In development</span><span class="zoom">Enlarge</span></button>
+        <figcaption><b>The board-look prototype:</b> a painted sea from the real island positions, foam, kelp and moving waves, with sperm whales that surface and dive. Seen in a playtest. <b>Not in the game</b> until Jakub says "put it in". <span class="src">Studio playtest of the prototype · 29 Nov 2026</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- IV -->
+  <section class="chapter" id="trust">
+    <div class="ch-head">
+      <span class="ch-num">Chapter IV</span>
+      <h2>Trust and betrayal</h2>
+      <p class="kick">Every pact is a promise the game remembers. Keeping it pays a little each turn. Breaking it can win a match, and everyone sees.</p>
+    </div>
+    <div class="articles">
+      <article class="sheet article">
+        <svg class="seal" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#7b2b2b"/><circle cx="23" cy="23" r="16" fill="none" stroke="#e7c9a3" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M14 23c4-6 14-6 18 0M14 23c4 6 14 6 18 0" fill="none" stroke="#f1dcc0" stroke-width="2"/></svg>
+        <span class="caps">Article the first</span>
+        <h3>Peace</h3>
+        <p>Two captains agree not to sail into, blockade or turn support against each other's islands. While it holds, both earn trade coin every turn.</p>
+        <div class="rule-line"><span>Lasts</span><b>3 turns, renewable</b></div>
+        <div class="rule-line"><span>Trade coin</span><b>+1 each, every turn</b></div>
+        <div class="rule-line"><span>At once</span><b>up to 2 per captain</b></div>
+      </article>
+      <article class="sheet article">
+        <svg class="seal" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#2f4d5c"/><circle cx="23" cy="23" r="16" fill="none" stroke="#cfe0e6" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M15 27l6-8 4 5 6-8" fill="none" stroke="#e9f1f3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="caps">Article the second</span>
+        <h3>Help</h3>
+        <p>For this turn only: "my ship sails to that island, will yours support it?" Two ships beat one, so a single agreed support can decide a fight.</p>
+        <div class="rule-line"><span>Lasts</span><b>this turn</b></div>
+        <div class="rule-line"><span>Gives</span><b>+1 strength to the mover</b></div>
+        <div class="rule-line"><span>Kept by AI</span><b>about 9 times in 10</b></div>
+      </article>
+      <article class="sheet article oath">
+        <svg class="seal" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#2b2118"/><path d="M12 25h8l3-5 3 9 3-4h5" fill="none" stroke="#e08b6a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <span class="caps">What happens when it breaks</span>
+        <h3>The Oathbreaker</h3>
+        <p>Breaking a pact is allowed. The game asks first ("Break your pact with Marrow?"), then marks the breaker for the whole match, in front of everyone.</p>
+        <div class="rule-line"><span>Score</span><b>−1 for each pact broken</b></div>
+        <div class="rule-line"><span>AI says yes to peace</span><b>85% → 20%</b></div>
+        <div class="rule-line"><span>Shown</span><b>on the captains list</b></div>
+      </article>
+    </div>
+
+    <div class="pact-line">
+      <h3>The life of one pact</h3>
+      <div class="turns">
+        <div class="turn"><span class="t">Turn 2</span><p>Two neighbours eye the same cove.</p></div>
+        <div class="turn peace"><span class="t">Turn 3</span><p>Peace offered and agreed. A knot appears beside both names.</p></div>
+        <div class="turn peace"><span class="t">Turn 4</span><p>Both earn +1 trade coin. Their ships face other captains.</p></div>
+        <div class="turn break"><span class="t">Turn 5</span><p>One sails into the other's island. The game asks, the captain confirms.</p></div>
+        <div class="turn break"><span class="t">Turn 6</span><p>The −1 mark sits on their row. AI captains stop trusting them.</p></div>
+        <div class="turn"><span class="t">Turn 12</span><p>Was the island worth more than the point and the trust?</p></div>
+      </div>
+    </div>
+
+    <div class="cols two" style="margin-top:34px;align-items:center;">
+      <figure class="fig">
+        <button class="frame" type="button"><img src="img/island-offer.jpg" alt="An AI captain's peace offer card with No and Agree, and the island panel with Hold, Support and Callout" data-status="live" data-src-note="Roblox Studio playtest, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+        <figcaption><b>An AI captain offers peace</b> while the island panel waits for an order. This frame shows the HUD before the chart-table skin (the current skin is in chapter VIII). <span class="src">Roblox Studio playtest · 28 Nov 2026</span></figcaption>
+      </figure>
+      <p class="quote">Captains who used pacts won 57% of 400 test matches.<small>Measured with AI captains only, 27 Nov 2026. AI captains offer, accept, keep and sometimes break pacts on their own.</small></p>
+    </div>
+  </section>
+
+  <!-- V -->
+  <section class="chapter" id="harbor">
+    <div class="ch-head">
+      <span class="ch-num">Chapter V</span>
+      <h2>The harbor</h2>
+      <p class="kick">Where captains walk in, take a seat at the Harbormaster's table and set sail. Today's quay on the left, where it is heading on the right.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:grid;gap:22px;align-content:start;">
+        <figure class="fig">
+          <button class="frame" type="button"><img src="img/harbor-sea.jpg" alt="The harbor town seen from the sea: a quay with townhouses with lit windows and a moored ship" data-status="live" data-src-note="Roblox Studio, 29 Nov 2026 (edit view)"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+          <figcaption><b>The harbor town today,</b> from the water: townhouses, stalls, a crane, the moored ship and the table. <span class="src">Roblox Studio · 29 Nov 2026</span></figcaption>
+        </figure>
+        <figure class="fig">
+          <button class="frame" type="button"><img src="img/take-seat.jpg" alt="An avatar sitting at the Harbormaster's table on one of six chairs" data-status="live" data-src-note="Roblox Studio playtest, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+          <figcaption><b>Take a seat.</b> Each of the six chairs has a prompt; sitting down starts the match. <span class="src">Roblox Studio playtest · 28 Nov 2026</span></figcaption>
+        </figure>
+      </div>
+      <div style="display:grid;gap:22px;align-content:start;">
+        <figure class="fig">
+          <button class="frame" type="button"><img src="img/spawn-concept.jpg" alt="Concept painting: the Harbormaster's table under a sail canopy, townhouses, a lighthouse and moored ships in warm evening light" data-status="plan" data-src-note="Concept painting (ChatGPT), Jakub's art pack, 29 Nov 2026"><span class="stamp s-plan"><i></i>Concept</span><span class="zoom">Enlarge</span></button>
+          <figcaption><b>The atmosphere we want:</b> the table under a sail canopy, bunting in the captains' colours, a lighthouse on the rocks. A painting, not the game. <span class="src">Concept art (ChatGPT) · art pack, 29 Nov 2026</span></figcaption>
+        </figure>
+        <figure class="fig">
+          <button class="frame" type="button"><img src="img/spawn-proto.jpg" alt="A Studio prototype of the new spawn square: sail canopy over the table, bunting, lanterns and stalls" data-status="dev" data-src-note="Roblox Studio, spawn-harbor prototype, 29 Nov 2026"><span class="stamp s-dev"><i></i>In development</span><span class="zoom">Enlarge</span></button>
+          <figcaption><b>That plan, blocked out in Studio:</b> the canopy, bunting, tavern, fish market and Chandler. A layout study made from simple parts, waiting for "put it in". <b>Not in the game.</b> <span class="src">Studio prototype · 29 Nov 2026</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- VI -->
+  <section class="chapter" id="ships">
+    <div class="ch-head">
+      <span class="ch-num">Chapter VI</span>
+      <h2>Our ships</h2>
+      <p class="kick">A real two-masted ship, modelled and textured in Blender, made for the board. Imported into Studio on 29 November, behind a developer-only switch. Players still see today's ship.</p>
+    </div>
+    <figure class="fig">
+      <button class="frame" type="button"><img src="img/ship-hero.jpg" alt="The new ship rendered in Blender: dark hull, crimson sails, captain's pennant at the masthead" data-status="blender" data-src-note="Blender render, textures and LOD round, 29 Nov 2026"><span class="stamp s-blender"><i></i>Approved Blender asset</span><span class="zoom">Enlarge</span></button>
+      <figcaption><b>The new main ship,</b> tarred oak hull and crimson sails. Geometry approved, textures approved, review round approved. <span class="src">Blender render · 29 Nov 2026</span></figcaption>
+    </figure>
+    <div class="cols two" style="margin-top:30px;">
+      <div style="display:grid;gap:22px;">
+        <div class="grid-2">
+          <figure class="fig">
+            <button class="frame" type="button"><img src="img/ship-v1-studio.jpg" alt="Today's simple board ship in Studio: a small hull with one square sail" data-status="live" data-src-note="Roblox Studio, 29 Nov 2026"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+            <figcaption><b>Today's ship (v1),</b> the one players see. Its sail takes the captain's colour in a match. <span class="src">Roblox Studio · 29 Nov 2026</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <button class="frame" type="button"><img src="img/ship-crimson.jpg" alt="Painting of a crimson-sailed ship near a coastal town, used as the reference" data-status="plan" data-src-note="Reference painting (ChatGPT), the original crimson ship"><span class="stamp s-plan"><i></i>Concept</span><span class="zoom">Enlarge</span></button>
+            <figcaption><b>The original crimson ship,</b> the painting the model was matched against. <span class="src">Reference painting (ChatGPT)</span></figcaption>
+          </figure>
+        </div>
+        <figure class="fig">
+          <button class="frame" type="button"><img src="img/ship-v2-studio.jpg" alt="The new ship rendered by Roblox Studio itself, crimson sails and orange captain pennant, on the bay at sunset" data-status="dev" data-src-note="Roblox Studio, imported model, 29 Nov 2026"><span class="stamp s-dev"><i></i>In development</span><span class="zoom">Enlarge</span></button>
+          <figcaption><b>The same ship inside Roblox Studio,</b> drawn by Roblox, not Blender: the imported close-up version with its crimson look and an orange captain pennant. It is only switched on for developers. <span class="src">Roblox Studio · 29 Nov 2026</span></figcaption>
+        </figure>
+      </div>
+      <div style="display:grid;gap:20px;align-content:start;">
+        <ol class="progress" aria-label="Where the new ship stands">
+          <li class="done"><span class="pip"></span><div><b>Geometry approved</b><span>Real .blend file and build scripts, triangular jib, captain pennant kept apart from cosmetics.</span></div></li>
+          <li class="done"><span class="pip"></span><div><b>Textures and three detail levels approved</b><span>Painted wood, rope, brass, copper and sail cloth; 12 cosmetic looks.</span></div></li>
+          <li class="done"><span class="pip"></span><div><b>Technical and visual review approved</b><span>Burgundy sails, darker hull, a copper band you can see, real texture sizes checked.</span></div></li>
+          <li class="done"><span class="pip"></span><div><b>Test import done, 29 Nov</b><span>All three versions in Studio, every part within 0.00 studs of the Blender data. Behind a developer-only switch; v1 stays the default.</span></div></li>
+          <li class="now"><span class="pip"></span><div><b>Playtest and performance</b><span>A match with the switch on, on PC and the phone emulator; draw calls and memory measured in Studio.</span></div></li>
+          <li><span class="pip"></span><div><b>Public replacement</b><span>Only after its own approval. Figureheads need their own model checkpoints first.</span></div></li>
+        </ol>
+        <div class="note-box">
+          <h3>Ownership stays clear</h3>
+          <p>Sails and hulls are cosmetics. The captain's colour is not: every ship flies a pennant and sits on a ring in its captain's colour, which no cosmetic can change.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;">
+      <div class="tabs" role="group" aria-label="Cosmetic looks">
+        <button class="btn dark" type="button" data-looks="sails" aria-pressed="true">Sails · 6</button>
+        <button class="btn dark" type="button" data-looks="hulls" aria-pressed="false">Hulls · 6</button>
+        <button class="btn dark" type="button" data-looks="detail" aria-pressed="false">Close detail</button>
+        <button class="btn dark" type="button" data-looks="lods" aria-pressed="false">Three detail levels</button>
+      </div>
+      <div id="looks"></div>
+    </div>
+  </section>
+
+  <!-- VII -->
+  <section class="chapter" id="ledger">
+    <div class="ch-head">
+      <span class="ch-num">Chapter VII</span>
+      <h2>The Chandler's Ledger</h2>
+      <p class="kick">A leather shop book on the Chandler's counter. Captains earn Silver by playing and spend it on how their ship looks. Nothing in a match can be bought.</p>
+    </div>
+    <figure class="fig">
+      <button class="frame" type="button"><img src="img/shop-compare.jpg" alt="Side by side: the ChatGPT reference of the shop book on the left, the Roblox version in the game on the right" data-status="live" data-src-note="Left: ChatGPT reference. Right: Roblox Studio playtest, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented (right)</span><span class="zoom">Enlarge</span></button>
+      <figcaption><b>Left: the reference painting. Right: the Ledger in Roblox,</b> opened with E "Open the ledger" at the Chandler's stall. Ribbon bookmarks for Sails, Hull, Figureheads, Lanterns and Banners; buying stamps a wax seal. <span class="src">Left: concept (ChatGPT) · Right: Roblox Studio playtest, 28 Nov 2026</span></figcaption>
+    </figure>
+    <div class="cols two" style="margin-top:30px;">
+      <div class="sheet">
+        <span class="caps">The price list (from the design)</span>
+        <table class="price-table" style="margin-top:8px;">
+          <thead><tr><th>Item</th><th class="n" style="text-align:right">Silver</th><th class="n" style="text-align:right">About</th></tr></thead>
+          <tbody>
+            <tr><td>Lantern colour, banner</td><td class="n">300</td><td class="n">3 matches</td></tr>
+            <tr><td>Sail pattern</td><td class="n">800</td><td class="n">7 matches</td></tr>
+            <tr><td>Hull, figurehead</td><td class="n">2,000</td><td class="n">18 matches</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px;font-size:15px;">Planned Silver per match: 40 for finishing, +5 per island held, +60 for a win, +10 per pact kept, double for the first match of the day. A typical match: 70–150.</p>
+      </div>
+      <div class="prose">
+        <p><span class="stamp s-live"><i></i>Implemented</span> The book itself: it rises, the cover swings open, ribbons switch pages, and the left page shows the chosen item on your ship.</p>
+        <p><span class="stamp s-dev"><i></i>In development</span> All 30 items with their own paintings (6 per ribbon) are on the art branch, not merged yet. Buy says "The Chandler takes Silver from the next update".</p>
+        <p><span class="stamp s-plan"><i></i>Planned</span> Earning Silver at the end of a match and really buying (the server's part, Zrzy69's files). Prices are first guesses.</p>
+      </div>
+    </div>
+    <div style="margin-top:30px;display:grid;gap:12px;">
+      <p class="dim" style="font-size:15px;">Some of the shop's card paintings. They are the art on the Ledger's cards. The 3D items they show (lanterns, banners, figureheads) are not modelled yet.</p>
+      <div class="items">
+        <figure class="fig"><button class="frame" type="button"><img src="img/item-sails-night.jpg" alt="Shop card painting: Night Sails" data-status="dev" data-src-note="Shop card painting (ChatGPT), on the art branch"><span class="zoom">Enlarge</span></button><figcaption><b>Night Sails</b> · 800</figcaption></figure>
+        <figure class="fig"><button class="frame" type="button"><img src="img/item-hull-copper.jpg" alt="Shop card painting: Copper Bottom hull" data-status="dev" data-src-note="Shop card painting (ChatGPT), on the art branch"><span class="zoom">Enlarge</span></button><figcaption><b>Copper Bottom</b> · 2,000</figcaption></figure>
+        <figure class="fig"><button class="frame" type="button"><img src="img/item-lantern-moon.jpg" alt="Shop card painting: Moonlight Lantern" data-status="dev" data-src-note="Shop card painting (ChatGPT), on the art branch"><span class="zoom">Enlarge</span></button><figcaption><b>Moonlight Lantern</b> · 300</figcaption></figure>
+        <figure class="fig"><button class="frame" type="button"><img src="img/item-banner-compass.jpg" alt="Shop card painting: Compass banner" data-status="dev" data-src-note="Shop card painting (ChatGPT), on the art branch"><span class="zoom">Enlarge</span></button><figcaption><b>Compass Banner</b> · 300</figcaption></figure>
+        <figure class="fig"><button class="frame" type="button"><img src="img/item-lantern-storm.jpg" alt="Shop card painting: Storm Lantern" data-status="dev" data-src-note="Shop card painting (ChatGPT), on the art branch"><span class="zoom">Enlarge</span></button><figcaption><b>Storm Lantern</b> · 300</figcaption></figure>
+        <figure class="fig"><button class="frame" type="button"><img src="img/fig-concept.jpg" alt="Concept painting: a sea serpent figurehead on a ship's bow" data-status="plan" data-src-note="Concept painting (ChatGPT). Figureheads are not approved or modelled"><span class="zoom">Enlarge</span></button><figcaption><b>Sea Serpent figurehead</b> · concept only</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIII -->
+  <section class="chapter" id="hud">
+    <div class="ch-head">
+      <span class="ch-num">Chapter VIII</span>
+      <h2>The match interface</h2>
+      <p class="kick">A chart table of wood and brass plates around the bay. Everything a captain needs, and the middle of the screen left to the sea.</p>
+    </div>
+    <figure class="fig">
+      <button class="frame" type="button"><img src="img/hud-compare.jpg" alt="Side by side: the ChatGPT HUD mockup on the left and the Roblox HUD in the game on the right, with turn plate, captains list, offer card, island panel and Ready" data-status="live" data-src-note="Left: ChatGPT mockup. Right: Roblox Studio playtest, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented (right)</span><span class="zoom">Enlarge</span></button>
+      <figcaption><b>Left: the mockup. Right: the desktop HUD in Roblox,</b> built from textures cut out of the mockup. <span class="src">Left: concept (ChatGPT) · Right: Roblox Studio playtest, 28 Nov 2026</span></figcaption>
+    </figure>
+    <div class="cols two" style="margin-top:28px;">
+      <ol class="anatomy">
+        <li><div><b>Turn and clock</b><span>"Turn 3 / 12 · Orders 0:52". 75 seconds for orders; the turn ends early when everyone is Ready. No ticking countdown.</span></div></li>
+        <li><div><b>Captains list</b><span>Each captain's colour, name and score. A knot shows a peace pact, a −1 shows a broken one. AI captains are marked.</span></div></li>
+        <li><div><b>Offer card</b><span>"Vane offers peace · 3 turns · +1 each". Agree or No, right where you'll see it.</span></div></li>
+        <li><div><b>Coin and islands</b><span>Your coin and your progress towards 11.</span></div></li>
+        <li><div><b>Island orders</b><span>Tap a ship, then an island: Hold, Support, Blockade, Launch a ship, Fort, Ask for help.</span></div></li>
+        <li><div><b>Ready</b><span>Locks your orders. When every captain is Ready, the Tide plays.</span></div></li>
+      </ol>
+      <div style="display:grid;gap:18px;align-content:start;">
+        <div class="note-box" style="border-left-color:var(--st-dev);">
+          <h3>Phones and consoles</h3>
+          <p><span class="stamp s-live"><i></i>Implemented</span> One shared layout for every screen: a phone arrangement, a console layout inside the TV safe area, and full controller support (sticks pan and zoom, A selects, X is Ready).</p>
+          <p><span class="stamp s-dev"><i></i>In development</span> The chart-table skin has not been checked on real phones yet, and on a phone the plates cover part of the board.</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:28px;">
+      <figure class="fig">
+        <button class="frame" type="button"><img src="img/phone-28nov.jpg" alt="The match on a small phone in Studio's device emulator, with captains list, tips card, island panel and Ready" data-status="live" data-src-note="Roblox Studio device emulator, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+        <figcaption><b>Phone layout, small phone.</b> No overlaps measured on four devices. Shown before the chart-table skin. <span class="src">Studio device emulator · 28 Nov 2026</span></figcaption>
+      </figure>
+      <figure class="fig">
+        <button class="frame" type="button"><img src="img/phone-hud-today.jpg" alt="Test render of the bay at phone size with the phone HUD areas drawn over it" data-status="dev" data-src-note="Blender board test with the phone HUD areas drawn in, 29 Nov 2026"><span class="stamp s-dev"><i></i>Test render</span><span class="zoom">Enlarge</span></button>
+        <figcaption><b>The problem, measured:</b> at today's phone start view, 13 of 21 islands are clear of the HUD plates. <span class="src">Blender test render with the HUD areas drawn in · 29 Nov</span></figcaption>
+      </figure>
+      <figure class="fig">
+        <button class="frame" type="button"><img src="img/phone-hud-recentred.jpg" alt="The same test render with the camera re-centred, more islands clear of the HUD" data-status="dev" data-src-note="Blender board test with the phone HUD areas drawn in, 29 Nov 2026"><span class="stamp s-dev"><i></i>Test render</span><span class="zoom">Enlarge</span></button>
+        <figcaption><b>A first fix:</b> a re-centred phone view shows 18 of 21 clear. It is in the developer-only ship test; slimmer phone plates come next. <span class="src">Blender test render with the HUD areas drawn in · 29 Nov</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- IX -->
+  <section class="chapter" id="tutorial">
+    <div class="ch-head">
+      <span class="ch-num">Chapter IX</span>
+      <h2>Tutorial and the first match</h2>
+      <p class="kick">The rule: nothing pops up before the first order. Teach one thing at the moment it matters.</p>
+    </div>
+    <div class="cols two">
+      <div style="display:grid;gap:18px;align-content:start;">
+        <h3 style="font-family:var(--f-caps);letter-spacing:.16em;font-size:15px;color:var(--st-live);">In the game now</h3>
+        <ul class="checks">
+          <li>"Take a seat" prompts on the six chairs at the Harbormaster's table.</li>
+          <li>A goal banner ("Own 11 of 21 islands") and a marker on your own harbor.</li>
+          <li>One line at the start: "Tap one of your ships, then an island next to it".</li>
+          <li>7 short tips, each shown once ever, the first time it matters. 7 more are on the art branch, not merged yet: free islands first, build a ship, two ships beat one, guard your harbor, make a friend, someone is close to winning, the last turns.</li>
+          <li>The Rules of the bay card, open any time.</li>
+          <li>Reports that explain a failed move: "Blocked at Gull Cove: 1 vs 2".</li>
+        </ul>
+        <figure class="fig">
+          <button class="frame" type="button"><img src="img/rules.jpg" alt="The Rules of the bay card open over the match: goal, a turn, move, hold, support, fights, islands" data-status="live" data-src-note="Roblox Studio playtest, 28 Nov 2026"><span class="stamp s-live"><i></i>Implemented</span><span class="zoom">Enlarge</span></button>
+          <figcaption><b>The Rules of the bay card.</b> Shown with the HUD before its chart-table skin. <span class="src">Roblox Studio playtest · 28 Nov 2026</span></figcaption>
+        </figure>
+      </div>
+      <div style="display:grid;gap:14px;align-content:start;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><h3 style="font-family:var(--f-caps);letter-spacing:.16em;font-size:15px;color:var(--st-plan);">The guided first match</h3><span class="stamp s-plan"><i></i>Planned</span></div>
+        <p class="dim" style="font-size:15.5px;">Designed, not built. A six-turn match against two Easy AI captains that a new player wins by doing anything sensible.</p>
+        <div class="first-steps">
+          <div><b>0–10 s</b><span>Spawn on the dock facing the glowing table. "Take a seat."</span></div>
+          <div><b>10–25 s</b><span>The camera rises over the bay. "Your harbor is the red one."</span></div>
+          <div><b>25–50 s</b><span>"Tap your ship, then the island next to it." The first order.</span></div>
+          <div><b>50–70 s</b><span>"Press Ready." The Tide plays and the ship takes the island.</span></div>
+          <div><b>1–2 min</b><span>Turn 2: build a ship. An Easy captain offers peace.</span></div>
+          <div><b>2–15 min</b><span>Short tips when something new first happens. A first win in match one.</span></div>
+        </div>
+        <p class="dim" style="font-size:14px;">Also planned: Easy and Sharp AI levels (only the normal AI exists today), and analytics for each step: seated, first order, first capture, first build, first pact, turn 6, match finished, second match.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- X -->
+  <section class="chapter" id="roadmap">
+    <div class="ch-head">
+      <span class="ch-num">Chapter X</span>
+      <h2>Where we stand</h2>
+      <p class="kick">From the repository on 29 November 2026. Main has six merged pull requests; the art branch is 13 commits ahead and not merged.</p>
+    </div>
+    <div class="board">
+      <div class="lane-col" style="color:var(--st-live);">
+        <h3>Implemented and working</h3>
+        <ul>
+          <li>The rules engine: moves, supports, fights, capture, coin, ships, win<small>Tested in code: 65 automated tests passing (28 Nov)</small></li>
+          <li>AI captains that build, make pacts, keep and break them</li>
+          <li>Peace, Help, Oathbreaker, forts, blockades, fog turns, callouts</li>
+          <li>The bay built from our Blender islands, afternoon light, sounds</li>
+          <li>The Tide: ships really sail and fight</li>
+          <li>Harbor-town lobby and Take a seat</li>
+          <li>Chart-table HUD (PC), phone and console layouts, controller</li>
+          <li>Teaching: tips, goal banner, harbor marker, rules card</li>
+          <li>The Chandler's Ledger book (UI)</li>
+        </ul>
+      </div>
+      <div class="lane-col" style="color:var(--st-dev);">
+        <h3>Built, awaiting review</h3>
+        <ul>
+          <li>New ship test import<small>Behind a developer switch; not playtested yet</small></li>
+          <li>30 painted shop items, 7 more tips, lighter haze<small>Art branch, not merged</small></li>
+          <li>Spawn-harbor prototype<small>Waiting for "put it in"</small></li>
+          <li>Board-look prototype: painted sea, whales<small>Waiting for "put it in"</small></li>
+          <li>Phase 1 and 2 play feel<small>Jakub's play-through notes</small></li>
+          <li>Two humans at one table<small>Not tested yet: every playtest so far was one human with AI captains</small></li>
+        </ul>
+      </div>
+      <div class="lane-col" style="color:var(--st-blender);">
+        <h3>In development now</h3>
+        <ul>
+          <li>Ship test: a match with the new ship, PC and phone, performance numbers</li>
+          <li>Phone HUD: plates that leave the board clear, a device check of the chart-table skin</li>
+          <li>A published test place to check phone frame rate and draw distance<small>Lowest graphics setting hides far islands today</small></li>
+        </ul>
+      </div>
+      <div class="lane-col" style="color:var(--st-plan);">
+        <h3>Planned next</h3>
+        <ul>
+          <li>Silver at the end of a match and real buying<small>Server side, Zrzy69</small></li>
+          <li>The guided first match, Easy and Sharp AI</li>
+          <li>Renown rating, ranks and badges</li>
+          <li>Figureheads: one model checkpoint each</li>
+          <li>Music (three free tracks waiting for a pick)</li>
+          <li>Incubator application by Sun 7 Dec</li>
+          <li>Launch: Harbor Charter, private tables, quick match, weekly league</li>
+        </ul>
+      </div>
+    </div>
+    <div class="phases" aria-label="Roadmap phases">
+      <div class="phase"><span class="pn">1</span><span class="pt">Grey bay<small>Rules, AI, a whole match</small></span><div class="bar" role="img" aria-label="Done"><i style="width:100%"></i></div></div>
+      <div class="phase"><span class="pn">2</span><span class="pt">Pacts and fog<small>Playable vs AI; 2-player test left</small></span><div class="bar" role="img" aria-label="Nearly done"><i style="width:90%"></i></div></div>
+      <div class="phase"><span class="pn">3</span><span class="pt">Moody harbor<small>Models in; phone check left</small></span><div class="bar" role="img" aria-label="Mostly done"><i style="width:80%"></i></div></div>
+      <div class="phase"><span class="pn">4</span><span class="pt">Captains<small>Lobby, UI, shop book; Silver, guided match left</small></span><div class="bar" role="img" aria-label="Started"><i style="width:45%"></i></div></div>
+      <div class="phase"><span class="pn">5</span><span class="pt">Open waters<small>Launch</small></span><div class="bar" role="img" aria-label="Not started"><i style="width:0%"></i></div></div>
+      <div class="phase"><span class="pn">6</span><span class="pt">Slow tides<small>One turn a day</small></span><div class="bar" role="img" aria-label="Not started"><i style="width:0%"></i></div></div>
+      <div class="phase"><span class="pn">7</span><span class="pt">Seasons<small>New maps, leagues</small></span><div class="bar" role="img" aria-label="Not started"><i style="width:0%"></i></div></div>
+      <p class="dim" style="font-size:13px;">Bar lengths are a rough reading of what each phase's "done when" still needs, not a measured figure.</p>
+    </div>
+  </section>
+
+  <!-- XI -->
+  <section class="chapter" id="questions">
+    <div class="ch-head">
+      <span class="ch-num">Chapter XI</span>
+      <h2>Questions for the co-owner</h2>
+      <p class="kick">Short answers are perfect. These decide what we build next.</p>
+    </div>
+    <div class="questions">
+      <div class="sheet"><h3>The next milestone</h3><p>Which first: the server side of Silver and buying, the guided first match, or the two-player test at one table?</p></div>
+      <div class="sheet"><h3>Two prototypes</h3><p>Put the new spawn square and the painted sea with whales into the game, or rework them first?</p></div>
+      <div class="sheet"><h3>The new ship</h3><p>After the playtest numbers come back, replace today's ship for everyone? Which figurehead should get modelled first?</p></div>
+      <div class="sheet"><h3>Match length</h3><p>Is 12 turns (about 20 minutes) right, or do phones also need a 6-turn quick tide (about 10)?</p></div>
+      <div class="sheet"><h3>Silver for Robux?</h3><p>The design both says Silver is never sold and lists a Silver pouch for Robux. Keep the pouch, or drop it?</p></div>
+      <div class="sheet"><h3>Names and look</h3><p>Are Silver, Renown, Harbor Charter, Oathbreaker and Morning Tide right? Is the moody afternoon light the look we keep?</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Every "Implemented" picture is a real Roblox Studio frame. Blender renders, test renders and paintings are stamped as such.</p>
+    <div class="missing">
+      <p><b style="color:var(--text);font-weight:500;">Pictures we don't have yet</b> (no playtest today: the laptop was short of memory):</p>
+      <ul>
+        <li>A full-screen match with the current chart-table HUD (only the side-by-side crop from 28 Nov exists).</li>
+        <li>The chart-table HUD on a phone.</li>
+        <li>The new ship on the board in a live match, and the Tide in motion.</li>
+      </ul>
+    </div>
+  </footer>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Picture viewer" hidden>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <div class="lb-bar">
+    <div class="lb-cap"><span id="lbStamp"></span><p id="lbCap"></p><span class="dim" id="lbSrc" style="font-size:13px;"></span></div>
+    <div class="lb-nav">
+      <button class="btn dark" type="button" id="lbPrev" aria-label="Previous picture">‹ Prev</button>
+      <button class="btn dark" type="button" id="lbNext" aria-label="Next picture">Next ›</button>
+      <button class="btn dark" type="button" id="lbClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  var STAMP = {
+    live: ["s-live", "Implemented"],
+    dev: ["s-dev", "In development"],
+    blender: ["s-blender", "Approved Blender asset"],
+    plan: ["s-plan", "Concept / planned"]
+  };
+  function stampHTML(kind, text) {
+    var s = STAMP[kind] || STAMP.plan;
+    return '<span class="stamp ' + s[0] + '"><i></i>' + (text || s[1]) + "</span>";
+  }
+
+  /* ---------- the turn loop ---------- */
+  var STEPS = [
+    { t: "Read the bay", h: "Read the bay", p: "Look over the chart: who owns what, where every ship sits, who is getting close to 11 islands.", time: "Any time" },
+    { t: "Talk", h: "Talk and make pacts", p: "Offer peace, ask a neighbour to help with a move, or send a quick callout. AI captains answer in their own voice, and sometimes lie.", time: "During orders" },
+    { t: "Secret orders", h: "Give secret orders", p: "Each ship gets one order: Move, Hold, Support or Blockade. Nobody sees yours. Press Ready to lock early.", time: "75 seconds" },
+    { t: "The Tide", h: "The Tide turns", p: "Every ship moves at the same moment. The stronger side wins each fight; a tie means nobody moves; the loser is pushed back or sinks.", time: "8 seconds" },
+    { t: "Report", h: "Report and pay", p: "Captures, sinks and blocked moves are listed (“Blocked at Gull Cove: 1 vs 2”). Every island pays its owner, then the next turn begins.", time: "4 seconds, then the next of 12 turns" }
+  ];
+  var loop = document.getElementById("loop");
+  var detail = document.getElementById("loopDetail");
+  var R = 150, current = 0, timer = null, playing = !reduce;
+  el("circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: "rgba(196,156,88,.35)", "stroke-width": 1.2, "stroke-dasharray": "3 6" }, loop);
+  var arc = el("circle", { cx: 0, cy: 0, r: R, fill: "none", stroke: "#c49c58", "stroke-width": 2.2, "stroke-linecap": "round", transform: "rotate(-90)", "stroke-dasharray": "0 " + (2 * Math.PI * R) }, loop);
+  arc.style.transition = reduce ? "none" : "stroke-dasharray .8s cubic-bezier(.2,.7,.2,1)";
+  var mid = el("text", { x: 0, y: -6, "text-anchor": "middle", fill: "#eadfc4", "font-family": "IM Fell English, Georgia, serif", "font-size": 38 }, loop);
+  mid.textContent = "× 12";
+  var mid2 = el("text", { x: 0, y: 22, "text-anchor": "middle", fill: "#b3a487", "font-family": "Spectral, Georgia, serif", "font-size": 14 }, loop);
+  mid2.textContent = "turns, about 20 minutes";
+  var stations = STEPS.map(function (s, i) {
+    var a = -Math.PI / 2 + i * 2 * Math.PI / STEPS.length;
+    var x = Math.cos(a) * R, y = Math.sin(a) * R;
+    var g = el("g", { class: "station", tabindex: 0, role: "button", "aria-label": (i + 1) + ". " + s.h }, loop);
+    el("circle", { class: "dot", cx: x, cy: y, r: 19 }, g);
+    var n = el("text", { class: "n", x: x, y: y + 6, "text-anchor": "middle" }, g);
+    n.textContent = String(i + 1);
+    var lx = x + Math.cos(a) * 34, ly = y + Math.sin(a) * 34 + 5;
+    var anchor = Math.abs(Math.cos(a)) < 0.2 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
+    var lab = el("text", { x: lx, y: ly, "text-anchor": anchor }, g);
+    lab.textContent = s.t;
+    function pick() { stop(); show(i); }
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    return g;
+  });
+  function show(i) {
+    current = i;
+    stations.forEach(function (g, k) { g.classList.toggle("on", k === i); });
+    var len = 2 * Math.PI * R * (i / STEPS.length);
+    arc.setAttribute("stroke-dasharray", len + " " + (2 * Math.PI * R));
+    var s = STEPS[i];
+    detail.innerHTML = '<span class="caps">Step ' + (i + 1) + " of 5</span><h3>" + s.h + "</h3><p>" + s.p + '</p><span class="time">' + s.time + '</span><div class="loop-ctrl"><button class="btn" type="button" id="loopPrev">‹ Back</button><button class="btn" type="button" id="loopNext">Next ›</button><button class="btn" type="button" id="loopPlay" aria-pressed="' + playing + '">' + (playing ? "Pause" : "Play the turn") + "</button></div>";
+    document.getElementById("loopPrev").onclick = function () { stop(); show((current + STEPS.length - 1) % STEPS.length); };
+    document.getElementById("loopNext").onclick = function () { stop(); show((current + 1) % STEPS.length); };
+    document.getElementById("loopPlay").onclick = function () { if (playing) { stop(); show(current); } else { start(); } };
+  }
+  function start() { playing = true; clearInterval(timer); show((current + 1) % STEPS.length); timer = setInterval(function () { show((current + 1) % STEPS.length); }, 4200); }
+  function stop() { playing = false; clearInterval(timer); timer = null; }
+  show(0);
+  if (playing) { timer = setInterval(function () { show((current + 1) % STEPS.length); }, 4200); }
+
+  /* ---------- the sea chart (from Config/Map.luau) ---------- */
+  var HOME = ["Saltmere", "Greyhaven", "Kettle Bay", "Wrackport", "Lanternfall", "Deepmoor"];
+  var COVE = ["Gull Cove", "Tar Rock", "Widow's Step", "Brine Hollow", "Cutter's Cove", "Mistle Point"];
+  var REEF = ["Low Reef", "Shingle Isle", "Kelp Bank", "Heron Rock", "Ashen Shoal", "Driftmouth"];
+  var GREAT = ["Old Light", "Customs House", "Bellwether"];
+  var SEATS = [["Red", "#d55e00"], ["Blue", "#56b4e9"], ["Yellow", "#f0e442"], ["Green", "#009e73"], ["Purple", "#cc79a7"], ["White", "#ede6d6"]];
+  var NOBODY = "#78746a";
+  var KIND = {
+    home: { label: "Home harbor", coin: 3, r: 17, fill: "#a88a5a" },
+    great: { label: "Great port", coin: 2, r: 15, fill: "#c9a25e" },
+    cove: { label: "Cove", coin: 1, r: 11, fill: "#8d9a86" },
+    reef: { label: "Reef", coin: 1, r: 11, fill: "#7f9aa3" }
+  };
+  function place(radius, deg) { var a = deg * Math.PI / 180; return [Math.round(Math.sin(a) * radius * 10) / 10, Math.round(-Math.cos(a) * radius * 10) / 10]; }
+  var isles = [], byId = {};
+  for (var k = 1; k <= 6; k++) {
+    var h = place(300, (k - 1) * 60), c = place(300, (k - 1) * 60 + 30), r = place(170, (k - 1) * 60);
+    isles.push({ id: "H" + k, name: HOME[k - 1], kind: "home", x: h[0], z: h[1], seat: k });
+    isles.push({ id: "C" + k, name: COVE[k - 1], kind: "cove", x: c[0], z: c[1] });
+    isles.push({ id: "R" + k, name: REEF[k - 1], kind: "reef", x: r[0], z: r[1], seat: k });
+  }
+  for (var g = 1; g <= 3; g++) { var p = place(60, (g - 1) * 120 + 30); isles.push({ id: "G" + g, name: GREAT[g - 1], kind: "great", x: p[0], z: p[1] }); }
+  isles.forEach(function (i) { byId[i.id] = i; i.lanes = []; });
+  function wrap(n) { return ((n - 1) % 6 + 6) % 6 + 1; }
+  var lanes = [];
+  for (k = 1; k <= 6; k++) {
+    lanes.push(["H" + k, "R" + k], ["H" + k, "C" + k], ["H" + k, "C" + wrap(k - 1)], ["R" + k, "C" + k], ["R" + k, "C" + wrap(k - 1)], ["R" + k, "R" + wrap(k + 1)]);
+  }
+  for (g = 1; g <= 3; g++) lanes.push(["G" + g, "R" + (2 * g - 1)], ["G" + g, "R" + (2 * g)], ["G" + g, "G" + (g % 3 + 1)]);
+  var svg = document.getElementById("chartSvg");
+  // your seat (1) at the bottom of the screen: draw z downwards flipped
+  function sx(i) { return i.x; }
+  function sy(i) { return -i.z; }
+  el("circle", { cx: 0, cy: 0, r: 338, fill: "rgba(78,103,119,.22)", stroke: "rgba(196,156,88,.25)" }, svg);
+  for (var ring = 1; ring <= 3; ring++) el("circle", { cx: 0, cy: 0, r: ring * 100, fill: "none", stroke: "rgba(234,223,196,.05)" }, svg);
+  var laneEls = lanes.map(function (l) {
+    var a = byId[l[0]], b = byId[l[1]];
+    var line = el("line", { class: "lane", x1: sx(a), y1: sy(a), x2: sx(b), y2: sy(b) }, svg);
+    a.lanes.push({ to: b.id, el: line }); b.lanes.push({ to: a.id, el: line });
+    return line;
+  });
+  var mode = "start", selected = null;
+  var isleEls = isles.map(function (i) {
+    var kd = KIND[i.kind];
+    var gEl = el("g", { class: "isle", tabindex: 0, role: "button", "aria-label": i.name + ", " + kd.label }, svg);
+    var body = el("circle", { class: "body", cx: sx(i), cy: sy(i), r: kd.r }, gEl);
+    var rim = el("circle", { class: "rim", cx: sx(i), cy: sy(i), r: kd.r + 5 }, gEl);
+    var ship = el("path", { class: "ship", d: "M" + (sx(i) - 6) + " " + (sy(i) + 2) + "h12l-3 4h-6z M" + sx(i) + " " + (sy(i) + 2) + "v-11l6 9z" }, gEl);
+    i.g = gEl; i.body = body; i.rim = rim; i.ship = ship;
+    function pick() { select(i); }
+    gEl.addEventListener("mouseenter", pick);
+    gEl.addEventListener("focus", pick);
+    gEl.addEventListener("click", pick);
+    return gEl;
+  });
+  var you = el("text", { x: 0, y: 338 + 0, "text-anchor": "middle", fill: "#c49c58", "font-family": "IM Fell English SC, Georgia, serif", "font-size": 18, "letter-spacing": 2 }, svg);
+  you.textContent = "your home";
+  you.setAttribute("y", 300 + 42);
+  function paint() {
+    isles.forEach(function (i) {
+      var kd = KIND[i.kind];
+      if (mode === "start") {
+        var owner = i.seat ? SEATS[i.seat - 1][1] : NOBODY;
+        i.body.setAttribute("fill", i.seat ? owner : "#5d5a52");
+        i.rim.setAttribute("stroke", i.seat ? owner : "rgba(120,116,106,.0)");
+        i.rim.setAttribute("stroke-opacity", i.seat ? 0.55 : 0);
+        i.ship.style.display = i.seat ? "" : "none";
+      } else {
+        i.body.setAttribute("fill", kd.fill);
+        i.rim.setAttribute("stroke-opacity", 0);
+        i.ship.style.display = "none";
+      }
+    });
+    var key = document.getElementById("chartKey");
+    if (mode === "start") {
+      key.innerHTML = SEATS.map(function (s) { return '<span><i style="background:' + s[1] + '"></i>' + s[0] + "</span>"; }).join("") + '<span><i style="background:#5d5a52"></i>Nobody yet</span><span>Small dark sail: a ship (one on each home and reef)</span>';
+    } else {
+      key.innerHTML = ["home", "great", "cove", "reef"].map(function (k) { var kd = KIND[k]; return '<span><i style="background:' + kd.fill + '"></i>' + kd.label + " · " + kd.coin + " coin</span>"; }).join("");
+    }
+  }
+  function select(i) {
+    if (selected) { selected.g.classList.remove("on"); selected.lanes.forEach(function (l) { l.el.classList.remove("hot"); }); }
+    selected = i; i.g.classList.add("on");
+    i.lanes.forEach(function (l) { l.el.classList.add("hot"); });
+    var kd = KIND[i.kind];
+    var owner = mode === "start" ? (i.seat ? SEATS[i.seat - 1][0] + " captain's from the start" : "Nobody's at the start") : "";
+    var extra = i.kind === "home" ? " Ships are launched here." : i.kind === "great" ? " Ships can be launched here too, once you own it." : i.kind === "cove" ? " Shared by two neighbouring homes." : " The first, safe island in front of a home.";
+    document.getElementById("chartInfo").innerHTML = "<strong>" + i.name + "</strong><span>" + kd.label + " · pays " + kd.coin + " coin a turn · " + i.lanes.length + " lanes to " + i.lanes.map(function (l) { return byId[l.to].name; }).join(", ") + "</span><span>" + (owner ? owner + "." : "") + extra + "</span>";
+  }
+  var vs = document.getElementById("viewStart"), vk = document.getElementById("viewKinds");
+  vs.onclick = function () { mode = "start"; vs.setAttribute("aria-pressed", "true"); vk.setAttribute("aria-pressed", "false"); paint(); if (selected) select(selected); };
+  vk.onclick = function () { mode = "kinds"; vk.setAttribute("aria-pressed", "true"); vs.setAttribute("aria-pressed", "false"); paint(); if (selected) select(selected); };
+  paint();
+
+  /* ---------- ship looks ---------- */
+  var LOOKS = {
+    sails: [["crimson", "Crimson", "Default look"], ["plain", "Plain Canvas", ""], ["striped", "Striped Storm", ""], ["night", "Night Sails", ""], ["gull", "Gull Sails", ""], ["charter", "Charter Sails", "Harbor Charter"]],
+    hulls: [["tarred", "Tarred Oak", "Default look"], ["white", "Whitewashed", ""], ["green", "Harbor Green", ""], ["copper", "Copper Bottom", "Copper band at the waterline"], ["blue", "Blue and Brass", "Sea Chest"], ["ember", "Ember Black", ""]]
+  };
+  var looksBox = document.getElementById("looks");
+  function figHTML(src, alt, status, note, cap, stampText) {
+    return '<figure class="fig swatch"><button class="frame" type="button"><img src="' + src + '" alt="' + alt + '" data-status="' + status + '" data-src-note="' + note + '" loading="lazy">' + (stampText ? stampHTML(status, stampText) : "") + '<span class="zoom">Enlarge</span></button><figcaption>' + cap + "</figcaption></figure>";
+  }
+  function renderLooks(which) {
+    var html = "";
+    if (which === "sails" || which === "hulls") {
+      html = '<div class="swatches">' + LOOKS[which].map(function (l) {
+        var src = "img/" + (which === "sails" ? "sail-" : "hull-") + l[0] + ".jpg";
+        return figHTML(src, l[1] + " " + (which === "sails" ? "sails" : "hull") + " on the new ship", "blender", "Blender render, cosmetic looks, 29 Nov 2026", "<b>" + l[1] + "</b>" + (l[2] ? "<small>" + l[2] + "</small>" : ""), "");
+      }).join("") + '</div><p class="dim" style="font-size:14px;margin-top:12px;">' + stampHTML("blender") + "&nbsp; Blender renders of the approved looks. They are imported into Studio for the developer test; in the shop they are bought with Silver once buying works.</p>";
+    } else if (which === "detail") {
+      html = '<div class="grid-3">' +
+        figHTML("img/ship-sails.jpg", "Close-up of the crimson sails with panels, seams and reef bands", "blender", "Blender render, 29 Nov 2026", "<b>Sails:</b> cloth panels, seams, reef band", "Approved Blender asset") +
+        figHTML("img/ship-hull.jpg", "Close-up of the tarred hull planks and copper band", "blender", "Blender render, 29 Nov 2026", "<b>Hull:</b> weathered planks, tar runs", "Approved Blender asset") +
+        figHTML("img/ship-deck.jpg", "Close-up of the deck with hatches, rigging and fittings", "blender", "Blender render, 29 Nov 2026", "<b>Deck:</b> hatches, rigging, brass", "Approved Blender asset") + "</div>";
+    } else {
+      html = '<div class="lods">' +
+        '<div class="swatch">' + figHTML("img/lod0.jpg", "Detail level 0, the close-up ship", "blender", "Blender render with the real upload textures, 29 Nov 2026", "", "LOD0").replace('<figcaption></figcaption>', '') + '<span class="tri">37,830</span><p>triangles · 19 parts<small>Close-ups: shop, harbor</small></p></div>' +
+        '<div class="swatch">' + figHTML("img/lod1.jpg", "Detail level 1, the board ship zoomed in", "blender", "Blender render with the real 512 px textures, 29 Nov 2026", "", "LOD1").replace('<figcaption></figcaption>', '') + '<span class="tri">9,448</span><p>triangles · 18 parts<small>The board, zoomed in</small></p></div>' +
+        '<div class="swatch">' + figHTML("img/lod2.jpg", "Detail level 2, the board ship from far away", "blender", "Blender render with the real 256/512 px textures, 29 Nov 2026", "", "LOD2").replace('<figcaption></figcaption>', '') + '<span class="tri">2,187</span><p>triangles · 3 parts<small>The whole bay; about 1.7 MB of textures per look</small></p></div>' +
+        "</div>";
+    }
+    looksBox.innerHTML = html;
+  }
+  var lookBtns = document.querySelectorAll("[data-looks]");
+  lookBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      lookBtns.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+      renderLooks(b.getAttribute("data-looks"));
+    });
+  });
+  renderLooks("sails");
+
+  /* ---------- lightbox ---------- */
+  var lb = document.getElementById("lb"), lbImg = document.getElementById("lbImg");
+  var lbCap = document.getElementById("lbCap"), lbSrc = document.getElementById("lbSrc"), lbStamp = document.getElementById("lbStamp");
+  var list = [], idx = 0, opener = null;
+  function collect() { list = Array.prototype.slice.call(document.querySelectorAll(".frame img, img[data-lb]")); }
+  function captionFor(img) {
+    if (img.hasAttribute("data-cap")) return img.getAttribute("data-cap");
+    var fig = img.closest("figure");
+    var cap = fig && fig.querySelector("figcaption");
+    if (!cap) return img.alt;
+    var clone = cap.cloneNode(true);
+    var src = clone.querySelector(".src"); if (src) src.remove();
+    return clone.textContent.trim() || img.alt;
+  }
+  function openAt(i) {
+    collect(); idx = (i + list.length) % list.length;
+    var img = list[idx];
+    lbImg.style.opacity = "0";
+    lbImg.onload = function () { lbImg.style.opacity = "1"; };
+    lbImg.src = img.getAttribute("src");
+    lbImg.alt = img.alt;
+    lbCap.textContent = captionFor(img);
+    lbSrc.textContent = img.getAttribute("data-src-note") || "";
+    lbStamp.innerHTML = stampHTML(img.getAttribute("data-status") || "plan");
+    if (lb.hidden) {
+      lb.hidden = false;
+      requestAnimationFrame(function () { lb.classList.add("open"); });
+      document.body.style.overflow = "hidden";
+      document.getElementById("lbClose").focus();
+    }
+  }
+  function close() {
+    lb.classList.remove("open");
+    document.body.style.overflow = "";
+    setTimeout(function () { lb.hidden = true; }, reduce ? 0 : 280);
+    if (opener) opener.focus();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest(".frame, img[data-lb]") : null;
+    if (!t || lb.contains(t)) return;
+    var img = t.tagName === "IMG" ? t : t.querySelector("img");
+    if (!img) return;
+    opener = t; collect(); openAt(list.indexOf(img));
+  });
+  document.getElementById("lbClose").onclick = close;
+  document.getElementById("lbPrev").onclick = function () { openAt(idx - 1); };
+  document.getElementById("lbNext").onclick = function () { openAt(idx + 1); };
+  lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("lb-stage")) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (lb.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowRight") openAt(idx + 1);
+    else if (e.key === "ArrowLeft") openAt(idx - 1);
+    else if (e.key === "Tab") {
+      var f = lb.querySelectorAll("button"); var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  var cover = document.querySelector("img[data-lb]");
+  cover.style.cursor = "zoom-in";
+
+  /* ---------- chapter rail ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".rail a.ch"));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          links.forEach(function (a) { a.removeAttribute("aria-current"); });
+          var a = map[en.target.id];
+          if (a) {
+            a.setAttribute("aria-current", "true");
+            var nav = a.closest("nav");
+            if (nav) {
+              var left = a.offsetLeft - nav.offsetLeft, right = left + a.offsetWidth;
+              if (left < nav.scrollLeft || right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, left - 24);
+            }
+          }
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    document.querySelectorAll(".chapter").forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>

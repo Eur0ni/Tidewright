@@ -23,6 +23,8 @@ local Orders = require(script.Parent.Parent.Match.Orders)
 local Style = require(script.Parent.Style)
 local Layout = require(script.Parent.Layout)
 local Skin = require(script.Parent.Skin)
+local PhoneFirst = require(script.Parent.PhoneFirst)
+local AnswerGuard = require(script.Parent.AnswerGuard)
 
 local PactCards = {}
 
@@ -34,6 +36,9 @@ local offerMore: TextLabel
 local agreeButton: Style.Button
 local noButton: Style.Button
 local shownOffer: number? = nil
+local allowAnswer = AnswerGuard.new(3) -- one answer per offer, even after a double tap
+-- a card never opens under the finger that just answered, and ignores taps in its first moment (both HUDs' cards)
+local gate = AnswerGuard.card(0.6)
 
 local confirmCard: ImageLabel
 local confirmScale: UIScale
@@ -168,6 +173,11 @@ local function shapeOffer()
 end
 
 local function showOffer()
+	if PhoneFirst.active() then -- the phone-first HUD shows offers in its own card (Ui/PhoneHud)
+		offerCard.Visible = false
+		shownOffer = nil
+		return
+	end
 	local offers = MatchState.offers
 	local offer = if MatchState.phase == "orders" then offers[1] else nil
 	if not offer then
@@ -184,7 +194,14 @@ local function showOffer()
 	agreeButton.face.TextSize = if why then Style.SMALL else (if Layout.offerOnTop() then 26 else px(21))
 	agreeButton.face.TextWrapped = true
 	if shownOffer ~= offer.id then
+		local wait = gate.waitBeforeOpen(os.clock())
+		if wait > 0 then -- just answered another offer: this one opens a moment later, never under the same click
+			offerCard.Visible = false
+			task.delay(wait + 0.05, showOffer)
+			return
+		end
 		shownOffer = offer.id
+		gate.opened(os.clock())
 		offerCard.Visible = true
 		-- Slides down from under the clock, with a small paper flutter and a soft rustle.
 		SoundLevels.play("Paper", 0.35)
@@ -198,10 +215,14 @@ local function showOffer()
 	end
 end
 
-local function answer(yes: boolean)
+-- Returns true when the answer went to the server.
+local function answer(yes: boolean): boolean
 	local offer = MatchState.offers[1]
 	if not offer then
-		return
+		return false
+	end
+	if not gate.acceptsTap(os.clock()) then
+		return false -- the card only just opened, or another offer was only just answered: a stray second tap
 	end
 	if yes and blocked(offer) then
 		-- A refusal says why: the button shakes.
@@ -210,11 +231,21 @@ local function answer(yes: boolean)
 		TweenService:Create(f, TweenInfo.new(0.05, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, 3, true), {
 			Position = x + UDim2.fromOffset(6, 0),
 		}):Play()
-		return
+		return false
+	end
+	if not allowAnswer(offer.id, os.clock()) then
+		return false -- a second tap on the same offer before the server's reply arrived
 	end
 	Remotes.get("AnswerPact"):FireServer(offer.id, yes)
+	gate.answered(os.clock())
 	offerCard.Visible = false
+	return true
 end
+-- for the phone-first HUD's own offer card (Ui/PhoneHud): the same words, the same checks, the same answer
+PactCards.answer = answer
+PactCards.gate = gate
+PactCards.words = offerWords
+PactCards.blocked = blocked
 
 function PactCards.closeConfirm()
 	confirmCard.Visible = false
@@ -238,6 +269,17 @@ function PactCards.confirm(pact: Pacts.Pact, yes: () -> ())
 		keepButton.setText("Keep promise")
 	end
 	onBreak = yes
+	local map = PhoneFirst.rects.map
+	if PhoneFirst.active() and map then -- the middle of the free bay, clear of the Ship's Log and Ready
+		local c = PhoneFirst.toHud(map.x + map.w / 2, map.y + map.h / 2)
+		confirmCard.AnchorPoint = Vector2.new(0.5, 0.5)
+		confirmCard.Position = UDim2.fromOffset(c.X, c.Y)
+		confirmCard.Size = UDim2.fromOffset(450, 180)
+	else
+		confirmCard.AnchorPoint = Vector2.new(0.5, 1)
+		confirmCard.Position = UDim2.new(0.5, 0, 1, -12)
+		confirmCard.Size = UDim2.fromOffset(520, 170)
+	end
 	confirmCard.Visible = true
 	-- Settles like a wax seal.
 	confirmScale.Scale = 1.08
@@ -319,6 +361,7 @@ function PactCards.init(gui: GuiObject) -- the HUD's Screen frame (Ui/Layout)
 		end
 		showOffer()
 	end)
+	PhoneFirst.onChanged(showOffer) -- the phone-first switch or the screen changed: one offer card, never two
 	showOffer()
 end
 

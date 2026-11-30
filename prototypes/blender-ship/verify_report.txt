@@ -1,0 +1,79 @@
+Source: tidewright_ship.blend (980 KB), opened in Blender 5.2.3 LTS
+PASS  root empty 'Ship' (origin: midship on the waterline)
+
+LOD0 (collection 'LOD0'): objects, triangles, material slots, UVs
+PASS  collection LOD0 exists
+PASS  Hull_LOD0: 5334 tris; slots ['Hull_Bottom', 'Hull_Planks']; UVMap; mesh valid
+PASS  Hull_Trim_LOD0: 5312 tris; slots ['Trim']; UVMap; mesh valid
+PASS  Hull_Inner_LOD0: 1892 tris; slots ['Bulwark_Inner', 'Deck']; UVMap; mesh valid
+PASS  Windows_LOD0: 72 tris; slots ['Glass']; UVMap; mesh valid
+PASS  Spars_LOD0: 3528 tris; slots ['Spar_Wood', 'Spar_Dark']; UVMap; mesh valid
+PASS  Rigging_LOD0: 8136 tris; slots ['Rope_Standing', 'Rope_Running', 'Deadeye']; UVMap; mesh valid
+PASS  Ironwork_LOD0: 1096 tris; slots ['Iron']; UVMap; mesh valid
+PASS  Fittings_LOD0: 7508 tris; slots ['Fitting_Wood', 'Brass']; UVMap; mesh valid
+PASS  Boat_LOD0: 1568 tris; slots ['Boat_Wood']; UVMap; mesh valid
+PASS  Sails_LOD0: 3006 tris; slots ['Sail']; UVMap; mesh valid
+PASS  Cosmetic_Lantern_LOD0: 250 tris; slots ['Brass', 'Lantern_Glass']; UVMap; mesh valid
+PASS  Cosmetic_Banner_LOD0: 56 tris; slots ['Banner']; UVMap; mesh valid
+PASS  Captain_Pennant_LOD0: 72 tris; slots ['Captain_Colour']; UVMap; mesh valid
+      LOD0 total: 37830 triangles
+
+LOD1 (collection 'LOD1'): objects, triangles, material slots, UVs
+PASS  collection LOD1 exists
+PASS  Hull_LOD1: 2178 tris; slots ['Hull_Bottom', 'Hull_Planks']; UVMap; mesh valid
+PASS  Hull_Trim_LOD1: 1768 tris; slots ['Trim']; UVMap; mesh valid
+PASS  Hull_Inner_LOD1: 628 tris; slots ['Bulwark_Inner', 'Deck']; UVMap; mesh valid
+PASS  Windows_LOD1: 52 tris; slots ['Glass']; UVMap; mesh valid
+PASS  Spars_LOD1: 1696 tris; slots ['Spar_Wood', 'Spar_Dark']; UVMap; mesh valid
+PASS  Rigging_LOD1: 506 tris; slots ['Rope_Standing', 'Rope_Running', 'Deadeye']; UVMap; mesh valid
+PASS  Ironwork_LOD1: 104 tris; slots ['Iron']; UVMap; mesh valid
+PASS  Fittings_LOD1: 844 tris; slots ['Fitting_Wood', 'Brass']; UVMap; mesh valid
+PASS  Boat_LOD1: 252 tris; slots ['Boat_Wood']; UVMap; mesh valid
+PASS  Sails_LOD1: 1242 tris; slots ['Sail']; UVMap; mesh valid
+PASS  Cosmetic_Lantern_LOD1: 114 tris; slots ['Brass', 'Lantern_Glass']; UVMap; mesh valid
+PASS  Cosmetic_Banner_LOD1: 24 tris; slots ['Banner']; UVMap; mesh valid
+PASS  Captain_Pennant_LOD1: 40 tris; slots ['Captain_Colour']; UVMap; mesh valid
+      LOD1 total: 9448 triangles
+
+LOD2 (collection 'LOD2'): objects, triangles, material slots, UVs
+PASS  collection LOD2 exists
+PASS  Hull_LOD2: 678 tris; slots ['Hull_Bottom', 'Hull_Planks']; UVMap; mesh valid
+PASS  Hull_Trim_LOD2: 372 tris; slots ['Trim']; UVMap; mesh valid
+PASS  Hull_Inner_LOD2: 220 tris; slots ['Bulwark_Inner', 'Deck']; UVMap; mesh valid
+PASS  Spars_LOD2: 460 tris; slots ['Spar_Wood', 'Spar_Dark']; UVMap; mesh valid
+PASS  Rigging_LOD2: 108 tris; slots ['Rope_Standing', 'Rope_Running', 'Deadeye']; UVMap; mesh valid
+PASS  Sails_LOD2: 309 tris; slots ['Sail']; UVMap; mesh valid
+PASS  Cosmetic_Banner_LOD2: 16 tris; slots ['Banner']; UVMap; mesh valid
+PASS  Captain_Pennant_LOD2: 24 tris; slots ['Captain_Colour']; UVMap; mesh valid
+      LOD2 total: 2187 triangles
+
+LOD2_Roblox (the board piece as it will be imported: 3 parts, 1 material each):
+PASS  collection LOD2_Roblox exists (made by bake_lod2.py)
+PASS  Body_LOD2R: 1854 tris; 1 material (Body_LOD2.tarred); UVs inside 0-1 (0.00..1.00)
+PASS  Sails_LOD2R: 309 tris; 1 material (Sail); UVs inside 0-1 (0.00..1.00)
+PASS  Captain_Pennant_LOD2R: 24 tris; 1 material (Captain_Flat); UVs inside 0-1 (0.00..1.00)
+      LOD2_Roblox total: 2187 triangles
+PASS  6 baked hull atlases: Body_LOD2.tarred, Body_LOD2.white, Body_LOD2.green, Body_LOD2.copper, Body_LOD2.blue, Body_LOD2.ember
+
+Materials and textures:
+PASS  every texture file is found (76 images used by the materials)
+      texture sizes: 1024x1024, 1024x512, 512x512
+PASS  6 sail cosmetics: Sail.plain, Sail.crimson, Sail.striped, Sail.night, Sail.charter, Sail.gull
+PASS  6 hull cosmetics x 3 slots (Hull_Planks / Hull_Bottom / Trim): tarred, white, green, copper, blue, ember
+PASS  Captain_Colour is one reserved material with a tint (no cosmetic variant of it exists)
+
+Attachment empties (world position in metres, 'slot' property):
+PASS  ATT_Figurehead: (0.00, -15.16, 3.90) slot='figurehead'
+PASS  ATT_Lantern_Stern: (0.00, 14.20, 5.67) slot='lantern'
+PASS  ATT_Lantern_Port: (-1.85, 14.10, 5.31) slot='lantern_twin'
+PASS  ATT_Lantern_Starboard: (1.85, 14.10, 5.31) slot='lantern_twin'
+PASS  ATT_Banner: (0.00, 0.11, 30.78) slot='banner'
+PASS  ATT_CaptainPennant: (0.00, -8.11, 28.52) slot='captain_colour'
+
+Editing (in memory, then saved to a temp copy and re-opened):
+PASS  Hull_LOD0 enters Edit Mode (2728 vertices)
+PASS  a vertex moved by 0.25 m and an edge was subdivided
+PASS  the edited copy saves (the source file is untouched)
+PASS  the edit is still there after re-opening
+
+RESULT: all checks passed

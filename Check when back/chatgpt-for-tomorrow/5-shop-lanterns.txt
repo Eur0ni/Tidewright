@@ -1,0 +1,18 @@
+I'm making a Roblox game called Tidewright (calm, moody, realistic age-of-sail harbor strategy). Its shop is a
+leather book; each item gets a big painting. The attached picture is the style template (a small three-masted ship
+near a coastal town, golden afternoon light, painterly but realistic).
+
+Make the LANTERN page (the lantern that hangs at the back of the ship, on the stern). For each item: the same ship and
+sea as the template but at DUSK (deep blue evening sky, the town's windows lit), the camera close to the stern so the
+lantern and its glow are the star. Size 2:1 landscape (1600 x 800). No text, no frame, no interface.
+
+The lantern page (6 items):
+1. Brass Lantern - a classic brass ship lantern with warm yellow light (the normal one).
+2. Sea Green - green glass, soft green glow on the water.
+3. Harbor Red - red glass, warm red glow.
+4. Moonlight - pale blue-white glass, cool silver glow.
+5. Twin Lanterns - two brass lanterns side by side on an iron bar, warm light.
+6. Storm Lantern - a big caged lantern with a bright white light, glass streaked with rain (a reward, special).
+
+Then, for 3D models, one MODEL SHEET per lantern: plain light-grey background, the lantern alone, unlit, shown from
+the front, the side and from above, same size, flat even light, no perspective. Simple shapes for a small game model.

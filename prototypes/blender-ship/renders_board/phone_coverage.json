@@ -1,0 +1,35 @@
+{
+ "phone_start_600": {
+  "hidden": [
+   "R3",
+   "G1",
+   "G2",
+   "G3"
+  ],
+  "off": [
+   "C3",
+   "H4",
+   "C4",
+   "R4"
+  ],
+  "panel_only": [
+   "H1"
+  ],
+  "ship_pt_at_centre": 10.0
+ },
+ "phone_recentred": {
+  "hidden": [
+   "R3",
+   "R4"
+  ],
+  "off": [
+   "H4"
+  ],
+  "panel_only": [
+   "H1",
+   "C1",
+   "C6"
+  ],
+  "ship_pt_at_centre": 11.2
+ }
+}

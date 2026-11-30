@@ -16,6 +16,7 @@ local Style = require(script.Parent.Style)
 local Strings = require(script.Parent.Strings)
 local Tips = require(script.Parent.Tips)
 local Layout = require(script.Parent.Layout)
+local PhoneFirst = require(script.Parent.PhoneFirst)
 
 local RulesCard = {}
 
@@ -172,12 +173,17 @@ end
 function RulesCard.init()
 	build()
 	-- Keep the button out of the over screen's banner; everything else may open it any time.
+	local function showButton()
+		-- the phone-first HUD has its own Rules button (Ui/PhoneHud)
+		button.frame.Visible = MatchState.phase ~= "over" and not PhoneFirst.active()
+	end
 	MatchState.onChanged(function()
-		button.frame.Visible = MatchState.phase ~= "over"
+		showButton()
 		if MatchState.phase == "over" then
 			setOpen(false)
 		end
 	end)
+	PhoneFirst.onChanged(showButton)
 end
 
 return RulesCard

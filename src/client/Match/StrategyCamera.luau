@@ -13,6 +13,10 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Map = require(ReplicatedStorage.Shared.Config.Map)
+local Haze = require(script.Parent.Haze)
+local ShipArt = require(script.Parent.ShipArt)
+local Layout = require(script.Parent.Parent.Ui.Layout)
+local PhoneFirst = require(script.Parent.Parent.Ui.PhoneFirst)
 
 local StrategyCamera = {}
 
@@ -28,6 +32,7 @@ local focus = Vector3.zero
 local distance = 560
 local yaw = 0
 local onTap: ((string?) -> ())? = nil
+local glide: Vector3? = nil -- a smooth pan in progress (StrategyCamera.keepInView)
 
 local pointer: InputObject? = nil
 local pressAt = Vector2.zero
@@ -132,6 +137,15 @@ local function update(dt: number)
 		focus += move.Unit * math.min(move.Magnitude, 1) * KEY_SPEED * (distance / 560) * dt
 		clampFocus()
 	end
+	local g = glide
+	if g then
+		focus = focus:Lerp(g, math.min(1, dt * 9))
+		if (focus - g).Magnitude < 0.5 then
+			focus = g
+			glide = nil
+		end
+		clampFocus()
+	end
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	-- Studio only: the Workspace attributes DevCameraDistance / DevCameraFocus (a Vector3) hold the camera still for
@@ -144,6 +158,7 @@ local function update(dt: number)
 		end
 		if typeof(devFocus) == "Vector3" then
 			focus = Vector3.new(devFocus.X, 0, devFocus.Z)
+			glide = nil
 		end
 	end
 	local back = Vector3.new(math.sin(yaw), 0, math.cos(yaw))
@@ -160,10 +175,24 @@ end
 function StrategyCamera.start(seat: number)
 	local home = Map.get(Map.home(math.max(seat, 1))) :: Map.Island
 	yaw = math.atan2(home.x, home.z)
-	focus = Vector3.new(home.x, 0, home.z) * 0.6
+	local homeAt = Vector3.new(home.x, 0, home.z)
+	focus = homeAt * 0.6
+	local slimHud = RunService:IsStudio() and Workspace:GetAttribute("DevPhoneHud") == "v2" -- Ui/MatchHud prototype
+	if (ShipArt.enabled() or slimHud) and Layout.compact() and homeAt.Magnitude > 1 then
+		-- Part of the v2 ship test (developer-only): on a phone the HUD plates cover much of the board, and this view
+		-- shows 18 of the 21 islands clear of them instead of 13 (prototypes/blender-ship/phone_view_search.js).
+		focus = homeAt * 0.2 + (-homeAt.Unit):Cross(Vector3.yAxis) * 50
+	end
+	if PhoneFirst.enabled() and homeAt.Magnitude > 1 then
+		-- the phone-first HUD (phones): the whole bay centred on the screen; the Ship's Log and the left buttons sit in
+		-- the free sea at its sides (prototypes/phone-first-hud/README.md)
+		focus = homeAt * 0.26
+	end
+	glide = nil
 	distance = 600
 	if not active then
 		active = true
+		Haze.match(true) -- a thinner haze: the camera looks right across the bay
 		local c = controls()
 		if c then
 			c:Disable()
@@ -176,6 +205,7 @@ function StrategyCamera.stop()
 		return
 	end
 	active = false
+	Haze.match(false)
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
 	camera.FieldOfView = 70
@@ -205,6 +235,37 @@ function StrategyCamera.lookAt(island: string)
 	if info then
 		focus = Vector3.new(info.x, 0, info.z)
 		clampFocus()
+	end
+end
+
+-- Pans smoothly so a point of the bay sits inside a screen rectangle (viewport points, top bar included). The phone-first
+-- HUD (Ui/PhoneHud) keeps the chosen island out from under its side columns with it.
+function StrategyCamera.keepInView(world: Vector3, minX: number, minY: number, maxX: number, maxY: number)
+	if not active or (RunService:IsStudio() and Workspace:GetAttribute("DevCameraFocus") ~= nil) then
+		return -- a Studio recording holds the camera still (DevCameraFocus): no pan
+	end
+	local camera = Workspace.CurrentCamera
+	local p = camera:WorldToViewportPoint(world)
+	local tx = math.clamp(p.X, minX, math.max(minX, maxX))
+	local ty = math.clamp(p.Y, minY, math.max(minY, maxY))
+	if math.abs(tx - p.X) < 2 and math.abs(ty - p.Y) < 2 then
+		return
+	end
+	local function ground(x: number, y: number): Vector3?
+		local ray = camera:ViewportPointToRay(x, y)
+		if math.abs(ray.Direction.Y) < 1e-4 then
+			return nil
+		end
+		return ray.Origin + ray.Direction * (-ray.Origin.Y / ray.Direction.Y)
+	end
+	local a, b = ground(p.X, p.Y), ground(tx, ty)
+	if a and b then
+		local goal = (glide or focus) + Vector3.new(a.X - b.X, 0, a.Z - b.Z)
+		local flat = Vector3.new(goal.X, 0, goal.Z)
+		if flat.Magnitude > PAN_LIMIT then
+			flat = flat.Unit * PAN_LIMIT
+		end
+		glide = flat
 	end
 end
 
@@ -251,6 +312,7 @@ function StrategyCamera.init(tap: (string?) -> ())
 				dragging = true
 			end
 			if dragging then
+				glide = nil
 				local a, b = groundPoint(lastPos), groundPoint(pos)
 				if a and b then
 					focus -= (b - a)

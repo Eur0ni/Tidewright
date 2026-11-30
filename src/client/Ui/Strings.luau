@@ -73,6 +73,34 @@ Strings.TIPS = {
 		title = "You broke a pact",
 		text = `That takes {Balance.BREAK_PENALTY} off your score for the rest of the match. Score = islands minus broken pacts.`,
 	},
+	grab = {
+		title = "Free islands first",
+		text = "Islands nobody owns need no fight. Sail onto the empty ones next to your ships first.",
+	},
+	launch = {
+		title = "Build a ship",
+		text = `You have {Balance.SHIP_COST} coin and room for one more ship. Tap your harbor, then Launch.`,
+	},
+	twoships = {
+		title = "Two ships beat one",
+		text = "Move one ship onto the island and give your other ship Support on that move: 2 against 1 wins.",
+	},
+	guard = {
+		title = "Guard your harbor",
+		text = `An enemy ship is next to your harbor. Keep a ship on it: it pays {Balance.INCOME.home} coin a turn and builds your ships.`,
+	},
+	peace = {
+		title = "Make a friend",
+		text = `Tap a neighbour's island, then Offer peace: {Balance.PEACE_TURNS} turns of no attacks and +{Balance.TRADE_COIN} coin each. Then you only watch your other side.`,
+	},
+	leader = {
+		title = "Someone is close to winning",
+		text = `A captain owns {Balance.WIN_ISLANDS - 3} islands. At {Balance.WIN_ISLANDS} they win at once: take their islands, and ask the others to help.`,
+	},
+	lastturns = {
+		title = "The last turns",
+		text = `When turn {Balance.MAX_TURNS} ends, the best score wins: islands minus broken pacts. Every island counts now.`,
+	},
 } :: { [string]: Tip }
 
 -- The "Rules of the bay" card: the whole game, one line each, in the order a match teaches it.

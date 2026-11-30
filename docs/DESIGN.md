@@ -244,6 +244,46 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-11-30 night (Claude): **stopped here, "we will do this later" (Jakub).** Built: the private test copy
+  `Tidewright-PhoneTest.rbxl` (git-ignored, in the Tidewright folder; Workspace `TestBuild = true` + Layout B, coach,
+  Ship V2 on; "TEST BUILD" tag; checked in Studio). **Next:** Jakub publishes it as a NEW private experience
+  (`docs/TESTS-WHEN-UNLOCKED.md`, "The private test copy"), then tests 2, 3, 6.3 and 7 on his phone; test 4 (two
+  players) and 5 (rejoin, branch with PR #7 + #9) in Studio. Then decisions: Layout B for players
+  (`PhoneFirst.DEFAULT = "on"`), the four opening animations. **Zrzy69:** draft PRs #7 / #9 (rejoin) and #8 / #10
+  (Silver) wait for his review; not merged.
+- 2026-11-30 later (Claude): **Layout B is the approved phone design direction, NOT the players' default** (Jakub's
+  correction: a commit had briefly made it the default; reverted). `Ui/PhoneFirst.DEFAULT = "off"`: players keep the
+  old phone HUD; Studio preview with `DevPhoneFirst = "on"`. Client tests: `node test/client/run.js` (33/33).
+  **Studio test 1 PASSED (30 Nov evening, all 10 steps; results in `docs/TESTS-WHEN-UNLOCKED.md`)**. It found and fixed
+  one bug: a double tap on Agree agreed to the next offer too (`af4faff`). The tutorial's first-match-only memory also
+  passed within a Studio session (test 6.1, 6.2). **Next:** tests 2-5 and 7 (real phone via a private test copy:
+  Jakub's decision; two clients; rejoin branch), then Jakub's OK to set `PhoneFirst.DEFAULT = "on"`.
+- 2026-11-30 day (Claude): **Phone HUD V2** (`prototypes/phone-first-hud/README.md`). Two layouts mocked up on real
+  Studio backgrounds; Layout B "Ship's Log" built behind the Studio-only switch `DevPhoneFirst = "on"` (phones and
+  matches only; off for players; PC and the old phone HUD unchanged). Tested in the Device Simulator at 844x390 and
+  667x315: tutorial, orders, offers, ledger, Tide, fog, six homes (21/21 islands clear), 44-point targets, PC check,
+  runTests 65/65, offline 66/66. The slim phone HUD (`DevPhoneHud`) is rejected by Jakub and stays off. **Waiting for
+  Jakub:** Layout B yes/no, the four opening animations in words, then a real-phone test before "put it in".
+  **Not tested yet:** a real phone; the "orders sealed, waiting" state (needs 2 players); the top-right corner vs
+  Roblox's top bar on a real phone.
+- 2026-11-30 (Claude): see `Check when back/OVERNIGHT-REPORT.md`. Ship V2 checks done, phone HUD prototype measured
+  (9 -> 16 / 8 -> 15 islands clear), tutorial coach prototype playtested. **Next, waiting for Jakub:** approve Ship V2
+  for players; "put it in" (or not) for the slim phone HUD and the coach. **Zrzy69:** draft PR #7 (rejoin) and #8
+  (economy core), then wire Silver and BuyCosmetic. **Then:** the coach on a phone; the offer card vs toasts at
+  667x315; Easy AI for a guided first match.
+- 2026-11-29 night (Claude): **Ship V2 validation pass** (`Check when back/ship-v2-review/README.md`): central switch
+  `ShipArt.DEFAULT = "v1"` + live Studio override, harbor ship (`Lobby/HarborShip`, LOD0 near / LOD2 far), shop
+  preview (`Ui/ShipPreview`), playtested and measured. **Next:** re-shoot the shop preview, re-measure the harbor fix,
+  Xbox / 1920x1080 pass, then stop for approval. Phone HUD (Ready over the toasts at 667x315) is its own stage.
+- 2026-11-29 evening (Claude), branch `ui/art-pack-29nov`: **the v2 ship (Blender) test import is in, behind the
+  Studio-only switch** (Workspace attribute `DevShipArt = "v2"`; v1 stays the default; Jakub approved a reversible
+  test import, not a public replacement). Models in `assets/ShipsV2` (built by `tools/ShipV2Import.luau` from
+  `prototypes/blender-ship/export_roblox.py`), board code in `src/client/Match/ShipArt.luau`. Checked without a
+  playtest: offline tests 66/66, waterline, a fog/zoom fade fix. **Next, in order:** 1. a playtest with the switch on
+  (PC + phone emulator: rings, selection, LOD swap at 225/265 studs, fog fades), with draw calls and memory read in the
+  Developer Console; 2. `runTests`; 3. v1 check with the switch off; 4. LOD0 in the shop and harbor (not wired yet);
+  5. Jakub's go before any public replacement; figureheads get their own checkpoints. Also made: the Captain's
+  Briefing for Zrzy69 (`Check when back/captains-briefing/`, artifact link in REPORT.md).
 - 2026-11-28 night (Claude): **Chandler shop: in the game** (Jakub: "put in"; was the prototype in `prototypes/chandler-shop/`): textures cut from
   ChatGPT's parts sheet, `ChandlerShop.luau` (layout, opening animation, buy stamp), compared with the reference. Waits
   for Jakub's "put it in"; then the real data needs Silver/cosmetics/BuyCosmetic from Zrzy69 (README there).
@@ -373,6 +413,16 @@ each note into a to-do above at the start of a session.
 - 2026-11-28 (Jakub's Claude): Studio logs "rbxassetid://203785492 failed: Asset type does not match" 3 times at
   every Play. Checked: no instance in the place, the server or the client holds it, and no script mentions it; it
   fails while Jakub's avatar loads (accessories). Not the game's; nothing to fix.
+- 2026-11-30 (Jakub's Claude), for Zrzy69 to review: **first-match-only tutorial, prepared** (still Studio-only behind
+  `DevTutorial`). Each finished lesson is saved like a tip: six ids added at the END of `src/shared/TipIds.luau`
+  (`coach_harbor`, `coach_order`, `coach_ready`, `coach_tide`, `coach_result`, `coach_trust`). **No change in your
+  files**: TipService, PlayerData and the `TipsSeen` save format are untouched; the coach sends `TipSeen(id)` like Tips
+  does (rate limit 1/s, burst 8 is enough). Side effect: Analytics gets a "Tip seen" event per finished lesson (a free
+  tutorial funnel). Logic in `src/client/Ui/CoachProgress.luau` (pure, tests `test/client/CoachProgress.spec`):
+  start at the first unfinished lesson, wait for its moment (Tide lessons in a Tide), never repeat finished ones,
+  `Coach.replay()` restarts from lesson 1 for a session without erasing. Studio: `DevTutorial = "replay"` replays every
+  match. **Not verified with real saving** (Studio has no DataStores): needs the published place, see
+  `docs/TESTS-WHEN-UNLOCKED.md` test 6.
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:

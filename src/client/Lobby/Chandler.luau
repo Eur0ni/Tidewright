@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 local ChandlerShop = require(script.Parent.Parent.Ui.ChandlerShop)
 local Strings = require(script.Parent.Parent.Ui.Strings)
+local ShipPreview = require(script.Parent.Parent.Ui.ShipPreview)
 
 local Chandler = {}
 
@@ -76,6 +77,7 @@ local function getLedger(): ChandlerShop.Ledger
 			end
 		end,
 		onClose = refresh,
+		preview = ShipPreview.draw, -- the v2 ship test: the real ship in the preview (paintings while it's off)
 	})
 	ledger = made
 	return made

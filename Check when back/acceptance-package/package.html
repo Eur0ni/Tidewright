@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tidewright Acceptance Package</title>
+<style>
+@page { size: A4 landscape; margin: 12mm; }
+:root { --wood: #16100b; --wood2: #221811; --parch: #eadfc4; --ink: #2b2118; --brass: #c49c58; --dim: #b3a487; --live: #86b394; --blend: #7fb0c2; --dev: #dcab52; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--wood); color: var(--parch); font-family: Georgia, "Palatino Linotype", serif; font-size: 11pt; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { page-break-after: always; padding: 4mm 2mm; min-height: 180mm; }
+.page:last-child { page-break-after: auto; }
+h1 { font-weight: 400; letter-spacing: .18em; font-size: 30pt; margin: 0; color: var(--parch); }
+h2 { font-weight: 400; font-size: 18pt; margin: 0 0 3mm; color: var(--parch); border-bottom: 1px solid rgba(196,156,88,.4); padding-bottom: 2mm; }
+.eyebrow { font-variant: small-caps; letter-spacing: .16em; color: var(--brass); font-size: 10pt; }
+.sub { font-style: italic; color: var(--brass); font-size: 15pt; margin: 1mm 0 4mm; }
+p { margin: 0 0 2mm; }
+.dim { color: var(--dim); }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 2mm 0 3mm; }
+th, td { text-align: left; padding: 1.4mm 2mm; border-bottom: 1px solid rgba(196,156,88,.25); vertical-align: top; }
+th { font-variant: small-caps; letter-spacing: .08em; color: var(--brass); font-weight: 400; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.sheet { background: var(--parch); color: var(--ink); border-radius: 2mm; padding: 4mm 5mm; margin: 2mm 0; }
+.sheet th { color: #5a4a38; } .sheet td, .sheet th { border-color: rgba(43,33,24,.2); }
+img.full { width: 100%; display: block; border: 1px solid rgba(196,156,88,.4); }
+.tag { display: inline-block; font-variant: small-caps; letter-spacing: .1em; font-size: 9pt; padding: .6mm 2mm; border: 1px solid currentColor; border-radius: 1mm; }
+.live { color: var(--live); } .blend { color: var(--blend); } .dev { color: var(--dev); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+ol, ul { margin: 0 0 2mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+</style>
+
+<div class="page">
+  <p class="eyebrow">Tidewright · 30 November 2026</p>
+  <h1>TIDEWRIGHT</h1>
+  <p class="sub">Overnight acceptance package</p>
+  <p>For the owners and ChatGPT. <span class="tag live">Studio</span> = a real Roblox Studio playtest screenshot.
+  <span class="tag blend">Blender render</span> = the approved model outside the game (one picture only). No mockups.
+  Nothing is merged or published; every new feature is off for players.</p>
+  <h2>One status per task</h2>
+  <table>
+    <tr><th>Task</th><th>Built</th><th>Automated</th><th>Studio playtest</th><th>Still untested</th><th>Status</th></tr>
+    <tr><td>Ship V2 (board, harbor, shop, rings, LODs, looks)</td><td>yes</td><td>rules unaffected 65/65, 66/66</td><td>PC, 2 phone sizes, Xbox device</td><td>real phone, real gamepad</td><td class="dev">Waiting for approval</td></tr>
+    <tr><td>V1 / V2 switch</td><td>yes</td><td>-</td><td>both ways, live</td><td>-</td><td class="live">Done · V1 default</td></tr>
+    <tr><td>Slim phone HUD (DevPhoneHud)</td><td>yes</td><td>-</td><td>844x390, 667x315, PC unchanged</td><td>real phone</td><td class="dev">Waiting for "put it in"</td></tr>
+    <tr><td>First-match coach (DevTutorial)</td><td>yes</td><td>-</td><td>PC, end to end</td><td>phone</td><td class="dev">Waiting for "put it in"</td></tr>
+    <tr><td>Rejoin · draft PR #7</td><td>yes</td><td>3 tests · 69/69</td><td>no (needs 2 clients)</td><td>2-client test</td><td class="dev">Waiting for Zrzy69</td></tr>
+    <tr><td>Economy core · draft PR #8</td><td>pure code</td><td>5 tests · 71/71</td><td>no (not wired)</td><td>server side</td><td class="dev">Waiting for Zrzy69 + design</td></tr>
+    <tr><td>Figurehead mount keeps 25° turn</td><td>yes</td><td>-</td><td>checked in Studio</td><td>-</td><td class="live">Done</td></tr>
+  </table>
+  <p class="dim">Tests on the final code: Studio runTests 65 run, 65 passed · offline 66/66 (art branch), 69/69 (PR #7), 71/71 (PR #8) · no errors from new code in the Output.</p>
+</div>
+
+<div class="page">
+  <p class="eyebrow">Ship V2</p>
+  <h2>The Blender ship inside Roblox <span class="tag live">Studio</span> <span class="tag blend">1 Blender render</span></h2>
+  <img class="full" src="sheet-1-ship-v2.jpg" alt="Ship V2 in Studio" style="max-height:158mm;width:auto;margin:0 auto;">
+</div>
+
+<div class="page">
+  <p class="eyebrow">Ship V2</p>
+  <h2>Switch, performance and checks</h2>
+  <div class="cols">
+    <div>
+      <p><b>Switch:</b> <code>ShipArt.DEFAULT = "v1"</code>. Players always get V1; only Studio's Workspace attribute
+      <code>DevShipArt</code> shows V2. Proven live both ways (all 12 ships, the harbor ship and the shop preview).</p>
+      <div class="sheet"><table>
+        <tr><th>View (Studio counters, 12 ships)</th><th class="n">V1 tris / draws</th><th class="n">V2 tris / draws</th></tr>
+        <tr><td>PC 1782x812, start view</td><td class="n">38,786 / 88</td><td class="n">61,562 / 93</td></tr>
+        <tr><td>PC 1782x812, closest zoom</td><td class="n">6,240 / 61</td><td class="n">33,374 / 75</td></tr>
+        <tr><td>Phone 844x390, start view</td><td class="n">61,074 / 135</td><td class="n">85,227 / 131</td></tr>
+        <tr><td>Phone 667x315, closest zoom</td><td class="n">11,082 / 87</td><td class="n">30,148 / 100</td></tr>
+      </table></div>
+      <p class="dim">All far below Roblox's ~600 draw-call 60 FPS reference. Studio FPS on this laptop is too noisy to compare, so it is not reported. Texture memory: no measurable difference.</p>
+    </div>
+    <div>
+      <p><b>LODs</b> (verified on import within 0.00 studs): LOD0 37,830 tris / 19 parts (harbor, shop) · LOD1 9,448 / 18 (close board) · LOD2 2,187 / 3: body + rigging atlas, sails, captain pennant.</p>
+      <p><b>Passed in Studio:</b></p>
+      <ul>
+        <li>Clicking a V2 ship selects its island; move, hold, launch, peace, Ready, a fight and a full AI match to turn 12, no errors.</li>
+        <li>LOD swap on every ship: no move, turn, size, look or captain-colour change; hysteresis, no flicker.</li>
+        <li>Rings: matte, no collision, ignored by taps, wider on touch screens; the captain pennant ignores cosmetics.</li>
+        <li>Copper Bottom upright in the shop with the copper strip visible.</li>
+      </ul>
+      <p><b>Untested:</b> a real phone and a real gamepad (Studio's Xbox device has none; buttons were simulated).</p>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <p class="eyebrow">Phone HUD prototype</p>
+  <h2>Current and proposed, full match HUD <span class="tag live">Studio</span></h2>
+  <img class="full" src="sheet-2-phone-hud.jpg" alt="Phone HUD current vs proposed" style="max-height:150mm;width:auto;margin:0 auto;">
+</div>
+
+<div class="page">
+  <p class="eyebrow">Phone HUD prototype</p>
+  <h2>Islands clear at the start view, every captain's home</h2>
+  <div class="sheet"><table>
+    <tr><th>Screen</th><th class="n">Seat 1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">6</th></tr>
+    <tr><td>844x390 current</td><td class="n">9</td><td class="n">9</td><td class="n">9</td><td class="n">9</td><td class="n">9</td><td class="n">9</td></tr>
+    <tr><td><b>844x390 proposed</b></td><td class="n"><b>16</b></td><td class="n"><b>16</b></td><td class="n"><b>16</b></td><td class="n"><b>16</b></td><td class="n"><b>16</b></td><td class="n"><b>16</b></td></tr>
+    <tr><td>667x315 current</td><td class="n">8</td><td class="n">8</td><td class="n">8</td><td class="n">8</td><td class="n">8</td><td class="n">8</td></tr>
+    <tr><td><b>667x315 proposed</b></td><td class="n"><b>15</b></td><td class="n"><b>15</b></td><td class="n"><b>15</b></td><td class="n"><b>15</b></td><td class="n"><b>15</b></td><td class="n"><b>15</b></td></tr>
+  </table></div>
+  <p class="dim">Out of 21 islands, against the permanent plates (clock, coin, captains, Ready). The board is six-fold symmetric, so every home gives the same count; each was measured.</p>
+  <ul>
+    <li>Captains list folds into a strip of colour, marks and score; one tap opens the names.</li>
+    <li>Clock and coin plate at 78%; Ready and the order buttons full size; toasts no longer under Ready.</li>
+    <li>Re-centred start camera at the normal distance. PC is unchanged with the switch on (checked).</li>
+    <li><b>Open:</b> at 667x315 the order panel's top edge touches the toast column, and the offer card shares it; no real phone yet.</li>
+  </ul>
+</div>
+
+<div class="page">
+  <p class="eyebrow">Tutorial prototype</p>
+  <h2>The first-match coach <span class="tag live">Studio</span></h2>
+  <img class="full" src="sheet-3-tutorial.jpg" alt="Tutorial coach steps" style="max-height:105mm;width:auto;margin:0 auto 3mm;">
+  <table>
+    <tr><th>Card</th><th>What the player really does</th><th>Works</th></tr>
+    <tr><td>1 Your harbor</td><td>taps their home island; the island panel opens</td><td class="live">yes</td></tr>
+    <tr><td>2 Give an order</td><td>taps a glowing neighbour: a real move order reaches the server</td><td class="live">yes</td></tr>
+    <tr><td>3 Press Ready</td><td>presses the real Ready; orders lock</td><td class="live">yes</td></tr>
+    <tr><td>4 The Tide</td><td>watches the real Tide resolve everyone's orders</td><td class="live">yes</td></tr>
+    <tr><td>5 What happened</td><td>their real result from the Tide's events (a capture and a blocked move both seen)</td><td class="live">yes</td></tr>
+    <tr><td>6 Trust</td><td>the first real AI peace offer or help request; peace, +1 coin, Oathbreaker −1</td><td class="live">peace seen; help text not seen yet</td></tr>
+  </table>
+  <p class="dim">The match is a normal one; the once-ever tips wait while a card is up. Needs a phone test: card width and place under the clock, the Got it touch target.</p>
+</div>
+
+<div class="page">
+  <p class="eyebrow">Silver and the shop</p>
+  <h2>Draft PRs and what the Chandler still needs</h2>
+  <div class="cols">
+    <div>
+      <p><b>PR #7 · rejoin</b> (<code>gameplay/rejoin-seat</code>, 08288bd): a captain who leaves mid-match gets their seat back when they return, with ships, islands, coin and pacts. Pure <code>Rejoin.luau</code>, two hooks in MatchService, 3 tests. Nothing about Silver.</p>
+      <p><b>PR #8 · economy core</b> (<code>gameplay/silver-economy</code>, b80cd0a): <code>Config/Cosmetics</code> (30 items, slots, prices from DESIGN 3.2, unlocks) and <code>Shop/Economy</code> (Silver per match, owns, canBuy, buy, equip) as pure tested functions. <b>Not connected to anything.</b> No Silver Pouch work; disputed rules not applied.</p>
+      <p class="dim">Neither is merged into Zrzy69's work; both wait for his review.</p>
+    </div>
+    <div>
+      <p><b>To make the shop really work:</b></p>
+      <ol>
+        <li>Design answers: Silver Pouch, kept pacts, early leavers.</li>
+        <li>Award Silver at the end of a match, saved in ProfileStore.</li>
+        <li>BuyCosmetic and Equip remotes (checked, rate-limited); Silver and owned ids sent to the client.</li>
+        <li>The Ledger reads real Silver, owned and locked states and stamps real sales.</li>
+        <li>Ships wear each captain's equipped looks (needs Ship V2 approved).</li>
+        <li>Unlock checks for Harbor Charter, Sea Chest, Admiral badge.</li>
+        <li>Controller navigation between the Ledger's cards.</li>
+      </ol>
+    </div>
+  </div>
+  <h2 style="margin-top:4mm">Decisions needed</h2>
+  <ol>
+    <li>Ship V2 for players: approve, or changes?</li>
+    <li>Slim phone HUD as the phone default: "put it in", or changes?</li>
+    <li>Coach for a player's first match: "put it in", or changes?</li>
+    <li>Silver Pouch for Robux: keep or drop? Kept pacts and early leavers: what counts?</li>
+  </ol>
+  <p class="dim">Branch <code>ui/art-pack-29nov</code> (not merged): 72894e8 V2 import · cf4f1f7 harbor, shop, switch · f67c89e phone HUD · caf5558 figurehead mount · 4cd8a2c checks and preview fix · e245f38 coach.</p>
+</div>
+</html>

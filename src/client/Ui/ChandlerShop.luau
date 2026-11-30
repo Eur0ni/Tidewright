@@ -45,21 +45,96 @@ export type Item = {
 	name: string,
 	line: string,
 	price: number,
-	picture: string,
+	picture: string, -- the painting, shown whole on the left page
+	focus: number?, -- where the card's window into the painting sits, 0 = left edge, 1 = right edge (0.5 if nil)
 	state: string, -- "owned" | "buy" | "locked"
 	reason: string?,
 }
 
--- The demo page (the pictures are the ChatGPT paintings; the game will show the real ship).
+-- One painting per item from Jakub's ChatGPT art pack (29 Nov 2026; cut by prototypes/chandler-shop/tools/cut-items.js,
+-- uploaded from Jakub's Studio). Crimson Canvas is the template the others were painted from.
+local PICTURE: { [string]: string } = {
+	["sails-plain"] = "rbxassetid://102408547030554",
+	["sails-crimson"] = "rbxassetid://94817498168740",
+	["sails-striped"] = "rbxassetid://85325064175930",
+	["sails-night"] = "rbxassetid://101531133985603",
+	["sails-charter"] = "rbxassetid://80850545497056",
+	["sails-gull"] = "rbxassetid://74037416775730",
+	["hull-tarred"] = "rbxassetid://92116422101989",
+	["hull-white"] = "rbxassetid://110227809131315",
+	["hull-green"] = "rbxassetid://101353558862940",
+	["hull-copper"] = "rbxassetid://76014164367990",
+	["hull-blue"] = "rbxassetid://105714045679007",
+	["hull-ember"] = "rbxassetid://135544653308760",
+	["fig-plain"] = "rbxassetid://132234762058602",
+	["fig-gull"] = "rbxassetid://73593468214409",
+	["fig-serpent"] = "rbxassetid://121126921612264",
+	["fig-whale"] = "rbxassetid://82668062170652",
+	["fig-lady"] = "rbxassetid://131906771534652",
+	["fig-kraken"] = "rbxassetid://77734660560595",
+	["lantern-brass"] = "rbxassetid://122405678752623",
+	["lantern-green"] = "rbxassetid://116638563745524",
+	["lantern-red"] = "rbxassetid://110977269075151",
+	["lantern-moon"] = "rbxassetid://89202286560273",
+	["lantern-twin"] = "rbxassetid://114224627633717",
+	["lantern-storm"] = "rbxassetid://82386601620341",
+	["banner-plain"] = "rbxassetid://73512088139704",
+	["banner-gull"] = "rbxassetid://115529403961935",
+	["banner-anchor"] = "rbxassetid://91668262835664",
+	["banner-compass"] = "rbxassetid://94192870961083",
+	["banner-oars"] = "rbxassetid://77481806816149",
+	["banner-lighthouse"] = "rbxassetid://94210587848499",
+}
+
+-- The demo stock (prices from docs/DESIGN.md 3.2: sails 800, hulls and figureheads 2,000, lanterns and banners 300).
+-- The first of each page is what every ship has from the start. Until the server sends Config/Cosmetics.
+type Extra = { focus: number?, reason: string? }
+local function item(category: string, id: string, name: string, line: string, price: number, state: string, extra: Extra?): Item
+	return {
+		category = category,
+		id = id,
+		name = name,
+		line = line,
+		price = price,
+		picture = PICTURE[id] or "",
+		focus = extra and extra.focus,
+		state = state,
+		reason = extra and extra.reason,
+	}
+end
+local BOW: Extra = { focus = 0.62 } -- figureheads, lanterns and banners sit right of the middle
 Shop.DEMO = {
-	{ category = "Sails", id = "plain", name = "Plain Canvas", line = "Undyed sailcloth", price = 0, picture = "rbxassetid://113411860132173", state = "owned" },
-	{ category = "Sails", id = "crimson", name = "Crimson Canvas", line = "Sails dyed in harbor red", price = 800, picture = "rbxassetid://123367678251332", state = "buy" },
-	{ category = "Sails", id = "striped", name = "Striped Storm", line = "Blue and cream, storm stripes", price = 800, picture = "rbxassetid://77847368705222", state = "buy" },
-	{ category = "Sails", id = "night", name = "Night Sails", line = "Black canvas for dark waters", price = 800, picture = "rbxassetid://103839790200880", state = "buy" },
-	{ category = "Sails", id = "charter", name = "Charter Sails", line = "For Harbor Charter captains", price = 0, picture = "rbxassetid://106717696077652", state = "locked", reason = "Harbor Charter" },
-	{ category = "Sails", id = "gull", name = "Gull Sails", line = "A gull painted on cream", price = 800, picture = "rbxassetid://119074687693959", state = "buy" },
-} :: { Item }
-local BIG_PICTURE: { [string]: string } = { crimson = "rbxassetid://94817498168740" }
+	item("Sails", "sails-plain", "Plain Canvas", "Undyed sailcloth", 0, "owned"),
+	item("Sails", "sails-crimson", "Crimson Canvas", "Sails dyed in harbor red", 800, "buy", { focus = 0.45 }),
+	item("Sails", "sails-striped", "Striped Storm", "Blue and cream, storm stripes", 800, "buy"),
+	item("Sails", "sails-night", "Night Sails", "Black canvas for dark waters", 800, "buy"),
+	item("Sails", "sails-charter", "Charter Sails", "Sea green, a gold edge, a compass", 0, "locked", { reason = "Harbor Charter" }),
+	item("Sails", "sails-gull", "Gull Sails", "A gull painted on cream", 800, "buy"),
+	item("Hull", "hull-tarred", "Tarred Oak", "Dark oak, sealed with tar", 0, "owned"),
+	item("Hull", "hull-white", "Whitewashed", "Pale boards, worn by salt", 2000, "buy"),
+	item("Hull", "hull-green", "Harbor Green", "Painted the harbor's green", 2000, "buy"),
+	item("Hull", "hull-copper", "Copper Bottom", "Green copper below the waterline", 2000, "buy"),
+	item("Hull", "hull-blue", "Blue and Brass", "Navy boards, brass nails", 0, "locked", { reason = "Sea Chest" }),
+	item("Hull", "hull-ember", "Ember Black", "A black hull, one red stripe", 2000, "buy"),
+	item("Figureheads", "fig-plain", "Plain Bow", "A carved scroll", 0, "owned", BOW),
+	item("Figureheads", "fig-gull", "The Gull", "A white gull, wings swept back", 2000, "buy", { focus = 0.55 }),
+	item("Figureheads", "fig-serpent", "Sea Serpent", "Green coils round the bow", 2000, "buy", BOW),
+	item("Figureheads", "fig-whale", "The Whale", "A sperm whale carved in oak", 2000, "buy", { focus = 0.66 }),
+	item("Figureheads", "fig-lady", "Lady of the Lantern", "She lights the way home", 2000, "buy", BOW),
+	item("Figureheads", "fig-kraken", "The Kraken", "Arms wrapped round the bow", 2000, "buy", BOW),
+	item("Lanterns", "lantern-brass", "Brass Lantern", "Warm light, polished brass", 0, "owned", { focus = 0.66 }),
+	item("Lanterns", "lantern-green", "Sea Green", "Green glass, a cool glow", 300, "buy", { focus = 0.68 }),
+	item("Lanterns", "lantern-red", "Harbor Red", "Red glass, a deep glow", 300, "buy", { focus = 0.68 }),
+	item("Lanterns", "lantern-moon", "Moonlight", "A cold silver light", 300, "buy", { focus = 0.66 }),
+	item("Lanterns", "lantern-twin", "Twin Lanterns", "Two lights on the stern", 500, "buy", BOW),
+	item("Lanterns", "lantern-storm", "Storm Lantern", "Caged glass for rough nights", 300, "buy", { focus = 0.38 }),
+	item("Banners", "banner-plain", "Plain Pennant", "A cream swallow-tail", 0, "owned", BOW),
+	item("Banners", "banner-gull", "Gull and Wave", "A gull over one blue wave", 300, "buy", BOW),
+	item("Banners", "banner-anchor", "Anchor", "A dark anchor on cream", 300, "buy", BOW),
+	item("Banners", "banner-compass", "Compass Rose", "Eight points on deep blue", 300, "buy", BOW),
+	item("Banners", "banner-oars", "Crossed Oars", "Two oars on green", 300, "buy", BOW),
+	item("Banners", "banner-lighthouse", "Lighthouse", "Flown by admirals", 0, "locked", { focus = 0.62, reason = "Admiral badge" }),
+}
 
 local INK = Skin.INK
 local W, H = 1366, 768
@@ -91,6 +166,18 @@ local function text(name: string, s: string, size: number, color: Color3, pos: U
 	return l
 end
 
+-- 1240 -> "1,240"
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	while true do
+		local done
+		s, done = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+		if done == 0 then
+			return s
+		end
+	end
+end
+
 local function coinTag(parent: Instance, price: number, pos: UDim2, size: Vector2, fontSize: number): ImageLabel
 	local tag = img("PriceTag", Shop.IMAGE.priceTag, UDim2.fromOffset(size.X, size.Y), pos, parent)
 	sliced(tag, Rect.new(24, 20, 215, 70), size.Y / 90)
@@ -98,7 +185,7 @@ local function coinTag(parent: Instance, price: number, pos: UDim2, size: Vector
 	coin.AnchorPoint = Vector2.new(0, 0.5)
 	coin.Position = UDim2.new(0, math.round(size.Y * 0.32), 0.5, 0)
 	coin.Parent = tag
-	text("Price", `{price}`, fontSize, Skin.CREAM, UDim2.new(0, size.Y * 1.05, 0, 0), UDim2.new(1, -size.Y * 1.3, 1, 0), tag)
+	text("Price", commas(price), fontSize, Skin.CREAM, UDim2.new(0, size.Y * 1.05, 0, 0), UDim2.new(1, -size.Y * 1.3, 1, 0), tag)
 	return tag
 end
 
@@ -116,19 +203,10 @@ export type Options = {
 	silver: () -> number?, -- the player's Silver, or nil while the server doesn't send it
 	onBuy: (Item) -> (), -- Buy was pressed for this item
 	onClose: (() -> ())?,
+	-- optional: draw this item in the big preview (it gets the preview frame); true = drawn, so the painting hides.
+	-- Used by the v2 ship test (Ui/ShipPreview); nil or false keeps the painting.
+	preview: ((holder: ImageLabel, item: Item) -> boolean)?,
 }
-
--- 1240 -> "1,240"
-local function commas(n: number): string
-	local s = tostring(math.floor(n))
-	while true do
-		local done
-		s, done = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
-		if done == 0 then
-			return s
-		end
-	end
-end
 
 function Shop.build(parent: GuiObject, options: Options): Ledger
 	local root = Instance.new("Frame")
@@ -218,6 +296,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 	local ribbons: { ImageButton } = {}
 	local chosen = 1
 	local fillPage: () -> () -- below
+	local selectFirst: () -> () -- below: the page's first item to buy goes on the left page
 	local function placeRibbons()
 		for i, r in ribbons do
 			local on = i == chosen
@@ -238,6 +317,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 			chosen = i
 			placeRibbons()
 			fillPage()
+			selectFirst()
 		end)
 		ribbons[i] = r
 	end
@@ -350,8 +430,22 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 		card.Size = UDim2.fromOffset(176, 207)
 		card.Position = UDim2.fromOffset(694 - 44 + col * 183, 233 - 108 + row * 217)
 		card.Parent = pageR
-		text("Name", item.name, 19, INK, UDim2.fromOffset(6, 8), UDim2.new(1, -12, 0, 24), card)
-		local pic = img("Picture", item.picture, UDim2.new(1, -26, 0, 108), UDim2.fromOffset(13, 36), card)
+		local cardName = text("Name", item.name, 19, INK, UDim2.fromOffset(6, 8), UDim2.new(1, -12, 0, 24), card)
+		cardName.TextScaled = true -- "Lady of the Lantern" is wider than the card at 19
+		local fitName = Instance.new("UITextSizeConstraint")
+		fitName.MaxTextSize = 19
+		fitName.Parent = cardName
+		-- a window (150 x 108) into the painting (220 x 108 at this height), slid to the item's focus
+		local window = Instance.new("Frame")
+		window.Name = "Window"
+		window.BackgroundTransparency = 1
+		window.ClipsDescendants = true
+		window.Size = UDim2.new(1, -26, 0, 108)
+		window.Position = UDim2.fromOffset(13, 36)
+		window.Parent = card
+		local paintW = math.round(108 * 1000 / 490)
+		local shift = math.clamp(75 - (item.focus or 0.5) * paintW, 150 - paintW, 0)
+		local pic = img("Picture", item.picture, UDim2.fromOffset(paintW, 108), UDim2.fromOffset(shift, 0), window)
 		pic.ScaleType = Enum.ScaleType.Crop
 		if item.state == "locked" then
 			pic.ImageColor3 = Color3.fromRGB(170, 170, 170)
@@ -389,7 +483,8 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 
 	function select(item: Item)
 		selected = item
-		big.Image = BIG_PICTURE[item.id] or item.picture
+		local drawn = options.preview ~= nil and options.preview(big, item)
+		big.Image = if drawn then "" else item.picture
 		itemName.Text = item.name
 		itemLine.Text = item.line
 		bigPriceHolder:ClearAllChildren()
@@ -399,6 +494,21 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 		end
 	end
 	select(selected)
+	function selectFirst()
+		local first: Item? = nil
+		for _, it in Shop.DEMO do
+			if it.category == RIBBONS[chosen].name then
+				if it.state == "buy" then
+					select(it)
+					return
+				end
+				first = first or it
+			end
+		end
+		if first then
+			select(first)
+		end
+	end
 
 	-- Buying: the screen only asks (options.onBuy); after the server sold it, markOwned turns the price into OWNED
 	-- and the wax seal stamps down on the card.
@@ -459,6 +569,7 @@ function Shop.build(parent: GuiObject, options: Options): Ledger
 		isOpen = true
 		note.Text = ""
 		showSilver()
+		select(selected) -- the preview follows the ship art switch, which may have changed since the last visit
 		root.Visible = true
 		setOpenParts(false)
 		dim.BackgroundTransparency = 1

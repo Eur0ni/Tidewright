@@ -1,0 +1,49 @@
+HOW TO PLAY TIDEWRIGHT (for Jakub)
+==================================
+
+START / DON'T START
+- To play: in the harbor town, sit on one of the six chairs at the Harbormaster's table ("Take a seat").
+  The match starts. Empty chairs become AI captains.
+- To not play: just don't sit. Walk around the harbor, open the Chandler's book at the shop stall.
+
+HOW TO WIN
+- Own 11 of the 21 islands: you win at once.
+- Or, when turn 12 ends: the best score wins. Score = your islands minus your broken pacts.
+
+ONE TURN (about 90 seconds)
+1. Orders (75 s): click your ship's island, then choose what the ship does:
+   - Move: click a glowing island next to it. The ship sails there.
+   - Hold: stay and defend. A ship with no order holds.
+   - Support: +1 strength to another ship's move or hold (yours, or another captain's).
+   - Launch: build a new ship at your home harbor (or a great port you own). Costs 4 coin.
+   - Callout: ask another captain to support your move.
+2. Press the gold Ready button.
+3. The Tide: when everyone is Ready, or the clock runs out, ALL ships move at the same time.
+4. The report says what happened ("Blocked at Gull Cove: 1 vs 2").
+
+FIGHTS
+- Two ships want the same island: strength = 1 + supports. The stronger one wins.
+- A tie: nobody moves.
+- The loser is pushed back, or sinks if it has nowhere to go.
+
+ISLANDS, COIN AND SHIPS
+- A ship that ends its move on an island takes it.
+- Every turn your islands pay coin: home harbor 3, great port 2, all other islands 1.
+- You can have at most (your islands + 1) ships.
+- Forts (from turn 3): +1 strength on that island while your ship is there. 6 coin, then 9, 12...
+- Blockade (from turn 4): your ship next to an enemy island means that island pays nothing that turn.
+- Fog (turns 4 and 8): you only see ships next to your own islands.
+
+PACTS
+- Peace: 3 turns where you two can't attack each other, and +1 coin each per turn.
+- Help: ask a captain to support your move. If they agree, their ship does it.
+- You may break a pact, but every broken pact is -1 from your score for the whole match.
+
+HOW TO WIN, IN PRACTICE
+1. Turn 1-2: grab the empty islands next to you (your reef, the coves beside you). Empty islands need no fight.
+2. Never leave your home harbor empty when an enemy ship is next to it. It's worth 3 coin a turn.
+3. Spend coin: a new ship every time you have 4 coin and space for one.
+4. To take a defended island, use two ships: one moves in, the other Supports that move (2 vs 1 wins).
+5. Make peace with one neighbour so you only have to watch the other side.
+6. The three great ports in the middle pay 2 coin each: take one once your side is safe.
+7. Count: you need 11 islands. If someone gets close to 11, everyone should gang up on them.

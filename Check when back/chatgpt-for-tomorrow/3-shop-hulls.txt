@@ -1,0 +1,20 @@
+I'm making a Roblox game called Tidewright (calm, moody, realistic age-of-sail harbor strategy). Its shop is a
+leather book; each item gets a big painting. The attached picture is the style template (a small three-masted ship
+near a coastal town, golden afternoon light, painterly but realistic).
+
+Make the HULL page. For each item, the same ship, same sea, same town, same light as the template, but the camera a
+little closer and lower so the hull (the wooden body of the ship) is the star of the picture. Plain cream sails on
+all of them so only the hull changes. Size 2:1 landscape (1600 x 800). No text, no frame, no interface.
+
+The hull page (6 items):
+1. Tarred Oak - dark brown tarred planks, the normal ship.
+2. Whitewashed - pale grey-white painted planks with one dark stripe along the side, a bit worn.
+3. Harbor Green - deep bottle-green paint with a cream trim line and cream gun-port lids.
+4. Copper Bottom - dark wood above the water, shiny green-gold copper plates below the waterline (visible as the
+   ship leans in the waves).
+5. Blue and Brass - navy-blue hull with a thin brass trim line and brass details on the stern (no crowns).
+6. Ember Black - charred black wood with a deep red stripe (this one is a reward, it should look special).
+
+Then, for the 3D ship, one extra image per item: the hull planks flat, as a square seamless texture (1024 x 1024),
+straight-on, no shadows, no perspective, planks running left to right, tiling with no visible edge. For hulls with a
+stripe or trim, make the stripe a separate thin horizontal strip image (1024 x 128).

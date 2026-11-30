@@ -1,0 +1,121 @@
+{
+ "LOD0": {
+  "objects": 13,
+  "tris": 37830,
+  "parts_as_built": 20,
+  "parts_merged": 19,
+  "materials": [
+   "Banner",
+   "Boat_Wood",
+   "Brass",
+   "Bulwark_Inner",
+   "Captain_Colour",
+   "Deadeye",
+   "Deck",
+   "Fitting_Wood",
+   "Glass",
+   "Hull_Bottom",
+   "Hull_Planks",
+   "Iron",
+   "Lantern_Glass",
+   "Rope_Running",
+   "Rope_Standing",
+   "Sail",
+   "Spar_Dark",
+   "Spar_Wood",
+   "Trim"
+  ],
+  "textures": 45,
+  "by_size": {
+   "512x256": 1,
+   "512x512": 28,
+   "1024x1024": 11,
+   "64x64": 5
+  },
+  "texture_mb": 96.8,
+  "texture_mb_all_1024": 237.3,
+  "texture_mb_all_cosmetics": 173.4
+ },
+ "LOD1": {
+  "objects": 13,
+  "tris": 9448,
+  "parts_as_built": 19,
+  "parts_merged": 18,
+  "materials": [
+   "Banner",
+   "Boat_Wood",
+   "Brass",
+   "Bulwark_Inner",
+   "Captain_Colour",
+   "Deck",
+   "Fitting_Wood",
+   "Glass",
+   "Hull_Bottom",
+   "Hull_Planks",
+   "Iron",
+   "Lantern_Glass",
+   "Rope_Running",
+   "Rope_Standing",
+   "Sail",
+   "Spar_Dark",
+   "Spar_Wood",
+   "Trim"
+  ],
+  "textures": 45,
+  "by_size": {
+   "256x128": 1,
+   "256x256": 28,
+   "512x512": 11,
+   "64x64": 5
+  },
+  "texture_mb": 24.3,
+  "texture_mb_all_1024": 237.3,
+  "texture_mb_all_cosmetics": 43.4
+ },
+ "LOD2_as_built": {
+  "objects": 8,
+  "tris": 2187,
+  "parts_as_built": 11,
+  "parts_merged": 11,
+  "materials": [
+   "Banner",
+   "Bulwark_Inner",
+   "Captain_Colour",
+   "Deck",
+   "Hull_Bottom",
+   "Hull_Planks",
+   "Rope_Standing",
+   "Sail",
+   "Spar_Dark",
+   "Spar_Wood",
+   "Trim"
+  ],
+  "textures": 11,
+  "by_size": {
+   "1024x512": 1,
+   "1024x1024": 9,
+   "256x256": 1
+  },
+  "texture_mb": 51.0,
+  "texture_mb_all_1024": 56.0
+ },
+ "LOD2_Roblox": {
+  "objects": 3,
+  "tris": 2187,
+  "parts_as_built": 3,
+  "parts_merged": 3,
+  "materials": [
+   "Body_LOD2.tarred",
+   "Captain_Flat",
+   "Sail"
+  ],
+  "textures": 2,
+  "by_size": {
+   "512x512": 1,
+   "256x256": 1
+  },
+  "texture_mb": 1.67,
+  "texture_mb_all_1024": 16.0,
+  "texture_mb_all_cosmetics": 10.0
+ }
+}

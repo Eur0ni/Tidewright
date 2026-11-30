@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone HUD V2 checkpoint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Merriweather+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sea: #10161c; --sea2: #18212a; --wood: #3a2717; --brass: #c9a25a; --brass2: #8c6a2f;
+    --paper: #efe4cc; --ink: #2a1d12; --muted: #a99a80; --green: #6fae5c; --red: #c4664f; --line: #2c3742;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sea); color: #e9e1d0; font: 15px/1.5 "Merriweather Sans", "Segoe UI", sans-serif; }
+  .page { width: 1800px; margin: 0 auto; padding: 44px 48px 56px; }
+  h1, h2, h3 { font-family: Merriweather, Georgia, serif; margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--brass2); padding-bottom: 18px; }
+  header h1 { font-size: 38px; font-weight: 900; color: var(--paper); letter-spacing: .5px; }
+  header .sub { color: var(--muted); font-size: 16px; margin-top: 6px; }
+  .refs { text-align: right; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .refs b { color: var(--paper); font-family: Consolas, monospace; font-weight: 400; }
+  .status { margin: 18px 0 30px; padding: 14px 18px; background: #1d2a1f; border-left: 4px solid var(--green); font-size: 16px; }
+  section { margin-top: 34px; }
+  h2 { font-size: 24px; color: var(--brass); margin-bottom: 14px; }
+  h2 small { font: 600 13px "Merriweather Sans", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 10px; padding: 3px 8px; border-radius: 3px; vertical-align: 4px; }
+  .mock { background: #5a3e1e; color: #f3d9a4; }
+  .real { background: #2f5a2a; color: #d5f0c9; }
+  .two { display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: start; }
+  .compare img { width: 100%; display: block; border: 1px solid var(--line); }
+  .compare .cap { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .why { background: var(--paper); color: var(--ink); padding: 20px 22px; border-radius: 4px; }
+  .why h3 { font-size: 20px; margin-bottom: 8px; }
+  .why p { margin: 0 0 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 9px; vertical-align: top; border-bottom: 1px solid rgba(42,29,18,.18); }
+  .why th { font-family: Merriweather, serif; font-size: 13px; }
+  td.win { color: #2f5a2a; font-weight: 600; }
+  .grid { display: grid; gap: 18px; }
+  .g844 { grid-template-columns: repeat(4, 1fr); }
+  .g667 { grid-template-columns: repeat(4, 1fr); }
+  figure { margin: 0; background: var(--sea2); border: 1px solid var(--line); }
+  figure img { width: 100%; display: block; }
+  figcaption { padding: 8px 10px 10px; font-size: 13px; line-height: 1.4; color: #d9d0bd; }
+  figcaption b { color: var(--brass); font-weight: 600; }
+  .tests td, .tests th { border-bottom: 1px solid var(--line); color: #e2d9c6; }
+  .tests th { color: var(--brass); font-family: Merriweather, serif; font-size: 13px; }
+  .tests td:first-child { width: 230px; color: var(--paper); font-weight: 600; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .box { background: var(--sea2); border: 1px solid var(--line); padding: 16px 20px; }
+  .box ul, .box ol { margin: 0; padding-left: 20px; }
+  .box li { margin: 6px 0; }
+  .box.decide { background: var(--paper); color: var(--ink); border: 0; }
+  .box.decide h2 { color: #6b4a1a; }
+  footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media print { .page { width: 100%; padding: 20px; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Tidewright · Phone HUD V2 checkpoint</h1>
+      <div class="sub">A phone-first match screen for 844×390 and 667×315 landscape phones · 30 November 2026</div>
+    </div>
+    <div class="refs">
+      Branch <b>ui/art-pack-29nov</b><br>
+      Prototype commit <b>c0c6440</b><br>
+      Folder <b>prototypes/phone-first-hud/</b>
+    </div>
+  </header>
+
+  <div class="status">
+    <b>Status:</b> Layout B “Ship’s Log” is built as a prototype behind the Studio-only switch
+    <code>DevPhoneFirst = "on"</code> (phones and matches only). <b>Off for every player.</b> The PC HUD and the current phone HUD are unchanged.
+    No rules, server, remote or money changes. Nothing merged, nothing published.
+  </div>
+
+  <section>
+    <h2>1 · Two layouts <small class="mock">Mockup</small></h2>
+    <div class="two">
+      <div class="compare">
+        <img src="../mockups/compare-844.jpg" alt="Layout A and B side by side at 844 by 390, six states">
+        <div class="cap">Mockups on real Studio backgrounds, 844×390. Left: A “Deck Tray”. Right: B “Ship’s Log”. Rows: normal map, island selected, offer open, captains open, tutorial, Ready.
+          The 667×315 sheet is <code>mockups/compare-667.jpg</code>.</div>
+      </div>
+      <div class="why">
+        <h3>Recommended: B, “Ship’s Log”</h3>
+        <p>One 150-point column on the right holds this turn: turn, clock, coin and islands, the orders for the chosen island, and Ready under the right thumb. Captains, Pacts and Rules sit bottom left. Offers open as a parchment card on the left; lessons use a strip at the top middle.</p>
+        <table>
+          <tr><th>What we need</th><th>A, Deck Tray</th><th>B, Ship’s Log</th></tr>
+          <tr><td>Bay free while giving orders</td><td>tray covers the bottom third; camera must move</td><td class="win">log never moves; bay stays put</td></tr>
+          <tr><td>Ready always easy</td><td>moves when the tray opens</td><td class="win">always bottom right</td></tr>
+          <tr><td>Offer, orders, tutorial apart</td><td>tray and offer both want the bottom</td><td class="win">left, right, top middle</td></tr>
+          <tr><td>Smallest phone</td><td>tray too tall: two stages</td><td class="win">header folds to one line</td></tr>
+          <tr><td>Thumbs</td><td>orders mid-screen</td><td class="win">orders + Ready right, diplomacy left</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · The prototype at 844×390 <small class="real">Real Studio screenshots</small></h2>
+    <div class="grid g844">
+      <figure><img src="../shots/844-1-tutorial-harbor.jpg" alt=""><figcaption><b>Lesson 1.</b> Brass ring on your harbor; the tip waits; the report line sits under the card.</figcaption></figure>
+      <figure><img src="../shots/844-2-orders-and-offer-tutorial2.jpg" alt=""><figcaption><b>Island chosen.</b> Orders in the log; lesson 2 rings a free neighbour; a peace offer on the left.</figcaption></figure>
+      <figure><img src="../shots/844-3-tutorial-ready-orders5.jpg" alt=""><figcaption><b>Move accepted by the server</b>, then lesson 3 rings Ready. Five orders in three rows.</figcaption></figure>
+      <figure><img src="../shots/844-4-captains-ledger.jpg" alt=""><figcaption><b>Captains ledger</b> over the left column: six full names, × closes it, the coach steps aside.</figcaption></figure>
+      <figure><img src="../shots/844-5-tide.jpg" alt=""><figcaption><b>Ready → the Tide.</b> Lesson 4; fog rolls in for turn 2.</figcaption></figure>
+      <figure><img src="../shots/844-6-fog-what-happened.jpg" alt=""><figcaption><b>Lesson 5</b> after the Tide: what happened to your ship.</figcaption></figure>
+      <figure><img src="../shots/844-7-enemy-island-camera-nudge.jpg" alt=""><figcaption><b>Island at the log’s edge:</b> a real click opens it and the camera glides it clear of the log.</figcaption></figure>
+      <figure><img src="../shots/844-8-map-first-fog-turn.jpg" alt=""><figcaption><b>Map first:</b> a fog turn with nothing open; the whole bay is clear.</figcaption></figure>
+      <figure><img src="../shots/844-9-help-offer-one-card.jpg" alt=""><figcaption><b>Call for help:</b> one card only, also when the switch goes on mid-offer.</figcaption></figure>
+      <figure><img src="../shots/844-10-switch-off-old-hud-back.jpg" alt=""><figcaption><b>Switch off mid-match:</b> the old phone HUD comes straight back.</figcaption></figure>
+      <figure><img src="../shots/pc-switch-on-unchanged.jpg" alt=""><figcaption><b>PC (1782×812) with the switch on:</b> the PC HUD is unchanged; the phone HUD stays off.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · The smallest phone, 667×315 <small class="real">Real Studio screenshots</small></h2>
+    <div class="grid g667">
+      <figure><img src="../shots/667-1-tutorial-harbor.jpg" alt=""><figcaption><b>Lesson 1</b> on the smallest phone.</figcaption></figure>
+      <figure><img src="../shots/667-2-orders-folded-header.jpg" alt=""><figcaption><b>Header folds to one line;</b> four orders and their hint fit.</figcaption></figure>
+      <figure><img src="../shots/667-3-tutorial-ready-orders5.jpg" alt=""><figcaption><b>Five orders in three rows</b> (hint dropped); lesson 3 rings Ready.</figcaption></figure>
+      <figure><img src="../shots/667-4-captains-ledger.jpg" alt=""><figcaption><b>Ledger:</b> six rows fit, every name whole.</figcaption></figure>
+      <figure><img src="../shots/667-5-trust-lesson-on-agree.jpg" alt=""><figcaption><b>Trust lesson</b> rings Agree; its card stays clear of the offer.</figcaption></figure>
+      <figure><img src="../shots/667-6-map-first.jpg" alt=""><figcaption><b>Map first.</b> The Pacts seal takes the colour of the captain whose offer waits.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>4 · What was tested <small class="real">Studio, 30 Nov</small></h2>
+    <table class="tests">
+      <tr><th>Test</th><th>Result</th></tr>
+      <tr><td>Six home positions</td><td>All 21 islands visible and clear of the HUD at the start view for all 6 seats, at both sizes; at 667 also with the offer card open. With an extra 18-point safety margin: 17 of 21 (4 home islands sit close to a screen edge or HUD piece, still visible and tappable). Camera model checked against the real camera (52°, 600 studs).</td></tr>
+      <tr><td>Touch targets and overlaps</td><td>Every visible button in the log, left column, ledger and offer card is 44×44 points or bigger. No two HUD pieces overlap (normal and offer states, both sizes). Coach “Got it” was 86×29 and a simulated tap missed it: now 94×45, and the tap works.</td></tr>
+      <tr><td>Tutorial</td><td>Lessons 1–5 and the trust lesson at both sizes; each ring sits on the real control; lesson 3 only after the server accepted the move; no card covers its target.</td></tr>
+      <tr><td>Orders, offers, Ready</td><td>Orders from the log reach the server; peace Agree made pact 1 (server log); help Agree made a help pact and the automatic support order; Ready → Tide → fog turn.</td></tr>
+      <tr><td>Regression</td><td>PC with the switch on: unchanged. Phone with the switch off: old HUD, also mid-match (fixed today). One offer card when the switch goes on mid-offer (fixed today).</td></tr>
+      <tr><td>Automated tests</td><td>Studio <code>runTests</code>: 65 run, 65 passed. Offline rules tests: 66 run, 66 passed. Output: no script errors.</td></tr>
+    </table>
+  </section>
+
+  <section class="cols">
+    <div class="box">
+      <h2>5 · Not tested yet / limits</h2>
+      <ul>
+        <li><b>No real phone.</b> Device Simulator and mouse clicks only: real thumbs, notches and phone speed are untested.</li>
+        <li>“Orders sealed, waiting for others”: solo AI captains are ready at once, so this needs a 2-player test.</li>
+        <li>The log’s header sits in the top-right corner, assuming Roblox keeps that corner of the top bar free on phones.</li>
+        <li>Safe areas use <code>DeviceSafeInsets</code>; our test phones have no notch. Console not run (the switch needs a phone screen).</li>
+        <li>A tip already open when the dev switch flips stays put until the next tip.</li>
+      </ul>
+    </div>
+    <div class="box decide">
+      <h2>6 · Decisions for Jakub</h2>
+      <ol>
+        <li><b>Layout B</b> as the phone direction? (or A, or changes)</li>
+        <li><b>Opening animations</b> in words: orders unfold down from the header like a page; the offer card slides in from the left with the paper rustle and the seal bounces once; the captains’ ledger rises from the bottom-left buttons; the coach’s ring pulses slowly. Yes or change?</li>
+        <li>After a <b>real-phone test</b>: make B the default phone HUD? It stays off until you say “put it in”.</li>
+        <li><b>First-match-only tutorial:</b> one shared tip id “coach” reuses the tips’ saving, no server change (note for Zrzy69 in docs/DESIGN.md). Only provable once published.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>Mockups are labelled MOCKUP; every other picture is an unedited Roblox Studio screenshot of the prototype (Device Simulator, custom phones “Tidewright phone 844x390” and “667x315”, Ship V2 art switch on). Full test list: prototypes/phone-first-hud/README.md.</footer>
+</div>
+</body>
+</html>

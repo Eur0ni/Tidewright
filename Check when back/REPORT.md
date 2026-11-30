@@ -1,7 +1,158 @@
-# Check when back (Tidewright, 28 Nov 2026)
+# Check when back (Tidewright, 29 Nov 2026)
 
-Branch `jakub/onboarding-and-harbor-prototype`, draft PR #3 "WIP (Jakub's Claude): onboarding + Phase 3 prototype"
-(https://github.com/Eur0ni/Tidewright/pull/3). Nothing merged, nothing published, main untouched.
+**30 Nov, acceptance package:** `acceptance-package/` (PDF `Tidewright-acceptance-package.pdf` for ChatGPT, 3 picture
+sheets, README with every status, test and decision). `OVERNIGHT-REPORT.md` now has one final status per task.
+
+**Overnight 29-30 Nov:** read `OVERNIGHT-REPORT.md` first (draft PRs #7 rejoin and #8 economy core, phone HUD
+prototype behind `DevPhoneHud`, figurehead mount fix; no playtests: low memory all night).
+
+## 29 Nov (night): Ship V2 import and validation (`ship-v2-review/README.md`, sheet `Tidewright-ship-v2-import-review.jpg`)
+V1 stays the default; `DevShipArt` = "v2"/"v1" in Studio switches the board, the harbor ship and the shop preview live.
+Playtested: runTests 65/65, a full v2 match (orders, Tide, fights, pact, forts, fog, win), LOD swaps clean, v1 restored
+live. Measured v1 vs v2 triangles/draw calls on PC and two phone sizes; found and fixed the harbor ship costing ~36k
+triangles from the match camera. Stopped early (Jakub gaming, ~400 MB free): left are the shop re-shoot, the harbor
+fix re-measure, Xbox / 1920x1080. Waiting for approval; nothing is on for players.
+
+## 29 Nov (evening): the Captain's Briefing + the ship test
+**The Captain's Briefing** (for Zrzy69): https://claude.ai/artifact/QiepL4UnrZiTvMCCfDe4Ta. It is private: open it,
+press Share, and add him. A standalone copy is in `captains-briefing/` (open `index.html`). Every picture is stamped
+Implemented / In development / Approved Blender asset / Concept. New Studio shots: the harbor from the sea, the
+table, today's v1 ship, and the imported v2 ship drawn by Roblox. Missing pictures (no playtest, memory was ~1.2 GB):
+a full-screen match with the chart-table HUD, that HUD on a phone, the v2 ship in a live match.
+
+**Ship test (v2, developer switch), done without a playtest:**
+- The models are in `assets/ShipsV2` (rojo syncback), synced to ReplicatedStorage.Assets.ShipsV2. v1 untouched.
+- Offline rules tests 66/66; the five changed Luau files compile.
+- Waterline checked: the hull bottom is 1.5 studs under the sea surface (v1: 1.6). It doesn't float.
+- Fixed: a ship fading into the fog could pop back fully visible when the camera crossed the LOD1/LOD2 zoom line
+  (`ShipArt.show` now carries the transparency over).
+- Not measurable in Edit mode: draw calls and graphics memory (Studio reports 0 MB for mesh parts outside a playtest).
+
+**Still to do (needs a playtest, so free memory over ~1.5 GB):** Workspace attribute `DevShipArt = "v2"` (and
+`DevShipLooks = "mix"`), `startMatch`, then look at PC and the phone emulator (rings, selection, zoom swap, fog),
+read draw calls and memory (Ctrl+Shift+F2 / Developer Console), run `runTests`, and check v1 with the attribute cleared.
+
+## 29 Nov (review round): ship technical and visual review (same link; `for-chatgpt/Tidewright-ship-review*`)
+Waiting for approval before any Roblox import. Done in `prototypes/blender-ship/`:
+- **Look:** burgundy sails matched to the painting (measured), sewn sail panels, a 26% darker hull.
+- **Copper Bottom:** now visible. The paint line was raised to 0.55 m, and hull items are previewed heeled 14°.
+- **Real textures:** every LOD is rendered with its real upload textures.
+- **Board piece:** baked into 3 parts (was 11).
+- **LOD0 textures:** 97 MB instead of 237 MB (upper bound).
+- **Import plan:** a reversible plan is written on the page.
+
+Corrections to the checkpoint below:
+- Ships never share a berth (one ship per island is a rule), so "side by side" is withdrawn.
+- The phone should not start closer. Re-centre the start view instead (18 of 21 islands clear of the HUD, not 13).
+
+Open: the phone HUD covers much of the board (a HUD task, not ship art). A render job was stopped once for low
+memory and then finished after your go.
+
+## 29 Nov (late night): ship textures + LODs checkpoint (same link; files for ChatGPT in `Check when back/for-chatgpt/`)
+The geometry was approved. Next phase done in `prototypes/blender-ship/`, waiting for approval:
+- **UVs:** planks follow the strakes; the grain runs along the spars and ropes.
+- **PBR textures:** made in Blender (`make_textures.py`, seamless shader graphs). Tarred oak, tar, black-tarred wales,
+  deck, spars, rope, iron, brass and copper, plus the six sail designs from the art pack.
+- **Cosmetics:** 12 looks (6 sails, 6 hulls) as material swaps; the captain colour stays a reserved material.
+- **LODs:** LOD0 37,830 tris (1024 maps), LOD1 9,448 (512), LOD2 2,187 (256, colour only).
+- **Board test:** the real 21 islands, 45 lanes and strategy camera, with captain rings.
+  - Found: today a ship sharing a berth is hidden under the other.
+  - Proposed: shared berths lie abreast; a thin captain ring hugs each hull; phones start closer (360 studs).
+- **Source check:** `verify_report.txt`, all checks pass.
+
+Nothing imported into Roblox. The generated textures are ignored by Git. After a fresh clone, run `make_textures.py`
+and then `make_lod_textures.py` (the art-pack sail maps are committed).
+
+## 29 Nov (night): ship checkpoint round 2 (same link; files for ChatGPT in `Check when back/for-chatgpt/`)
+Round 1 came back "changes requested". All five points are done in `prototypes/blender-ship/`:
+- **Jib:** the triangular headsail is added.
+- **Square sails:** heavier and braced, with bolt ropes.
+- **Captain colour:** a separate captain pennant on a reserved material, plus a proposed captain ring on the board.
+- **Source file:** `verify_report.txt` shows the .blend opens, edits, saves and re-opens, and there is a screenshot
+  of it in a real Blender window.
+- **New views:** the reference angle next to the crimson original, and a board preview at true screen sizes.
+
+Still geometry only, and nothing in Roblox changed. Waiting for approval before UVs, textures and LODs.
+
+## 29 Nov (evening): Phase 2 checkpoint, the main ship in Blender (https://claude.ai/artifact/BPLqvLg15auDeRvQT78iNV)
+**Waiting for your OK on the shape.** The untextured model is in `prototypes/blender-ship/`:
+- `tidewright_ship.blend`, built by `build_ship.py` in headless Blender: no window, so it doesn't disturb your game.
+- Renders: front, side, rear, top, three-quarter, wireframes, close-ups, attachment points.
+
+The model:
+- **Ship:** three masts, a hull lofted from ship lines, stepped decks, real rigging and deck fittings.
+- **Size:** 35,454 triangles in the close-up version; every object is under Roblox's per-mesh limit.
+- **Cosmetics:** handled through material slots plus `ATT_Figurehead`, `ATT_Lantern_*` and `ATT_Banner` points.
+
+Nothing in Roblox changed. Next, only after your OK:
+- Textures.
+- LODs (about 25k / 8k / 2.5k triangles).
+- Export, and a reversible swap in Roblox.
+- Then figureheads and the whale (Phase 3).
+
+Blender: the MCP add-on was updated (`uvx mcp-for-blender install-addon`), but I didn't open the Blender window; you said
+background is fine. Tidewright Studio was saved and closed for a while so Odyssey 9's bakes had memory. It is still
+closed; reopen it when you want to play.
+
+## 29 Nov (later): 3D asset audit (https://claude.ai/artifact/1446xB5EiCJUMoi9QUonyh)
+Jakub and ChatGPT asked for production-quality Blender models. The audit found: **0 .blend files**; every 3D model
+(ships, islands, dock, lobby town) is MeshParts generated by Python scripts in headless Blender from boxes and
+cylinders, with **no textures**; the main ship is 562 triangles with one mast; **no figureheads, whales or cosmetic
+variants exist in 3D**. All placeholders. Blender MCP: not connected (Blender closed, add-on outdated). Nothing was
+changed. Next, after Jakub's go: the main ship modelled properly in Blender (saved .blend), untextured views, stop for
+approval. The spawn-harbor and board-look prototypes below use the same blockout kit: treat them as layout studies only.
+
+## 29 Nov: Jakub's ChatGPT art pack (`art/TIDEWRIGHT_Art_Pack`, 74 pictures, not in Git: 182 MB)
+Branch `ui/art-pack-29nov` (from main, not merged).
+1. **The shop book is full** (`src/client/Ui/ChandlerShop.luau`): all 5 ribbons now have 6 items each (30), every one
+   with its own ChatGPT painting (cut by `prototypes/chandler-shop/tools/cut-items.js` into `textures/items/`, torn
+   paper edge removed). The card shows a window into the painting aimed at the item (the figurehead, the lantern, the
+   flag); the big picture shows it all. Prices from DESIGN 3.2 (sails 800, hull/figurehead 2,000, lantern/banner 300).
+   Locked: Charter Sails (Harbor Charter), Blue and Brass hull (Sea Chest), Lighthouse banner (Admiral badge).
+   Still placeholders until Zrzy69's server sells (Notes for Claude). **Needs Studio:** upload the 29 pictures.
+2. **More teaching in the match** (`Ui/Tips.luau`, `Ui/Strings.luau`, `shared/TipIds.luau`): 7 new once-ever tips,
+   each the first time it matters: Free islands first, Build a ship (when you can), Two ships beat one (move +
+   support), Guard your harbor (enemy next to your empty harbor), Make a friend (offer peace, from turn 3), Someone is
+   close to winning (a captain at 8 islands), The last turns.
+3. **Spawn harbor prototype** (`prototypes/spawn-harbor`, NOT in the game): ChatGPT's plan built in Blender: square of
+   six townhouses, the tavern, table under a sail canopy with bunting in the captains' colours, fish market, the
+   Chandler, pier out to a lighthouse on rocks, rowing boats, the ship along the side, harbor folk and a cat.
+   Quick Blender renders in `out/`. Waiting for "put it in".
+4. **Board look prototype** (`prototypes/board-look`, NOT in the game): a painted sea from the real island positions
+   (turquoise shallows, sand and foam round every island, kelp, sandbars, rocks, darker edges), faint moving waves and
+   glints, sperm whales that surface, spout and dive, a wreck, fishing boats, buoys. Seen in a real playtest match:
+   `board-before-after.jpg` (before, after, ChatGPT's picture, a whale spouting).
+5. **The dark "names only" bay, fixed** (`src/client/Match/Haze.luau`): the place's haze (Atmosphere 0.28) turned
+   everything 500+ studs away into dark brown fog. A match now thins it to 0.14 (fog turns add 0.08, was 0.15); the lobby
+   keeps its moody 0.28. Tested in a playtest: every island and lane reads from the start camera. (Studio's own edit
+   view also blurs things past ~500 studs; that's only the editor, a playtest shows them.)
+6. **Studio, all done:** the 32 pictures are uploaded (ids in the code), Rojo connected, shop pages checked in a
+   playtest (`prototypes/chandler-shop/compare/all-pages.jpg`), spawn harbor built and photographed
+   (`prototypes/spawn-harbor/chatgpt-vs-studio.jpg`, `studio-as-you-spawn.jpg`). Output: no new errors.
+7. **Music to pick** (free; open the link, press play on the page, tell me which):
+   town: Rakes Of Kildair (Irish folk) https://create.roblox.com/store/asset/1840384967 ·
+   match, quiet: Dvorak string quartet, slow movement https://create.roblox.com/store/asset/1842166359 or
+   The Pleasure Of Soaring https://create.roblox.com/store/asset/1843305351 ·
+   sea sound under both: Soothing ocean waves https://create.roblox.com/store/asset/78025480791776
+
+**Jakub, your answers:** "put it in" for the spawn harbor? for the board look? Which music?
+
+(28 Nov) **Everything is merged (Jakub said "merge").** PRs #3, #4, #5 and #6 are all in `main` (last merge 8fb0812).
+Nothing published. Branches were kept (not deleted). The folder still sits on `ui/chart-table-hud`, which is now
+exactly the same as `main`, so Rojo keeps working. Next time: `git checkout main` when Rojo is stopped.
+**Zrzy69:** pull `main`, then run BuildWorld again (`require(game.ServerStorage.Tools.BuildWorld:Clone())`) and save,
+so the goods stall is called "Chandler" and gets the "Open the ledger" prompt. What the server needs to really sell is
+in docs/DESIGN.md, "Notes for Claude".
+
+**For tomorrow (29 Nov):** Jakub brings the ChatGPT pictures from `chatgpt-for-tomorrow/` (README there).
+`HOW-TO-PLAY.txt` explains the game. Claude's list: 1. the dark "names only" bay: Studio's graphics quality was left
+on 2 by my earlier test (now set back to Automatic), and fog turns 4 and 8 thicken the haze; fix: lighter fog haze
+far away + a closer, steeper match camera, tested at low graphics quality. 2. Music: 3-4 free APM sea tracks for
+Jakub to pick (town + quiet match). 3. Prototypes from the pictures: spawn island, board look (shallows, moving sea,
+whales), the shop pages and a good big picture per item. 4. Teach in the game whatever Jakub still finds confusing.
+
+(Older notes below.) Branch `jakub/onboarding-and-harbor-prototype`, PR #3 "WIP (Jakub's Claude): onboarding + Phase 3
+prototype" (https://github.com/Eur0ni/Tidewright/pull/3).
 How to try, merge or undo: `MERGE_STEPS.txt` (same folder).
 
 ## Status: all 4 tasks done
