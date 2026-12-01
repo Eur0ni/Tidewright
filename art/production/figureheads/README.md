@@ -27,7 +27,7 @@ relative to `ATT_Figurehead` (the approved 25 deg turn kept). References: `art/T
 |---|---|---:|---|---|
 | Plain Bow (`plain-bow/`) | **Geometry review ready** | 3,016 | 1.56 x 1.64 / 0.67 x 0.70 | clear, seated |
 | The Whale (`whale/`) | **Geometry review ready** | 3,800 | 2.33 x 2.21 / 0.99 x 0.94 | clear, seated |
-| The Gull (`gull/`) | **Geometry review ready** (pass 3) | 4 312 | 1.90 x 1.74 / 0.81 x 0.74 | clear, seated |
+| The Gull (`gull/`) | **Geometry review ready** (pass 3) | 4,312 | 1.90 x 1.74 / 0.81 x 0.74 | clear, seated |
 | Sea Serpent | Not started | | | |
 | Lady of the Lantern | Not started | | | |
 | The Kraken | Not started | | | |

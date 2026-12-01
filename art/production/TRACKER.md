@@ -10,7 +10,7 @@ Material review ready > Export ready.
 |---|---|---|---:|---|
 | Ambient sperm whale | `ambient-whale/` | **Geometry review ready** (v2) | 4,820 | Side profile measured from a scale chart. Decide: true scale (6.8 studs) or bigger on the board |
 | Figurehead: Plain Bow | `figureheads/plain-bow/` | **Geometry review ready** | 3,016 | Swept scroll on the stem head; rigging clear, seated |
-| Figurehead: The Gull | `figureheads/gull/` | **Geometry review ready** (pass 3) | 4 312 | On a coiled scroll; wings do not show feather layers yet |
+| Figurehead: The Gull | `figureheads/gull/` | **Geometry review ready** (pass 3) | 4,312 | On a coiled scroll; wings do not show feather layers yet |
 | Figurehead: Sea Serpent | `figureheads/sea-serpent/` | Not started | | |
 | Figurehead: The Whale | `figureheads/whale/` | **Geometry review ready** | 3,800 | Open toothed jaw, fins; rigging clear, seated |
 | Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | Not started | | |
