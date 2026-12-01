@@ -1,0 +1,22 @@
+{
+ "name": "The Whale (figurehead)",
+ "triangles": 3800,
+ "sculpt_triangles_before_reduction": 107372,
+ "size_m (x, y, z)": [
+  1.1,
+  2.33,
+  2.21
+ ],
+ "world_bbox_min": [
+  -0.549,
+  -17.065,
+  2.932
+ ],
+ "world_bbox_max": [
+  0.549,
+  -14.738,
+  5.139
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "build": "metaball volumes + teeth + curled tail + backing -> voxel remesh 1.6 cm -> smooth -> decimate"
+}

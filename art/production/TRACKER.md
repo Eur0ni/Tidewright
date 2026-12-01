@@ -1,7 +1,7 @@
-# Tidewright art production tracker
+﻿# Tidewright art production tracker
 
-One row per asset. **Stages:** Not started → Modeling → Geometry review ready → Geometry approved → Texturing →
-Material review ready → Export ready.
+One row per asset. **Stages:** Not started â†’ Modeling â†’ Geometry review ready â†’ Geometry approved â†’ Texturing â†’
+Material review ready â†’ Export ready.
 - Each asset lives in its own folder here, with its .blend, build script, references, renders and a README.
 - Visual references: `art/TIDEWRIGHT_Art_Pack` (not in Git, 182 MB).
 - The approved ship (`prototypes/blender-ship`) is the quality bar and is never rebuilt.
@@ -9,10 +9,10 @@ Material review ready → Export ready.
 | Asset | Folder | Stage | Triangles | Notes / decisions needed |
 |---|---|---|---:|---|
 | Ambient sperm whale | `ambient-whale/` | **Geometry review ready** (v2) | 4,820 | Side profile measured from a scale chart. Decide: true scale (6.8 studs) or bigger on the board |
-| Figurehead: Plain Bow | `figureheads/plain-bow/` | Not started | | Ref: `05_Figureheads/Model_Sheets/plain_bow_four_views.png` |
-| Figurehead: The Gull | `figureheads/gull/` | Not started | | |
+| Figurehead: Plain Bow | `figureheads/plain-bow/` | **Geometry review ready** | 3,016 | Swept scroll on the stem head; rigging clear, seated |
+| Figurehead: The Gull | `figureheads/gull/` | Modeling (pass 2) | 3,598 | Not at the bar yet: beak and feathers melt in the remesh |
 | Figurehead: Sea Serpent | `figureheads/sea-serpent/` | Not started | | |
-| Figurehead: The Whale | `figureheads/whale/` | Not started | | Carved wood, separate from the living whale |
+| Figurehead: The Whale | `figureheads/whale/` | **Geometry review ready** | 3,800 | Open toothed jaw, fins; rigging clear, seated |
 | Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | Not started | | |
 | Figurehead: The Kraken | `figureheads/kraken/` | Not started | | |
 | Lanterns (6) | `lanterns/` | Not started | | Brass, Sea Green, Harbor Red, Moonlight, Twin, Storm |
@@ -24,3 +24,4 @@ Material review ready → Export ready.
 ## Bow reference for the figureheads
 `prototypes/figureheads/bow-reference/` (PR #12): the bare v2 bow with a 1 m grid and the `ATT_Figurehead` mount
 (25 deg). Measured room under the bowsprit: about 1 m tall and 2 m long.
+
