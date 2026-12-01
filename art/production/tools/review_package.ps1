@@ -19,7 +19,11 @@ $items = @(
   @('The Whale figurehead: the art pack reference', 'Model sheet (concept).', (Join-Path $pack 'whale_four_views.png')),
   @('The Whale figurehead: Blender geometry (pass 2)', 'Squared head, short jaw with small even teeth, lidded eyes, paddle fins, corbel with wave scrolls.', 'figureheads\whale\checkpoint-geometry.jpg'),
   @('The Gull: the art pack reference', 'Model sheet (concept).', (Join-Path $pack 'gull_four_views.png')),
-  @('The Gull: Blender geometry (pass 4)', 'Three rows of layered carved feathers on each wing, crisp beak and eyes, coiled scroll.', 'figureheads\gull\checkpoint-geometry.jpg')
+  @('The Gull: Blender geometry (pass 4)', 'Three rows of layered carved feathers on each wing, crisp beak and eyes, coiled scroll.', 'figureheads\gull\checkpoint-geometry.jpg'),
+  @('Sea Serpent: the art pack reference', 'Model sheet (concept).', (Join-Path $pack 'sea_serpent_four_views.png')),
+  @('Sea Serpent: Blender geometry', 'A heavy coil rising in an S to a crested head with frill fins and neck spines; corbel with a wave scroll.', 'figureheads\sea-serpent\checkpoint-geometry.jpg'),
+  @('The Kraken: the art pack reference', 'Model sheet (concept).', (Join-Path $pack 'kraken_four_views.png')),
+  @('The Kraken: Blender geometry', 'Domed mantle leaning back, lidded eyes, eight arms curling into spirals; corbel.', 'figureheads\kraken\checkpoint-geometry.jpg')
 )
 
 # ---- the tall JPG
@@ -36,7 +40,7 @@ $big = New-Object System.Drawing.Font 'Georgia', 40, ([System.Drawing.FontStyle]
 $mid = New-Object System.Drawing.Font 'Georgia', 26, ([System.Drawing.FontStyle]::Bold)
 $small = New-Object System.Drawing.Font 'Segoe UI', 17
 $g.DrawString('Tidewright geometry review - Blender clay renders (no concept art except the labelled references)', $big, $ink, 30, 30)
-$g.DrawString('Ambient sperm whale, Plain Bow, The Whale figurehead, The Gull. Branch art/blender-production, art/production/.', $small, $dim, 34, 105)
+$g.DrawString('Ambient sperm whale and five figureheads (Plain Bow, Whale, Gull, Sea Serpent, Kraken). Branch art/blender-production, art/production/.', $small, $dim, 34, 105)
 $y = 160
 for ($i = 0; $i -lt $items.Count; $i++) {
   $g.DrawString($items[$i][0], $mid, $ink, 30, $y + 6); $g.DrawString($items[$i][1], $small, $dim, 34, $y + 52)
@@ -58,7 +62,7 @@ $html = @('<html><head><meta charset="utf-8"><style>@page { size: A4 landscape; 
   'h1 { font-size: 22pt; margin: 0 0 4pt } h2 { font-size: 15pt; margin: 0 0 2pt } p { font: 10pt Segoe UI, sans-serif; color: #54606c; margin: 0 0 6pt }',
   'img { max-width: 100%; max-height: 165mm; display: block; margin: 0 auto }</style></head><body>',
   '<section><h1>Tidewright geometry review</h1><p>Blender clay renders of the real geometry. Concept sheets appear only where labelled "art pack reference".</p>',
-  '<h2>Decisions needed</h2><p>1. Approve or change each model. 2. Whale size on the board: true scale, 1.5x (preferred if natural) or 2x. 3. The figureheads are 3,000-4,800 triangles; lighter gameplay versions come after approval.</p></section>')
+  '<h2>Decisions needed</h2><p>1. Approve or change each model. 2. Whale size on the board: true scale, 1.5x (preferred if natural) or 2x. 3. The figureheads are 3,000-4,800 triangles (agreed for the close-up version); lighter gameplay versions come after approval. Lady of the Lantern is next.</p></section>')
 foreach ($it in $items) { $src = ([Uri](Resolve-Path $it[2]).Path).AbsoluteUri; $html += "<section><h2>$($it[0])</h2><p>$($it[1])</p><img src=""$src""></section>" }
 $html += '</body></html>'
 $htmlPath = Join-Path $outAbs 'review.html'

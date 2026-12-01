@@ -26,20 +26,19 @@ relative to `ATT_Figurehead` (the approved 25 deg turn kept). References: `art/T
 | Figurehead | Stage | Triangles | Size (m / studs) | Check |
 |---|---|---:|---|---|
 | Plain Bow (`plain-bow/`) | **Geometry review ready** | 3,016 | 1.56 x 1.64 / 0.67 x 0.70 | clear, seated |
-| The Whale (`whale/`) | **Geometry review ready** | 3,800 | 2.33 x 2.21 / 0.99 x 0.94 | clear, seated |
-| The Gull (`gull/`) | **Geometry review ready** (pass 3) | 4,312 | 1.90 x 1.74 / 0.81 x 0.74 | clear, seated |
-| Sea Serpent | Not started | | | |
+| The Whale (`whale/`) | **Geometry review ready** (pass 2) | 4,436 | 2.18 x 1.8 / 0.93 x 0.77 | clear, seated |
+| The Gull (`gull/`) | **Geometry review ready** (pass 4) | 4,796 | 1.9 x 1.75 / 0.81 x 0.74 | clear, seated |
+| Sea Serpent (`sea-serpent/`) | **Geometry review ready** | 3,776 | 1.75 x 1.93 / 0.75 x 0.82 | clear, seated |
 | Lady of the Lantern | Not started | | | |
-| The Kraken | Not started | | | |
+| The Kraken (`kraken/`) | **Geometry review ready** | 4,620 | 1.53 x 1.88 / 0.65 x 0.8 | clear, seated |
 
-The gull (pass 3) sits on a coiled scroll like its sheet; its beak and eyes are added after the remesh so they stay
-crisp. The wings do not yet show separate feather layers: say if the shape should read more strongly as a gull.
+The gull (pass 4) has three rows of layered carved feathers on each wing. The whale (pass 2) is matched to its sheet: an elegant ornament with a modest gape, not a monster.
 
 ## Notes for the review
 - **Size:** each piece fits the wedge under the bowsprit, about 1.6-2.3 m. That is 0.7-1.0 studs on the 17-stud
   ship.
 - **The Whale:** the rigging cut leaves a flat face low at the back, near the bobstay; it is behind the head.
-- **Budget:** about 3-4k triangles at LOD0 each (the old brief's proposal was about 2.5k). LOD1 about 800 comes in
+- **Budget:** 3,000-4,800 triangles at LOD0 (the close-up harbor and shop version; agreed 1 Dec). Lighter gameplay versions come
   Stage B; no LOD2 (the whole ship is about 20 pixels long on the board).
 
 ## Rebuild one

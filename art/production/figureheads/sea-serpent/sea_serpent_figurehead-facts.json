@@ -1,0 +1,21 @@
+{
+ "name": "Sea Serpent",
+ "triangles": 3776,
+ "size_m (x, y, z)": [
+  0.5,
+  1.75,
+  1.93
+ ],
+ "world_bbox_min": [
+  -0.307,
+  -16.537,
+  2.998
+ ],
+ "world_bbox_max": [
+  0.194,
+  -14.783,
+  4.926
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "build": "coiled tube body + sculpted head (fused) + frills, spines, eyes + corbel with wave scrolls"
+}

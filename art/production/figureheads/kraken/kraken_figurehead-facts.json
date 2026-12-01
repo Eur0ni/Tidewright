@@ -1,0 +1,21 @@
+{
+ "name": "The Kraken",
+ "triangles": 4620,
+ "size_m (x, y, z)": [
+  1.18,
+  1.53,
+  1.88
+ ],
+ "world_bbox_min": [
+  -0.593,
+  -16.316,
+  2.997
+ ],
+ "world_bbox_max": [
+  0.592,
+  -14.783,
+  4.88
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "build": "mantle + eight curling arms (fused) + eyes and lids + corbel; rigging cut"
+}

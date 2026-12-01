@@ -8,13 +8,13 @@ Material review ready > Export ready.
 
 | Asset | Folder | Stage | Triangles | Notes / decisions needed |
 |---|---|---|---:|---|
-| Ambient sperm whale | `ambient-whale/` | **Geometry review ready** (v2) | 4,820 | Side profile measured from a scale chart. Decide: true scale (6.8 studs) or bigger on the board |
+| Ambient sperm whale | `ambient-whale/` | **Geometry review ready** (v2) | 4,820 | Size comparison 1x / 1.5x / 2x in `renders_scale/` (preferred 1.5x) |
 | Figurehead: Plain Bow | `figureheads/plain-bow/` | **Geometry review ready** | 3,016 | Swept scroll on the stem head; rigging clear, seated |
-| Figurehead: The Gull | `figureheads/gull/` | **Geometry review ready** (pass 3) | 4,312 | On a coiled scroll; wings do not show feather layers yet |
-| Figurehead: Sea Serpent | `figureheads/sea-serpent/` | Not started | | |
-| Figurehead: The Whale | `figureheads/whale/` | **Geometry review ready** | 3,800 | Open toothed jaw, fins; rigging clear, seated |
+| Figurehead: The Gull | `figureheads/gull/` | **Geometry review ready** (pass 4) | 4,796 | Three rows of layered carved feathers; coiled scroll |
+| Figurehead: Sea Serpent | `figureheads/sea-serpent/` | **Geometry review ready** | 3,776 | Heavy coil, crested head, frill fins; scales come as carving in Stage B |
+| Figurehead: The Whale | `figureheads/whale/` | **Geometry review ready** (pass 2) | 4,436 | Matched to its sheet: squared head, short jaw, small even teeth, corbel with wave scrolls |
 | Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | Not started | | |
-| Figurehead: The Kraken | `figureheads/kraken/` | Not started | | |
+| Figurehead: The Kraken | `figureheads/kraken/` | **Geometry review ready** | 4,620 | Domed mantle, eight curling arms, lidded eyes |
 | Lanterns (6) | `lanterns/` | Not started | | Brass, Sea Green, Harbor Red, Moonlight, Twin, Storm |
 | Banners (6) | `banners/` | Not started | | Plain Pennant, Anchor, Crossed Oars, Compass Rose, Gull and Wave, Lighthouse |
 | Harbor house (benchmark) | `harbor/` | Not started | | Then merchant house, warehouse, Chandler, cottage, quay, pier, lighthouse |
