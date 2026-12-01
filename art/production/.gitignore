@@ -1,2 +1,5 @@
 # Blender's automatic backups
 *.blend1
+
+# review packages (built by tools/review_package.ps1, sent to the reviewers, not stored)
+review/

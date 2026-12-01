@@ -1,4 +1,4 @@
-﻿"""Shared toolkit for the six figurehead builders (Blender 5.x, run headless).
+"""Shared toolkit for the six figurehead builders (Blender 5.x, run headless).
 
 - The bow, measured from the approved ship (bow.json, made by measure_bow.py): the stem's front edge, the bowsprit's
   underside, the bobstay rope, and the ATT_Figurehead mount (25 deg about X). Everything is modelled in the ship's
@@ -157,6 +157,33 @@ def band(name, path_yz, inward_yz, half_widths, thicknesses, corner=0.022, x0=0.
     return mesh_object(name, bm)
 
 
+def plate(name, path, wdir, tdir, half_widths, thickness, tip_round=True, sides=8):
+    """A carved plate (a feather, a leaf, a fin) swept along a 3D path: at each station a flattened rounded section,
+    half_width wide along `wdir` and `thickness` deep along `tdir` (both world vectors, per station or one for
+    all). The last station closes to a rounded tip. Layer several, each a little proud of the one under it, to get
+    the stepped depth of carved feathers."""
+    bm = bmesh.new()
+    rings = []
+    n = len(path)
+    for i, p in enumerate(path):
+        w = Vector(wdir[i] if isinstance(wdir, list) else wdir).normalized()
+        t = Vector(tdir[i] if isinstance(tdir, list) else tdir).normalized()
+        hw = half_widths[i]
+        th = thickness[i] if isinstance(thickness, list) else thickness
+        ring = []
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            ring.append(Vector(p) + w * (hw * math.cos(a)) + t * (th * 0.5 * math.sin(a)))
+        rings.append([bm.verts.new(q) for q in ring])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(sides):
+            bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return mesh_object(name, bm)
+
+
 def spiral_points(centre_yz, x, r0, r1, a0, turns, n=48, clockwise=True):
     """Points of a flat spiral on the side plane x = const (world), from radius r0 at angle a0 inwards to r1."""
     pts = []
@@ -287,6 +314,23 @@ def rigging_cutters(clear=0.08):
     sp = Vector((0.3375, 1.0)).normalized()           # the bowsprit underside's normal pointing up-aft... upwards
     spr = _slab("CutSprit", s1, s2, (0.0, 1.0))
     return [bob, spr]
+
+
+def cut_clear(ob, clear=0.08):
+    """One closed part, cut clear of the bobstay and the bowsprit (use it per part: a boolean over several
+    overlapping shells is undefined and drops some of them)."""
+    name = ob.name
+    cutters = rigging_cutters(clear)
+    for c in cutters:
+        m = ob.modifiers.new("Cut" + c.name, "BOOLEAN")
+        m.operation, m.solver, m.object = "DIFFERENCE", "EXACT", c
+    out = bake_to_mesh(ob, name + "_cut")
+    for c in cutters:
+        me = c.data
+        bpy.data.objects.remove(c)
+        bpy.data.meshes.remove(me)
+    out.name = name
+    return out
 
 
 def finish(ob, voxel=0.012, smooth_iters=6, target_tris=4000, keep_sharp=False, cutters=None):

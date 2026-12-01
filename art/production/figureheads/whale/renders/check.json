@@ -1,9 +1,9 @@
 {
  "figurehead": "Figurehead_Whale_LOD0",
- "triangles": 3800,
+ "triangles": 4436,
  "clear": {
   "Hull_LOD0": 0,
-  "Hull_Trim_LOD0": 84,
+  "Hull_Trim_LOD0": 97,
   "Hull_Inner_LOD0": 0,
   "Windows_LOD0": 0,
   "Spars_LOD0": 0,
@@ -17,17 +17,17 @@
   "Captain_Pennant_LOD0": 0
  },
  "contacts": {},
- "seated_in_stem_tris": 84,
+ "seated_in_stem_tris": 97,
  "blocking": {},
  "verdict": "CLEAR",
  "size_m": [
-  1.1,
-  2.33,
-  2.21
+  0.88,
+  2.18,
+  1.8
  ],
  "size_studs": [
-  0.47,
-  0.99,
-  0.94
+  0.37,
+  0.93,
+  0.77
  ]
 }

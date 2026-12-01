@@ -32,27 +32,60 @@ body_els = [
     B(F, 1.15, 0.68, -0.11, (0.028, 0.028, 0.028), neg=True),
 ]
 body = K.sculpt("GullBody", body_els, resolution=0.014)
-body_high, body_low = K.finish(body, voxel=0.012, smooth_iters=4, target_tris=1900)
+body_high, body_low = K.finish(body, voxel=0.012, smooth_iters=4, target_tris=1500)
 __import__("bpy").data.objects.remove(body_high)
 
 # ---------------------------------------------------------------- wings: layered feather plates, crisp
-wing_els = []
-for side in (1, -1):
-    s = side
-    wing_els.append(B(F, 0.52, 0.30, s * 0.15, (0.045, 0.40, 0.15), pitch=-4, yaw=-s * 3, roll=s * 12))   # coverts
-    for k in range(4):  # primaries: long plates stepping down and back, the last ones crossing over the tail
-        wing_els.append(B(F, 0.08 - 0.09 * k, 0.30 - 0.012 * k, s * (0.165 - 0.025 * k), (0.032, 0.46, 0.062 - 0.006 * k),
-                          pitch=-5, yaw=-s * (4 + 3 * k), roll=s * 10))
-wings = K.sculpt("GullWings", wing_els, resolution=0.012)
-wing_high, wing_low = K.finish(wings, voxel=0.010, smooth_iters=1, target_tris=1300)
-__import__("bpy").data.objects.remove(wing_high)
+# Three rows on each side, each row a little proud of the one under it so every feather edge casts a carved step:
+# short rounded coverts high on the shoulder, secondaries along the middle, and long primaries running back to
+# cross over the tail. Added after the body is fused, so the cuts stay crisp.
+# the fused body's real surface, measured: (a, b, |x|) of every vertex in the carving's axes
+_BODY = [((v.co - F.o).dot(F.fwd), (v.co - F.o).dot(F.up), abs(v.co.x)) for v in body_low.data.vertices]
+
+
+def body_side(a, b):
+    """How far out the body's skin is at (a, b) on the carving's side: the feathers are laid on it, not in it."""
+    near = [x for (va, vb, x) in _BODY if abs(va - a) < 0.05 and abs(vb - b) < 0.07]
+    if not near:
+        near = [x for (va, vb, x) in _BODY if abs(va - a) < 0.12] or [0.03]
+    return max(near)
+
+
+def feather(name, s, a0, a1, b0, b1, w, layer, cross=False, th=0.024):
+    path, wd, hws = [], [], []
+    for i in range(6):
+        t = i / 5
+        a = a0 + (a1 - a0) * t
+        b = b0 + (b1 - b0) * t
+        x = body_side(a, b) - 0.004 + 0.011 * layer
+        if cross:  # the primaries' tips run in over the tail and cross the other wing's
+            x = x * (1 - 0.75 * t ** 1.6)
+        path.append(F.P(a, b, s * x))
+        hws.append(w * (0.70, 0.95, 1.0, 0.92, 0.70, 0.28)[i])  # rounded at both ends, the root blending in
+    return K.plate(name, path, F.up, F.side * s, hws, th, sides=6)
+
+
+wing_parts = []
+for s in (1, -1):
+    # layer 0, underneath: three long primaries reaching back past the tail, fanned so their lower edges step
+    for k in range(3):
+        wing_parts.append(feather("Primary", s, 0.45 - 0.04 * k, -0.30 - 0.06 * k, 0.30 - 0.03 * k, 0.27 - 0.025 * k,
+                                  0.060, 0, th=0.03))
+    # layer 1: four secondaries in rows stepping down the side
+    for k in range(4):
+        wing_parts.append(feather("Second", s, 0.74 - 0.04 * k, 0.04 - 0.05 * k, 0.24 - 0.035 * k, 0.21 - 0.03 * k,
+                                  0.055, 1, th=0.03))
+    # layer 2, on top: three rounded coverts at the shoulder
+    for k in range(3):
+        wing_parts.append(feather("Covert", s, 0.88 - 0.03 * k, 0.44 - 0.05 * k, 0.31 - 0.04 * k, 0.29 - 0.04 * k,
+                                  0.062, 2, th=0.032))
 
 # ---------------------------------------------------------------- the scroll under the chest (as on the Plain Bow)
 E = 0.06
 VC, R0, PITCH, TURNS = (-15.72, 3.66), 0.25, 0.10, 1.4
 path, rad = [(-15.08, 3.32), (-15.22, 3.34), (-15.40, 3.37), (-15.58, 3.40)], [None] * 4
-for i in range(int(TURNS * 360 / 9) + 1):
-    ph = 180 - 9 * i
+for i in range(int(TURNS * 360 / 15) + 1):
+    ph = 180 - 15 * i
     r = R0 - PITCH * (180 - ph) / 360
     a = math.radians(ph)
     path.append((VC[0] - r * math.sin(a), VC[1] + r * math.cos(a)))
@@ -74,7 +107,7 @@ for i, p in enumerate(path):
         hw.append(0.13)
         th.append(0.09)
     inward.append((ny, nz))
-parts = [body_low, wing_low, K.band("ScrollBand", path, inward, hw, th, corner=0.02)]
+parts = [body_low] + wing_parts + [K.band("ScrollBand", path, inward, hw, th, corner=0.02)]
 parts.append(K.tube("ScrollDisc", [(-0.11, VC[0], VC[1]), (0.11, VC[0], VC[1])], [R0 - 0.02, R0 - 0.02],
                     resolution=1, bevel_res=5))
 parts.append(K.profile_solid("ScrollNeck", [
@@ -90,22 +123,16 @@ for c in (1, -1):
     parts.append(K.tube("Eye", [F.P(1.15, 0.68, c * 0.095), F.P(1.15, 0.68, c * 0.125)], [0.024, 0.019],
                         resolution=1, bevel_res=2))
 
+# the rigging cut, on each part near the ropes on its own (a boolean on overlapping shells drops some of them)
+parts = [K.cut_clear(p) if p.name.startswith("Scroll") else p for p in parts]
 ob = K.join("Figurehead_Gull_LOD0", parts)
-# the rigging cut on the final mesh too (the scroll and details were added after the sculpt's cut)
-for c in K.rigging_cutters():
-    m = ob.modifiers.new("Cut" + c.name, "BOOLEAN")
-    m.operation, m.solver, m.object = "DIFFERENCE", "EXACT", c
-ob = K.bake_to_mesh(ob, "Figurehead_Gull_LOD0")
-for o in [o for o in __import__("bpy").data.objects if o.name.startswith("Cut")]:
-    __import__("bpy").data.objects.remove(o)
-ob.name = ob.data.name = "Figurehead_Gull_LOD0"  # the old object held the name until it was removed
 tris = K.triangles(ob)
 lo = Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])
 hi = Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
 K.to_mount_space(ob)
-facts = {"name": "The Gull", "pass": 3, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
+facts = {"name": "The Gull", "pass": 4, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
          "world_bbox_min": [round(v, 3) for v in lo], "world_bbox_max": [round(v, 3) for v in hi],
          "origin": "ATT_Figurehead (25 deg about X)",
-         "build": "body sculpt (fused, smoothed) + layered wing plates (fused, light smoothing) + scroll band/disc/neck + beak and eyes after fusing; rigging cut"}
+         "build": "body sculpt (fused, smoothed) + layered carved feather plates (3 rows, stepped) + scroll band/disc/neck + beak and eyes after fusing; rigging cut"}
 print("FACT", facts)
 K.save(os.path.join(OUT, "gull_figurehead.blend"), [ob], facts, "Figurehead_Gull")

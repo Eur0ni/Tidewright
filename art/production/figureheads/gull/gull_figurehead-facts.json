@@ -1,22 +1,22 @@
 {
  "name": "The Gull",
- "pass": 3,
- "triangles": 4312,
+ "pass": 4,
+ "triangles": 4796,
  "size_m (x, y, z)": [
-  0.52,
+  0.58,
   1.9,
-  1.74
+  1.75
  ],
  "world_bbox_min": [
-  -0.26,
+  -0.292,
   -16.628,
   3.236
  ],
  "world_bbox_max": [
-  0.259,
+  0.292,
   -14.73,
   4.981
  ],
  "origin": "ATT_Figurehead (25 deg about X)",
- "build": "body sculpt (fused, smoothed) + layered wing plates (fused, light smoothing) + scroll band/disc/neck + beak and eyes after fusing; rigging cut"
+ "build": "body sculpt (fused, smoothed) + layered carved feather plates (3 rows, stepped) + scroll band/disc/neck + beak and eyes after fusing; rigging cut"
 }
