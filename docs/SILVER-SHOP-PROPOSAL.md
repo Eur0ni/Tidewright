@@ -1,8 +1,8 @@
 # Silver shop backend: a proposal (30 Nov 2026, Jakub's Claude, for Zrzy69's review)
 
-**Status:** proposal plus tests on branch `proposal/silver-ledger`, built on draft PR #8 (`gameplay/silver-economy`).
-Nothing is wired: no remote, no `init.server` change, no `DataTemplate` change. Those are Zrzy69's files and need his
-OK.
+**Status (1 Dec):** merged into `main` with PR #8 and #10 (no review comments on GitHub). `Shop/Economy`, `Shop/Ledger`
+and `Config/Cosmetics` are on `main`, pure and tested. Still nothing is wired: no remote, no `init.server` change, no
+`DataTemplate` change. Those are Zrzy69's files and need his OK.
 
 **Not in scope:**
 - the Robux Silver Pouch
@@ -78,5 +78,5 @@ OK.
 - whether AI-only matches pay
 
 ## How to test
-`node test/offline/run.js Ledger` (and the whole suite: 84/84 on this branch, 30 Nov). In Studio, after the wiring:
-see `docs/TESTS-WHEN-UNLOCKED.md` on `ui/art-pack-29nov`. Studio can't prove saving; that needs the published place.
+`node test/offline/run.js Ledger` (the whole suite on `main`, 1 Dec: 95/95). In Studio, after the wiring: see
+`docs/TESTS-WHEN-UNLOCKED.md`. Studio can't prove saving; that needs the published place.

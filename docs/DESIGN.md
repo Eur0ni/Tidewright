@@ -244,6 +244,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-01 (Claude, second laptop): **PRs #7-#11 are all merged into `main`** (#11 art pack, #7/#9 rejoin, #8/#10
+  Silver core); no branch has work that `main` lacks, and no PR has review comments. Fresh tests on `main`: offline
+  95/95, client 40/40. Silver is still **not wired** (wiring plan in `docs/SILVER-SHOP-PROPOSAL.md`, Zrzy69's files;
+  the amounts, pact reward, prices, daily cap and AI-only pay are still open). Second laptop (HP EliteBook 840 G3,
+  2-core i7, 8 GB, Intel HD 520): Rokit, Rojo 7.7.1, Wally, Luau CLI and Blender 5.3 work; it does not have the art
+  pack, `Tidewright.rbxl`, `Tidewright-PhoneTest.rbxl` or Studio's two custom phone devices. **Next** is unchanged from
+  30 Nov: Jakub publishes the private test copy, then tests 2-5 and 7.
 - 2026-11-30 night (Claude): **stopped here, "we will do this later" (Jakub).** Built: the private test copy
   `Tidewright-PhoneTest.rbxl` (git-ignored, in the Tidewright folder; Workspace `TestBuild = true` + Layout B, coach,
   Ship V2 on; "TEST BUILD" tag; checked in Studio). **Next:** Jakub publishes it as a NEW private experience
