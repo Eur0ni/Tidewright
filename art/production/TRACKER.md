@@ -1,7 +1,7 @@
 ﻿# Tidewright art production tracker
 
-One row per asset. **Stages:** Not started â†’ Modeling â†’ Geometry review ready â†’ Geometry approved â†’ Texturing â†’
-Material review ready â†’ Export ready.
+One row per asset. **Stages:** Not started > Modeling > Geometry review ready > Geometry approved > Texturing >
+Material review ready > Export ready.
 - Each asset lives in its own folder here, with its .blend, build script, references, renders and a README.
 - Visual references: `art/TIDEWRIGHT_Art_Pack` (not in Git, 182 MB).
 - The approved ship (`prototypes/blender-ship`) is the quality bar and is never rebuilt.
