@@ -1,0 +1,73 @@
+{
+ "mount_blender_m": [
+  0.0,
+  -15.158,
+  3.9
+ ],
+ "mount_forward_axis": [
+  0.0,
+  -0.906,
+  0.423
+ ],
+ "mount_up_axis": [
+  0.0,
+  0.423,
+  0.906
+ ],
+ "mount_height_above_waterline_m": 3.9,
+ "nearest_spar_ahead_m": [
+  1.461,
+  [
+   -0.0,
+   -15.79,
+   5.22
+  ]
+ ],
+ "nearest_rigging_ahead_m (bobstay, stays)": [
+  1.294,
+  [
+   -0.01,
+   -14.78,
+   5.14
+  ]
+ ],
+ "nearest_sail_ahead_m (jib)": [
+  2.795,
+  [
+   -2.04,
+   -15.13,
+   5.81
+  ]
+ ],
+ "nearest_trim_ahead_m (cutwater)": [
+  0.24,
+  [
+   0.18,
+   -15.21,
+   4.05
+  ]
+ ],
+ "free_run_m (to the first spar, rope or sail)": {
+  "along the mount's forward axis (red)": [
+   4.948,
+   "Spars_LOD0"
+  ],
+  "along the mount's up axis (blue)": [
+   1.058,
+   "Spars_LOD0"
+  ],
+  "straight up": [
+   1.108,
+   "Spars_LOD0"
+  ],
+  "straight ahead, level": [
+   2.032,
+   "Rigging_LOD0"
+  ],
+  "ahead, 45 deg up": [
+   2.362,
+   "Spars_LOD0"
+  ]
+ },
+ "studs_per_blender_m": 0.4261
+}
