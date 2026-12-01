@@ -29,7 +29,7 @@ relative to `ATT_Figurehead` (the approved 25 deg turn kept). References: `art/T
 | The Whale (`whale/`) | **Geometry review ready** (pass 2) | 4,436 | 2.18 x 1.8 / 0.93 x 0.77 | clear, seated |
 | The Gull (`gull/`) | **Geometry review ready** (pass 4) | 4,796 | 1.9 x 1.75 / 0.81 x 0.74 | clear, seated |
 | Sea Serpent (`sea-serpent/`) | **Geometry review ready** | 3,776 | 1.75 x 1.93 / 0.75 x 0.82 | clear, seated |
-| Lady of the Lantern | Not started | | | |
+| Lady of the Lantern (`lady-of-the-lantern/`) | **Pose checkpoint** | 4,460 | 1.44 x 1.81 / 0.61 x 0.77 | clear, seated |
 | The Kraken (`kraken/`) | **Geometry review ready** | 4,620 | 1.53 x 1.88 / 0.65 x 0.8 | clear, seated |
 
 The gull (pass 4) has three rows of layered carved feathers on each wing. The whale (pass 2) is matched to its sheet: an elegant ornament with a modest gape, not a monster.

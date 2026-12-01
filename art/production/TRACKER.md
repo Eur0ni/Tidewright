@@ -13,7 +13,7 @@ Material review ready > Export ready.
 | Figurehead: The Gull | `figureheads/gull/` | **Geometry review ready** (pass 4) | 4,796 | Three rows of layered carved feathers; coiled scroll |
 | Figurehead: Sea Serpent | `figureheads/sea-serpent/` | **Geometry review ready** | 3,776 | Heavy coil, crested head, frill fins; scales come as carving in Stage B |
 | Figurehead: The Whale | `figureheads/whale/` | **Geometry review ready** (pass 2) | 4,436 | Matched to its sheet: squared head, short jaw, small even teeth, corbel with wave scrolls |
-| Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | Not started | | |
+| Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | **Pose checkpoint** | 4,460 | Pose and proportions only; face, hair and drapery pass after approval |
 | Figurehead: The Kraken | `figureheads/kraken/` | **Geometry review ready** | 4,620 | Domed mantle, eight curling arms, lidded eyes |
 | Lanterns (6) | `lanterns/` | Not started | | Brass, Sea Green, Harbor Red, Moonlight, Twin, Storm |
 | Banners (6) | `banners/` | Not started | | Plain Pennant, Anchor, Crossed Oars, Compass Rose, Gull and Wave, Lighthouse |

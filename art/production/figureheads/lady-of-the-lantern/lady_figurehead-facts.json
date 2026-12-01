@@ -1,0 +1,21 @@
+{
+ "name": "Lady of the Lantern",
+ "triangles": 4460,
+ "size_m (x, y, z)": [
+  0.51,
+  1.44,
+  1.81
+ ],
+ "world_bbox_min": [
+  -0.268,
+  -16.121,
+  2.843
+ ],
+ "world_bbox_max": [
+  0.24,
+  -14.68,
+  4.655
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "build": "robed figure sculpt with drapery folds and arms (fused) + modelled lantern + corbel with wave scrolls"
+}
