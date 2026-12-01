@@ -1,22 +1,22 @@
 {
  "name": "The Gull",
- "triangles": 3598,
- "sculpt_triangles_before_reduction": 94492,
+ "pass": 3,
+ "triangles": 4312,
  "size_m (x, y, z)": [
-  0.63,
-  1.86,
-  2.08
+  0.52,
+  1.9,
+  1.74
  ],
  "world_bbox_min": [
-  -0.315,
-  -16.441,
-  3.149
+  -0.26,
+  -16.628,
+  3.236
  ],
  "world_bbox_max": [
-  0.315,
-  -14.585,
-  5.225
+  0.259,
+  -14.73,
+  4.981
  ],
  "origin": "ATT_Figurehead (25 deg about X)",
- "build": "metaball volumes + beak + curled scroll + backing -> voxel remesh 1.3 cm -> smooth -> rigging cut -> decimate"
+ "build": "body sculpt (fused, smoothed) + layered wing plates (fused, light smoothing) + scroll band/disc/neck + beak and eyes after fusing; rigging cut"
 }

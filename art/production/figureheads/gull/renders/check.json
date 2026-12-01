@@ -1,9 +1,9 @@
 {
  "figurehead": "Figurehead_Gull_LOD0",
- "triangles": 3598,
+ "triangles": 4312,
  "clear": {
   "Hull_LOD0": 0,
-  "Hull_Trim_LOD0": 129,
+  "Hull_Trim_LOD0": 115,
   "Hull_Inner_LOD0": 0,
   "Windows_LOD0": 0,
   "Spars_LOD0": 0,
@@ -17,17 +17,17 @@
   "Captain_Pennant_LOD0": 0
  },
  "contacts": {},
- "seated_in_stem_tris": 129,
+ "seated_in_stem_tris": 115,
  "blocking": {},
  "verdict": "CLEAR",
  "size_m": [
-  0.63,
-  1.86,
-  2.08
+  0.52,
+  1.9,
+  1.74
  ],
  "size_studs": [
-  0.27,
-  0.79,
-  0.88
+  0.22,
+  0.81,
+  0.74
  ]
 }

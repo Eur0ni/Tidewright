@@ -27,13 +27,13 @@ relative to `ATT_Figurehead` (the approved 25 deg turn kept). References: `art/T
 |---|---|---:|---|---|
 | Plain Bow (`plain-bow/`) | **Geometry review ready** | 3,016 | 1.56 x 1.64 / 0.67 x 0.70 | clear, seated |
 | The Whale (`whale/`) | **Geometry review ready** | 3,800 | 2.33 x 2.21 / 0.99 x 0.94 | clear, seated |
-| The Gull (`gull/`) | Modeling (pass 2, not at the bar yet) | 3,598 | | clear, seated |
+| The Gull (`gull/`) | **Geometry review ready** (pass 3) | 4 312 | 1.90 x 1.74 / 0.81 x 0.74 | clear, seated |
 | Sea Serpent | Not started | | | |
 | Lady of the Lantern | Not started | | | |
 | The Kraken | Not started | | | |
 
-The gull still reads as a small songbird: its beak and feather lines melt in the remesh. Next pass: beak and eyes
-added after the remesh, and the Plain Bow's scroll reused as the bracket every sheet shows.
+The gull (pass 3) sits on a coiled scroll like its sheet; its beak and eyes are added after the remesh so they stay
+crisp. The wings do not yet show separate feather layers: say if the shape should read more strongly as a gull.
 
 ## Notes for the review
 - **Size:** each piece fits the wedge under the bowsprit, about 1.6-2.3 m. That is 0.7-1.0 studs on the 17-stud
