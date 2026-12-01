@@ -1,0 +1,41 @@
+{
+ "triangles": 4820,
+ "faces": 2532,
+ "vertices": 2464,
+ "vertices_per_part": {
+  "Body": 1318,
+  "Jaw": 170,
+  "EyeLid": 172,
+  "Eye": 104,
+  "Blowhole": 156,
+  "Fin_L": 110,
+  "Fin_R": 110,
+  "Flukes": 324
+ },
+ "open_edges (blowhole lips are open strips by design)": 68,
+ "size_m (x across, y long, z tall)": [
+  4.4,
+  16.39,
+  2.88
+ ],
+ "length_snout_to_notch_m": 16.0,
+ "head_length_share": 0.356,
+ "measured_profile": "reference/male16_profile.csv (Steveoc 86, CC BY-SA 4.0)",
+ "attachments_m": {
+  "ATT_Spout": [
+   0.3,
+   -5.95,
+   1.241
+  ],
+  "ATT_FlukePivot": [
+   0.0,
+   8.1,
+   -0.108
+  ],
+  "ATT_JawHinge": [
+   0.0,
+   -1.15,
+   -1.113
+  ]
+ }
+}
