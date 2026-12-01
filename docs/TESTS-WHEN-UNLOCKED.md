@@ -58,12 +58,16 @@ the "Result" line, then commit this file.
 9. No device (PC size) with `DevPhoneFirst = "on"`: the PC HUD is unchanged. Result: **PASS** (1782x812: PC HUD,
    phone HUD off).
 10. `runTests`: everything passes. Output window: no red errors. Result: **PASS**: 65/65; Output only the usual
-    notes (no DataStores in Studio, pass ids not set, one old avatar asset warning).
+    notes (no DataStores in Studio, pass ids not set, one old avatar asset warning). Again 1 Dec on the second
+    laptop (a fresh place from `rojo build` + BuildWorld, `main` with PRs #7-#11): **94/94** in Studio.
 
 ## The private test copy (for tests 2, 3, 6.3 and 7)
 Jakub said yes (30 Nov). The code side is done (`67ea1d3`): the Dev* switches also work in a place whose Workspace
 has the attribute `TestBuild = true`, and that place shows a small "TEST BUILD · not the real game" tag. The real
 game's place never gets that attribute.
+**1 Dec: not published yet.** The Creator Dashboard (Eur0ni and the ZAZR group) has no Tidewright experience at all.
+`Tidewright-PhoneTest.rbxl` is only on the main laptop; on the second laptop it can be made from a fresh
+`Tidewright.rbxl` (step 2).
 1. **The file:** `Tidewright-PhoneTest.rbxl` in the Tidewright folder (a copy of `Tidewright.rbxl`; git-ignored).
    Never publish `Tidewright.rbxl` itself for this.
 2. **Make it (Claude, needs Studio):** open the copy, connect Rojo 34880 and Accept (so it has the latest code). In
