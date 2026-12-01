@@ -41,7 +41,8 @@ return function(t)
 		local s = seats()
 		expect.equal(Rejoin.reclaim(s, 303, "Stranger", "Stranger"), nil) -- never sat here
 		expect.equal(Rejoin.reclaim(s, 0, "Zero", "Zero"), nil) -- AI seats have userId 0
-		expect.equal(Rejoin.reclaim(s, 101, "AnnTwice", "Ann"), nil) -- Ann still sits there
+		expect.equal(Rejoin.reclaim(s, 101, "AnnPlayer", "Ann"), nil) -- Ann's own connection: already seated
+		-- (a NEW connection of Ann's account takes the seat over: RejoinCases.spec, review of 30 Nov)
 		expect.equal(s[2].kind, "bot")
 		expect.equal(s[1].player, "AnnPlayer")
 	end)
