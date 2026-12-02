@@ -1,0 +1,267 @@
+﻿# Builds the Tidewright Production Review Hub (one artifact, updated at every checkpoint) from files that already
+# exist: renders, review sheets, PDFs, art-pack references (shrunk to 1600 px JPG). Nothing is re-rendered.
+#   powershell -ExecutionPolicy Bypass -File art\production\hub\build_hub.ps1
+# Output (git-ignored): art\production\review\hub\  (index.html + every file it shows, at its served path)
+# Publish: the Artifact tool, url https://claude.ai/artifact/LKWzs2b3P6c1Bx7S6CWDQ6, root = that folder.
+$ErrorActionPreference = 'Stop'
+$P = Split-Path $PSScriptRoot -Parent                       # art\production
+$T = Split-Path (Split-Path $P -Parent) -Parent              # Tidewright
+$AP = Join-Path $T 'art\TIDEWRIGHT_Art_Pack'
+$SHIP = Join-Path $T 'prototypes\blender-ship'
+$OUT = Join-Path $P 'review\hub'
+New-Item -ItemType Directory -Force $OUT | Out-Null
+Add-Type -AssemblyName System.Drawing
+$script:copies = @{}
+function Add-Copy([string]$src, [string]$dest, [bool]$shrink) { $script:copies[$dest] = @($src, $shrink) }
+function Img([string]$src, [string]$dest, [string]$label, [string]$kind, [switch]$Tall) {
+  $shrink = $src.ToLower().EndsWith('.png') -and $kind -eq 'concept' -or $kind -eq 'roblox'
+  if ($shrink) { $dest = [IO.Path]::ChangeExtension($dest, '.jpg') }
+  Add-Copy $src $dest $shrink
+  $o = [ordered]@{ src = $dest; label = $label; kind = $kind }
+  if ($Tall) { $o.tall = $true }
+  $o
+}
+function Ref([string]$rel, [string]$label) { Img (Join-Path $AP $rel) ('ref/' + ($rel -replace '[\\/]', '_').ToLower()) $label 'concept' }
+function Fmt([string]$fmt) { [string]::Format([Globalization.CultureInfo]::InvariantCulture, $fmt, [object[]]$args) }   # English numbers on a Czech PC
+function Pdf([string]$name) { $src = Join-Path $P "review\$name"; Add-Copy $src "pdf/$name" $false; $kb = [math]::Round((Get-Item $src).Length / 1KB); [ordered]@{ href = "pdf/$name"; size = $(if ($kb -gt 1024) { Fmt '{0:N1} MB' ($kb / 1024) } else { "$kb KB" }) } }
+function PdfL([string]$name, [string]$label) { $d = Pdf $name; $d.label = $label; $d }
+function Sheet([string]$name, [string]$label) { Img (Join-Path $P "review_sheets\$name") "sheets/$name" $label 'sheet' }
+function A([string]$id, [string]$title, [string]$status, [hashtable]$h) {
+  $o = [ordered]@{ id = $id; title = $title; status = $status }
+  foreach ($k in @('sub', 'statusText', 'latestNote', 'pack', 'galleryTitle')) { if ($h.ContainsKey($k)) { $o[$k] = $h[$k] } }
+  foreach ($k in @('facts', 'ref', 'prev', 'latest', 'docs')) { if ($h.ContainsKey($k)) { $o[$k] = [object[]]@(@($h[$k]) | Where-Object { $_ -ne $null }) } }   # always arrays in the JSON
+  $o
+}
+$PL = Join-Path $P 'lanterns'; $PB = Join-Path $P 'banners'; $PH = Join-Path $P 'harbor'; $PI = Join-Path $P 'islands'; $PF = Join-Path $P 'figureheads'
+$cats = @()
+
+# ---------------------------------------------------------------- overview
+$cats += [ordered]@{ id = 'overview'; title = 'Overview: every asset and where it stands'; short = 'Overview'
+  intro = 'One row per asset. Status is the review state agreed with ChatGPT and Jakub; Claude''s own self-review never counts as approval.'
+  notes = @([ordered]@{ title = 'Blender renders, not Roblox'; text = 'Every picture of new work here is a Blender render (clay previews made with Workbench, material previews made with Cycles). Nothing new has been imported into Roblox yet. The only Roblox screenshots are the three pictures of today''s game supplied in the art pack, labelled "Roblox screenshot".' },
+            [ordered]@{ title = 'Sending pictures to ChatGPT'; text = 'Tap a picture to open it full size, then save or share it. Each review package has its own PDF and its individual sheets.' }) }
+
+# ---------------------------------------------------------------- references and today's game
+$refAssets = @()
+$refAssets += A 'today' 'Today''s game in Roblox' 'reference' @{ galleryTitle = 'Roblox screenshots (today''s game, from the art pack)'; sub = 'Screenshots of the live prototype, supplied in the art pack (not taken by Claude).'
+  latest = @((Img (Join-Path $AP '00_Original_References\spawn_island_now.png') 'ref/roblox_spawn_island_now.jpg' 'Spawn harbor today' 'roblox'),
+             (Img (Join-Path $AP '00_Original_References\spawn_island_from_the_sea_now.png') 'ref/roblox_spawn_from_sea_now.jpg' 'Spawn harbor from the sea, today' 'roblox'),
+             (Img (Join-Path $AP '00_Original_References\board_now.png') 'ref/roblox_board_now.jpg' 'Strategy board today' 'roblox'))
+  facts = @('Today''s spawn harbor is about half player scale (houses 8-9 studs to the eaves beside a 5-stud player).') }
+$refAssets += A 'refs-harbor' 'Art pack: spawn harbor and board concepts' 'reference' @{ galleryTitle = 'Art-pack concept paintings'; sub = 'The concept paintings the harbor and board work follows.'
+  ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Harbor at eye level'), (Ref '02_Spawn_Harbor\spawn_harbor_overhead_layout.png' 'Harbor plan'),
+          (Ref '02_Spawn_Harbor\spawn_harbor_prop_reference.png' 'Harbor props'), (Ref '08_Board\bay_overview_concept.png' 'Bay overview (board)'),
+          (Ref '00_Original_References\shop_big_picture_template_crimson.png' 'Shop picture template')) }
+$refAssets += A 'refs-ship' 'Art pack: hulls and sails' 'reference' @{ galleryTitle = 'Art-pack concept paintings'; sub = 'Ship cosmetics the approved ship already carries as material swaps.'
+  ref = @((Ref '04_Hulls\Ship_Previews\tarred_oak_hull_ship.png' 'Tarred oak hull'), (Ref '04_Hulls\Ship_Previews\copper_bottom_hull_ship.png' 'Copper bottom hull'),
+          (Ref '04_Hulls\Ship_Previews\whitewashed_hull_ship.png' 'Whitewashed hull'), (Ref '03_Sails\Ship_Previews\plain_canvas_ship.png' 'Plain canvas sails'),
+          (Ref '03_Sails\Ship_Previews\night_sails_ship.png' 'Night sails')) }
+$cats += [ordered]@{ id = 'references'; title = 'References and today''s game'; short = 'References'
+  intro = 'Art-pack concept paintings (the targets) and today''s game in Roblox (the starting point).'; assets = $refAssets }
+
+# ---------------------------------------------------------------- ship
+$cats += [ordered]@{ id = 'ship'; title = 'The approved main ship (the quality benchmark)'; short = 'Ship'; assets = @(
+  A 'ship' 'Main ship' 'approved' @{ sub = 'Geometry approved 29 Nov; textures, LODs and the technical review are done and waiting for approval.'
+    statusText = 'Every harbor and island asset is judged against this ship. It is never rebuilt.'
+    latestNote = 'Textured, three LODs'; pack = 'Ship checkpoint (earlier)'
+    ref = @((Img (Join-Path $SHIP 'reference_crimson.png') 'ship/reference_crimson.jpg' 'The crimson ship painting (target)' 'concept'))
+    prev = @((Img (Join-Path $SHIP 'checkpoint-sheet.jpg') 'ship/checkpoint-sheet.jpg' 'Approved geometry (clay)' 'clay' -Tall))
+    latest = @((Img (Join-Path $SHIP 'checkpoint-textured.jpg') 'ship/checkpoint-textured.jpg' 'Textured checkpoint' 'cycles' -Tall),
+               (Img (Join-Path $SHIP 'renders_textured\close_rigging.jpg') 'ship/close_rigging.jpg' 'Rigging close-up' 'cycles'),
+               (Img (Join-Path $SHIP 'renders_textured\close_hull.jpg') 'ship/close_hull.jpg' 'Hull close-up' 'cycles'),
+               (Img (Join-Path $SHIP 'cosmetics-sheet.jpg') 'ship/cosmetics-sheet.jpg' 'Hull and sail cosmetics' 'cycles'),
+               (Img (Join-Path $SHIP 'board-preview.jpg') 'ship/board-preview.jpg' 'Board piece (LOD2)' 'cycles'))
+    facts = @('LOD0 37,830 triangles, 19 parts (shop and spawn harbor); LOD1 9,448 (match); LOD2_Roblox 2,187, 3 parts (board).', 'Texture memory (uncompressed upper bound): LOD0 96.8 MB, LOD1 24.3 MB, board 1.7 MB per hull look.', 'Six hulls and six sails are material swaps; the captain pennant is one tinted material, never a cosmetic.') }) }
+
+# ---------------------------------------------------------------- whale and figureheads
+$fh = @(@('plain-bow', 'Plain Bow', 'plain_bow', 3016), @('gull', 'The Gull', 'gull', 4796), @('sea-serpent', 'Sea Serpent', 'sea_serpent', 3776),
+        @('whale', 'The Whale', 'whale', 4436), @('kraken', 'The Kraken', 'kraken', 4620), @('lady-of-the-lantern', 'Lady of the Lantern', 'lady_of_the_lantern', 4460))
+$fa = @(A 'whale' 'Living sperm whale (ambient)' 'review' @{ sub = 'The whale swimming in the bay (not the figurehead).'; latestNote = 'Geometry v2, 1.5x board scale preferred'; pack = 'Geometry review PDF'
+  statusText = 'Awaiting external review. Do not start final production before it.'
+  ref = @((Img (Join-Path $P 'ambient-whale\renders\7-reference-outline-side.jpg') 'whale/reference-outline.jpg' 'Side profile measured from a 16 m male scale chart (CC BY-SA)' 'clay'))
+  latest = @((Img (Join-Path $P 'ambient-whale\checkpoint-geometry.jpg') 'whale/checkpoint.jpg' 'Geometry checkpoint' 'clay' -Tall),
+             (Img (Join-Path $P 'ambient-whale\renders\4-three-quarter-front.jpg') 'whale/three-quarter.jpg' 'Three-quarter' 'clay'),
+             (Img (Join-Path $P 'ambient-whale\renders\6-head-close.jpg') 'whale/head.jpg' 'Head' 'clay'),
+             (Img (Join-Path $P 'ambient-whale\renders_scale\scale-140-studs.jpg') 'whale/scale-140.jpg' 'Scale on the board, 140 studs' 'clay'))
+  facts = @('4,820 triangles; 16.4 m long; spout, fluke and jaw attachments for animation later.', 'Size on the board: 1x, 1.5x and 2x compared; 1.5x preferred.')
+  docs = @(PdfL 'Tidewright-geometry-review.pdf' 'Whale and figureheads geometry review (PDF)') })
+foreach ($f in $fh) {
+  $st = if ($f[0] -eq 'lady-of-the-lantern') { 'Pose checkpoint only: face, hair and drapery come after approval. Awaiting external review.' } else { 'Awaiting external review. Do not start final production before it.' }
+  $fa += A "fh-$($f[0])" "Figurehead: $($f[1])" 'review' @{ statusText = $st; latestNote = 'Geometry'; pack = 'Geometry review PDF'
+    ref = @((Ref "05_Figureheads\Model_Sheets\$($f[2])_four_views.png" 'Four-view sheet'), (Ref "05_Figureheads\Ship_Previews\$($f[2])_ship.png" 'On the ship'))
+    latest = @((Img (Join-Path $PF "$($f[0])\checkpoint-geometry.jpg") "figureheads/$($f[0])-checkpoint.jpg" 'Geometry checkpoint' 'clay' -Tall),
+               (Img (Join-Path $PF "$($f[0])\renders\3-three-quarter.jpg") "figureheads/$($f[0])-34.jpg" 'Three-quarter' 'clay'),
+               (Img (Join-Path $PF "$($f[0])\renders\5-installed-close.jpg") "figureheads/$($f[0])-installed.jpg" 'On the bow' 'clay'))
+    facts = @("$(Fmt '{0:N0}' $f[3]) triangles at close-up; checked clear of the bowsprit and rigging on the approved ship.") }
+}
+$cats += [ordered]@{ id = 'figureheads'; title = 'Living whale and the six figureheads'; short = 'Whale & figureheads'
+  intro = 'All seven are still awaiting external review: they are shown here, not treated as approved.'; assets = $fa }
+
+# ---------------------------------------------------------------- lanterns
+$la = @()
+foreach ($l in @(@('brass', 'Brass Lantern', 'brass_lantern', 3844, 'aged brass, warm clear glass'), @('sea-green', 'Sea Green', 'sea_green_lantern', 4880, 'bronze with heavy verdigris, green glass'),
+                 @('harbor-red', 'Harbor Red', 'harbor_red_lantern', 5428, 'tarnished copper with brass trim, red glass'), @('moonlight', 'Moonlight', 'moonlight_lantern', 4484, 'pewter, frosted pale-blue glass'),
+                 @('storm', 'Storm Lantern', 'storm_lantern', 4292, 'dark storm iron, thick clear glass'))) {
+  $rt = Join-Path $PL "$($l[0])\renders_textured"
+  $lat = @((Img "$rt\t1-front.jpg" "lanterns/$($l[0])-front.jpg" 'Materials, neutral light' 'cycles' -Tall), (Img "$rt\t3-detail.jpg" "lanterns/$($l[0])-detail.jpg" 'Close-up: tarnish and oxidation' 'cycles'),
+           (Img "$rt\t4-installed-afternoon.jpg" "lanterns/$($l[0])-afternoon.jpg" 'On the ship, late afternoon' 'cycles'))
+  if (Test-Path "$rt\t5-installed-dusk.jpg") { $lat += Img "$rt\t5-installed-dusk.jpg" "lanterns/$($l[0])-dusk.jpg" 'At dusk, lit' 'cycles' }
+  $la += A "lan-$($l[0])" $l[1] 'material' @{ statusText = 'Geometry and 1.3x size approved. Materials are provisional, waiting for the material review.'; latestNote = 'Materials (Cycles)'; pack = 'Q1'
+    ref = @((Ref "06_Lanterns\Model_Sheets\$($l[2])_views.png" 'Model sheet'), (Ref "06_Lanterns\Ship_Previews\$($l[2])_ship.png" 'On the ship'))
+    prev = @((Img (Join-Path $PL "$($l[0])\renders\3-three-quarter.jpg") "lanterns/$($l[0])-clay.jpg" 'Approved geometry (clay)' 'clay'), (Img (Join-Path $PL "$($l[0])\renders\5-installed-close.jpg") "lanterns/$($l[0])-clay-ship.jpg" 'On the ship (clay)' 'clay'))
+    latest = $lat
+    facts = @("Material: $($l[4]).", "LOD0 $(Fmt '{0:N0}' $l[3]) / LOD1 1,400 / LOD2 about 240 triangles (shop / harbor and match / board).", 'Plan for Roblox: one 512 texture set per lantern shared by LOD0 and LOD1; the bracket uses the ship''s iron set.') }
+}
+$tw = Join-Path $PL 'twin'
+$la += A 'lan-twin' 'Twin Lanterns' 'revised' @{ statusText = 'The bracket was revised (v1 read as a plain rod): back at geometry review, shown with provisional materials.'; latestNote = 'v2 stern ironwork'; pack = 'Q1'
+  ref = @((Ref '06_Lanterns\Model_Sheets\twin_lanterns_views.png' 'Model sheet'), (Ref '06_Lanterns\Ship_Previews\twin_lanterns_ship.png' 'On the ship'))
+  prev = @((Img (Join-Path $PL 'twin-v1\renders\1-front.jpg') 'lanterns/twin-v1-front.jpg' 'v1: a straight bar' 'clay'), (Img (Join-Path $PL 'twin-v1\renders\5-installed-close.jpg') 'lanterns/twin-v1-ship.jpg' 'v1 on the ship' 'clay'))
+  latest = @((Img "$tw\renders_textured\t1-front.jpg" 'lanterns/twin-front.jpg' 'v2 with materials' 'cycles'), (Img "$tw\renders_textured\t4-installed-afternoon.jpg" 'lanterns/twin-afternoon.jpg' 'v2 on the ship, late afternoon' 'cycles'),
+             (Img "$tw\renders_textured\t5-installed-dusk.jpg" 'lanterns/twin-dusk.jpg' 'v2 at dusk' 'cycles'), (Img "$tw\renders\5-installed-close.jpg" 'lanterns/twin-v2-clay.jpg' 'v2 geometry (clay)' 'clay'))
+  facts = @('Backplate on the taffrail, strap plate bolted to the transom, swan-neck arms with crooks, curved braces, scrolls; lanterns stay at the quarters.', 'LOD0 11,344 / LOD1 3,000 / LOD2 about 400 triangles; CLEAR on the ship (only the saddle sits on the rail).') }
+$cats += [ordered]@{ id = 'lanterns'; title = 'Lanterns'; short = 'Lanterns'; assets = $la }
+
+# ---------------------------------------------------------------- banners
+$ba = @()
+foreach ($b in @(@('anchor', 'Anchor', 'anchor', 'placed emblem'), @('compass-rose', 'Compass Rose', 'compass', 'placed emblem'), @('crossed-oars', 'Crossed Oars', 'crossed_oars', 'whole design over the cloth'),
+                 @('gull-and-wave', 'Gull and Wave', 'gull_wave', 'whole design over the cloth'), @('lighthouse', 'Lighthouse', 'lighthouse', 'placed emblem'), @('plain-pennant', 'Plain Pennant', 'plain_pennant', 'canvas'))) {
+  $fj = Get-Content (Join-Path $PB "$($b[0])\anim-facts.json") | ConvertFrom-Json
+  $pat = if ($b[0] -eq 'plain-pennant') { 'plain_pennant_pattern.png' } else { "$($b[2])_banner_pattern.png" }
+  $shp = if ($b[0] -eq 'plain-pennant') { 'plain_pennant_ship.png' } else { "$($b[2])_banner_ship.png" }
+  $lat = @((Img (Join-Path $PB "$($b[0])\anim\wind_0000-0119.mp4") "banners/$($b[0])-wind-loop.mp4" 'Wind loop (two loops of 2 s)' 'video'),
+           (Img (Join-Path $PB "$($b[0])\anim\f15.jpg") "banners/$($b[0])-f15.jpg" 'Frame 15, baked textures' 'anim'),
+           (Img (Join-Path $PB "$($b[0])\tex\$($b[0])_cloth_albedo.png") "banners/$($b[0])-albedo.png" 'Baked colour map 1024 x 512' 'texture'))
+  $lat[0].poster = "banners/$($b[0])-f15.jpg"   # still frame shown before the video plays
+  if ($b[0] -eq 'anchor') { $lat += Img (Join-Path $PB 'anchor\stills_textured\s2-masthead-afternoon.jpg') 'banners/anchor-masthead.jpg' 'On the main truck, late afternoon' 'cycles' }
+  $ba += A "ban-$($b[0])" "Banner: $($b[1])" 'material' @{ statusText = 'Geometry and main-truck mounting approved. Textures and animation are provisional prototypes.'; latestNote = 'Textured, animated'; pack = 'Q2'
+    ref = @((Ref "07_Banners\Flat_Patterns\$pat" 'Flat pattern (exact artwork)'), (Ref "07_Banners\Ship_Previews\$shp" 'On the ship'))
+    prev = @((Img (Join-Path $PB "$($b[0])\renders\3-three-quarter.jpg") "banners/$($b[0])-clay.jpg" 'Approved geometry (clay)' 'clay'))
+    latest = $lat
+    facts = @("Artwork: $($b[3]); original pixels kept.", (Fmt 'Wind rig: 7 bones (hoist bone fixed), 60 frames at 30 fps; largest edge stretch {0}%, squash {1}%; hoist movement {2} m; fly-end swing {3} m.' $fj.max_stretch_pct $fj.max_squash_pct $fj.hoist_max_move_m $fj.tip_swing_m), '1,568 triangles; baked colour 1024 x 512, roughness and normal 512 x 256.') }
+}
+$cats += [ordered]@{ id = 'banners'; title = 'Banners: textures and wind animation'; short = 'Banners'
+  intro = 'The videos are Blender animation previews (Workbench, textured): the real skinned rig playing its loop, not still poses.'; assets = $ba }
+
+# ---------------------------------------------------------------- harbor buildings and canopy
+$HT = Join-Path $PH 'harbor-house\renders_textured'
+$ha = @(A 'house-benchmark' 'Benchmark harbor house' 'material' @{ statusText = 'Geometry approved. The material benchmark for the whole harbor is provisional, waiting for the material review.'; latestNote = 'Materials (Cycles)'; pack = 'Q3'
+  ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Eye-level concept'))
+  prev = @((Img (Join-Path $PH 'harbor-house\renders\3-three-quarter.jpg') 'harbor/house-clay.jpg' 'Approved geometry (clay)' 'clay'), (Img (Join-Path $PH 'harbor-house\renders\2-street-level.jpg') 'harbor/house-clay-street.jpg' 'Clay, street level' 'clay'))
+  latest = @((Img "$HT\m3-afternoon-three-quarter.jpg" 'harbor/house-afternoon.jpg' 'Late afternoon (intended light)' 'cycles'), (Img "$HT\m1-neutral-three-quarter.jpg" 'harbor/house-neutral.jpg' 'Neutral daylight' 'cycles'),
+             (Img "$HT\m4-afternoon-street.jpg" 'harbor/house-street.jpg' 'Street level' 'cycles'), (Img "$HT\m2-neutral-door-detail.jpg" 'harbor/house-door.jpg' 'Door and wall close-up' 'cycles'),
+             (Img "$HT\m0-material-library-1.jpg" 'harbor/matlib-1.jpg' 'Material library: masonry, paving, timber' 'cycles'), (Img "$HT\m0-material-library-2.jpg" 'harbor/matlib-2.jpg' 'Material library: paint, cloth, rope, metals, glass' 'cycles'))
+  facts = @('5,432 triangles (shape unchanged).', 'Coastal stone, dressed stone, slate, structural timber, painted shutters and doors, iron, brass, glass, cobbles; damp, salt, streaks and sheltered darkening placed where they belong.')
+  docs = @(PdfL 'Tidewright-Q3-harbor-material-benchmark.pdf' 'Q3 PDF') })
+foreach ($b in @(@('townhouse-narrow', 'Narrow townhouse'), @('townhouse-wide', 'Wide townhouse'), @('fisherman-cottage', 'Fisherman''s cottage'), @('lighthouse', 'Lighthouse'))) {
+  $ha += A "bld-$($b[0])" $b[1] 'material' @{ statusText = 'Geometry approved; materials follow the benchmark after its review.'; latestNote = 'Geometry (approved)'; pack = 'P2'
+    latest = @((Img (Join-Path $PH "$($b[0])\renders\3-three-quarter.jpg") "harbor/$($b[0])-clay.jpg" 'Approved geometry (clay)' 'clay')) }
+}
+foreach ($b in @(@('merchant-house', 'Merchant house', 'Pediment, balcony, terrace, banded ground floor, gable windows.'), @('tavern', 'Tavern', 'Veranda with benches and lanterns, bow window, big corner sign.'),
+                 @('chandler-shop', 'Chandler''s shop', 'Shopfront with goods, awning under the fascia, ship''s wheel, anchor, oars. Its stall (the shop''s interaction point) is not moved.'),
+                 @('warehouse', 'Warehouse', 'Three loading doors under a hoist, loading dock with crane, cargo, cart doors on the long side.'))) {
+  $fv1 = Get-Content (Join-Path $PH "$($b[0])\$($b[0])-facts.json") | ConvertFrom-Json; $fv2 = Get-Content (Join-Path $PH "$($b[0])-v2\$($b[0])-v2-facts.json") | ConvertFrom-Json
+  $ha += A "lm-$($b[0])" "$($b[1]) (revised)" 'revised' @{ statusText = 'Revised after review (too similar to the houses): geometry review, no materials yet.'; latestNote = 'Revised geometry'; pack = 'Q4'
+    ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Eye-level concept'))
+    prev = @((Img (Join-Path $PH "$($b[0])\renders\3-three-quarter.jpg") "harbor/$($b[0])-v1.jpg" 'Before (overnight)' 'clay'))
+    latest = @((Img (Join-Path $PH "$($b[0])-v2\renders\3-three-quarter.jpg") "harbor/$($b[0])-v2.jpg" 'Revised' 'clay'), (Img (Join-Path $PH "$($b[0])-v2\renders\2-street-level.jpg") "harbor/$($b[0])-v2-street.jpg" 'Revised, street level' 'clay'),
+               (Img (Join-Path $PH "$($b[0])-v2\renders\1-front-elevation.jpg") "harbor/$($b[0])-v2-front.jpg" 'Front elevation' 'clay'))
+    facts = @($b[2], (Fmt 'Triangles: before {0:N0}, revised {1:N0}.' $fv1.triangles $fv2.triangles)) }
+}
+$C = Join-Path $PH 'canopy-v2\renders'
+$ha += A 'canopy' 'Captains'' meeting canopy (revised)' 'revised' @{ statusText = 'Revised after review (a flat rectangular shelter): geometry review. Table, chairs and the six named seats unchanged.'; latestNote = 'v2 draped canvas'; pack = 'Q5'
+  ref = @((Ref '02_Spawn_Harbor\spawn_harbor_prop_reference.png' 'Frame awning (prop sheet)'))
+  prev = @((Img "$C\v1-1-entrance.jpg" 'harbor/canopy-v1.jpg' 'v1' 'clay'))
+  latest = @((Img "$C\v2-1-entrance.jpg" 'harbor/canopy-v2-entrance.jpg' 'v2 from the plaza' 'clay'), (Img "$C\v2-4-three-quarter.jpg" 'harbor/canopy-v2-34.jpg' 'Three-quarter' 'clay'),
+             (Img "$C\v2-6-seated.jpg" 'harbor/canopy-v2-seated.jpg' 'Seated player''s camera' 'clay'), (Img "$C\v2-2-player-height.jpg" 'harbor/canopy-v2-eye.jpg' 'Player eye height' 'clay'))
+  facts = @('Hem at 2.82 m (8 studs) so a seated player''s follow camera sees the table; lowest point over the walkway 2.27 m.', 'Triangles 8,882 (v1 1,762). To check in Studio: Roblox''s camera against the canvas.') }
+$cats += [ordered]@{ id = 'harbor'; title = 'Harbor buildings and the meeting canopy'; short = 'Harbor'; assets = $ha }
+
+# ---------------------------------------------------------------- layouts
+$RA = Join-Path $PH 'composed\A\renders'; $RB = Join-Path $PH 'composed\B\renders'
+$lo = @((A 'layout-old' 'Overnight assembly (superseded)' 'proposal' @{ statusText = 'The true-scale overnight plan: a straight row on a rectangle. Replaced by A and B.'; latestNote = 'Superseded'; pack = 'P4'
+    ref = @((Ref '02_Spawn_Harbor\spawn_harbor_overhead_layout.png' 'Harbor plan concept'))
+    latest = @((Img (Join-Path $PH 'assembled\renders\03-from-the-sea.jpg') 'layouts/overnight-sea.jpg' 'From the sea' 'clay'), (Img (Join-Path $PH 'assembled\renders\01-overhead.jpg') 'layouts/overnight-plan.jpg' 'Plan' 'clay')) }),
+      (A 'layout-a' 'Harbor layout A: refined true scale' 'proposal' @{ statusText = 'Proposal only: live spawn, markers and interaction points are untouched.'; latestNote = '179 x 70 studs'; pack = 'Q6'
+    ref = @((Ref '02_Spawn_Harbor\spawn_harbor_overhead_layout.png' 'Harbor plan concept'))
+    latest = @((Img "$RA\c04-from-the-sea.jpg" 'layouts/a-sea.jpg' 'From the sea' 'clay'), (Img "$RA\c01-plan-walks.jpg" 'layouts/a-plan.jpg' 'Plan with walks' 'clay'), (Img "$RA\c05-elevated.jpg" 'layouts/a-elevated.jpg' 'Elevated' 'clay'),
+               (Img "$RA\c02-spawn-camera-20studs.jpg" 'layouts/a-spawn20.jpg' 'Spawn camera, 20 studs' 'clay'), (Img "$RA\c06-captains-area.jpg" 'layouts/a-captains.jpg' 'Captains'' area' 'clay'))
+    facts = @('Quay about 179 x 70 studs. Walks from the spawn: table 27.6, Chandler''s stall 26.0, fish stall 46.3 studs.') }),
+      (A 'layout-b' 'Harbor layout B: compact (recommended)' 'proposal' @{ statusText = 'Proposal only: live spawn, markers and interaction points are untouched.'; latestNote = '141 x 56 studs, recommended'; pack = 'Q6'
+    ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Eye-level concept'))
+    prev = @((Img (Join-Path $AP '00_Original_References\spawn_island_now.png') 'ref/roblox_spawn_island_now.jpg' 'Today''s harbor in Roblox' 'roblox'))
+    latest = @((Img "$RB\c04-from-the-sea.jpg" 'layouts/b-sea.jpg' 'From the sea' 'clay'), (Img "$RB\c01-plan-walks.jpg" 'layouts/b-plan.jpg' 'Plan with walks' 'clay'), (Img "$RB\c05-elevated.jpg" 'layouts/b-elevated.jpg' 'Elevated' 'clay'),
+               (Img "$RB\c02-spawn-camera-17studs.jpg" 'layouts/b-spawn17.jpg' 'Spawn camera, 17 studs' 'clay'), (Img "$RB\c02-spawn-camera-20studs.jpg" 'layouts/b-spawn20.jpg' 'Spawn camera, 20 studs' 'clay'),
+               (Img "$RB\c06-captains-area.jpg" 'layouts/b-captains.jpg' 'Captains'' area' 'clay'), (Img "$RB\c07-chandler-corner.jpg" 'layouts/b-chandler.jpg' 'Chandler''s corner' 'clay'),
+               (Img "$RB\c08-ship-berth.jpg" 'layouts/b-berth.jpg' 'Ship berth' 'clay'), (Img "$RB\c09-lighthouse-view.jpg" 'layouts/b-lighthouse.jpg' 'Lighthouse' 'clay'))
+    facts = @('Quay about 141 x 56 studs. Walks from the spawn: table 22.9, Chandler''s stall 19.3, fish stall 44.0 studs.', 'Tighter places, the lighthouse close as a landmark, the hill and the merchant house closing the view.') }))
+$cats += [ordered]@{ id = 'layouts'; title = 'Harbor layouts A and B (proposals)'; short = 'Layouts'; assets = $lo }
+
+# ---------------------------------------------------------------- islands and board
+$BR = Join-Path $PI 'benchmarks\renders'; $OB = Join-Path $PI 'board\renders'; $VB = Join-Path $PI 'board\renders_v2'
+$ia = @()
+foreach ($k in @(@('home', 'Home harbor', '05-home-harbor'), @('great', 'Great port', '07-great-port'), @('cove', 'Cove', '06-neutral-cove'), @('reef', 'Reef', '12-reef'))) {
+  $ia += A "isl-$($k[0])" "Island benchmark: $($k[1])" 'revised' @{ statusText = 'Terrain reworked (tabletop pieces): geometry review.'; latestNote = 'New terrain'; pack = 'Q7'
+    ref = @((Ref '08_Board\bay_overview_concept.png' 'Bay overview concept'))
+    prev = @((Img "$OB\$($k[2]).jpg" "islands/old-$($k[0]).jpg" 'Overnight island' 'clay'))
+    latest = @((Img "$BR\b-$($k[0])-close.jpg" "islands/new-$($k[0]).jpg" 'Corrected terrain' 'clay')) }
+}
+$ia += A 'pines' 'Coastal pines' 'revised' @{ statusText = 'Replaced the cone trees: geometry review.'; latestNote = 'Umbrella, maritime, windswept, young'; pack = 'Q7'
+  prev = @((Img "$BR\t1c-old-pines.jpg" 'islands/pines-old.jpg' 'The old cone pines' 'clay'))
+  latest = @((Img "$BR\t1a-umbrella-maritime.jpg" 'islands/pines-a.jpg' 'Umbrella and maritime pines' 'clay'), (Img "$BR\t1b-windswept-young.jpg" 'islands/pines-b.jpg' 'Windswept and young' 'clay'), (Img "$BR\t2-trees-three-quarter.jpg" 'islands/pines-34.jpg' 'Three-quarter' 'clay'))
+  facts = @('About 130 triangles per tree (board scale, studs).') }
+$ia += A 'board' 'The 21-island strategy board' 'revised' @{ statusText = 'Same 21 islands, 45 lanes, rings and ships; only the island meshes changed. Geometry review.'; latestNote = 'Board v2'; pack = 'Q8'
+  ref = @((Ref '08_Board\bay_overview_concept.png' 'Bay overview concept'))
+  prev = @((Img (Join-Path $AP '00_Original_References\board_now.png') 'ref/roblox_board_now.jpg' 'Today''s board in Roblox' 'roblox'), (Img "$OB\03-mid-300.jpg" 'board/old-300.jpg' 'Overnight board, 300 studs' 'clay'))
+  latest = @((Img "$VB\03-mid-300.jpg" 'board/v2-300.jpg' 'Board v2, 300 studs (game camera)' 'clay'), (Img "$VB\02-start-600.jpg" 'board/v2-600.jpg' 'Start view, 600 studs' 'clay'), (Img "$VB\04-closest-140.jpg" 'board/v2-140.jpg' 'Closest, 140 studs' 'clay'),
+             (Img "$VB\11-phone-140.jpg" 'board/v2-phone.jpg' 'Landscape phone, 140 studs' 'clay'), (Img "$VB\08-fortified.jpg" 'board/v2-g2.jpg' 'G2: the fort on its hilltop' 'clay'))
+  facts = @('Islands about 200k triangles at full detail, 20.9k as board LODs (about 1,000 each); ships 2,187 each.', 'Performance plan (Blender measurements only): art/production/PERFORMANCE.md.') }
+$cats += [ordered]@{ id = 'islands'; title = 'Islands, vegetation and the board'; short = 'Islands & board'; assets = $ia }
+
+# ---------------------------------------------------------------- review packages
+$packs = @()
+$psets = @(@('P1', 'Ship cosmetics: six lanterns, six banners', 'Tidewright-P1-ship-cosmetics.pdf'), @('P2', 'Harbor architecture', 'Tidewright-P2-harbor-architecture.pdf'),
+           @('P3', 'Quay, pier and props', 'Tidewright-P3-harbor-infrastructure-props.pdf'), @('P4', 'Assembled spawn harbor', 'Tidewright-P4-assembled-harbor.pdf'),
+           @('P5', 'Island kit', 'Tidewright-P5-island-kit.pdf'), @('P6', '21-island board', 'Tidewright-P6-strategy-board.pdf'),
+           @('Q1', 'Textured lanterns and the Twin bracket', 'Tidewright-Q1-textured-lanterns.pdf'), @('Q2', 'Banners: textures and wind animation', 'Tidewright-Q2-banners-textured-animated.pdf'),
+           @('Q3', 'Harbor material benchmark', 'Tidewright-Q3-harbor-material-benchmark.pdf'), @('Q4', 'Corrected landmark buildings', 'Tidewright-Q4-landmark-buildings.pdf'),
+           @('Q5', 'Meeting canopy', 'Tidewright-Q5-meeting-canopy.pdf'), @('Q6', 'Harbor layouts A and B', 'Tidewright-Q6-harbor-compositions.pdf'),
+           @('Q7', 'Island terrain and pines', 'Tidewright-Q7-island-terrain.pdf'), @('Q8', 'Strategy board and performance plan', 'Tidewright-Q8-strategy-board.pdf'))
+foreach ($ps in $psets) {
+  $pd = Pdf $ps[2]
+  $sh = @(Get-ChildItem (Join-Path $P 'review_sheets') -Filter "$($ps[0])-*.jpg" | Sort-Object Name | ForEach-Object { Sheet $_.Name ($_.BaseName -replace '^[PQ]\d-', '' -replace '-', ' ') })
+  $packs += [ordered]@{ code = $ps[0]; title = $ps[1]; pdf = $pd.href; size = $pd.size; sheets = $sh; sub = $(if ($ps[0] -like 'P*') { 'Overnight greybox package, 2-3 Dec' } else { 'Phase 2 package, 2 Dec' }) }
+}
+$gr = Pdf 'Tidewright-geometry-review.pdf'
+$packs += [ordered]@{ code = 'Earlier'; title = 'Whale and figurehead geometry review'; pdf = $gr.href; size = $gr.size; sheets = @(); sub = 'Before the overnight batch' }
+$cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individual sheets'; short = 'Packages'; intro = 'Overnight packages P1-P6 and phase 2 packages Q1-Q8. Each sheet opens full size.'; packs = $packs }
+
+# ---------------------------------------------------------------- write
+$data = [ordered]@{
+  intro = 'Updated 2 December 2026 (phase 2). Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
+  kinds = [ordered]@{ concept = 'Art-pack concept (painting)'; roblox = 'Roblox screenshot (today''s game)'; clay = 'Blender render · clay (Workbench)'; cycles = 'Blender render · materials (Cycles)'
+                      anim = 'Blender render · animation frame'; video = 'Blender animation video'; texture = 'Baked texture map'; sheet = 'Review sheet (Blender renders)' }
+  statuses = [ordered]@{ reference = 'Reference'; approved = 'Approved'; material = 'Geometry approved · materials in review'; review = 'Awaiting external review'; revised = 'Revised · geometry review'; proposal = 'Proposal only'; wip = 'Next' }
+  categories = $cats }
+$json = $data | ConvertTo-Json -Depth 12 -Compress
+$tpl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'template.html'))
+[IO.File]::WriteAllText((Join-Path $OUT 'index.html'), $tpl.Replace('/*__DATA__*/', $json), (New-Object System.Text.UTF8Encoding $false))
+# copy files (unchanged ones are skipped), shrinking art-pack references and Roblox screenshots to 1600 px JPG
+$enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+$ep = New-Object System.Drawing.Imaging.EncoderParameters 1
+$ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 84L
+$n, $miss = 0, @()
+foreach ($dest in $script:copies.Keys) {
+  $src, $shrink = $script:copies[$dest]
+  $dp = Join-Path $OUT ($dest -replace '/', '\')
+  if (-not (Test-Path $src)) { $miss += $src; continue }
+  if ((Test-Path $dp) -and (Get-Item $dp).LastWriteTime -ge (Get-Item $src).LastWriteTime) { continue }
+  New-Item -ItemType Directory -Force (Split-Path $dp) | Out-Null
+  if ($shrink) {
+    $im = [System.Drawing.Image]::FromFile($src); $s = [math]::Min(1.0, 1600 / $im.Width)
+    $bmp = New-Object System.Drawing.Bitmap ([int]($im.Width * $s)), ([int]($im.Height * $s)); $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.InterpolationMode = 'HighQualityBicubic'; $g.DrawImage($im, 0, 0, $bmp.Width, $bmp.Height); $bmp.Save($dp, $enc, $ep); $g.Dispose(); $bmp.Dispose(); $im.Dispose()
+  } else { Copy-Item $src $dp -Force }
+  $n++
+}
+$all = Get-ChildItem $OUT -Recurse -File
+"hub: {0} files referenced, {1} copied now, {2:N1} MB staged, missing: {3}" -f $script:copies.Count, $n, (($all | Measure-Object Length -Sum).Sum / 1MB), ($(if ($miss) { $miss -join '; ' } else { 'none' }))

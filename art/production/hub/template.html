@@ -1,0 +1,190 @@
+<title>Tidewright Production Review Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a chart-room ledger. A sticky chart of contents, one section per category, one card per asset with three
+   columns (art-pack reference | previous | latest) and its facts and status. Every picture says what it is. */
+:root {
+  --paper: #eef2f1; --card: #f9fbfa; --ink: #16262b; --muted: #50636a; --rule: #c9d4d3;
+  --sea: #1d5560; --brass: #8f631c; --brass-bg: #f1e6cf;
+  --ok: #2f7a4a; --ok-bg: #dcefe2; --rev: #6d4fa0; --rev-bg: #ece5f6; --warn: #9a5b12; --warn-bg: #f6e9d6;
+  --prop: #2b5f8f; --prop-bg: #dde9f5; --wip: #6b6f74; --wip-bg: #e7e9ea;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1a1d; --card: #15242a; --ink: #e2ebea; --muted: #9db0b3; --rule: #2a3d43; --sea: #7fc3cc; --brass: #e0b467; --brass-bg: #33291a;
+  --ok: #7fd09a; --ok-bg: #18301f; --rev: #c3a8f0; --rev-bg: #2a2238; --warn: #f0b36a; --warn-bg: #352512;
+  --prop: #8fbfea; --prop-bg: #172a3b; --wip: #b6bcc2; --wip-bg: #262b2f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #0f1a1d; --card: #15242a; --ink: #e2ebea; --muted: #9db0b3; --rule: #2a3d43; --sea: #7fc3cc; --brass: #e0b467; --brass-bg: #33291a;
+  --ok: #7fd09a; --ok-bg: #18301f; --rev: #c3a8f0; --rev-bg: #2a2238; --warn: #f0b36a; --warn-bg: #352512;
+  --prop: #8fbfea; --prop-bg: #172a3b; --wip: #b6bcc2; --wip-bg: #262b2f; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper) }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header.top { display: grid; gap: 8px; padding-bottom: 18px; border-bottom: 2px solid var(--ink) }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--brass) }
+h1 { font: 700 clamp(28px, 4.6vw, 42px)/1.1 var(--display); margin: 0; text-wrap: balance }
+h2 { font: 700 26px/1.2 var(--display); margin: 0; text-wrap: balance }
+h3 { font: 700 19px/1.25 var(--display); margin: 0; text-wrap: balance }
+h4 { font: 600 12px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 }
+p { margin: 0; max-width: 72ch }
+.lede { color: var(--muted) }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; scrollbar-width: thin }
+nav.toc a { flex: 0 0 auto; font: 500 13px var(--mono); color: var(--sea); text-decoration: none; border: 1px solid var(--rule); border-radius: 4px; padding: 4px 9px; background: var(--card) }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--sea); outline: none }
+section.cat { display: grid; gap: 18px; padding: 34px 0 10px; scroll-margin-top: 56px }
+.cat-head { display: grid; gap: 6px; border-bottom: 1px solid var(--rule); padding-bottom: 10px }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+.kind { display: inline-block; font: 500 11px var(--mono); letter-spacing: .03em; padding: 1px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap }
+.k-concept { color: var(--brass) } .k-roblox { color: var(--ok) } .k-clay { color: var(--muted) } .k-cycles { color: var(--sea) }
+.k-anim { color: var(--prop) } .k-sheet { color: var(--rev) } .k-texture { color: var(--warn) } .k-video { color: var(--prop) }
+.status { display: inline-block; font: 600 12px var(--body); padding: 3px 9px; border-radius: 999px; white-space: nowrap }
+.s-approved { color: var(--ok); background: var(--ok-bg) } .s-material { color: var(--sea); background: var(--prop-bg) }
+.s-review { color: var(--rev); background: var(--rev-bg) } .s-revised { color: var(--warn); background: var(--warn-bg) }
+.s-proposal { color: var(--prop); background: var(--prop-bg) } .s-wip { color: var(--wip); background: var(--wip-bg) }
+table.overview { border-collapse: collapse; width: 100%; font-size: 14px }
+.tablewrap { overflow-x: auto }
+table.overview th, table.overview td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top }
+table.overview th { font: 600 12px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+table.overview a { color: var(--sea) }
+article.asset { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; display: grid; gap: 14px; scroll-margin-top: 56px }
+.asset-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between }
+.asset-head > div { display: grid; gap: 4px; min-width: 0 }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr } }
+.col { display: grid; gap: 8px; align-content: start; min-width: 0 }
+.col.empty p { color: var(--muted); font-size: 13px }
+figure { margin: 0; display: grid; gap: 4px; min-width: 0; grid-template-columns: minmax(0, 1fr) }
+figcaption .kind { white-space: normal; max-width: 100% }
+.col > figure img { object-fit: contain }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px }
+.s-reference { color: var(--brass); background: var(--brass-bg) }
+figure img, figure video { width: 100%; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper); display: block }
+figure img { aspect-ratio: 16 / 10; object-fit: cover; object-position: center }
+figure.tall img { aspect-ratio: auto; object-fit: contain }
+figcaption { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline }
+figure a:focus-visible img { outline: 2px solid var(--sea); outline-offset: 2px }
+.thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.facts { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; max-width: 80ch }
+.facts li { font-variant-numeric: tabular-nums }
+.docs { display: flex; flex-wrap: wrap; gap: 8px }
+.btn { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; color: var(--paper); background: var(--sea); border-radius: 6px; padding: 7px 12px; font: 600 13px var(--body) }
+.btn small { font: 400 11px var(--mono); opacity: .85 }
+.btn.ghost { color: var(--sea); background: transparent; border: 1px solid var(--sea) }
+.btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px }
+.pack { display: grid; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--rule) }
+.sheetgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px }
+.sheetgrid figure img { aspect-ratio: 4 / 3; object-fit: cover; object-position: top }
+.note { background: var(--brass-bg); border-left: 3px solid var(--brass); padding: 10px 14px; display: grid; gap: 4px }
+footer { padding-top: 28px; color: var(--muted); font-size: 13px; display: grid; gap: 6px }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Tidewright · art production · one hub, updated at every checkpoint</div>
+  <h1>Tidewright Production Review Hub</h1>
+  <p class="lede" id="updated"></p>
+  <div class="legend" id="legend"></div>
+</header>
+<nav class="toc" id="toc" aria-label="Categories"></nav>
+<main id="main"></main>
+<footer>
+  <p>Source: the Tidewright repository, branch art/blender-production (draft pull request), folder art/production. The hub is rebuilt with art/production/hub/build_hub.ps1.</p>
+  <p>Tap any picture to open it full size; it can be saved or sent from there. PDF buttons open the review packages.</p>
+</footer>
+</div>
+
+<script id="hubdata" type="application/json">/*__DATA__*/</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("hubdata").textContent);
+  var KIND = D.kinds, STATUS = D.statuses;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function abs(p) { try { return new URL(p, location.href).href; } catch (e) { return p; } }
+  function kindTag(k) { var s = el("span", "kind k-" + k, KIND[k] || k); return s; }
+  function statusTag(s) { return el("span", "status s-" + s, STATUS[s] || s); }
+  function fig(im, tall) {
+    var f = el("figure", tall ? "tall" : "");
+    if (im.kind === "video") {
+      var v = el("video"); v.src = im.src; v.controls = true; v.loop = true; v.muted = true; v.playsInline = true; v.preload = "metadata"; if (im.poster) v.poster = im.poster;
+      f.appendChild(v);
+    } else {
+      var a = el("a"); a.href = abs(im.src); a.target = "_blank"; a.rel = "noopener";
+      var i = el("img"); i.src = im.src; i.loading = "lazy"; i.alt = im.label; a.appendChild(i); f.appendChild(a);
+    }
+    var c = el("figcaption"); c.appendChild(kindTag(im.kind)); c.appendChild(el("span", "", im.label)); f.appendChild(c);
+    return f;
+  }
+  function column(title, list, emptyText) {
+    var c = el("div", "col" + (list && list.length ? "" : " empty"));
+    c.appendChild(el("h4", "", title));
+    if (!list || !list.length) { c.appendChild(el("p", "", emptyText)); return c; }
+    c.appendChild(fig(list[0], list[0].tall));
+    if (list.length > 1) { var t = el("div", "thumbs"); list.slice(1).forEach(function (im) { t.appendChild(fig(im)); }); c.appendChild(t); }
+    return c;
+  }
+  function docs(list) {
+    var d = el("div", "docs");
+    (list || []).forEach(function (x) {
+      var a = el("a", "btn" + (x.ghost ? " ghost" : "")); a.href = abs(x.href); a.target = "_blank"; a.rel = "noopener";
+      a.appendChild(document.createTextNode(x.label)); if (x.size) a.appendChild(el("small", "", x.size)); d.appendChild(a);
+    });
+    return d;
+  }
+  document.getElementById("updated").textContent = D.intro;
+  var lg = document.getElementById("legend");
+  Object.keys(KIND).forEach(function (k) { lg.appendChild(kindTag(k)); });
+  var toc = document.getElementById("toc"), main = document.getElementById("main");
+  D.categories.forEach(function (cat) {
+    var a = el("a", "", cat.short || cat.title); a.href = "#" + cat.id; toc.appendChild(a);
+    var s = el("section", "cat"); s.id = cat.id;
+    var h = el("div", "cat-head"); h.appendChild(el("h2", "", cat.title)); if (cat.intro) h.appendChild(el("p", "lede", cat.intro)); s.appendChild(h);
+    if (cat.id === "overview") {
+      var w = el("div", "tablewrap"), t = el("table", "overview"), tr = el("tr");
+      ["Asset", "Status", "Latest", "Package"].forEach(function (x) { tr.appendChild(el("th", "", x)); }); t.appendChild(tr);
+      D.categories.forEach(function (c2) { (c2.assets || []).forEach(function (as) {
+        var r = el("tr"), td = el("td"), ln = el("a", "", as.title); ln.href = "#" + as.id; td.appendChild(ln); r.appendChild(td);
+        var ts = el("td"); ts.appendChild(statusTag(as.status)); r.appendChild(ts);
+        r.appendChild(el("td", "", as.latestNote || "")); r.appendChild(el("td", "", as.pack || "")); t.appendChild(r);
+      }); });
+      w.appendChild(t); s.appendChild(w);
+      (cat.notes || []).forEach(function (n) { var b = el("div", "note"); b.appendChild(el("h4", "", n.title)); b.appendChild(el("p", "", n.text)); s.appendChild(b); });
+    }
+    (cat.assets || []).forEach(function (as) {
+      var ar = el("article", "asset"); ar.id = as.id;
+      var hd = el("div", "asset-head"), hl = el("div");
+      hl.appendChild(el("h3", "", as.title)); if (as.sub) hl.appendChild(el("p", "lede", as.sub)); hd.appendChild(hl); hd.appendChild(statusTag(as.status)); ar.appendChild(hd);
+      if (as.statusText) ar.appendChild(el("p", "", as.statusText));
+      var groups = [["Art-pack reference", as.ref], ["Previous version", as.prev], ["Latest version", as.latest]]
+        .filter(function (g) { return g[1] && g[1].length; });
+      if (groups.length === 1) {   // only one kind of picture (references, approved buildings): one gallery, no empty columns
+        var gw = el("div", "col"); gw.appendChild(el("h4", "", as.galleryTitle || groups[0][0]));
+        var gg = el("div", "gallery"); groups[0][1].forEach(function (im) { gg.appendChild(fig(im, im.tall)); }); gw.appendChild(gg);
+        ar.appendChild(gw);
+      } else {
+        var cols = el("div", "cols");
+        cols.appendChild(column("Art-pack reference", as.ref, "No art-pack picture for this asset."));
+        cols.appendChild(column("Previous version", as.prev, "First version: nothing earlier to compare."));
+        cols.appendChild(column("Latest version", as.latest, "Not rendered yet."));
+        ar.appendChild(cols);
+      }
+      if (as.facts && as.facts.length) { var ul = el("ul", "facts"); as.facts.forEach(function (f) { ul.appendChild(el("li", "", f)); }); ar.appendChild(ul); }
+      if (as.docs && as.docs.length) ar.appendChild(docs(as.docs));
+      s.appendChild(ar);
+    });
+    (cat.packs || []).forEach(function (pk) {
+      var p = el("div", "pack"), hh = el("div", "asset-head"), hl = el("div");
+      hl.appendChild(el("h3", "", pk.code + " · " + pk.title)); if (pk.sub) hl.appendChild(el("p", "lede", pk.sub)); hh.appendChild(hl);
+      hh.appendChild(docs([{ href: pk.pdf, label: "Open PDF", size: pk.size }])); p.appendChild(hh);
+      var g = el("div", "sheetgrid"); (pk.sheets || []).forEach(function (sh) { g.appendChild(fig(sh)); }); p.appendChild(g);
+      s.appendChild(p);
+    });
+    main.appendChild(s);
+  });
+})();
+</script>
