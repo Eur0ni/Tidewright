@@ -1,0 +1,29 @@
+{
+ "name": "warehouse",
+ "W": 11.0,
+ "D": 14.0,
+ "eave_m": 7.6,
+ "ridge_m": 12.22,
+ "gable_to_quay": true,
+ "object": "Building_Warehouse",
+ "triangles": 4938,
+ "triangles_by_material": {
+  "Stone": 482,
+  "Dressed": 864,
+  "Timber": 2272,
+  "Glass": 48,
+  "Iron": 1168,
+  "Cloth": 52,
+  "Roof": 52
+ },
+ "size_m": [
+  12.2,
+  15.98,
+  12.36
+ ],
+ "size_studs": [
+  34.9,
+  45.6,
+  35.3
+ ]
+}

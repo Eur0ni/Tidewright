@@ -1,0 +1,182 @@
+{
+ "pieces": {
+  "quay_wall": {
+   "triangles": 600,
+   "size_m": [
+    6.0,
+    3.2,
+    3.9
+   ]
+  },
+  "quay_corner": {
+   "triangles": 372,
+   "size_m": [
+    3.12,
+    2.62,
+    4.23
+   ]
+  },
+  "quay_steps": {
+   "triangles": 488,
+   "size_m": [
+    5.26,
+    1.36,
+    3.05
+   ]
+  },
+  "slipway": {
+   "triangles": 36,
+   "size_m": [
+    4.0,
+    8.0,
+    3.52
+   ]
+  },
+  "pier_section": {
+   "triangles": 1184,
+   "size_m": [
+    2.7,
+    4.34,
+    5.2
+   ]
+  },
+  "pier_end": {
+   "triangles": 1236,
+   "size_m": [
+    2.7,
+    4.34,
+    5.1
+   ]
+  },
+  "barrel": {
+   "triangles": 752,
+   "size_m": [
+    0.64,
+    0.62,
+    0.9
+   ]
+  },
+  "half_barrel": {
+   "triangles": 336,
+   "size_m": [
+    0.66,
+    0.64,
+    0.42
+   ]
+  },
+  "crates": {
+   "triangles": 1616,
+   "size_m": [
+    1.91,
+    1.85,
+    1.45
+   ]
+  },
+  "rope_coil": {
+   "triangles": 1844,
+   "size_m": [
+    0.9,
+    0.65,
+    0.18
+   ]
+  },
+  "timber_bollard": {
+   "triangles": 1884,
+   "size_m": [
+    1.55,
+    0.92,
+    1.48
+   ]
+  },
+  "lamp_post": {
+   "triangles": 342,
+   "size_m": [
+    1.15,
+    0.6,
+    3.54
+   ]
+  },
+  "bench": {
+   "triangles": 340,
+   "size_m": [
+    1.9,
+    0.59,
+    0.95
+   ]
+  },
+  "captain_chair": {
+   "triangles": 332,
+   "size_m": [
+    0.54,
+    0.54,
+    1.16
+   ]
+  },
+  "captains_table": {
+   "triangles": 3568,
+   "size_m": [
+    4.86,
+    4.47,
+    1.37
+   ]
+  },
+  "meeting_canopy": {
+   "triangles": 1762,
+   "size_m": [
+    6.9,
+    6.5,
+    3.4
+   ]
+  },
+  "chandler_stall": {
+   "triangles": 4744,
+   "size_m": [
+    4.88,
+    2.26,
+    3.05
+   ]
+  },
+  "fish_stall": {
+   "triangles": 820,
+   "size_m": [
+    2.8,
+    1.5,
+    2.55
+   ]
+  },
+  "dinghy": {
+   "triangles": 562,
+   "size_m": [
+    1.31,
+    3.84,
+    0.6
+   ]
+  },
+  "basket": {
+   "triangles": 364,
+   "size_m": [
+    0.69,
+    0.58,
+    0.39
+   ]
+  },
+  "spawn_rose": {
+   "triangles": 448,
+   "size_m": [
+    2.59,
+    2.59,
+    0.04
+   ]
+  },
+  "bunting": {
+   "triangles": 204,
+   "size_m": [
+    6.01,
+    0.02,
+    1.02
+   ]
+  }
+ },
+ "water_m": -2.0,
+ "note": "quay pieces: origin on the top front edge"
+}

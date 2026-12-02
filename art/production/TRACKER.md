@@ -17,8 +17,10 @@ Material review ready > Export ready.
 | Figurehead: The Kraken | `figureheads/kraken/` | **Geometry review ready** | 4,620 | Domed mantle, eight curling arms, lidded eyes |
 | Lanterns (6) | `lanterns/` | **Corrected greybox, review ready** (2 passes) | 3,844-7,844 | All CLEAR on the ship. Decide: 1.3x size, Twin at the quarters vs compact. Sheets `review_sheets/P1-0*` |
 | Banners (6) | `banners/` | **Corrected greybox, review ready** (2 passes) | 1,568 each | Flagstaff on the main truck (decision); UV check with pack artwork; sheets `P1-07..09` |
-| Harbor house (benchmark) | `harbor/` | Not started | | Then merchant house, warehouse, Chandler, cottage, quay, pier, lighthouse |
-| Harbor props | `props/` | Not started | | Captains' table and chairs keep their seat interactions |
+| Harbor buildings (9) | `harbor/` | **Corrected greybox, review ready** | 3,780-7,986 | Benchmark house + 8 variants incl. warehouse, lighthouse. Sheets `P2-*` |
+| Quay, pier, props kit | `harbor/harbor_kit.blend` | **Corrected greybox, review ready** | 36-4,000 | Captains' table keeps the game's seat ring. Sheet `P3-01` |
+| Assembled spawn harbor | `harbor/assembled/` | **Corrected greybox (2 passes), review ready** | ~153k in view | True-scale proposal of today's plan; decisions in harbor/README. Sheets `P4-*` |
+
 | Board islands kit | `islands/` | Not started | | Visual only: the 21-island graph, coordinates and lanes never change |
 
 ## Bow reference for the figureheads

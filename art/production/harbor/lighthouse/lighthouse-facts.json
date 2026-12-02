@@ -1,0 +1,25 @@
+{
+ "name": "lighthouse",
+ "tower_m": 12.0,
+ "total_m": 17.0,
+ "base_d_m": 6.8,
+ "object": "Building_Lighthouse",
+ "triangles": 3780,
+ "triangles_by_material": {
+  "Plaster": 668,
+  "Dressed": 652,
+  "Timber": 280,
+  "Glass": 172,
+  "Iron": 2008
+ },
+ "size_m": [
+  6.8,
+  6.8,
+  17.0
+ ],
+ "size_studs": [
+  19.4,
+  19.4,
+  48.6
+ ]
+}

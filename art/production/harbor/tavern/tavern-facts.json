@@ -1,0 +1,33 @@
+{
+ "name": "tavern",
+ "W": 9.6,
+ "D": 8.2,
+ "eave_m": 6.07,
+ "ridge_m": 9.51,
+ "storeys": 2,
+ "pitch_deg": 40,
+ "floor_level_m": 0.32,
+ "object": "Building_Tavern",
+ "triangles": 7084,
+ "triangles_by_material": {
+  "Stone": 234,
+  "Dressed": 1488,
+  "Roof": 124,
+  "Timber": 2788,
+  "Glass": 140,
+  "Iron": 1406,
+  "Clay": 300,
+  "Cloth": 540,
+  "Plaster": 64
+ },
+ "size_m": [
+  10.09,
+  10.72,
+  11.08
+ ],
+ "size_studs": [
+  28.8,
+  30.6,
+  31.7
+ ]
+}
