@@ -224,6 +224,8 @@ cartoon bubbles. One menu per feature.
 ## 9. Roadmap
 Each phase ends **playable and testable on its own**.
 
+**Art production (second laptop, branch `art/blender-production`, draft PR #14):** Blender greyboxes waiting for geometry review, none in the game: ambient whale, six figureheads (Lady = pose only), six lanterns, six banners, nine harbor buildings + quay/pier/props kit, the assembled spawn harbor (true-scale proposal), the island kit and the 21-island board. Status and open decisions: `art/production/TRACKER.md`. Next after approval: materials, gameplay LODs, Roblox import.
+
 | Phase | Name | Contents | Done when... |
 |---:|---|---|---|
 | 1 | Grey bay | Rules engine (move, hold, support, capture, fights, coin, build, win), 21 grey-block islands from `Config/Map`, strategy camera, tap-to-order, timer, Tide shown as ships sliding, 3 Normal AI captains. One human + AI, one server | **Done 2026-11-26** (branch `gameplay/rules-engine`): a full match plays in Studio, 22 tests pass in `runTests` |
