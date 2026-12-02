@@ -1,0 +1,35 @@
+# Phase 2 review: one PDF per package from review_sheets\Q<n>-*.jpg plus a notes page (review_sheets\Q<n>-notes.html).
+# Run from art/production:  powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1
+# Output (git-ignored): review\Tidewright-Q<n>-<name>.pdf
+$root = (Resolve-Path .).Path
+New-Item -ItemType Directory -Force review | Out-Null
+$edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+$profile = Join-Path $env:TEMP 'tw-edge-pdf-profile'
+$packs = @(
+  @('Q1', 'textured-lanterns', 'Package 1 - Textured lantern collection (and the Twin Lanterns bracket, revised)'),
+  @('Q2', 'banners-textured-animated', 'Package 2 - Textured and animated banner prototypes'),
+  @('Q3', 'harbor-material-benchmark', 'Package 3 - Harbor material benchmark and material library'),
+  @('Q4', 'landmark-buildings', 'Package 4 - Corrected landmark buildings (geometry)'),
+  @('Q5', 'meeting-canopy', 'Package 5 - Revised captains meeting canopy (geometry)'),
+  @('Q6', 'harbor-compositions', 'Package 6 - Harbor composition alternatives A and B'),
+  @('Q7', 'island-terrain', 'Package 7 - Corrected island terrain benchmarks and coastal pines'),
+  @('Q8', 'strategy-board', 'Package 8 - Strategy board preview and performance budget')
+)
+foreach ($pk in $packs) {
+  $imgs = Get-ChildItem review_sheets -Filter "$($pk[0])-*.jpg" | Sort-Object Name
+  if ($imgs.Count -eq 0) { "skip $($pk[0]) (no sheets)"; continue }
+  $notes = Join-Path $root "review_sheets\$($pk[0])-notes.html"
+  $body = if (Test-Path $notes) { [IO.File]::ReadAllText($notes) } else { '' }
+  $html = @('<html><head><meta charset="utf-8"><style>@page { size: A4 landscape; margin: 9mm }',
+    'body { font-family: Georgia, serif; color: #1c242e } section { page-break-after: always }',
+    'h1 { font-size: 20pt; margin: 0 0 6pt } h2 { font-size: 13pt; margin: 8pt 0 2pt } p, li, td { font: 9.5pt Segoe UI, sans-serif; color: #2c3640 }',
+    'table { border-collapse: collapse } td, th { border: 1px solid #ccd; padding: 2pt 5pt; font: 9pt Segoe UI } img { max-width: 100%; max-height: 180mm; display: block; margin: 0 auto }</style></head><body>',
+    "<section><h1>$($pk[2])</h1><p>Tidewright production phase 2, 2 Dec 2026. Blender pictures of real geometry and materials (Cycles for materials, Workbench clay for geometry), not Roblox screenshots. Branch art/blender-production, folder art/production. Self-review is preliminary; ChatGPT and Jakub give the final approval.</p>$body</section>")
+  foreach ($im in $imgs) { $html += "<section><img src=""$(([Uri]$im.FullName).AbsoluteUri)""></section>" }
+  $html += '</body></html>'
+  $hp = Join-Path $root "review\$($pk[0]).html"
+  [IO.File]::WriteAllText($hp, ($html -join "`n"), (New-Object System.Text.UTF8Encoding $false))
+  $pdf = Join-Path $root "review\Tidewright-$($pk[0])-$($pk[1]).pdf"
+  Start-Process -FilePath $edge -ArgumentList @('--headless=new', '--disable-gpu', "--user-data-dir=$profile", '--no-pdf-header-footer', "--print-to-pdf=$pdf", ([Uri]$hp).AbsoluteUri) -Wait -WindowStyle Hidden
+  if (Test-Path $pdf) { "wrote $pdf ({0:N0} KB, {1} sheets)" -f ((Get-Item $pdf).Length / 1KB), $imgs.Count } else { "FAILED $pdf" }
+}

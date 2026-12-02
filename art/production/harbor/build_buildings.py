@@ -112,7 +112,9 @@ def townhouse(name, W=7.4, D=7.2, storeys=2, floor_h=(2.8, 2.6), pitch=42, FL=0.
               win_w=(1.05, 1.0, 0.9), win_h=(1.5, 1.4, 1.2), door_w=1.1, door_h=2.35, dormers=1, dormer_h=1.25,
               chimneys=("right", "left"), string_course=True, back=True, flower_boxes=(1,), gable_window=True,
               lamp=True, rustication=False, shop=False, sign=False, porch_on=False, lean=None, quoins_on=True,
-              shutters_on=True):
+              shutters_on=True, gf_skip=(), extra=None):
+    """gf_skip: bay indices with no ground-floor window (a landmark adds its own front there); extra(G, cutters, spec)
+    adds landmark parts and openings before the stone mass is cut."""
     G = K.Geo()
     cutters = bmesh.new()
     EH = FL + sum(floor_h[:storeys]) + 0.35
@@ -128,8 +130,8 @@ def townhouse(name, W=7.4, D=7.2, storeys=2, floor_h=(2.8, 2.6), pitch=42, FL=0.
         others = [x for x in xs if abs(x - door_x) > 0.8]
         shopfront(G, cutters, min(others) - W / bays / 2 + 0.35, max(others) + W / bays / 2 - 0.35, FL)
     else:
-        for x in xs:
-            if abs(x - door_x) > 0.8:
+        for i, x in enumerate(xs):
+            if abs(x - door_x) > 0.8 and i not in gf_skip:
                 window(G, cutters, x, FL + 0.85, win_w[0], win_h[0], panes=(2, 3), box=0 in flower_boxes,
                        shutters=shutters_on)
     z = FL + floor_h[0]
@@ -170,6 +172,8 @@ def townhouse(name, W=7.4, D=7.2, storeys=2, floor_h=(2.8, 2.6), pitch=42, FL=0.
         block(G["Glass"], (0.12, D / 2 - 0.29, EH + 0.66), (0.15, D / 2 + 0.29, EH + 1.39))
         block(G["Dressed"], (-0.05, D / 2 - 0.47, EH + 1.45), (0.0, D / 2 + 0.47, EH + 1.65))
         block(G["Dressed"], (-0.08, D / 2 - 0.42, EH + 0.52), (0.0, D / 2 + 0.42, EH + 0.6))
+    if extra is not None:
+        extra(G, cutters, {"W": W, "D": D, "EH": EH, "RH": RH, "FL": FL, "xs": xs, "door_x": door_x, "floor_h": floor_h})
     mass = H.cut(mass, cutters)
     H.set_mat(mass, "Stone")
     gable_roof(G, W, D, EH, RH, ov=0.42, verge=0.22, downpipe_x=W - 0.3)

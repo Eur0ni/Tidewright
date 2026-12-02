@@ -659,7 +659,7 @@ def finish(name, parts, glows, extra):
              "size_m (x, y, z)": [round(v, 2) for v in hi - lo], "bbox_min_m": [round(v, 3) for v in lo],
              "bbox_max_m": [round(v, 3) for v in hi], "origin": "ATT_Lantern_Stern (top of the taffrail rail)"}
     facts.update(extra)
-    l1 = lods.lod1(ob)
+    l1 = lods.lod1(ob, target=3000 if name.startswith("twin") else 1400)
     l2 = lods.lod2(ob, clusters=2 if name.startswith("twin") else 1)
     facts["lods"] = {"LOD0 (shop, spawn close-up)": K.triangles(ob), "LOD1 (harbor, match)": K.triangles(l1),
                      "LOD2 (strategy board)": K.triangles(l2)}

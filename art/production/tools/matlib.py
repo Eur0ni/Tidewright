@@ -154,7 +154,7 @@ class N:
 
     def edge(self, radius, lo=0.985, hi=0.9):
         """0 on flat surfaces, 1 on worn convex edges and corners (Bevel normal against the true normal)."""
-        b = self.node("ShaderNodeBevel", samples=6)
+        b = self.node("ShaderNodeBevel", samples=4)
         b.inputs["Radius"].default_value = radius
         d = self.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
         self.nt.links.new(b.outputs[0], d.inputs[0])
@@ -208,41 +208,46 @@ class N:
 # ------------------------------------------------------------------ metals
 METALS = {
     # name: base, dark tarnish, polished, patina/rust, roughness, metallic, patina amount, rust (dielectric) mode
-    "aged_brass":      ("#a07c3c", "#5e4620", "#c9a35c", "#3e5a44", 0.42, 1.0, 0.55, False),
-    "polished_brass":  ("#b08a44", "#6e5428", "#d2ae66", "#46604a", 0.36, 1.0, 0.35, False),
-    "bronze":          ("#7a5a30", "#3e2c18", "#a8834a", "#3f6a52", 0.48, 1.0, 0.9, False),
-    "tarnished_copper": ("#8a5634", "#4a2a18", "#b87850", "#3e6a58", 0.46, 1.0, 0.75, False),
-    "pewter":          ("#8c8c88", "#4e4e4c", "#b4b4ae", "#5c5e58", 0.44, 1.0, 0.25, False),
-    "worn_iron":       ("#2a2826", "#141312", "#5c5a56", "#5a3418", 0.62, 0.85, 0.45, True),
-    "storm_iron":      ("#26292a", "#121414", "#585c5c", "#5e3216", 0.66, 0.8, 0.6, True),
+    "aged_brass":      ("#8a6a36", "#4a3619", "#c29c56", "#4f7a62", 0.50, 1.0, 0.75, False),
+    "polished_brass":  ("#9c7a3e", "#5a4420", "#cca862", "#557c64", 0.44, 1.0, 0.5, False),
+    "bronze":          ("#6a4e2c", "#332413", "#9c7a46", "#477a5e", 0.54, 1.0, 1.0, False),
+    "tarnished_copper": ("#7e4a2e", "#3e2216", "#b4744a", "#4a7a66", 0.52, 1.0, 0.85, False),
+    "pewter":          ("#7e7e7a", "#454543", "#aeaea8", "#5e625a", 0.50, 1.0, 0.35, False),
+    "worn_iron":       ("#2a2826", "#141312", "#5c5a56", "#5a3418", 0.64, 0.85, 0.5, True),
+    "storm_iron":      ("#26292a", "#121414", "#585c5c", "#5e3216", 0.68, 0.8, 0.7, True),
 }
 
 
 def metal(name, kind, scale=1.0, patina=None):
-    """Worn metal at real size (object coordinates in metres): broad tarnish, mottling, fine scratches, oxidation
-    or rust collecting in crevices and on surfaces that hold water, polished edges where hands and ropes rub."""
+    """Worn metal at real size (object coordinates in metres): layered tarnish (three scales), rain streaks, fine
+    scratches, oxidation (verdigris or rust) collecting in joints, round rivets and on surfaces that hold water,
+    and bright worn metal on the edges where hands and ropes rub. Nothing new or shiny."""
     base, dark, polished, ox, rough, metallic, amt, rusty = METALS[kind]
     amt = amt if patina is None else patina
     g = N(name)
     p = g.coords("Object", (scale,) * 3)
-    broad = g.noise(p, 2.2, 5.0, 0.6)
-    mott = g.noise(p, 26.0, 4.0, 0.55)
+    broad = g.noise(p, 3.0, 5.0, 0.6)
+    mid = g.noise(p, 9.0, 4.0, 0.6)
+    mott = g.noise(p, 34.0, 4.0, 0.55)
+    tarn = g.ss(0.38, 0.68, g.add(g.add(g.mul(broad, 0.5), g.mul(mid, 0.35)), g.mul(mott, 0.15)))
+    streak = g.ss(0.5, 0.78, g.noise(g.coords("Object", (20 * scale, 20 * scale, 1.6 * scale)), 1.0, 3.0, 0.55))
     scr = g.scratches(p, 9.0, 1.0)
-    cav = g.sub(1.0, g.ao(0.035, 8))                 # 0 open .. 1 deep
-    edge = g.edge(0.004)
+    cav = g.sub(1.0, g.ao(0.06, 4))                  # 0 open .. 1 deep
+    edge = g.edge(0.005, 0.99, 0.9)
     upf = g.ss(0.35, 0.9, g.up())                    # tops that hold salt water
-    ox_mask = g.clamp(g.mul(g.add(g.mul(g.ss(0.18, 0.6, cav), 0.85), g.mul(upf, 0.25)),
-                            g.add(0.35, g.mul(g.ss(0.35, 0.7, g.noise(p, 9.0, 4.0, 0.6)), 1.2))))
-    ox_mask = g.mul(ox_mask, amt)
-    col = g.cmix(srgb(base), srgb(dark), g.add(g.mul(broad, 0.55), g.mul(mott, 0.25)))
-    col = g.cmix(col, srgb(polished), g.mul(edge, 0.7))
-    col = g.cmix(col, srgb(polished), g.mul(scr, 0.35))
-    col = g.cmix(col, srgb(ox), g.ss(0.15, 0.55, ox_mask))
-    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.35)))  # grime in the deepest corners
-    r = g.add(rough, g.mul(g.sub(broad, 0.5), 0.18))
-    r = g.sub(r, g.mul(edge, 0.16))
-    r = g.add(r, g.mul(g.sub(0.5, scr), 0.06))
-    r = g.mix(r, 0.82 if not rusty else 0.9, g.ss(0.15, 0.6, ox_mask))
+    ox_mask = g.add(g.mul(g.ss(0.1, 0.45, cav), g.add(0.45, g.mul(g.ss(0.3, 0.7, mid), 0.9))),
+                    g.add(g.mul(upf, 0.25), g.mul(streak, 0.3)))
+    ox_mask = g.clamp(g.mul(ox_mask, amt))
+    col = g.cmix(srgb(base), srgb(dark), g.add(g.mul(tarn, 0.8), g.mul(mott, 0.12)))
+    col = g.cmix(col, srgb(dark), g.mul(streak, 0.35))
+    col = g.cmix(col, srgb(polished), g.mul(edge, 0.75))
+    col = g.cmix(col, srgb(polished), g.mul(scr, 0.4))
+    col = g.cmix(col, srgb(ox), g.mul(g.ss(0.18, 0.55, ox_mask), 0.9))
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))  # grime in the deepest corners
+    r = g.add(rough, g.mul(tarn, 0.14))
+    r = g.sub(r, g.mul(edge, 0.2))
+    r = g.add(r, g.mul(g.sub(0.5, scr), 0.08))
+    r = g.mix(r, 0.82 if not rusty else 0.9, g.ss(0.18, 0.55, ox_mask))
     met = g.mix(metallic, 0.0, g.ss(0.2, 0.6, ox_mask))
     h = g.add(g.mul(mott, 0.4), g.sub(g.mul(g.ss(0.2, 0.6, ox_mask), 0.5), g.mul(scr, 0.3)))
     if rusty:
@@ -586,8 +591,8 @@ def cycles(scene, samples=64, res=(1200, 1200), exposure=0.0):
         c.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         pass
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 6, 2, 3
-    c.transmission_bounces, c.transparent_max_bounces = 8, 8
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 4, 2, 2
+    c.transmission_bounces, c.transparent_max_bounces = 4, 6
     c.caustics_reflective = c.caustics_refractive = False
     c.blur_glossy = 1.0
     scene.render.resolution_x, scene.render.resolution_y = res
@@ -602,7 +607,7 @@ def cycles(scene, samples=64, res=(1200, 1200), exposure=0.0):
     scene.view_settings.exposure = exposure
 
 
-def _world_gradient(scene, zenith, horizon, ground, strength=1.0, sun_glow=None):
+def _world_gradient(scene, zenith, horizon, ground, strength=1.0, sun_glow=None, soft=0.47):
     w = bpy.data.worlds.new("Env")
     w.use_nodes = True
     nt = w.node_tree
@@ -625,7 +630,7 @@ def _world_gradient(scene, zenith, horizon, ground, strength=1.0, sun_glow=None)
     el[1].position, el[1].color = 1.0, srgb(zenith)
     e = el.new(0.5)
     e.color = srgb(horizon)
-    e2 = el.new(0.47)
+    e2 = el.new(soft)
     e2.color = srgb(ground)
     nt.links.new(ramp.outputs[0], bg.inputs["Color"])
     nt.links.new(bg.outputs[0], out.inputs["Surface"])
@@ -662,7 +667,7 @@ def studio(scene, centre, size):
     from mathutils import Vector
     clear_lights(scene)
     c = Vector(centre)
-    _world_gradient(scene, "#c8ccd0", "#9a9ea2", "#2e2f30", 0.55)
+    _world_gradient(scene, "#c4c8cc", "#8e9296", "#4a4c4e", 0.55, soft=0.2)
     d = size * 3.0
     _light(scene, "RIG_key", "AREA", c + Vector((d * 0.8, d * 0.9, d * 0.7)), c, 260 * size * size, (1.0, 0.97, 0.93), size * 1.6)
     _light(scene, "RIG_fill", "AREA", c + Vector((-d * 1.0, d * 0.5, d * 0.2)), c, 90 * size * size, (0.92, 0.95, 1.0), size * 2.0)

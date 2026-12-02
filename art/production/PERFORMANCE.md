@@ -1,0 +1,60 @@
+# Performance strategy and proposed budgets (Stage B, proposal)
+
+All numbers here are **Blender measurements of greybox and Stage B models**, not Roblox results. Nothing has been
+measured in Studio or on a phone. Triangle counts are exact (counted from the meshes); texture memory is the
+uncompressed upper bound (RGBA with mip maps), as in `prototypes/blender-ship/audit.json`; Roblox compresses
+textures, so real use is lower and must be measured in Studio (MicroProfiler, Stats, the Developer Console memory
+tab) before anything is called final.
+
+## Where we are (measured in Blender)
+| Asset | Close-up | Gameplay | Board / far | Notes |
+|---|---:|---:|---:|---|
+| Approved ship | 37,830 tris, 19 parts, 96.8 MB tex | LOD1 9,448 tris | LOD2_Roblox 2,187 tris, 3 parts, 1.7 MB | the benchmark |
+| Single lantern | 3,844-5,428 | LOD1 1,400 | LOD2 ~240 | LOD1 drops rivets, hinges, latch, lamp, then decimates |
+| Twin Lanterns (v2) | 11,344 | LOD1 3,000 | LOD2 ~400 | the bracket ironwork is the cost |
+| Banner | 1,568 (cloth 896) | same mesh, 7 bones | not shown (2 px) | skinned, one looping clip |
+| Harbor building | 3,780-7,986 | (LOD1 to do) | - | before landmark revisions |
+| Assembled harbor (overnight) | ~153,000 in view incl. the ship | - | - | buildings 52k, quay 20k, props 30k |
+| Board islands (overnight) | ~3,100 avg, 65,600 total | - | target < 1,000 each | see islands/README.md for the new terrain |
+
+## Proposed budgets
+**Spawn harbor, default camera (the heaviest view):** about **90,000 triangles** in view, including one ship at
+LOD0 (38k) and any other ships at LOD1 (9.4k each).
+- Buildings: about 3,500 triangles each at harbor distance (LOD1), up to 8,000 only for the close-up LOD0 of the
+  benchmark and landmark buildings. LOD1 removes rafter tails, gutter brackets, glazing bars and strap hinges; their
+  look moves into the normal maps (baked from LOD0).
+- Quay and pier: modular pieces reused many times (one wall segment, one corner, one pier bay). Roblox draws
+  identical MeshParts with the same material together, so reuse costs memory once.
+- Props: under 1,000 triangles each at harbor distance; small clutter (baskets, bottles, rope coils) merged into a
+  few cluster meshes per area instead of dozens of parts.
+- Lanterns: LOD1 everywhere except the shop close-up and your own ship in the spawn harbor.
+
+**Match (zoomed in, 140-300 studs):** islands up to ~4,000 triangles each, ships LOD1 or LOD2, pines merged into
+one mesh per island.
+
+**Strategy board (start view, 600 studs):** islands **under 1,000 triangles each** (21,000 for the board), ships
+LOD2 (2,187 each), lanes and rings as before: about **35,000 triangles** total.
+
+## How to get there
+1. **Shared tile sets, not unique textures.** One harbor library (coastal stone, dressed stone, slate, structural
+   timber, painted wood, cobbles, quay masonry, dock timber, canvas, rope) as tiling SurfaceAppearance sets with UVs
+   in metres (the ship already works this way). The lanterns' bracket and the ships' iron and brass use the ship's own
+   iron and brass sets, so they cost nothing extra.
+2. **Few material slots per model.** A MeshPart shows one material, so every slot is a part. Target five parts per
+   building: masonry (stone + dressed on one atlas), roof, painted wood (doors, shutters, frames: palette variants as
+   atlas regions), metal (iron + brass), glass. Today the buildings use up to 11 slots.
+3. **Unique bakes only where they earn it.** Lantern bodies (crevice oxidation and worn edges): one 512 set per
+   lantern, shared by its LOD0 and LOD1 (same UVs). Banners: one colour map each (1024 x 512) with small normal and
+   roughness maps (512 x 256). Signs (tavern, Chandler): 256-512.
+4. **LODs from the source models**, never redrawn: tag close-up detail when building, drop it for LOD1, decimate for
+   LOD2 (lanterns already do this; buildings and islands next). Roblox has no built-in switching between our own
+   LOD meshes: a small client script swaps them by camera distance (to write after approval).
+5. **Transparency only where it shows.** Building windows are opaque dark glass with reflections; lantern glass is
+   transparent only on LOD0 and LOD1; banners are solid cloth (the shape is geometry, no alpha cut-outs).
+6. **Light budget.** Spawn harbor at dusk: at most 8 PointLights, no shadows (the meeting-canopy lantern, the lamp
+   posts nearest the spawn, your own ship's stern lantern). Every other lantern glows with a small Neon flame and no
+   light. Strategy board: no dynamic lights at all.
+
+## What has to happen in Studio (not done)
+Import one building, one lantern and one island at each LOD; read triangles, draw calls and texture memory in the
+MicroProfiler and the Developer Console; check a mid-range phone; adjust these budgets from the real numbers.

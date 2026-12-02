@@ -12,7 +12,9 @@ from mathutils import Vector
 import lankit as K
 
 
-def lod1(ob):
+def lod1(ob, target=1400):
+    """Detail faces dropped, then an edge-collapse decimation down to `target` triangles that keeps UV seams and
+    material borders (so the LOD0 texture set still fits)."""
     me = ob.data.copy()
     bm = bmesh.new()
     bm.from_mesh(me)
@@ -24,6 +26,26 @@ def lod1(ob):
     bm.free()
     o = bpy.data.objects.new(ob.name.replace("_LOD0", "_LOD1"), me)
     bpy.context.scene.collection.objects.link(o)
+    tris = sum(len(p.vertices) - 2 for p in me.polygons)
+    if tris > target:
+        md = o.modifiers.new("D", "DECIMATE")
+        md.decimate_type = "COLLAPSE"
+        md.ratio = target / tris
+        md.delimit = {"SEAM", "MATERIAL", "UV"} if hasattr(md, "delimit") else md.delimit
+        try:
+            md.use_collapse_triangulate = True
+        except Exception:
+            pass
+        dg = bpy.context.evaluated_depsgraph_get()
+        dec = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        o.modifiers.clear()
+        old = o.data
+        o.data = dec
+        dec.name = old.name
+        bpy.data.meshes.remove(old)
+        for p in dec.polygons:
+            p.use_smooth = True
+        dec.set_sharp_from_angle(angle=math.radians(40))
     return o
 
 

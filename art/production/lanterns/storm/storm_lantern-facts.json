@@ -31,7 +31,7 @@
  "lantern_bottom_below_rail_m": 0.45,
  "lods": {
   "LOD0 (shop, spawn close-up)": 4292,
-  "LOD1 (harbor, match)": 2780,
+  "LOD1 (harbor, match)": 1400,
   "LOD2 (strategy board)": 240
  },
  "glow_points_m": [

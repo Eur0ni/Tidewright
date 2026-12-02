@@ -374,6 +374,164 @@ def meeting_canopy(G, at=(0, 0, 0)):
     K.lathe(G["Iron"], [(0, lz - 0.56), (0.12, lz - 0.56), (0.13, lz - 0.5), (0, lz - 0.5)], 6, (x, y, 0))
 
 
+SEAT_HEX = ["D55E00", "56B4E9", "F0E442", "009E73", "CC79A7", "EDE6D6"]
+
+
+@piece
+def meeting_canopy_v2(G, at=(0, 0, 0)):
+    """The captains' meeting canopy, revised after review (v1 read as a flat rectangular shelter): the art pack's
+    "Frame Awning" (prop reference #2) and the eye-level painting.
+    - four heavy squared posts (0.26 m) on stone footings with an iron shoe, at the same places (+/-3.2 x +/-3.0 m);
+    - a timber frame on top: two long beams and two cross beams halved over the posts with chamfered, projecting ends,
+      a light ridge pole across the middle that carries the lantern; curved knee braces at every post, high enough to
+      walk under (lowest point 2.45 m);
+    - rope lashings round each post head (helical turns, not rings);
+    - a heavy canvas thrown over the frame: it sags between the beams and the ridge, falls over the beams as a deep
+      valance with real folds and a scalloped, hemmed edge, and is tied down at the corners with rope;
+    - a ship's lantern hanging on a chain over the table (bottom at 2.3 m, clear of heads and of the view across the
+      table), two more on iron brackets on the sea-side posts;
+    - six small pennants in the captain colours along the front beam (one per seat).
+    Table, chairs and the six named seats are untouched (they are separate pieces)."""
+    x, y, z = at
+    px, py = 3.2, 3.0
+    top = z + 3.25                          # top of the long beams
+    pw = 0.26
+    corners = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = x + sx * px, y + sy * py
+            # footing: a dressed stone with a chamfered top, an iron shoe round the post foot
+            K.lathe(G["Dressed"], [(0, z), (0.36, z), (0.36, z + 0.2), (0.28, z + 0.3), (0, z + 0.3)], 4, (cx, cy, 0), phase=45)
+            block(G["Iron"], (cx - pw / 2 - 0.015, cy - pw / 2 - 0.015, z + 0.3), (cx + pw / 2 + 0.015, cy + pw / 2 + 0.015, z + 0.55))
+            K.beam(G["Timber"], Vector((cx, cy, z + 0.3)), Vector((cx, cy, top - 0.02)), pw, pw, up=X)
+            corners.append((sx, sy, cx, cy))
+            # rope lashing: a helix of turns round the post head
+            turns, r0 = 5, pw * 0.86                  # clears the post corners (0.184) by the rope radius
+            pts = [Vector((cx + r0 * math.cos(t), cy + r0 * math.sin(t), top - 0.62 + 0.3 * t / (2 * math.pi * turns)))
+                   for t in [2 * math.pi * turns * k / (turns * 12) for k in range(turns * 12 + 1)]]
+            K.tube(G["Cloth"], pts, 0.028, n=6)
+    # long beams (along x) on top, cross beams (along y) below them, halved: ends project and are chamfered
+    for sy in (-1, 1):
+        yy = y + sy * py
+        K.beam(G["Timber"], Vector((x - px - 0.3, yy, top - 0.13)), Vector((x + px + 0.3, yy, top - 0.13)), 0.24, 0.2, up=Z)
+    for sx in (-1, 1):
+        xx = x + sx * px
+        K.beam(G["Timber"], Vector((xx, y - py - 0.25, top - 0.33)), Vector((xx, y + py + 0.25, top - 0.33)), 0.22, 0.18, up=Z)
+    K.beam(G["Timber"], Vector((x, y - py - 0.1, top + 0.32)), Vector((x, y + py + 0.1, top + 0.32)), 0.14, 0.14, up=Z)  # ridge
+    for sy in (-1, 1):                      # short king posts carry the ridge on the long beams
+        K.beam(G["Timber"], Vector((x, y + sy * py, top - 0.03)), Vector((x, y + sy * py, top + 0.25)), 0.14, 0.14, up=X)
+    # knee braces: curved timbers from each post up to the beams in both directions
+    for sx, sy, cx, cy in corners:
+        for d in (Vector((-sx, 0, 0)), Vector((0, -sy, 0))):
+            zt = top - 0.23 if d.x else top - 0.42
+            p0 = Vector((cx, cy, z + 2.45)) + d * (pw / 2)
+            p2 = Vector((cx, cy, zt)) + d * 0.85
+            mid = Vector((cx, cy, zt)) + d * 0.22 + Vector((0, 0, -0.18))
+            path = [p0.lerp(mid, t) * (1 - t) + mid.lerp(p2, t) * t for t in [k / 8 for k in range(9)]]
+            K.sweep(G["Timber"], path, K.chamfer_rect(0.14, 0.12), up=d.cross(Z))
+    # the canvas: a grid over the frame. Inside: sags between the long beams (at +/-py) and the ridge (x = 0) along x,
+    # and between front and back along y. Outside the beams it rolls over and falls as a valance with folds.
+    bm = G["Cloth"]
+    K.layers(bm)
+    uvl = bm.loops.layers.uv.get("UVMap")
+    ov_x, ov_y = 0.45, 0.45                  # how far the cloth runs past the beams before it falls
+    drop = 0.62                              # valance depth
+    nx, ny = 28, 24
+
+    def surf(u, v):
+        """u, v in -1..1 across the whole cloth (including the overhang)."""
+        X_ = u * (px + ov_x)
+        Y_ = v * (py + ov_y)
+        ax, ay = abs(X_), abs(Y_)
+        zc = top + 0.02
+        # inside the frame: two bays either side of the ridge (high at x=0 and at the beams, sagging between)
+        if ax <= px and ay <= py:
+            fx = ax / px
+            ridge = 0.4 * (1 - fx) ** 1.5             # over the ridge pole (its top is 0.39 above the beams)
+            sag = 0.45 * math.sin(math.pi * fx) * math.cos(math.pi * ay / (2 * py))   # none along the long beams
+            zz = zc + ridge - sag
+            return Vector((x + X_, y + Y_, zz))
+        # over the beams: rolls over the edge and falls
+        ex = max(0.0, ax - px) / ov_x
+        ey = max(0.0, ay - py) / ov_y
+        e = min(1.0, max(ex, ey))
+        fold = 0.05 * math.sin(2 * math.pi * (X_ if ey >= ex else Y_) / 0.42) * e
+        out = 0.2 * math.sin(e * math.pi / 2)    # falls outside the projecting beam ends
+        zz = zc - drop * (e ** 1.6) - (0.07 * math.cos(math.pi * (X_ if ey >= ex else Y_) / 0.9) ** 2) * e
+        dx = math.copysign(out, X_) if ex >= ey else 0.0
+        dy = math.copysign(out, Y_) if ey > ex else 0.0
+        if ex >= ey:
+            dx += math.copysign(fold, X_)
+        else:
+            dy += math.copysign(fold, Y_)
+        X2 = math.copysign(min(ax, px) + (ax - min(ax, px)) * 0.4, X_) + dx
+        Y2 = math.copysign(min(ay, py) + (ay - min(ay, py)) * 0.4, Y_) + dy
+        return Vector((x + X2, y + Y2, zz))
+
+    grid = [[bm.verts.new(surf(-1 + 2 * i / nx, -1 + 2 * j / ny)) for j in range(ny + 1)] for i in range(nx + 1)]
+    cf = []
+    for i in range(nx):
+        for j in range(ny):
+            f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+            for lp, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                lp[uvl].uv = (a * 2 * (px + ov_x) / nx, b * 2 * (py + ov_y) / ny)
+            cf.append(f)
+    dup = bmesh.ops.duplicate(bm, geom=cf)
+    bmesh.ops.reverse_faces(bm, faces=[g for g in dup["geom"] if isinstance(g, bmesh.types.BMFace)])
+    # corner ties: a rope from each cloth corner down to its post
+    for sx, sy, cx, cy in corners:
+        c = surf(sx, sy)
+        K.tube(G["Cloth"], [c, Vector((cx + sx * 0.16, cy + sy * 0.16, top - 0.7))], 0.022, n=6)
+    # the hanging lantern over the table, on a chain from the ridge
+    lz = z + 2.95
+    for k in range(6):
+        zc_ = top + 0.22 - k * 0.09
+        K.torus(G["Iron"], Vector((x, y, zc_)), (1, 0, 0) if k % 2 else (0, 1, 0), 0.03, 0.007, 8, 5)
+    hang = Vector((x, y, top + 0.22 - 6 * 0.09))
+    _hanging_lantern(G, hang, 0.72)
+    # two bracket lanterns on the sea-side posts (-Y), facing out over the plaza
+    for sx in (-1, 1):
+        cx, cy = x + sx * px, y - py
+        a = Vector((cx, cy - pw / 2, z + 2.35))
+        K.tube(G["Iron"], [a, a + Vector((0, -0.25, 0.1)), a + Vector((0, -0.42, 0.06)), a + Vector((0, -0.46, -0.02))], 0.018, n=6)
+        K.tube(G["Iron"], [a + Vector((0, 0, -0.32)), a + Vector((0, -0.2, -0.12)), a + Vector((0, -0.3, 0.05))], 0.012, n=6)
+        _hanging_lantern(G, a + Vector((0, -0.46, -0.04)), 0.5)
+    # six pennants in the captain colours along the front beam (one per seat), on a rope
+    yy = y - py - 0.47                       # just outside the front valance, under its hem
+    rope = [Vector((x - px - 0.3 + (2 * px + 0.6) * t, yy, top - 0.6 - 0.1 * math.sin(math.pi * t))) for t in [k / 12 for k in range(13)]]
+    K.tube(G["Cloth"], rope, 0.012, n=5)
+    for k in range(6):
+        t = (k + 0.5) / 6
+        p = Vector((x - px - 0.3 + (2 * px + 0.6) * t, yy, top - 0.6 - 0.1 * math.sin(math.pi * t)))
+        b = G["Plant"]                       # reused slot for the six flags (each its own colour in Stage B)
+        v0, v1, v2 = bm_flag(b, p, 0.34, 0.42)
+
+
+def bm_flag(bm, p, w, h):
+    K.layers(bm)
+    a = bm.verts.new(p + Vector((-w / 2, 0, 0)))
+    b = bm.verts.new(p + Vector((w / 2, 0, 0)))
+    c = bm.verts.new(p + Vector((0, 0.01, -h)))
+    f1 = bm.faces.new((a, b, c))
+    f2 = bm.faces.new((c, b, a))
+    return a, b, c
+
+
+def _hanging_lantern(G, top_pt, s=0.7):
+    """A ship's lantern (the Brass Lantern's shape, simplified) hanging from top_pt; s = height in metres."""
+    x, y, z = top_pt
+    k = s / 1.0
+    K.torus(G["Iron"], Vector((x, y, z - 0.04 * k)), (0, 1, 0), 0.04 * k, 0.008, 10, 5)
+    prof_top = [(0, z - 0.08 * k), (0.06 * k, z - 0.08 * k), (0.07 * k, z - 0.16 * k), (0.12 * k, z - 0.2 * k),
+                (0.2 * k, z - 0.3 * k), (0.2 * k, z - 0.33 * k)]
+    K.lathe(G["Brass"], prof_top, 6, (x, y, 0))
+    K.lathe(G["Glass"], [(0.17 * k, z - 0.33 * k), (0.17 * k, z - 0.8 * k)], 6, (x, y, 0), cap=True)
+    for cx, cy in [(math.cos(math.radians(30 + 60 * i)), math.sin(math.radians(30 + 60 * i))) for i in range(6)]:
+        r = 0.19 * k
+        K.beam(G["Brass"], Vector((x + cx * r, y + cy * r, z - 0.8 * k)), Vector((x + cx * r, y + cy * r, z - 0.33 * k)), 0.025 * k, 0.025 * k, up=Vector((cx, cy, 0)))
+    K.lathe(G["Brass"], [(0, z - 0.92 * k), (0.15 * k, z - 0.92 * k), (0.2 * k, z - 0.86 * k), (0.2 * k, z - 0.8 * k), (0, z - 0.8 * k)], 6, (x, y, 0))
+
+
 @piece
 def chandler_stall(G, at=(0, 0, 0)):
     """The Chandler's supply stall (its counter is the shop's interaction point): four posts, a planked counter with

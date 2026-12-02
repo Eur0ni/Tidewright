@@ -133,7 +133,7 @@ lh = hi_.z - glo.z + 0.25
 studio = lambda: ML.studio(scene, lc, max(lh, 0.8))
 m = mount.translation
 if "front" in SHOTS:
-    shoot("t1-front.jpg", lc + Vector((0.25 * lh, 3.4 * lh, 0.35 * lh)), lc, 70, (1000, 1200), False, studio)
+    shoot("t1-front.jpg", lc + Vector((0.22 * lh, 2.6 * lh, 0.3 * lh)), lc, 70, (1000, 1200), False, studio)
 if "34" in SHOTS:
     tgt = c if NAME == "twin" else lc
     d = (1.0 if NAME != "twin" else 1.9) * max(lh, 0.9)
@@ -141,12 +141,12 @@ if "34" in SHOTS:
 if "detail" in SHOTS:
     r = (ghi.y - glo.y) / 2
     tgt = Vector((gc.x + 0.12, ghi.y, glo.z + 0.04))
-    shoot("t3-detail.jpg", tgt + Vector((0.45, 0.85, 0.32)), tgt, 100, (1200, 900), False, studio, dof=4.0)
+    shoot("t3-detail.jpg", tgt + Vector((0.75, 1.55, 0.55)), tgt + Vector((0, 0, 0.12)), 85, (1000, 750), False, studio, dof=8.0)
 if "afternoon" in SHOTS:
     wide = 1.0 if NAME != "twin" else 1.7
     shoot("t4-installed-afternoon.jpg", m + Vector((3.2 * wide + 1.5, 5.2 * wide + 1.2, 0.9)),
-          m + Vector((0, 0.4, -0.55)), 50, (1600, 1000), True, lambda: ML.late_afternoon(scene, 30.0, 16.0))
+          m + Vector((0, 0.4, -0.55)), 50, (1400, 875), True, lambda: ML.late_afternoon(scene, 30.0, 16.0))
 if "dusk" in SHOTS:
     wide = 1.0 if NAME != "twin" else 1.7
     shoot("t5-installed-dusk.jpg", m + Vector((2.6 * wide + 1.5, 5.8 * wide + 1.2, 0.5)),
-          m + Vector((0, 0.4, -0.6)), 50, (1600, 1000), True, lambda: ML.dusk(scene), exposure=1.2, flame_power=14.0)
+          m + Vector((0, 0.4, -0.6)), 50, (1400, 875), True, lambda: ML.dusk(scene), exposure=1.2, flame_power=14.0)

@@ -19,14 +19,20 @@ def relink():
         if img.source != "FILE":
             continue
         base = os.path.basename(img.filepath.replace("\\", "/"))
+        names = [n for n in (base, img.name.split(".png")[0] + ".png" if ".png" in img.name else img.name) if n]
+        found = False
         for d in SEARCH:
-            p = os.path.join(d, base)
-            if os.path.exists(p):
-                img.filepath = p
-                img.reload()
+            for nm in names:
+                p = os.path.join(d, nm)
+                if os.path.isfile(p):               # a real file, never the folder itself
+                    img.filepath = p
+                    img.reload()
+                    found = True
+                    break
+            if found:
                 break
-        else:
-            missing.append(base)
+        if not found:
+            missing.append(img.name)
     print("RELINK missing:", missing)
     return missing
 

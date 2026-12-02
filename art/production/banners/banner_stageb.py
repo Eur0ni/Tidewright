@@ -358,7 +358,7 @@ def animate(arm, names, A_side, A_twist=0.10, A_lift=0.035, lag=0.95):
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, FRAMES - 1
     for pb in arm.pose.bones:
         pb.rotation_mode = "XYZ"
-    for f in range(0, FRAMES + 1):
+    for f in range(0, 2 * FRAMES + 1):              # two loops keyed (the game clip is frames 0-59)
         t = 2 * math.pi * f / FRAMES
         for k, nm in enumerate(names):
             pb = arm.pose.bones[nm]
