@@ -23,7 +23,7 @@ for m in bpy.data.materials:
 sc.render.engine = "BLENDER_WORKBENCH"
 sh = sc.display.shading
 sh.light, sh.color_type, sh.show_cavity, sh.show_shadows, sh.shadow_intensity = "STUDIO", "MATERIAL", True, True, 0.45
-sh.cavity_type = "WORLD"
+sh.cavity_type = "SCREEN"     # world cavity smears big walls at this distance
 sc.display.light_direction = (0.35, -0.6, 0.72)
 sc.display.render_aa = "8"
 sc.world = sc.world or bpy.data.worlds.new("W")
@@ -38,7 +38,7 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 
-def shoot(name, eye, target, lens=35, ortho=None, fov=None, res=(1600, 900)):
+def shoot(name, eye, target, lens=35, ortho=None, fov=None, res=(1280, 720)):
     if ortho:
         cd.type, cd.ortho_scale = "ORTHO", ortho
     elif fov:
@@ -71,7 +71,7 @@ walks = bpy.data.objects.new("Walks", me)
 sc.collection.objects.link(walks)
 xs = [v[0] for v in facts["proposed_gameplay_m"].values()]
 cx = (min(xs) + max(xs)) / 2 + 4
-shoot("c01-plan-walks.jpg", (cx, 4, 300), (cx, 4.01, 0), ortho=92, res=(1600, 1100))
+shoot("c01-plan-walks.jpg", (cx, 4, 300), (cx, 4.01, 0), ortho=92, res=(1280, 880))
 walks.hide_render = True
 for dist, s in ((20, s20), (17, s17)):
     shoot("c02-spawn-camera-%dstuds.jpg" % dist, s + Vector((0, 3.5, 2.9)), s + Vector((0, -10, 0.6)), fov=70)

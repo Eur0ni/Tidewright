@@ -52,7 +52,7 @@ def pine(bm_pine, bm_trunk, at, height, kind, seed, wind=(1.0, 0.0)):
     h = height
     if kind == "umbrella":
         lean = wv * h * 0.12 + Vector((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 0))
-        pts = [base, base + lean * 0.3 + Vector((0, 0, h * 0.35)), base + lean * 0.8 + Vector((0, 0, h * 0.68))]
+        pts = [base, base + lean * 0.3 + Vector((0, 0, h * 0.3)), base + lean * 0.8 + Vector((0, 0, h * 0.56))]
         _trunk(bm_trunk, pts, h * 0.045, h * 0.025)
         top = pts[-1]
         n = rng.randint(3, 5)
@@ -61,8 +61,8 @@ def pine(bm_pine, bm_trunk, at, height, kind, seed, wind=(1.0, 0.0)):
             reach = h * rng.uniform(0.12, 0.24)
             end = top + Vector((math.cos(a) * reach, math.sin(a) * reach, h * rng.uniform(0.06, 0.14)))
             _trunk(bm_trunk, [top, end], h * 0.02, h * 0.012)
-            _clump(bm_pine, end + Vector((0, 0, h * 0.06)), h * rng.uniform(0.15, 0.22), h * rng.uniform(0.13, 0.2), h * 0.1, rng)
-        _clump(bm_pine, top + Vector((0, 0, h * 0.2)), h * 0.18, h * 0.16, h * 0.1, rng)
+            _clump(bm_pine, end + Vector((0, 0, h * 0.06)), h * rng.uniform(0.22, 0.3), h * rng.uniform(0.19, 0.27), h * 0.13, rng)
+        _clump(bm_pine, top + Vector((0, 0, h * 0.2)), h * 0.25, h * 0.22, h * 0.13, rng)
     elif kind == "maritime":
         lean = wv * h * 0.18
         pts = [base, base + lean * 0.25 + Vector((0, 0, h * 0.3)), base + lean * 0.6 + Vector((0, 0, h * 0.62)),
@@ -74,8 +74,8 @@ def pine(bm_pine, bm_trunk, at, height, kind, seed, wind=(1.0, 0.0)):
             off = Vector((math.cos(a), math.sin(a), 0)) * h * (0.12 if k < 3 else 0.0) + wv * h * 0.05
             if k < 3:
                 _trunk(bm_trunk, [p - Vector((0, 0, h * 0.05)), p + off], h * 0.015, h * 0.01)
-            s = (1.0 - 0.35 * f)
-            _clump(bm_pine, p + off, h * 0.17 * s, h * 0.14 * s, h * 0.08, rng)
+            s = (1.0 - 0.3 * f)
+            _clump(bm_pine, p + off, h * 0.24 * s, h * 0.2 * s, h * 0.11, rng)
     elif kind == "windswept":
         bend = wv * h * 0.55
         pts = [base, base + bend * 0.15 + Vector((0, 0, h * 0.3)), base + bend * 0.45 + Vector((0, 0, h * 0.55)),

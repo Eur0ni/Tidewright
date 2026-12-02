@@ -81,7 +81,11 @@ def cut(ob, cutters_bm, name="cut"):
         cutters_bm.free()
         return ob
     c = K.obj_from_bm(name, cutters_bm, "Stone")
-    return K.apply_boolean(ob, c)
+    ob = K.apply_boolean(ob, c)
+    for p in ob.data.polygons:                    # the cut makes new 90-degree edges round every opening: mark them
+        p.use_smooth = True                       # sharp, or the shading blends across the reveals (smears)
+    ob.data.set_sharp_from_angle(angle=math.radians(40))
+    return ob
 
 
 def set_mat(ob, mat):

@@ -77,6 +77,7 @@ def merchant_house(name):
     sl = math.tan(math.radians(pitch))
     RH = EH + (D / 2) * sl
     G = K.Geo()
+    extra_parts = []
     cut_m, cut_p = bmesh.new(), bmesh.new()
     mass = H.gable_mass(W, D, EH, RH)
     block(G["Dressed"], (-0.08, -0.08, 0), (W + 0.08, D + 0.08, FL + 0.05))           # raised ground floor plinth
@@ -170,6 +171,16 @@ def merchant_house(name):
                 continue
             window(G, cut_m, xb, zb, 1.0, 1.4, wall_face_y=D, face=1, panes=(2, 3), shutters=False)
     door(G, cut_m, W * 0.5, FL, 1.0, 2.2, wall_face_y=D, face=1, arch=False, steps=6, step_h=FL / 6)
+    for M_ in (Matrix.Translation((0, D, 0)) @ Matrix.Rotation(math.radians(-90), 4, "Z"),   # left gable, faces -X
+               Matrix.Translation((W, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z")):  # right gable, faces +X
+        Gg, cg = K.Geo(), bmesh.new()
+        for zb, (ww, hh) in ((FL + 0.9, (0.95, 1.5)), (z1 + 0.7, (1.0, 1.9)), (z2 + 0.65, (0.95, 1.4))):
+            window(Gg, cg, D / 2, zb, ww, hh, panes=(2, 3), shutters=False, lintel=True)
+        bmesh.ops.transform(cg, matrix=M_, verts=cg.verts)
+        for bmx in Gg.bms.values():
+            bmesh.ops.transform(bmx, matrix=M_, verts=bmx.verts)
+        cut_m.from_mesh(bpy_mesh_from_bm(cg))
+        extra_parts.extend(Gg.build("Gable"))
     mass = H.cut(mass, cut_m)
     H.set_mat(mass, "Stone")
     pav = H.cut(pav, cut_p)
@@ -197,7 +208,7 @@ def merchant_house(name):
             block(G["Dressed"], (px - 0.3, ty - 0.3, 0.0), (px + 0.3, ty + 0.3, 1.15))
             K.lathe(G["Dressed"], [(0, 1.15), (0.14, 1.15), (0.08, 1.25)] + [(0.18 * math.sin(math.radians(a)), 1.43 - 0.18 * math.cos(math.radians(a))) for a in range(30, 181, 30)], 10, (px, ty, 0), flat=False)
     block(G["Ground"], (-0.6, ty + 0.2, -0.02), (W + 0.6, -0.08, 0.0))                     # forecourt paving
-    return [mass, pav] + G.build(name), {"W": W, "D": D, "eave_m": round(EH, 2), "ridge_m": round(RH, 2), "storeys": 3,
+    return [mass, pav] + G.build(name) + extra_parts, {"W": W, "D": D, "eave_m": round(EH, 2), "ridge_m": round(RH, 2), "storeys": 3,
                                          "pitch_deg": pitch, "floor_level_m": FL, "centre_bay_projection_m": -py,
                                          "pediment_m": ped_h, "terrace_front_m": ty}
 
@@ -217,11 +228,16 @@ def tavern_extra(G, cutters, s):
         a3, b3 = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
         e = (b3 - a3).normalized()
         nrm = Vector((e.y, -e.x, 0))
-        K.box(G["Glass"], (a3 + b3) / 2 - nrm * 0.02 + Z * (FL + 1.45), e, nrm, Z, (b3 - a3).length / 2 - 0.05, 0.01, 0.85)
-        for t in (0.0, 1 / 3, 2 / 3, 1.0):
-            p = a3.lerp(b3, t) - nrm * 0.05
-            K.beam(G["WinFrame"], p + Z * (FL + 0.6), p + Z * (FL + 2.3), 0.07, 0.07, up=nrm)
-        K.beam(G["WinFrame"], a3 - nrm * 0.05 + Z * (FL + 1.95), b3 - nrm * 0.05 + Z * (FL + 1.95), 0.06, 0.05, up=Z)
+        K.box(G["Glass"], (a3 + b3) / 2 - nrm * 0.03 + Z * (FL + 1.45), e, nrm, Z, (b3 - a3).length / 2 - 0.05, 0.01, 0.85)
+        seg = (b3 - a3).length
+        for t in (0.0, 1.0):                                  # corner posts
+            p = a3.lerp(b3, t) + nrm * 0.0
+            K.beam(G["WinFrame"], p + Z * (FL + 0.6), p + Z * (FL + 2.3), 0.08, 0.08, up=nrm)
+        for k in range(1, max(2, int(seg / 0.3))):            # glazing bars: small panes, in front of the glass
+            p = a3.lerp(b3, k / max(2, int(seg / 0.3))) + nrm * 0.0
+            K.beam(G["WinFrame"], p + Z * (FL + 0.6), p + Z * (FL + 2.3), 0.035, 0.035, up=nrm)
+        for zz in (FL + 1.17, FL + 1.74):
+            K.beam(G["WinFrame"], a3 + Z * zz, b3 + Z * zz, 0.035, 0.035, up=Z)
     prism(G["Roof"], [(0.0, FL + 2.98), (-0.98, FL + 2.52), (-0.98, FL + 2.62), (0.0, FL + 3.08)], Y, Z, X, x - 1.3, x + 1.3)
     # the veranda over the door and the right bay: posts on pads, beam, braces, a slate lean-to with rafters
     x0, x1, dp = xs[0] + 1.5, W - 0.25, 2.3
@@ -331,12 +347,13 @@ def chandler_extra(G, cutters, s):
     block(G["WinFrame"], (-0.14, -0.64, FL + 3.08), (W + 0.14, 0.0, FL + 3.2))    # cornice
     ships_wheel(G, (4.5, -0.66, FL + 2.85), 0.4)
     # the awning: canvas from over the cornice out to a scalloped valance, on iron brackets
-    z0, z1, yo = FL + 3.3, FL + 2.62, -2.15
-    prism(G["Cloth"], [(-0.64, z0), (yo, z1), (yo, z1 - 0.03), (-0.64, z0 - 0.03)], Y, Z, X, 0.05, W - 0.05)
+    z0, z1, yo = FL + 2.58, FL + 2.08, -2.15                  # below the fascia: name board and wheel stay in view
+    block(G["WinFrame"], (0.05, -0.62, z0 - 0.02), (W - 0.05, -0.48, z0 + 0.12))   # the awning box
+    prism(G["Cloth"], [(-0.5, z0), (yo, z1), (yo, z1 - 0.03), (-0.5, z0 - 0.03)], Y, Z, X, 0.05, W - 0.05)
     scal = [(0.05 + (W - 0.1) * i / 30, z1 - 0.03 - (0.0 if i % 2 == 0 else 0.16)) for i in range(31)]
     prism(G["Cloth"], scal + [(W - 0.05, z1), (0.05, z1)], X, Z, Y, yo - 0.02, yo + 0.01)
     for xx in (0.2, 3.7, 5.3, 8.8):
-        K.tube(G["Iron"], [Vector((xx, -0.48, FL + 2.2)), Vector((xx, yo + 0.05, z1 - 0.04))], 0.016, n=6)
+        K.tube(G["Iron"], [Vector((xx, -0.48, FL + 2.3)), Vector((xx, yo + 0.05, z1 - 0.04))], 0.016, n=6)
     # maritime trade on the street: an anchor, crossed oars, rope coils on pegs, barrels, crates, a coil on the ground
     anchor(G, (6.0, -0.75, 0.0), lean=0.14)
     for xx in (0.2, 8.8):

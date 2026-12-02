@@ -1,0 +1,39 @@
+{
+ "name": "merchant-house-v2",
+ "W": 13.2,
+ "D": 9.6,
+ "eave_m": 10.55,
+ "ridge_m": 14.3,
+ "storeys": 3,
+ "pitch_deg": 38,
+ "floor_level_m": 0.9,
+ "centre_bay_projection_m": 0.5,
+ "pediment_m": 1.65,
+ "terrace_front_m": -5.2,
+ "object": "Building_MerchantHouseV2",
+ "triangles": 17788,
+ "triangles_by_material": {
+  "Stone": 700,
+  "Dressed": 8292,
+  "Roof": 124,
+  "Timber": 1548,
+  "Glass": 464,
+  "Iron": 1796,
+  "Clay": 1200,
+  "Ground": 12,
+  "Door": 172,
+  "WinFrame": 2612,
+  "Brass": 804,
+  "Plaster": 64
+ },
+ "size_m": [
+  15.0,
+  17.26,
+  14.52
+ ],
+ "size_studs": [
+  42.9,
+  49.3,
+  41.5
+ ]
+}

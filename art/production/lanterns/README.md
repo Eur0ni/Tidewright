@@ -1,4 +1,50 @@
-# Stern lanterns (Stage A geometry, awaiting review)
+# Stern lanterns
+
+**Status (2 Dec 2026):** the five single lanterns and the 1.3x size are approved (geometry): Stage B materials and
+LODs below, provisional until the material review. The Twin Lanterns bracket was revised (v2) and is back at
+geometry review; v1 is kept in `twin-v1/`.
+
+## Stage B: materials (provisional)
+- **One shared recipe per metal** in `../tools/matlib.py`: aged brass, polished brass (Twin), bronze (Sea Green),
+  tarnished copper (Harbor Red body), pewter (Moonlight), storm iron (Storm), worn iron (every bracket). Each is a
+  procedural graph at real size: layered tarnish at three scales, rain streaks, fine scratches, oxidation (verdigris,
+  or rust on iron) gathering in joints, round rivets and on surfaces that hold water, brighter worn metal on edges.
+  Roughness stays 0.45-0.9 (nothing new or shiny).
+- **Glass per design:** warm clear (Brass), green (Sea Green), deep red (Harbor Red), frosted pale blue (Moonlight),
+  thick clear (Storm), frosted white (Twin), all slightly greasy and sooty in patches. Shadow rays pass through
+  tinted, so the flame lights the stern in the glass's colour.
+- **The flame:** a small emissive teardrop plus one small warm point light (restrained).
+- **Textures for Roblox (plan):** each lantern body gets one unique 512 set (colour, normal, roughness, metalness)
+  baked from these recipes, shared by its LOD0 and LOD1 (same UVs). The bracket uses the ship's own `iron` tiling set
+  and the glass needs no texture, so a lantern adds about one 512 set. Not baked yet.
+- Pictures: `<name>/renders_textured/` (t1 front, t3 close-up, t4 on the ship in late-afternoon light, t5 at dusk).
+  Cycles, run with `run_stageb.ps1`.
+
+## LODs (`lods.py`, made from LOD0 every build)
+| | Use | Single lanterns | Twin (v2) |
+|---|---|---:|---:|
+| LOD0 | shop, spawn close-up | 3,844-5,428 | 11,344 |
+| LOD1 | harbor, match | 1,400 | 3,000 |
+| LOD2 | strategy board | ~240 | ~400 |
+LOD1 drops the faces tagged as close-up detail (rivets, hinges, latch, oil lamp), then an edge-collapse decimation to
+the target; it keeps LOD0's UVs. LOD2 is a hexagonal envelope turned from LOD0's own outline plus a decimated bracket,
+flat colours.
+
+## Lighting strategy (proposal)
+- Shop and spawn harbor: one PointLight per lantern only for your own ship (Brightness about 0.8, Range 8-10 studs,
+  warm 255/170/100, no shadows), switched on at dusk and night.
+- Other ships in the harbor and the whole strategy board: no light at all; the flame is a small Neon part that
+  glows at dusk. No dynamic lights on the board.
+
+## Twin Lanterns v2 (geometry, for review)
+The v1 bar read as a straight rod with two lanterns hanging off it. v2 follows the ship preview's stern ironwork: a
+backplate on the taffrail with a cast boss where the arms spring; a strap plate bolted to the transom planking below
+the mouldings (four bolts; the planking leans aft 0.32 m per metre, measured with `survey_transom.py`); two tapering
+swan-neck arms sweeping aft and out to the quarters, each ending in a crook that curls back under itself with the
+lantern hanging from a link; curved braces from the strap plate up under each arm; flat forged scrolls between arm
+and brace. Lanterns stay at x +/-1.853, 0.42 m aft. Check: CLEAR on the ship (only the saddle sits on the rail).
+
+## Stage A geometry (approved for the five singles)
 
 Six cosmetic stern lanterns after `art/TIDEWRIGHT_Art_Pack/06_Lanterns/Model_Sheets` (front, side, top) and
 `Ship_Previews` (how they hang). Built by script in headless Blender, checked and photographed on the approved ship.

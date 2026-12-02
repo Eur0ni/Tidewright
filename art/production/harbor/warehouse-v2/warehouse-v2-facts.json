@@ -1,0 +1,35 @@
+{
+ "name": "warehouse-v2",
+ "W": 12.0,
+ "D": 16.0,
+ "eave_m": 8.4,
+ "ridge_m": 13.43,
+ "dock_height_m": 0.95,
+ "dock_depth_m": 3.4,
+ "gable_to_quay": true,
+ "object": "Building_WarehouseV2",
+ "triangles": 16932,
+ "triangles_by_material": {
+  "Stone": 422,
+  "Dressed": 1524,
+  "Roof": 60,
+  "Timber": 6184,
+  "Glass": 120,
+  "Iron": 5632,
+  "Cloth": 450,
+  "Shutter": 720,
+  "Door": 428,
+  "WinFrame": 672,
+  "Brass": 720
+ },
+ "size_m": [
+  17.06,
+  22.27,
+  14.58
+ ],
+ "size_studs": [
+  48.7,
+  63.6,
+  41.7
+ ]
+}

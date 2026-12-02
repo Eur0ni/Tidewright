@@ -390,7 +390,7 @@ def meeting_canopy_v2(G, at=(0, 0, 0)):
       valance with real folds and a scalloped, hemmed edge, and is tied down at the corners with rope;
     - a ship's lantern hanging on a chain over the table (bottom at 2.3 m, clear of heads and of the view across the
       table), two more on iron brackets on the sea-side posts;
-    - six small pennants in the captain colours along the front beam (one per seat).
+    - no pennants hanging off it (they blocked the seated view); the six-colour bunting is strung higher nearby.
     Table, chairs and the six named seats are untouched (they are separate pieces)."""
     x, y, z = at
     px, py = 3.2, 3.0
@@ -408,8 +408,8 @@ def meeting_canopy_v2(G, at=(0, 0, 0)):
             # rope lashing: a helix of turns round the post head
             turns, r0 = 5, pw * 0.86                  # clears the post corners (0.184) by the rope radius
             pts = [Vector((cx + r0 * math.cos(t), cy + r0 * math.sin(t), top - 0.62 + 0.3 * t / (2 * math.pi * turns)))
-                   for t in [2 * math.pi * turns * k / (turns * 12) for k in range(turns * 12 + 1)]]
-            K.tube(G["Cloth"], pts, 0.028, n=6)
+                   for t in [2 * math.pi * turns * k / (turns * 8) for k in range(turns * 8 + 1)]]
+            K.tube(G["Cloth"], pts, 0.028, n=5)
     # long beams (along x) on top, cross beams (along y) below them, halved: ends project and are chamfered
     for sy in (-1, 1):
         yy = y + sy * py
@@ -434,51 +434,56 @@ def meeting_canopy_v2(G, at=(0, 0, 0)):
     bm = G["Cloth"]
     K.layers(bm)
     uvl = bm.loops.layers.uv.get("UVMap")
-    ov_x, ov_y = 0.45, 0.45                  # how far the cloth runs past the beams before it falls
-    drop = 0.62                              # valance depth
-    nx, ny = 28, 24
+    OV = 0.9                                 # parameter length of the overhang: the roll over the beams + the fall
+    REACH, drop = 0.48, 0.45                 # how far out it rolls (past the beam ends at 0.25-0.3); valance depth:
+    #                                          the hem stays at 2.82 m, above a seated player's follow camera
+    zc = top + 0.02
+
+    def roll(e):
+        """horizontal reach and fall (0..1) for an overhang parameter e (0 at the beam edge, 1 at the hem)."""
+        if e <= 0.35:
+            return REACH * math.sin(e / 0.35 * math.pi / 2), 0.0
+        return REACH, smooth_((e - 0.35) / 0.65)
+
+    def smooth_(t):
+        t = max(0.0, min(1.0, t))
+        return t * t * (3 - 2 * t)
 
     def surf(u, v):
-        """u, v in -1..1 across the whole cloth (including the overhang)."""
-        X_ = u * (px + ov_x)
-        Y_ = v * (py + ov_y)
+        """u, v in -1..1; sin-mapped so the rows crowd at the edges, where the cloth rolls and falls."""
+        X_ = math.copysign((px + OV) * math.sin(abs(u) * math.pi / 2), u)
+        Y_ = math.copysign((py + OV) * math.sin(abs(v) * math.pi / 2), v)
         ax, ay = abs(X_), abs(Y_)
-        zc = top + 0.02
-        # inside the frame: two bays either side of the ridge (high at x=0 and at the beams, sagging between)
-        if ax <= px and ay <= py:
-            fx = ax / px
-            ridge = 0.4 * (1 - fx) ** 1.5             # over the ridge pole (its top is 0.39 above the beams)
-            sag = 0.45 * math.sin(math.pi * fx) * math.cos(math.pi * ay / (2 * py))   # none along the long beams
-            zz = zc + ridge - sag
-            return Vector((x + X_, y + Y_, zz))
-        # over the beams: rolls over the edge and falls
-        ex = max(0.0, ax - px) / ov_x
-        ey = max(0.0, ay - py) / ov_y
-        e = min(1.0, max(ex, ey))
-        fold = 0.05 * math.sin(2 * math.pi * (X_ if ey >= ex else Y_) / 0.42) * e
-        out = 0.2 * math.sin(e * math.pi / 2)    # falls outside the projecting beam ends
-        zz = zc - drop * (e ** 1.6) - (0.07 * math.cos(math.pi * (X_ if ey >= ex else Y_) / 0.9) ** 2) * e
-        dx = math.copysign(out, X_) if ex >= ey else 0.0
-        dy = math.copysign(out, Y_) if ey > ex else 0.0
-        if ex >= ey:
-            dx += math.copysign(fold, X_)
-        else:
-            dy += math.copysign(fold, Y_)
-        X2 = math.copysign(min(ax, px) + (ax - min(ax, px)) * 0.4, X_) + dx
-        Y2 = math.copysign(min(ay, py) + (ay - min(ay, py)) * 0.4, Y_) + dy
-        return Vector((x + X2, y + Y2, zz))
+        fx = min(ax, px) / px
+        if ax <= px and ay <= py:            # inside: high over the ridge and the long beams, sagging between
+            ridge = 0.4 * (1 - fx) ** 1.5
+            sag = 0.45 * math.sin(math.pi * fx) * math.cos(math.pi * ay / (2 * py))
+            return Vector((x + X_, y + Y_, zc + ridge - sag))
+        ex = max(0.0, ax - px) / OV
+        ey = max(0.0, ay - py) / OV
+        hx, fx_fall = roll(min(ex, 1.0))
+        hy, fy_fall = roll(min(ey, 1.0))
+        base = zc + (0.4 * (1 - fx) ** 1.5 if ex == 0.0 else 0.0)        # front and back edges carry the ridge over
+        fall = max(fx_fall, fy_fall)
+        along = Y_ if ex > ey else X_
+        calm = 1 - smooth_(min(ex, ey) / 0.25)        # corners: no folds, an even hem (no saw-tooth)
+        hem = drop * (1 + 0.06 * calm * math.sin(2 * math.pi * along / 0.9 + 0.7))
+        fold = 0.045 * calm * math.sin(2 * math.pi * along / 0.42) * fall
+        X2 = math.copysign(min(ax, px) + hx + (fold if ex > ey else 0.0), X_)
+        Y2 = math.copysign(min(ay, py) + hy + (fold if ey >= ex else 0.0), Y_)
+        return Vector((x + X2, y + Y2, base + 0.01 - hem * fall))
 
+    nx, ny = 32, 30
     grid = [[bm.verts.new(surf(-1 + 2 * i / nx, -1 + 2 * j / ny)) for j in range(ny + 1)] for i in range(nx + 1)]
     cf = []
     for i in range(nx):
         for j in range(ny):
             f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
             for lp, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
-                lp[uvl].uv = (a * 2 * (px + ov_x) / nx, b * 2 * (py + ov_y) / ny)
+                lp[uvl].uv = (grid[a][b].co.x - x, grid[a][b].co.y - y)
             cf.append(f)
     dup = bmesh.ops.duplicate(bm, geom=cf)
-    bmesh.ops.reverse_faces(bm, faces=[g for g in dup["geom"] if isinstance(g, bmesh.types.BMFace)])
-    # corner ties: a rope from each cloth corner down to its post
+    bmesh.ops.reverse_faces(bm, faces=[g for g in dup["geom"] if isinstance(g, bmesh.types.BMFace)])    # corner ties: a rope from each cloth corner down to its post
     for sx, sy, cx, cy in corners:
         c = surf(sx, sy)
         K.tube(G["Cloth"], [c, Vector((cx + sx * 0.16, cy + sy * 0.16, top - 0.7))], 0.022, n=6)
@@ -497,14 +502,8 @@ def meeting_canopy_v2(G, at=(0, 0, 0)):
         K.tube(G["Iron"], [a + Vector((0, 0, -0.32)), a + Vector((0, -0.2, -0.12)), a + Vector((0, -0.3, 0.05))], 0.012, n=6)
         _hanging_lantern(G, a + Vector((0, -0.46, -0.04)), 0.5)
     # six pennants in the captain colours along the front beam (one per seat), on a rope
-    yy = y - py - 0.47                       # just outside the front valance, under its hem
-    rope = [Vector((x - px - 0.3 + (2 * px + 0.6) * t, yy, top - 0.6 - 0.1 * math.sin(math.pi * t))) for t in [k / 12 for k in range(13)]]
-    K.tube(G["Cloth"], rope, 0.012, n=5)
-    for k in range(6):
-        t = (k + 0.5) / 6
-        p = Vector((x - px - 0.3 + (2 * px + 0.6) * t, yy, top - 0.6 - 0.1 * math.sin(math.pi * t)))
-        b = G["Plant"]                       # reused slot for the six flags (each its own colour in Stage B)
-        v0, v1, v2 = bm_flag(b, p, 0.34, 0.42)
+    # (no pennants on the canopy: hanging below the hem they cut across the seated players' view of the table;
+    # the six-colour bunting is its own prop, strung higher in the harbor)
 
 
 def bm_flag(bm, p, w, h):
@@ -513,7 +512,8 @@ def bm_flag(bm, p, w, h):
     b = bm.verts.new(p + Vector((w / 2, 0, 0)))
     c = bm.verts.new(p + Vector((0, 0.01, -h)))
     f1 = bm.faces.new((a, b, c))
-    f2 = bm.faces.new((c, b, a))
+    a2, b2, c2 = (bm.verts.new(v.co) for v in (a, b, c))      # the back face needs its own vertices
+    f2 = bm.faces.new((c2, b2, a2))
     return a, b, c
 
 

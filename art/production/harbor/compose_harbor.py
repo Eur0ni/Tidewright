@@ -108,7 +108,7 @@ def front_step(loc, rot, W, depth=2.6, h=0.45):
 # ---------------------------------------------------------------- ground: plaza, quay walls, shore, hill
 Q = [Vector((x, y, 0)) for x, y in L["quay"]]
 SH = [Vector((x, y, 0)) for x, y in L["shore"]]
-outline = [(p.x, p.y) for p in Q + SH[1:]] + [(SH[-1].x, 60.0), (Q[0].x - 3.0, 60.0)]
+outline = [(p.x, p.y) for p in Q + SH[1:]] + [(SH[-1].x, L["lane_y"] + 7.0), (Q[0].x - 3.0, L["lane_y"] + 7.0)]
 G = K.Geo()
 prism(G["Ground"], outline, X, Y, Z, -0.35, 0.0)
 place(G.build("plaza"), group="ground")
@@ -144,15 +144,23 @@ sea.data.materials[0].diffuse_color = (0.30, 0.42, 0.47, 1)
 # the hill behind: rises from the back lane, pines, a path
 bm = bmesh.new()
 y0 = L["lane_y"]
-n = 36
+n = 40
+
+
+def hill(x, y):
+    """The hillside behind the lane: it climbs steeply at first (a bank of rock and scrub), then rolls up to a
+    ridge, with gullies and spurs (not a smooth mound)."""
+    d = max(0.0, y - y0 - 6.0)
+    z = 1.2 + 24.0 * (1 - math.exp(-d / 13.0)) + 6.0 * max(0.0, d - 25) / 35
+    z += 2.2 * math.sin(x * 0.17 + 0.8) * math.sin(d * 0.09) + 1.2 * math.sin(x * 0.41) * min(1.0, d / 8)
+    return z
 grid = []
 for i in range(n + 1):
     row_ = []
     for j in range(n + 1):
         x = Q[0].x - 30 + (SH[-1].x - Q[0].x + 60) * i / n
-        y = y0 + 6.0 + 60 * j / n
-        rise = max(0.0, (y - y0 - 6.0) / 60) ** 1.2 * 24 + 1.8 * math.sin(x * 0.13) * math.cos(y * 0.11) + 2.0
-        row_.append(bm.verts.new((x, y, rise + rng.uniform(-0.3, 0.3))))
+        y = y0 + 6.0 + 70 * j / n
+        row_.append(bm.verts.new((x, y, hill(x, y) + rng.uniform(-0.25, 0.25))))
     grid.append(row_)
 for i in range(n):
     for j in range(n):
@@ -166,10 +174,15 @@ for k in range(5):
     block(G["Dressed"], (-14.0 + 0.0, y0 - 0.6 - 2.0 + k * 0.4, 0.0), (-12.6, y0 - 0.6 - 1.6 + k * 0.4, 0.26 * (k + 1)))
 place(G.build("lane"), group="ground")
 G = K.Geo()
-for k in range(14):
+for k in range(12):                                   # rock outcrops on the bank and the slope
+    x = Q[0].x - 6 + rng.uniform(0, SH[-1].x - Q[0].x + 12)
+    y = y0 + 7 + rng.uniform(0, 22)
+    s = rng.uniform(1.5, 3.2)
+    bmesh.ops.create_icosphere(G["Stone"], subdivisions=1, radius=s, matrix=Matrix.Translation((x, y, hill(x, y) - 0.4 * s)) @ Matrix.Diagonal((1.3, rng.uniform(0.7, 1.0), rng.uniform(0.6, 0.9), 1)))
+for k in range(22):
     x = Q[0].x - 8 + rng.uniform(0, SH[-1].x - Q[0].x + 16)
-    y = y0 + 9 + rng.uniform(0, 26)
-    z = max(0.0, (y - y0 - 6.0) / 60) ** 1.2 * 24 + 1.8 * math.sin(x * 0.13) * math.cos(y * 0.11) + 2.0
+    y = y0 + 8 + rng.uniform(0, 30)
+    z = hill(x, y)
     kd = rng.choice(["umbrella", "maritime", "umbrella", "young"])
     FL.pine(G["Plant"], G["Timber"], (x, y, z - 0.3), {"umbrella": 11, "maritime": 13, "young": 6}[kd] * rng.uniform(0.85, 1.1), kd, 70 + k, wind=(1.0, 0.3))
 place(G.build("pines"), group="ground")
@@ -259,7 +272,15 @@ place(G.build("pump"), group="places")
 make(BK.bench, (court.x + 0.3, court.y + 2.2, 0.0), math.pi, "props")
 for (x, y) in ((Q[0].x + 2.0, Q[0].y - 6.0), (Q[0].x + 2.5, Q[1].y + 4.0), (tl[0] + 12.0, tl[1] - 3.4), (cx_ - 4.0, cy_ + 2.5)):
     make(BK.lamp_post, (x, y, 0.0), rng.uniform(0, 6.28), "props")
-make(BK.bunting, (tx, ty + 7.0, 4.6), 0.0, "props", L=8.0)
+make(BK.bunting, (tx, ty + 6.0 * math.sin(math.radians(35)), 3.6), 0.0, "props", L=2 * 6.0 * math.cos(math.radians(35)))   # between the two lamp posts
+G = K.Geo()                                          # stone planters with young pines: they break up the plaza
+sxx, syy = L["spawn_x"], L["spawn_y"][20]
+for (px_, py_) in (((sxx + cx_) / 2 + 0.5, (syy + cy_) / 2 - 3.2), (tx - 8.0, ty + 1.0), (tx + 8.0, ty + 0.5)):
+    block(G["Dressed"], (px_ - 0.75, py_ - 0.75, 0.0), (px_ + 0.75, py_ + 0.75, 0.55))
+    block(G["Ground"], (px_ - 0.62, py_ - 0.62, 0.5), (px_ + 0.62, py_ + 0.62, 0.56))
+    FL.pine(G["Plant"], G["Timber"], (px_, py_, 0.5), 5.2, "umbrella", int(abs(px_) * 10) % 97, wind=(0.4, 0.2))
+place(G.build("planters"), group="places")
+make(BK.fish_stall, (fx_ - 3.6, fy_ - 0.8, 0.0), math.radians(-8), "places")      # a second fish table: a small market
 
 # ---------------------------------------------------------------- the ship along the berth
 with bpy.data.libraries.load(SHIP, link=False) as (src, dst):

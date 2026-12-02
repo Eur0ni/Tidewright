@@ -55,6 +55,7 @@ class Terrain:
         for _ in range({"home": 2, "great": 1, "cove": 3, "reef": 4}[kind]):
             a = self.back + rng.uniform(-2.0, 2.0)
             self.stacks.append((a, rng.uniform(1.08, 1.25), rng.uniform(1.2, 2.2), rng.uniform(1.5, 3.5)))
+        self.flats = []                     # (centre, radius, z): level ground for a fort or a light
         self.harbors = []
         if kind == "home":
             self.harbors = [side]
@@ -89,6 +90,17 @@ class Terrain:
                 r -= 0.22 * math.exp(-(angdiff(t, a) / 0.12) ** 2)
         lo, hi = (0.72, 1.12) if k != "reef" else (0.6, 1.14)
         return R * max(lo, min(hi, r))
+
+    def basin_distance(self, x, y):
+        """Distance (studs) from the main harbor basin: a segment from the harbor mouth 0.3 R inland."""
+        h = self.side
+        a2 = Vector((math.cos(h), math.sin(h), 0))
+        p0 = a2 * self.coast(h) * 0.95
+        p1 = p0 - a2 * (self.R * 0.3)
+        p = Vector((x, y, 0))
+        seg = p1 - p0
+        t = max(0.0, min(1.0, (p - p0).dot(seg) / seg.length_squared))
+        return (p - (p0 + seg * t)).length
 
     # ---------------------------------------------------------- height
     def height(self, x, y):
@@ -139,10 +151,25 @@ class Terrain:
             if qd < 1.3:
                 bump = hh * (1 - smooth((qd - 0.35) / 0.65))
                 z = max(z, z + bump * 0.9) if bump > 0 else z
-        # beach: where the ground meets the sea gently, a sand slope
-        if k == "cove":
-            b = smooth(1 - abs(angdiff(t, self.side)) / 0.75)
-            z = z * (1 - b * (1 - smooth(d / 0.35))) + b * (1 - smooth(d / 0.35)) * (0.15 + d * 3.0)
+        # the settled side: a long, gentle slope up from a low waterfront (a cove: from the beach), so the town
+        # can terrace up it; the rest of the island keeps its cliffs
+        if k == "cove":                        # the beach and the slope above it, measured from the shore
+            ws = smooth(1 - abs(angdiff(t, self.side)) / 1.05)
+            if ws > 0:
+                z_set = 0.12 + d * 2.0 if d < 0.13 else 0.38 + (top - 0.38) * smooth((d - 0.13) / 0.72)
+                z = z * (1 - ws) + z_set * ws
+        elif self.harbors:                    # home, great port: measured from the harbor basin, not the coastline
+            db = self.basin_distance(x, y)
+            ws = 1 - smooth((db - R * 0.45) / (R * 0.5))
+            if ws > 0:
+                z_set = 1.0 + (top - 1.0) * smooth((db - R * 0.1) / (R * 0.7))
+                z = z * (1 - ws) + min(z, z_set) * ws
+                band = 4 * ws * (1 - ws)            # where the town slope meets the high ground: broken ledges, not a ramp
+                if band > 0.05 and z > 1.0:
+                    wob = 0.4 * noise.noise(Vector((x / R * 4.0, y / R * 4.0, self.ph[6])))
+                    st = 1.3
+                    q = math.floor((z + wob) / st) * st + st * smooth((((z + wob) / st) % 1.0 - 0.7) / 0.3)
+                    z = z * (1 - 0.8 * band) + q * 0.8 * band
         # harbors: a sheltered basin cut into the land, with a flat waterfront round it
         for hdir in self.harbors:
             hc = Vector((math.cos(hdir), math.sin(hdir), 0)) * self.coast(hdir) * 0.95
@@ -150,8 +177,8 @@ class Terrain:
             rel = Vector((x, y, 0)) - hc
             along = -rel.dot(a2)
             across = abs(rel.cross(a2).z)
-            if -2 < along < R * 0.42:
-                wdt = R * 0.13 * (1 - 0.4 * max(0, along) / (R * 0.42))
+            if -2 < along < R * 0.3:
+                wdt = R * 0.12 * (1 - 0.4 * max(0, along) / (R * 0.3))
                 if across < wdt:
                     z = min(z, -0.9 + 0.4 * smooth((across - wdt * 0.7) / (wdt * 0.3)))
                 elif across < wdt + R * 0.12:
@@ -164,6 +191,10 @@ class Terrain:
                 q = math.floor(z / step) * step + 0.35
                 q += step * smooth(((z / step) % 1.0 - 0.85) / 0.15)
                 z = z * (1 - s) + q * s
+        for c, rf, zf in self.flats:            # level ground for a fort or a light, blended into its surroundings
+            w = smooth((rf + 2.5 - math.hypot(x - c.x, y - c.y)) / 2.5)
+            if w > 0:
+                z = z * (1 - w) + zf * w
         return z
 
     def inside(self, x, y):

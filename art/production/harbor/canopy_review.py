@@ -93,7 +93,7 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 
-def shoot(name, eye, target, lens=35, res=(1600, 1000), ortho=None):
+def shoot(name, eye, target, lens=35, res=(1280, 800), ortho=None):
     cd.type = "ORTHO" if ortho else "PERSP"
     if ortho:
         cd.ortho_scale = ortho
@@ -110,8 +110,8 @@ def shoot(name, eye, target, lens=35, res=(1600, 1000), ortho=None):
 for key, (ox, _) in SETS.items():
     shoot("%s-1-entrance.jpg" % key, (ox + 1.5, -10.5, 1.6), (ox, 0, 1.6), 30)
     shoot("%s-2-player-height.jpg" % key, (ox - 0.8, -4.6, 1.55), (ox + 0.6, 2.0, 1.4), 24)
-    shoot("%s-3-overhead.jpg" % key, (ox, -0.01, 30), (ox, 0, 0), res=(1200, 1200), ortho=10.5)
+    shoot("%s-3-overhead.jpg" % key, (ox, -0.01, 30), (ox, 0, 0), res=(1000, 1000), ortho=10.5)
     shoot("%s-4-three-quarter.jpg" % key, (ox + 8.5, -9.0, 6.5), (ox, 0, 1.4), 35)
-    shoot("%s-5-side.jpg" % key, (ox + 20, 0, 1.9), (ox, 0, 1.9), res=(1400, 900), ortho=9.0)
-    shoot("%s-6-seated.jpg" % key, (ox + 2.2 * math.sin(math.radians(30)) * 0.92, -2.2 * math.cos(math.radians(30)) * 0.92, 1.2),
-          (ox - 0.4, 1.8, 1.5), 26)
+    shoot("%s-5-side.jpg" % key, (ox + 20, 0, 1.9), (ox, 0, 1.9), res=(1280, 820), ortho=9.0)
+    # seated at chair 1: the Roblox follow camera sits behind and above the seated player, looking at the table
+    shoot("%s-6-seated.jpg" % key, (ox + 2.4, -4.15, 2.7), (ox - 0.2, 0.4, 1.15), 30)
