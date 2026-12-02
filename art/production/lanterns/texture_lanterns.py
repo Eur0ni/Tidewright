@@ -12,8 +12,10 @@ from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+sys.path.insert(0, HERE)
 import matlib as ML
 import shipscene as SS
+import schemes as LS
 
 A = sys.argv[sys.argv.index("--") + 1:]
 NAME, OUT = A[0], os.path.abspath(A[1])
@@ -22,19 +24,9 @@ SHOTS = OPT.get("shots", "front,34,detail,afternoon,dusk").split(",")
 SAMPLES = int(OPT.get("samples", 64))
 PCT = int(OPT.get("pct", 100))                      # resolution percentage (a cheap test frame: pct=40)
 TAG = OPT.get("tag", "")
-SRC = OPT.get("blend", os.path.join(HERE, NAME, "%s_lantern.blend" % NAME))
+SRC = os.path.join(HERE, OPT.get("blend", os.path.join(NAME, "%s_lantern.blend" % NAME)))   # relative to this folder
 os.makedirs(OUT, exist_ok=True)
 
-# per design: frame metal, second metal, glass tint, frost, flame strength (how each lantern keeps its identity)
-SCHEME = {
-    "brass":      dict(frame="aged_brass", trim="aged_brass", glass="#f2ead8", frost=0.0, soot=0.3),
-    "sea-green":  dict(frame="bronze", trim="bronze", glass="#4f9a74", frost=0.02, soot=0.2),
-    "harbor-red": dict(frame="tarnished_copper", trim="aged_brass", glass="#b0281c", frost=0.0, soot=0.2),
-    "moonlight":  dict(frame="pewter", trim="pewter", glass="#c8dcf0", frost=0.32, soot=0.12),
-    "storm":      dict(frame="storm_iron", trim="storm_iron", glass="#dfe8dc", frost=0.0, soot=0.35),
-    "twin":       dict(frame="polished_brass", trim="polished_brass", glass="#f0ece4", frost=0.3, soot=0.15),
-}
-S = SCHEME[NAME]
 
 scene = bpy.context.scene
 SS.relink()
@@ -50,9 +42,7 @@ scene.collection.objects.link(lan)
 lan.matrix_world = mount
 glows = [mount @ o.location for o in dst.objects if o.name.startswith("GLOW_")]
 
-mats = {"Frame": ML.metal("L_Frame", S["frame"], scale=1.0), "Trim": ML.metal("L_Trim", S["trim"], scale=1.0),
-        "Glass": ML.glass("L_Glass", S["glass"], S["frost"], S["soot"]), "Bracket": ML.metal("L_Bracket", "worn_iron"),
-        "Lamp": ML.metal("L_Lamp", "aged_brass", patina=0.2), "Wick": ML.wick("L_Wick")}
+mats = LS.materials(NAME)       # a baked .blend (blend=...) keeps its baked body material: only these slot names swap
 for i, m in enumerate(lan.data.materials):
     base = m.name.split(".")[0]
     if base in mats:

@@ -1,0 +1,28 @@
+{
+ "lantern": "sea-green",
+ "size": 1024,
+ "samples": 32,
+ "body_triangles": 3932,
+ "unwrap": {
+  "method": "smart_project",
+  "angle": 80,
+  "gap_px": 4,
+  "bleed_px": 8
+ },
+ "atlas": {
+  "faces_outside_0_1": 0,
+  "fill_pct": 43.3,
+  "texels_per_metre": 247,
+  "texels_per_metre_small": 123,
+  "body_surface_m2": 7.452
+ },
+ "bake_seconds": {
+  "albedo": 55.7,
+  "roughness": 55.8,
+  "metalness": 24.8,
+  "normal": 172.0
+ },
+ "lod1_triangles": 1400,
+ "lod1_has_bake_uv": true,
+ "lod0_triangles": 4880
+}

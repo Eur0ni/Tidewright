@@ -57,4 +57,18 @@ $jobs += @{ Name = 'banner-anchor-stills'; Group = 'mast'; Dir = 'banners'; Args
             Out = @('anchor\stills_textured\s1-cloth-neutral.jpg', 'anchor\stills_textured\s2-masthead-afternoon.jpg') }
 foreach ($s in 1, 2) { $jobs += @{ Name = "material-library-$s"; Group = 'matlib'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', "..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg", "set=$s")
             Out = @("..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg") } }
+# Lantern game texture sets: the five approved singles (the Twin stays at geometry review), then the same cameras and
+# light as the material pictures, on the baked lanterns (a fair before/after). Brass first, with a cheap test frame.
+foreach ($ln in @('brass', 'sea-green', 'harbor-red', 'moonlight', 'storm')) {
+  $jobs += @{ Name = "bake-$ln"; Group = "lbake-$ln"; Dir = 'lanterns'; Args = @('-b', "$ln\${ln}_lantern.blend", '--factory-startup', '--python', 'bake_lanterns.py', '--', $ln)
+              Out = @("$ln\${ln}_lantern_baked.blend", "$ln\tex\$ln-bake-facts.json", "$ln\tex\${ln}_albedo_512.png") + (@('albedo', 'normal', 'roughness', 'metalness') | ForEach-Object { "$ln\tex\${ln}_$_.png" }) }
+  if ($ln -eq 'brass') {
+    $jobs += @{ Name = 'baked-test-brass'; Group = 'lbake-brass'; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', 'brass', 'brass\renders_baked', 'shots=front', 'samples=8', 'pct=40', 'tag=test-', 'blend=brass\brass_lantern_baked.blend')
+                Out = @('brass\renders_baked\test-t1-front.jpg') }
+  }
+  foreach ($sh in @('front', 'afternoon')) {
+    $jobs += @{ Name = "baked-$ln-$sh"; Group = "lbake-$ln"; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', $ln, "$ln\renders_baked", "shots=$sh", 'samples=28', "blend=$ln\${ln}_lantern_baked.blend")
+                Out = @("$ln\renders_baked\$($shotfile[$sh])") }
+  }
+}
 $jobs
