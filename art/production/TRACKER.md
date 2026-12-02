@@ -21,9 +21,13 @@ Material review ready > Export ready.
 | Quay, pier, props kit | `harbor/harbor_kit.blend` | **Corrected greybox, review ready** | 36-4,000 | Captains' table keeps the game's seat ring. Sheet `P3-01` |
 | Assembled spawn harbor | `harbor/assembled/` | **Corrected greybox (2 passes), review ready** | ~153k in view | True-scale proposal of today's plan; decisions in harbor/README. Sheets `P4-*` |
 
-| Board islands kit | `islands/` | Not started | | Visual only: the 21-island graph, coordinates and lanes never change |
+| Island kit (bases, pines, settlements, forts) | `islands/islandkit.py` | **Corrected greybox, review ready** | ~3.1k per island | Studs, board scale. Sheet `P5-01` |
+| 21-island board | `islands/board/` | **Corrected greybox (2 passes), review ready** | 65.6k islands | Real Map.luau data, game camera 600/300/140, phone framing. Sheets `P6-*` |
 
 ## Bow reference for the figureheads
 `prototypes/figureheads/bow-reference/` (PR #12): the bare v2 bow with a 1 m grid and the `ATT_Figurehead` mount
 (25 deg). Measured room under the bowsprit: about 1 m tall and 2 m long.
 
+
+## Overnight review package (3 Dec)
+PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs.ps1` -> `review\Tidewright-P1..P6-*.pdf` (git-ignored). Individual sheets: `review_sheets\P*.jpg`; package notes `review_sheets\P*-notes.html`.
