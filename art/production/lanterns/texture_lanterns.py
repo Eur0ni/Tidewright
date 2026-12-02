@@ -20,6 +20,8 @@ NAME, OUT = A[0], os.path.abspath(A[1])
 OPT = dict(a.split("=", 1) for a in A[2:] if "=" in a)
 SHOTS = OPT.get("shots", "front,34,detail,afternoon,dusk").split(",")
 SAMPLES = int(OPT.get("samples", 64))
+PCT = int(OPT.get("pct", 100))                      # resolution percentage (a cheap test frame: pct=40)
+TAG = OPT.get("tag", "")
 SRC = OPT.get("blend", os.path.join(HERE, NAME, "%s_lantern.blend" % NAME))
 os.makedirs(OUT, exist_ok=True)
 
@@ -96,7 +98,7 @@ gl = [lan.matrix_world @ v.co for p in lan.data.polygons if lan.data.materials[p
 glo = Vector([min(w[i] for w in gl) for i in range(3)])
 ghi = Vector([max(w[i] for w in gl) for i in range(3)])
 gc = (glo + ghi) / 2
-ship = SS.ship_objects()
+ship = [o for o in SS.ship_objects() if "Cosmetic_Lantern" not in o.name]   # the placeholder lantern stays hidden
 sea = SS.water()
 
 cd = bpy.data.cameras.new("C")
@@ -112,6 +114,7 @@ def shoot(name, eye, target, lens, res, show_ship, light, exposure=0.0, flame_po
     for l in lights:
         l.data.energy = flame_power
     ML.cycles(scene, SAMPLES, res, exposure)
+    scene.render.resolution_percentage = PCT
     light()
     cd.lens = lens
     cd.clip_start = 0.02
@@ -121,9 +124,9 @@ def shoot(name, eye, target, lens, res, show_ship, light, exposure=0.0, flame_po
         cd.dof.use_dof, cd.dof.focus_distance, cd.dof.aperture_fstop = True, (Vector(target) - Vector(eye)).length, dof
     else:
         cd.dof.use_dof = False
-    scene.render.filepath = os.path.join(OUT, name)
+    scene.render.filepath = os.path.join(OUT, TAG + name)
     bpy.ops.render.render(write_still=True)
-    print("WROTE", name)
+    print("WROTE", TAG + name)
 
 
 c = (lo_ + hi_) / 2
@@ -132,7 +135,9 @@ lc = Vector((gc.x, gc.y, (glo.z + hi_.z) / 2))          # the lantern itself (no
 lh = hi_.z - glo.z + 0.25
 studio = lambda: ML.studio(scene, lc, max(lh, 0.8))
 m = mount.translation
-if "front" in SHOTS:
+if "front" in SHOTS and NAME.startswith("twin"):         # the whole 4.3 m fitting, not just its middle
+    shoot("t1-front.jpg", c + Vector((0.3, 6.2, 0.5)), c, 50, (1400, 900), False, lambda: ML.studio(scene, c, 2.2))
+elif "front" in SHOTS:
     shoot("t1-front.jpg", lc + Vector((0.22 * lh, 2.6 * lh, 0.3 * lh)), lc, 70, (1000, 1200), False, studio)
 if "34" in SHOTS:
     tgt = c if NAME == "twin" else lc
@@ -145,8 +150,8 @@ if "detail" in SHOTS:
 if "afternoon" in SHOTS:
     wide = 1.0 if NAME != "twin" else 1.7
     shoot("t4-installed-afternoon.jpg", m + Vector((3.2 * wide + 1.5, 5.2 * wide + 1.2, 0.9)),
-          m + Vector((0, 0.4, -0.55)), 50, (1400, 875), True, lambda: ML.late_afternoon(scene, 30.0, 16.0))
+          m + Vector((0, 0.4, -0.55)), 50, (1280, 800), True, lambda: ML.late_afternoon(scene, 30.0, 16.0))
 if "dusk" in SHOTS:
     wide = 1.0 if NAME != "twin" else 1.7
     shoot("t5-installed-dusk.jpg", m + Vector((2.6 * wide + 1.5, 5.8 * wide + 1.2, 0.5)),
-          m + Vector((0, 0.4, -0.6)), 50, (1400, 875), True, lambda: ML.dusk(scene), exposure=1.2, flame_power=14.0)
+          m + Vector((0, 0.4, -0.6)), 50, (1280, 800), True, lambda: ML.dusk(scene), exposure=1.0, flame_power=40.0)

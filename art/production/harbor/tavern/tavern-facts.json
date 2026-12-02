@@ -13,11 +13,15 @@
   "Stone": 234,
   "Dressed": 1488,
   "Roof": 124,
-  "Timber": 2788,
+  "Timber": 1476,
   "Glass": 140,
-  "Iron": 1406,
+  "Iron": 1118,
   "Clay": 300,
-  "Cloth": 540,
+  "Shutter": 360,
+  "Door": 172,
+  "WinFrame": 780,
+  "Brass": 288,
+  "Plant": 540,
   "Plaster": 64
  },
  "size_m": [

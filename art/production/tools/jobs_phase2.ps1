@@ -24,10 +24,37 @@ $jobs += @{ Name = 'islands-render'; Group = 'islands'; Dir = 'islands'; Args = 
             Out = (@('b-home-close', 'b-great-close', 'b-cove-close', 'b-reef-close', 'b-overhead', 'b-game-300', 'b-game-140-home', 'b-game-140-great',
                      'b-phone-140-cove-reef', 'b-fort-yaw90', 'b-fort-yaw180', 'b-fort-yaw270', 'b-600-full', 'b-600-board-lod', 'b-home-board-lod-close') | ForEach-Object { "benchmarks\renders\$_.jpg" }) }
 $jobs += @{ Name = 'trees-render'; Group = 'islands'; Dir = 'islands'; Args = @('-b', 'benchmarks\trees.blend', '--factory-startup', '--python', 'render_benchmarks.py', '--', 'benchmarks\renders', 'trees')
-            Out = @('benchmarks\renders\t1-trees-side.jpg', 'benchmarks\renders\t2-trees-three-quarter.jpg') }
+            Out = @('benchmarks\renders\t1a-umbrella-maritime.jpg', 'benchmarks\renders\t1b-windswept-young.jpg', 'benchmarks\renders\t1c-old-pines.jpg', 'benchmarks\renders\t2-trees-three-quarter.jpg') }
 $jobs += @{ Name = 'board-v2-build'; Group = 'board'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_board_v2.py')
             Out = @('board\board_v2.blend', 'board\board-v2-facts.json') }
 $jobs += @{ Name = 'board-v2-render'; Group = 'board'; Dir = 'islands'; Args = @('-b', 'board\board_v2.blend', '--factory-startup', '--python', 'render_board.py', '--', 'board\renders_v2')
             Out = (@('01-overhead', '02-start-600', '03-mid-300', '04-closest-140', '05-home-harbor', '06-neutral-cove', '07-great-port', '08-fortified',
                      '09-ship-scale', '10-phone-600', '11-phone-140', '12-reef') | ForEach-Object { "board\renders_v2\$_.jpg" }) }
+$ship = '..\..\..\prototypes\blender-ship\tidewright_ship.blend'
+$jobs += @{ Name = 'stern-scene'; Group = 'stern'; Dir = 'lanterns'; Args = @('-b', $ship, '--factory-startup', '--python', 'make_stern_scene.py')
+            Out = @('stern_scene.blend', 'stern-scene-facts.json') }
+$jobs += @{ Name = 'texture-test-frame'; Group = 'stern'; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', 'brass', 'brass\renders_textured', 'shots=afternoon', 'samples=8', 'pct=40', 'tag=test-')
+            Out = @('brass\renders_textured\test-t4-installed-afternoon.jpg') }
+$shotfile = @{ front = 't1-front.jpg'; '34' = 't2-three-quarter.jpg'; detail = 't3-detail.jpg'; afternoon = 't4-installed-afternoon.jpg'; dusk = 't5-installed-dusk.jpg' }
+$lanshots = [ordered]@{ 'brass' = @('afternoon', 'dusk'); 'sea-green' = @('afternoon'); 'harbor-red' = @('front', 'detail', 'afternoon', 'dusk');
+               'moonlight' = @('front', 'detail', 'afternoon'); 'storm' = @('front', 'detail', 'afternoon'); 'twin' = @('front', '34', 'afternoon', 'dusk') }
+foreach ($ln in $lanshots.Keys) { foreach ($sh in $lanshots[$ln]) {
+  $jobs += @{ Name = "lan-$ln-$sh"; Group = 'lanterns'; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', $ln, "$ln\renders_textured", "shots=$sh", 'samples=28')
+              Out = @("$ln\renders_textured\$($shotfile[$sh])") } } }
+foreach ($sh in @('n34', 'ndetail', 'a34', 'astreet')) {
+  $jobs += @{ Name = "house-$sh"; Group = 'house'; Dir = 'harbor'; Args = @('-b', 'harbor-house\harbor-house.blend', '--factory-startup', '--python', 'texture_harbor.py', '--', 'harbor-house\renders_textured', "shots=$sh", 'samples=28')
+              Out = @("harbor-house\renders_textured\$(@{ n34 = 'm1-neutral-three-quarter.jpg'; ndetail = 'm2-neutral-door-detail.jpg'; a34 = 'm3-afternoon-three-quarter.jpg'; astreet = 'm4-afternoon-street.jpg' }[$sh])") }
+}
+foreach ($bn in @('anchor', 'compass-rose', 'crossed-oars', 'gull-and-wave', 'lighthouse', 'plain-pennant')) {
+  $jobs += @{ Name = "banner-$bn-stageb"; Group = "banner-$bn"; Dir = 'banners'; Args = @('-b', '--factory-startup', '--python', 'banner_stageb.py', '--', $bn)
+              Out = @("$bn\${bn}_banner_stageb.blend", "$bn\anim-facts.json", "$bn\tex\${bn}_cloth_albedo.png") }
+  $jobs += @{ Name = "banner-$bn-anim"; Group = "banner-$bn"; Dir = 'banners'; Args = @('-b', "$bn\${bn}_banner_stageb.blend", '--factory-startup', '--python', 'render_banner_anim.py', '--', "$bn\anim")
+              Out = @("$bn\anim\f00.jpg", "$bn\anim\f52.jpg", "$bn\anim\wind_0000-0119.mp4") }
+}
+$jobs += @{ Name = 'mast-scene'; Group = 'mast'; Dir = 'lanterns'; Args = @('-b', $ship, '--factory-startup', '--python', 'make_stern_scene.py', '--', 'mast')
+            Out = @('mast_scene.blend', 'mast-scene-facts.json') }
+$jobs += @{ Name = 'banner-anchor-stills'; Group = 'mast'; Dir = 'banners'; Args = @('-b', '..\lanterns\mast_scene.blend', '--factory-startup', '--python', 'banner_ship_stills.py', '--', 'anchor', 'anchor\stills_textured', 'samples=28')
+            Out = @('anchor\stills_textured\s1-cloth-neutral.jpg', 'anchor\stills_textured\s2-masthead-afternoon.jpg') }
+foreach ($s in 1, 2) { $jobs += @{ Name = "material-library-$s"; Group = 'matlib'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', "..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg", "set=$s")
+            Out = @("..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg") } }
 $jobs

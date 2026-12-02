@@ -41,6 +41,7 @@ ZC = BB.STAFF_TOP - 0.12 - H / 2
 FRAMES, FPS = 60, 30
 BONES = 7
 EMBLEM_AT = 0.40
+MODE = None
 
 
 def height(u):
@@ -77,14 +78,29 @@ def detect(img):
     a = px.reshape(h, w, 4)[::4, ::4, :3]
     med = np.median(a.reshape(-1, 3), axis=0)
     d = np.linalg.norm(a - med, axis=2)
-    m = d > 0.16
-    cols = np.where(m.mean(axis=0) > 0.02)[0]
-    rows = np.where(m.mean(axis=1) > 0.02)[0]
-    if len(cols) < 3 or len(rows) < 3:
-        return None, med
+    m = d > 0.3                                       # clearly not canvas (its own blotches stay under this)
+
+    def run(idx, gap=3):
+        """The longest run of consecutive indices (gaps of 2 allowed): the frayed edges of the picture are dark in
+        places too, but they are short, scattered runs; the emblem is one solid block."""
+        if len(idx) == 0:
+            return None
+        best, start, prev = (idx[0], idx[0]), idx[0], idx[0]
+        for i in list(idx[1:]) + [None]:
+            if i is None or i - prev > gap:
+                if prev - start > best[1] - best[0]:
+                    best = (start, prev)
+                start = i
+            prev = i if i is not None else prev
+        return best
     hh, ww = m.shape
-    u0, u1 = cols.min() / ww, (cols.max() + 1) / ww
-    v1, v0 = 1 - rows.min() / hh, 1 - (rows.max() + 1) / hh       # image rows run top-down, V runs bottom-up
+    cr = run(np.where(m.mean(axis=0) > 0.04)[0])
+    rows_in = np.where(m[:, cr[0]:cr[1] + 1].mean(axis=1) > 0.03)[0] if cr else []   # rows, inside the emblem's columns
+    rr = run(rows_in, gap=8) if len(rows_in) else None
+    if cr is None or rr is None or (cr[1] - cr[0]) * (rr[1] - rr[0]) < 0.02 * ww * hh or (cr[1] - cr[0]) > 0.85 * ww:
+        return None, med                              # no emblem (the plain pennant) or a speck at the frayed edge
+    u0, u1 = cr[0] / ww, (cr[1] + 1) / ww
+    v0, v1 = rr[0] / hh, (rr[1] + 1) / hh               # Blender stores pixel rows bottom-up, like V
     return (u0, u1, v0, v1), med
 
 
@@ -171,26 +187,32 @@ def cloth_material(img, box, med):
     sepf = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(uvf.outputs[0], sepf.inputs[0])
     uf = sepf.outputs[0]
-    # canvas fill: the picture's own empty canvas (left 26%), mirrored, at the picture's scale
-    if box is None:
-        Hd = max(0.9, H * 0.9)
-        eu_c, ev_c = 0.5, 0.5
+    # two ways to put the picture on the tapered cloth:
+    # - "decal": a compact emblem (anchor, compass rose, lighthouse) placed undistorted 40% along, the plain canvas
+    #   round it continued from the picture's own empty canvas (left 26%, mirrored);
+    # - "fill": a design that spans the flag (crossed oars, gull and wave) or no emblem at all (plain pennant): the
+    #   whole picture over the whole cloth, tapering with it like a real swallow-tailed flag (nothing cut or mirrored).
+    global MODE
+    if box is None or (box[1] - box[0]) > 0.55 or box[0] < 0.28:
+        MODE = "fill"
+        tf = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
+        nt.links.new(uvf.outputs[0], tf.inputs[0])
+        col = tf.outputs[0]
     else:
+        MODE = "decal"
         u0, u1, v0, v1 = box
         hc = height(EMBLEM_AT)
         Hd = (0.66 * hc) / max(v1 - v0, 0.05)
         Hd = min(Hd, (L * 0.5) / max(2 * (u1 - u0), 0.05))     # never wider than half the cloth
         eu_c, ev_c = (u0 + u1) / 2, (v0 + v1) / 2
-    Wd = 2 * Hd
-    cu = g.add(0.03, g.m("PINGPONG", g.mul(x, 1.0 / Wd), 0.24))
-    cv = g.add(0.03, g.m("PINGPONG", g.add(g.mul(y, 1.0 / Hd), 0.5), 0.94))
-    cc = g.node("ShaderNodeCombineXYZ")
-    g.put(cc.inputs[0], cu)
-    g.put(cc.inputs[1], cv)
-    t1 = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
-    nt.links.new(cc.outputs[0], t1.inputs[0])
-    col = t1.outputs[0]
-    if box is not None:
+        Wd = 2 * Hd
+        cu = g.add(0.03, g.m("PINGPONG", g.mul(x, 1.0 / Wd), 0.24))
+        cv = g.add(0.03, g.m("PINGPONG", g.add(g.mul(y, 1.0 / Hd), 0.5), 0.94))
+        cc = g.node("ShaderNodeCombineXYZ")
+        g.put(cc.inputs[0], cu)
+        g.put(cc.inputs[1], cv)
+        t1 = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
+        nt.links.new(cc.outputs[0], t1.inputs[0])
         au = g.add(eu_c, g.mul(g.sub(x, EMBLEM_AT * L), 1.0 / Wd))
         av = g.add(ev_c, g.mul(y, 1.0 / Hd))
         ca = g.node("ShaderNodeCombineXYZ")
@@ -201,8 +223,7 @@ def cloth_material(img, box, med):
         mu = 0.05
         inside_u = g.mul(g.ss(u0 - 2 * mu, u0 - mu, au), g.ss(u1 + 2 * mu, u1 + mu, au))
         inside_v = g.mul(g.ss(v0 - 2 * mu, v0 - mu, av), g.ss(v1 + 2 * mu, v1 + mu, av))
-        col = g.cmix(col, t2.outputs[0], g.mul(inside_u, inside_v))
-    # hems and stitching from the edge distance
+        col = g.cmix(t1.outputs[0], t2.outputs[0], g.mul(inside_u, inside_v))    # hems and stitching from the edge distance
     at = g.node("ShaderNodeAttribute", attribute_name="edge")
     ed = at.outputs["Fac"]
     hem = g.ss(0.045, 0.035, ed)
@@ -351,7 +372,7 @@ def rig(ob):
     return arm, names
 
 
-def animate(arm, names, A_side, A_twist=0.10, A_lift=0.035, lag=0.95):
+def animate(arm, names, A_side, A_twist=0.065, A_lift=0.03, lag=0.95):
     """One loop: a wave travels from the hoist to the fly. Bone k lags k * `lag` radians; amplitudes grow toward the
     fly (the hoist is held, the free end moves most). A second harmonic adds a small ripple at the fly end."""
     bpy.context.scene.render.fps = FPS
@@ -425,7 +446,7 @@ def main():
     m = measure(ob, cloth_v)
     facts = {"name": title, "bones": BONES, "frames": FRAMES, "fps": FPS, "loop_s": FRAMES / FPS,
              "side_amplitude_rad": round(0.16 * scale, 3), "emblem_box_in_art": [round(v, 3) for v in box] if box else None,
-             "emblem_at_along_cloth": EMBLEM_AT if box else None, "textures": {k: os.path.basename(v.filepath_raw) for k, v in imgs.items()},
+             "emblem_at_along_cloth": EMBLEM_AT if MODE == "decal" else None, "artwork_mode": MODE, "textures": {k: os.path.basename(v.filepath_raw) for k, v in imgs.items()},
              "texture_sizes": {k: list(v.size) for k, v in imgs.items()}, "triangles": K.triangles(ob)}
     facts.update(m)
     with open(os.path.join(OUT, "anim-facts.json"), "w") as f:

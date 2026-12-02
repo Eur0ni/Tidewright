@@ -32,7 +32,7 @@ $list = & (Resolve-Path $Jobs).Path
 $failedGroups = @()
 foreach ($j in $list) {
   if ($Only.Count -and -not ($Only -contains $j.Group) -and -not ($Only -contains $j.Name)) { continue }
-  if ($failedGroups -contains $j.Group) { "skip $($j.Name): an earlier job in group $($j.Group) failed"; continue }
+  if ($failedGroups -contains $j.Group -and $j.Group -ne 'lanterns') { "skip $($j.Name): an earlier job in group $($j.Group) failed"; continue }
   $dir = Join-Path $root $j.Dir
   $outs = @($j.Out | ForEach-Object { Join-Path $dir $_ })
   if (-not $Force -and $outs.Count -and -not ($outs | Where-Object { -not (Test-Output $_) })) { "skip (done) $($j.Name)"; continue }

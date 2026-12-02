@@ -63,7 +63,7 @@ print("CHECK", json.dumps(rep))
 with open(os.path.join(OUT, "loop-clearance.json"), "w") as fh:
     json.dump(rep, fh, indent=1)
 sc.frame_set(FRAME)
-sea = SS.water()
+sea = SS.water(z=-500.0)                           # the sea is far below the masthead: keep it out of view
 cd = bpy.data.cameras.new("C")
 cd.clip_end = 2000
 cam = bpy.data.objects.new("C", cd)
@@ -95,8 +95,8 @@ def shoot(name, eye, target, lens, light, res, show_ship=True, exposure=0.0):
 
 
 shoot("s1-cloth-neutral.jpg", c + Vector((size * 1.25, size * 0.25, size * 0.12)), c, 50,
-      lambda: ML.studio(sc, c, size * 0.6), (1400, 900), show_ship=False)
+      lambda: ML.studio(sc, c, size * 0.6), (1280, 820), show_ship=False)
 m = mount.translation
 shoot("s2-masthead-afternoon.jpg", m + Vector((9.0, 1.5, 1.8)), m + Vector((0, -2.2, 0.4)), 35,
-      lambda: ML.late_afternoon(sc, 20.0, 16.0), (1400, 900))
-shoot("s3-ship-afternoon.jpg", (36, -26, 26), (0, -3, 20), 30, lambda: ML.late_afternoon(sc, 20.0, 16.0), (1400, 900))
+      lambda: ML.late_afternoon(sc, 20.0, 16.0), (1280, 820))
+# (the full-ship view comes from the clay set: this scene holds only the rigging above 16 m)

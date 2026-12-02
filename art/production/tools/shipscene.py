@@ -18,6 +18,8 @@ def relink():
     for img in bpy.data.images:
         if img.source != "FILE":
             continue
+        if img.filepath and os.path.isfile(bpy.path.abspath(img.filepath)):
+            continue                                # already right: do not force it to load
         base = os.path.basename(img.filepath.replace("\\", "/"))
         names = [n for n in (base, img.name.split(".png")[0] + ".png" if ".png" in img.name else img.name) if n]
         found = False

@@ -214,7 +214,7 @@ METALS = {
     "tarnished_copper": ("#7e4a2e", "#3e2216", "#b4744a", "#4a7a66", 0.52, 1.0, 0.85, False),
     "pewter":          ("#7e7e7a", "#454543", "#aeaea8", "#5e625a", 0.50, 1.0, 0.35, False),
     "worn_iron":       ("#2a2826", "#141312", "#5c5a56", "#5a3418", 0.64, 0.85, 0.5, True),
-    "storm_iron":      ("#26292a", "#121414", "#585c5c", "#5e3216", 0.68, 0.8, 0.7, True),
+    "storm_iron":      ("#26292a", "#121414", "#585c5c", "#3a2416", 0.68, 0.8, 0.55, True),   # dark rust: not copper-like
 }
 
 
@@ -343,6 +343,8 @@ def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=No
         r = g.mix(0.6, r, chip)
         h = g.add(h, g.mul(g.sub(1.0, chip), 0.3))
     col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))
+    grime = g.ss(0.55, 0.0, g.zpos())                          # splash and dirt low down, scuffs where feet and hands go
+    col = g.cmix(col, g.cmul(col, 0.62), g.mul(grime, 0.7))
     g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.3, 0.003))
     return g.mat
 
@@ -371,7 +373,7 @@ def _planes(g, space="Object", jitter=0.0):
     return out
 
 
-def _bricks(g, vec, width, row, mortar, offset=0.5, wobble=0.0):
+def _bricks(g, vec, width, row, mortar, offset=0.5, wobble=0.0, squash=1.0):
     """Coursed blocks: returns (per-block random 0..1, mortar mask 1 in the joints)."""
     if wobble:
         nz = g.node("ShaderNodeTexNoise")
@@ -383,13 +385,13 @@ def _bricks(g, vec, width, row, mortar, offset=0.5, wobble=0.0):
         vm.inputs[1].default_value = (wobble, wobble, 0)
         g.put(vm.inputs[2], vec)
         vec = vm.outputs[0]
-    b = g.node("ShaderNodeTexBrick", offset=offset, offset_frequency=2, squash=1.0, squash_frequency=2)
+    b = g.node("ShaderNodeTexBrick", offset=offset, offset_frequency=2, squash=squash, squash_frequency=3)
     b.inputs["Color1"].default_value = (0, 0, 0, 1)
     b.inputs["Color2"].default_value = (1, 1, 1, 1)
     b.inputs["Mortar"].default_value = (1, 1, 1, 1)
     b.inputs["Scale"].default_value = 1.0
     b.inputs["Mortar Size"].default_value = mortar
-    b.inputs["Mortar Smooth"].default_value = 0.35
+    b.inputs["Mortar Smooth"].default_value = 0.6       # rounded arrises, not sawn edges
     b.inputs["Bias"].default_value = 0.0
     b.inputs["Brick Width"].default_value = width
     b.inputs["Row Height"].default_value = row
@@ -399,12 +401,12 @@ def _bricks(g, vec, width, row, mortar, offset=0.5, wobble=0.0):
     return sep.outputs[0], b.outputs["Fac"]
 
 
-def _tri_bricks(g, width, row, mortar, sharp=4.0, wobble=0.012, space="Object"):
+def _tri_bricks(g, width, row, mortar, sharp=4.0, wobble=0.012, space="Object", squash=1.0):
     w = _tri_weights(g, sharp)
     pl = _planes(g, space)
     rnd, mor = None, None
     for wi, p in zip(w, pl):
-        r, m = _bricks(g, p, width, row, mortar, wobble=wobble)
+        r, m = _bricks(g, p, width, row, mortar, wobble=wobble, squash=squash)
         rnd = g.mul(r, wi) if rnd is None else g.add(rnd, g.mul(r, wi))
         mor = g.mul(m, wi) if mor is None else g.add(mor, g.mul(m, wi))
     return rnd, mor
@@ -415,15 +417,16 @@ def _weather(g, col, rough, z, cav, space_scale=1.0, damp=0.8, salt=0.5, streaks
     damp rising from the foundations, salt bloom low down, darkening in sheltered spots (under eaves, in reveals),
     runoff streaks down the face, sparse lichen on surfaces open to the sky."""
     p = g.coords("Object", (space_scale,) * 3)
-    dampm = g.mul(g.ss(0.9, 0.05, z), g.add(0.6, g.mul(g.noise(p, 2.0, 3.0, 0.5), 0.6)))
-    col = g.cmul(col, g.sub(1.0, g.mul(dampm, 0.28 * damp)))
+    dampm = g.mul(g.ss(1.1, 0.05, z), g.add(0.6, g.mul(g.noise(p, 2.0, 3.0, 0.5), 0.6)))
+    col = g.cmul(col, g.sub(1.0, g.mul(dampm, 0.38 * damp)))
     col = g.cmix(col, srgb("#4e5a3e"), g.mul(g.ss(0.25, 0.0, z), 0.25 * damp))
     rough = g.sub(rough, g.mul(dampm, 0.12 * damp))
     saltm = g.mul(g.mul(g.ss(0.15, 0.4, z), g.ss(1.4, 0.7, z)), g.ss(0.55, 0.75, g.noise(p, 3.5, 4.0, 0.6)))
     col = g.cmix(col, srgb("#d9d6cc"), g.mul(saltm, 0.35 * salt))
     st = g.ss(0.52, 0.72, g.noise(g.coords("Object", (22 * space_scale, 22 * space_scale, 0.9 * space_scale)), 1.0, 3.0, 0.55))
-    col = g.cmul(col, g.sub(1.0, g.mul(st, 0.16 * streaks)))
-    col = g.cmul(col, g.sub(1.0, g.mul(g.ss(0.1, 0.7, cav), 0.4)))
+    col = g.cmul(col, g.sub(1.0, g.mul(st, 0.26 * streaks)))
+    col = g.cmul(col, g.sub(1.0, g.mul(g.ss(0.1, 0.7, cav), 0.5)))
+    col = g.cmul(col, g.sub(1.0, g.mul(g.ss(0.45, 0.75, g.noise(p, 0.7, 3.0, 0.5)), 0.14)))   # broad grime: age
     up = g.ss(0.55, 0.95, g.up())
     lich = g.mul(g.ss(0.66, 0.74, g.noise(p, 4.0, 5.0, 0.6)), g.add(0.3, up))
     col = g.cmix(col, srgb("#a29a6a"), g.mul(lich, 0.4 * lichen))
@@ -432,7 +435,7 @@ def _weather(g, col, rough, z, cav, space_scale=1.0, damp=0.8, salt=0.5, streaks
 
 STONES = {
     # wall stone: light, dark, warm accent, mortar, block width, course height, joint, roughness
-    "coastal": ("#a39d92", "#6f695f", "#8e7d68", "#b3ab9b", 0.62, 0.30, 0.018, 0.86),
+    "coastal": ("#958f85", "#78716a", "#8a7a66", "#a69e8f", 0.92, 0.38, 0.024, 0.86),
     "quay":    ("#7e7a72", "#4c4943", "#6a5e4e", "#8c867a", 1.15, 0.46, 0.014, 0.82),
 }
 
@@ -442,25 +445,29 @@ def stone_wall(name, kind="coastal", wash=None):
     over the stones (thin, worn through on the arrises)."""
     li, da, wa, mo, bw, rh, jt, rough = STONES[kind]
     g = N(name)
-    rnd, mor = _tri_bricks(g, bw, rh, jt)
+    # coursed rubble: long and short stones (squashed every third course), joints that wobble, calm colour
+    rnd, mor = _tri_bricks(g, bw, rh, jt, wobble=0.035, squash=0.62)
     p = g.coords("Object")
     speck = g.noise(p, 40.0, 3.0, 0.6)
     broad = g.noise(p, 1.3, 4.0, 0.55)
-    col = g.cmix(srgb(li), srgb(da), g.clamp(g.add(g.mul(rnd, 0.75), g.mul(broad, 0.3))))
+    col = g.cmix(srgb(li), srgb(da), g.clamp(g.add(g.mul(rnd, 0.45), g.mul(broad, 0.35))))
     col = g.cmix(col, srgb(wa), g.mul(g.ss(0.6, 0.9, rnd), 0.5))
-    col = g.cmul(col, g.add(0.88, g.mul(speck, 0.22)))
+    col = g.cmul(col, g.add(0.8, g.mul(speck, 0.4)))
+    pits = g.ss(0.62, 0.72, g.noise(p, 55.0, 2.0, 0.5))
+    col = g.cmul(col, g.sub(1.0, g.mul(pits, 0.25)))
     if wash:
         col = g.cmix(col, srgb(wash), g.mul(g.sub(1.0, g.mul(g.edge(0.02), 0.8)), 0.7))
     col = g.cmix(col, srgb(mo), g.ss(0.25, 0.7, mor))
     r = g.add(rough, g.mul(g.sub(speck, 0.5), 0.1))
     col, r = _weather(g, col, r, g.zpos(), g.sub(1.0, g.ao(0.7, 6)))
-    pillow = g.sub(1.0, g.ss(0.0, 0.9, mor))
-    h = g.add(g.mul(pillow, 0.7), g.add(g.mul(speck, 0.12), g.mul(g.noise(p, 9.0, 5.0, 0.6), 0.25)))
-    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.55, 0.02))
+    pillow = g.sub(1.0, g.ss(0.0, 0.95, mor))
+    face = g.noise(p, 22.0, 8.0, 0.7)                          # a rough, split face on every stone
+    h = g.add(g.mul(pillow, 0.8), g.add(g.mul(face, 0.35), g.sub(g.mul(g.noise(p, 6.0, 5.0, 0.6), 0.3), g.mul(pits, 0.2))))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.9, 0.015))
     return g.mat
 
 
-def dressed_stone(name, colour="#b6afa2"):
+def dressed_stone(name, colour="#a49c8e"):
     """Dressed stone (quoins, lintels, sills, voussoirs, string courses): finer, lighter, chipped arrises."""
     g = N(name)
     p = g.coords("Object")
@@ -472,8 +479,9 @@ def dressed_stone(name, colour="#b6afa2"):
     col = g.cmix(col, srgb("#d6d0c4"), g.mul(chip, 0.5))
     r = g.add(0.8, g.mul(fine, 0.1))
     col, r = _weather(g, col, r, g.zpos(), g.sub(1.0, g.ao(0.5, 6)), streaks=0.6, lichen=0.2)
-    h = g.sub(g.mul(fine, 0.3), g.mul(chip, 0.5))
-    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.4, 0.01))
+    tool = g.wave(g.coords("Object", (1, 1, 1)), 60.0, 2.0, 2.0, "Z", "SIN")   # fine tooling marks
+    h = g.add(g.sub(g.mul(fine, 0.45), g.mul(chip, 0.5)), g.mul(tool, 0.08))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.7, 0.01))
     return g.mat
 
 
@@ -530,10 +538,10 @@ def cobbles(name, space="Object", scale=1.0):
     g.put(c2.inputs[0], s.outputs[0])
     g.put(c2.inputs[1], g.mul(s.outputs[1], 1.25))
     v = g.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
-    v.inputs["Scale"].default_value = 6.0
+    v.inputs["Scale"].default_value = 4.2                 # setts about 25 cm across
     g.nt.links.new(c2.outputs[0], v.inputs["Vector"])
     vc = g.node("ShaderNodeTexVoronoi", feature="F1")
-    vc.inputs["Scale"].default_value = 6.0
+    vc.inputs["Scale"].default_value = 4.2
     g.nt.links.new(c2.outputs[0], vc.inputs["Vector"])
     cell = g.node("ShaderNodeSeparateColor")
     g.nt.links.new(vc.outputs["Color"], cell.inputs[0])
@@ -541,7 +549,7 @@ def cobbles(name, space="Object", scale=1.0):
     joint = g.ss(0.09, 0.02, v.outputs["Distance"])
     dome = g.ss(0.0, 0.35, v.outputs["Distance"])
     fine = g.noise(p, 30.0, 3.0, 0.6)
-    col = g.cmix(srgb("#8a857c"), srgb("#5c5853"), g.add(g.mul(rnd, 0.8), g.mul(fine, 0.2)))
+    col = g.cmix(srgb("#837e75"), srgb("#68635c"), g.add(g.mul(rnd, 0.7), g.mul(fine, 0.2)))
     col = g.cmix(col, srgb("#7a6a58"), g.mul(g.ss(0.75, 0.95, rnd), 0.6))
     col = g.cmix(col, srgb("#2e2a24"), g.mul(joint, 0.85))
     dampm = g.ss(0.6, 0.8, g.noise(p, 0.6, 3.0, 0.5))
@@ -595,6 +603,10 @@ def cycles(scene, samples=64, res=(1200, 1200), exposure=0.0):
     c.transmission_bounces, c.transparent_max_bounces = 4, 6
     c.caustics_reflective = c.caustics_refractive = False
     c.blur_glossy = 1.0
+    try:
+        c.texture_limit_render = "512"       # previews: image textures capped at 512 px (keeps Cycles inside this laptop's RAM)
+    except Exception:
+        pass
     scene.render.resolution_x, scene.render.resolution_y = res
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "JPEG"
@@ -677,7 +689,7 @@ def studio(scene, centre, size):
 def late_afternoon(scene, azimuth_deg=235.0, elevation_deg=17.0, strength=3.2):
     """The intended harbor light: low warm sun, blue-violet sky fill, long shadows."""
     clear_lights(scene)
-    _world_gradient(scene, "#5d7fa8", "#d9b48c", "#3a3a3c", 0.9)
+    _world_gradient(scene, "#5d7fa8", "#d9b48c", "#7a7068", 0.9, soft=0.3)   # hazy below the horizon, no black band
     az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
     d = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
     ld = bpy.data.lights.new("RIG_sun", "SUN")
@@ -692,7 +704,7 @@ def late_afternoon(scene, azimuth_deg=235.0, elevation_deg=17.0, strength=3.2):
 def neutral_day(scene, azimuth_deg=215.0, elevation_deg=48.0):
     """Neutral daylight for judging colour: white sun, grey-blue sky."""
     clear_lights(scene)
-    _world_gradient(scene, "#9fb2c4", "#c9cdd0", "#4a4a48", 1.0)
+    _world_gradient(scene, "#9fb2c4", "#c9cdd0", "#6a6a66", 1.0, soft=0.2)
     az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
     d = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
     ld = bpy.data.lights.new("RIG_sun", "SUN")
@@ -711,7 +723,7 @@ def dusk(scene, azimuth_deg=250.0):
     az, el = math.radians(azimuth_deg), math.radians(3.0)
     d = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
     ld = bpy.data.lights.new("RIG_sun", "SUN")
-    ld.energy, ld.color, ld.angle = 0.35, (1.0, 0.55, 0.35), math.radians(4)
+    ld.energy, ld.color, ld.angle = 0.0, (1.0, 0.55, 0.35), math.radians(4)   # the sun is down: sky light only
     ob = bpy.data.objects.new("RIG_sun", ld)
     scene.collection.objects.link(ob)
     from mathutils import Vector

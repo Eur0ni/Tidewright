@@ -83,13 +83,13 @@ if "lineup" in ARGS:                              # the tree lineup: four kinds,
     x = 0.0
     for kd, ht in (("mature", 6.0), ("small", 3.6), ("wind", 4.2)):
         for k in range(2):
-            I.pine(Go["Pine"], Go["Trunk"], (x, 12, 0), ht, kd, seed=50 + k, lean=(0.8, 0.3))
+            I.pine(Go["Pine"], Go["Trunk"], (x + 110, 0, 0), ht, kd, seed=50 + k, lean=(0.8, 0.3))   # old pines: their own row, far right
             x += 6.5
     oldp = Go.build("OldPines")
     tri = {"new_per_tree_avg": round(sum(K.triangles(o) for o in newp) / 12), "old_per_tree_avg": round(sum(K.triangles(o) for o in oldp) / 6)}
     print("TREES", tri)
     with open(os.path.join(OUT, "trees-facts.json"), "w") as f:
         json.dump(tri, f, indent=1)
-    bpy.ops.mesh.primitive_plane_add(size=300, location=(30, 6, 0))
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(70, 6, 0))
     bpy.context.active_object.data.materials.append(bpy.data.materials["Grass"])
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "trees.blend"), relative_remap=True)

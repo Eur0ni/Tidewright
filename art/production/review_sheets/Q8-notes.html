@@ -1,0 +1,15 @@
+<h2>The board with the new terrain (Blender preview, not Roblox)</h2>
+<p><code>islands/build_board_v2.py</code>: every one of the 21 islands rebuilt with the new terrain and dressing; each faces the bay's centre with its harbor (home), beach (cove) or low side (reef); great ports keep their harbor on the outer side as before. Forts on G2, C3 and R5 remain a visual demo only.</p>
+<h2>Preserved exactly</h2>
+<p>21 islands, identifiers, coordinates (Map.luau), kinds, game radius and height per kind, all 45 lanes, ownership rings (home and reef per seat colour, the rest neutral), ship positions (the approved board LOD at each home), camera settings (52 deg down, vertical FOV 50, 600 / 300 / 140 studs). Only the island meshes changed. Selection, fog, combat and fort rules are untouched (nothing here is game code).</p>
+<h2>Checks at 600, 300 and 140 studs, PC and phone</h2>
+<ul><li>Every island, ring and lane stays visible and separate; ships stay distinct from the terrain (dark hulls on light rings).</li>
+<li>Kinds read apart: home (big, harbor and town), great port (broad, fort or harbor), cove (small crescent), reef (low and flat).</li>
+<li>The G2 fort now stands clear on its hilltop instead of disappearing behind the town.</li>
+<li>Detail does not clutter at 600: at that distance islands read as shapes; the board LOD (about 1,000 triangles each) keeps the same silhouettes.</li></ul>
+<h2>Measurements</h2>
+<p>Islands about 200k triangles in total at full detail (about 9.5k each), 20.9k as board LODs; ships 2,187 each. Proposed board budget at the start view: about 35k triangles (PERFORMANCE.md).</p>
+<h2>Performance plan</h2>
+<p>See art/production/PERFORMANCE.md: measured Blender numbers (not Roblox results), proposed close-up and gameplay budgets, shared tiling texture sets, few material slots, LODs made from the source models, light budget (8 PointLights at most in the harbor at dusk, none on the board). Nothing has been measured in Studio or on a phone.</p>
+<h2>Remaining weaknesses</h2>
+<p>Clay colours only; the painted sea and sea life from prototypes/board-look are not in this scene; switching to the LODs in Roblox needs a small camera-distance script (after approval).</p>

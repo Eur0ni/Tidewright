@@ -15,14 +15,18 @@ Material review ready > Export ready.
 | Figurehead: The Whale | `figureheads/whale/` | **Geometry review ready** (pass 2) | 4,436 | Matched to its sheet: squared head, short jaw, small even teeth, corbel with wave scrolls |
 | Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | **Pose checkpoint** | 4,460 | Pose and proportions only; face, hair and drapery pass after approval |
 | Figurehead: The Kraken | `figureheads/kraken/` | **Geometry review ready** | 4,620 | Domed mantle, eight curling arms, lidded eyes |
-| Lanterns (6) | `lanterns/` | **Corrected greybox, review ready** (2 passes) | 3,844-7,844 | All CLEAR on the ship. Decide: 1.3x size, Twin at the quarters vs compact. Sheets `review_sheets/P1-0*` |
-| Banners (6) | `banners/` | **Corrected greybox, review ready** (2 passes) | 1,568 each | Flagstaff on the main truck (decision); UV check with pack artwork; sheets `P1-07..09` |
-| Harbor buildings (9) | `harbor/` | **Corrected greybox, review ready** | 3,780-7,986 | Benchmark house + 8 variants incl. warehouse, lighthouse. Sheets `P2-*` |
+| Lanterns: five singles | `lanterns/` | **Material review ready** (geometry + 1.3x approved) | LOD0 3,844-5,428 / LOD1 1,400 / LOD2 ~240 | Shared metal recipes, Cycles previews on the textured ship. Bake to one 512 set each after review. Sheets `Q1-*` |
+| Twin Lanterns | `lanterns/twin/` (v1 in `twin-v1/`) | **Geometry review ready** (v2 bracket) + material preview | 11,344 / 3,000 / ~400 | Stern ironwork after the ship preview; CLEAR. Sheets `Q1-06, Q1-07` |
+| Banners (6) | `banners/` | **Material + animation review ready** (geometry approved) | 1,568 each | Baked colour/normal/roughness, 7-bone wind loop (2 s), stretch 1.4-4.5%, hoist fixed; MP4s in `<name>/anim/`. Sheets `Q2-*` |
+| Harbor buildings: benchmark, townhouses, cottage, lighthouse | `harbor/` | **Geometry approved**; benchmark house **material review ready** | 3,780-7,986 | Harbor material library on the benchmark house (Cycles). Sheets `Q3-*` |
+| Landmarks: merchant house, tavern, Chandler, warehouse | `harbor/<name>-v2/` | **Geometry review ready** (revised) | 12,636-17,788 | `build_landmarks.py`; v1 kept. Sheets `Q4-*` |
+| Captains' meeting canopy v2 | `harbor/build_kit.py` (`meeting_canopy_v2`) | **Geometry review ready** | 8,882 | Seats unchanged; hem 2.82 m clears the seated camera. Sheets `Q5-*` |
 | Quay, pier, props kit | `harbor/harbor_kit.blend` | **Corrected greybox, review ready** | 36-4,000 | Captains' table keeps the game's seat ring. Sheet `P3-01` |
-| Assembled spawn harbor | `harbor/assembled/` | **Corrected greybox (2 passes), review ready** | ~153k in view | True-scale proposal of today's plan; decisions in harbor/README. Sheets `P4-*` |
+| Assembled spawn harbor | `harbor/assembled/` | Superseded by the two proposals below | ~153k in view | Sheets `P4-*` |
+| Harbor layouts A and B (proposals) | `harbor/composed/A, B` | **Composition review ready** | ~176k in view | A 179 x 70 studs, B 141 x 56 (recommended); spawn 17/20 studs; walks in layout-facts.json. Sheets `Q6-*` |
 
-| Island kit (bases, pines, settlements, forts) | `islands/islandkit.py` | **Corrected greybox, review ready** | ~3.1k per island | Studs, board scale. Sheet `P5-01` |
-| 21-island board | `islands/board/` | **Corrected greybox (2 passes), review ready** | 65.6k islands | Real Map.luau data, game camera 600/300/140, phone framing. Sheets `P6-*` |
+| Island terrain benchmarks + pines | `islands/terrain.py`, `flora.py`, `dressing.py`, `benchmarks/` | **Geometry review ready** (4 passes) | 8-10k close / ~1k board LOD | Home, great port, cove, reef. Sheets `Q7-*` |
+| 21-island board v2 | `islands/board/board_v2.blend` | **Geometry review ready** | 200k close / 20.9k board LODs | Same data and lanes, new terrain. Sheets `Q8-*`; performance plan in `PERFORMANCE.md` |
 
 ## Bow reference for the figureheads
 `prototypes/figureheads/bow-reference/` (PR #12): the bare v2 bow with a 1 m grid and the `ATT_Figurehead` mount
@@ -31,3 +35,6 @@ Material review ready > Export ready.
 
 ## Overnight review package (3 Dec)
 PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs.ps1` -> `review\Tidewright-P1..P6-*.pdf` (git-ignored). Individual sheets: `review_sheets\P*.jpg`; package notes `review_sheets\P*-notes.html`.
+
+## Phase 2 review package (2 Dec)
+PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` -> `review\Tidewright-Q1..Q8-*.pdf`; sheets `review_sheets\Q*.jpg` (`tools\make_sheets_phase2.ps1`); notes `review_sheets\Q*-notes.html`. Blender jobs run through `tools\blendrun.ps1 -Jobs tools\jobs_phase2.ps1` (one at a time, memory-guarded, resumable; ledger in `review\render-ledger.csv`).

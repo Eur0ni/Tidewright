@@ -54,11 +54,13 @@ def free(name, eye, target, lens=40, res=(1280, 720)):
 
 
 if MODE == "trees":
-    cd.type, cd.ortho_scale = "ORTHO", 92
-    cam.location, cam.rotation_euler = (36, -100, 4.0), (math.radians(90), 0, 0)
-    sc.render.resolution_x, sc.render.resolution_y = 2000, 700
-    shoot("t1-trees-side.jpg", (1600, 560))
-    free("t2-trees-three-quarter.jpg", (60, -42, 22), (34, 4, 2), 35, (1440, 720))
+    cd.type = "ORTHO"
+    for nm, cx in (("t1a-umbrella-maritime.jpg", 21.0), ("t1b-windswept-young.jpg", 66.0), ("t1c-old-pines.jpg", 126.0)):
+        cd.ortho_scale = 46
+        cam.location, cam.rotation_euler = (cx, -100, 4.5), (math.radians(90), 0, 0)
+        shoot(nm, (1600, 600))
+    cd.type = "PERSP"
+    free("t2-trees-three-quarter.jpg", (44, -52, 22), (44, 4, 3), 35, (1600, 760))
     sys.exit(0)
 
 C = {"home": Vector((-150, 0, 0)), "great": Vector((-50, 0, 0)), "cove": Vector((40, 0, 0)), "reef": Vector((120, 0, 0))}

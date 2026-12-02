@@ -1,0 +1,21 @@
+<h2>Approved geometry, now with materials (provisional)</h2>
+<p>The five single lanterns at the approved 1.3x size, unchanged in shape (LOD0 triangle counts identical to the approved models). One shared material library (<code>art/production/tools/matlib.py</code>) gives each design its metal: aged brass (Brass), bronze with heavy verdigris (Sea Green), tarnished copper with brass trim (Harbor Red), pewter (Moonlight), dark storm iron (Storm); every bracket is the same worn iron. Each recipe layers tarnish at three scales, rain streaks, fine scratches, oxidation gathering in joints, round rivets and on surfaces that hold water, and brighter worn metal on the edges. Roughness stays 0.45-0.9: no new or shiny metal. Glass per design: warm clear, green, deep red, frosted pale blue, thick clear; slightly greasy and sooty. The flame is a small emissive teardrop with one small warm light.</p>
+<h2>Self-review and corrections</h2>
+<ul><li>First test: the brass looked new and decorative (too saturated, even tarnish, no oxidation): reworked to a duller base, layered tarnish, verdigris in the joints, polished edges.</li>
+<li>Storm: rust on the tops of its bars read as bright copper trim: darkened to deep brown.</li>
+<li>Dusk: a hard reflection on the water and too weak a light on the ship: no sun at dusk, a stronger flame for dusk views only.</li>
+<li>The ship's own placeholder lantern showed behind the cosmetic one: now hidden.</li>
+<li>The ship's textures were missing (magenta) in an earlier run: the image paths are fixed and every ship view was checked for magenta before rendering.</li></ul>
+<h2>Twin Lanterns: revised bracket (geometry review)</h2>
+<p>The v1 bar read as a plain rod. v2 follows the ship preview's stern ironwork: a backplate on the taffrail with a cast boss; a strap plate bolted to the transom planking (four bolts; the planking was measured to lean aft 0.32 m per metre); swan-neck arms sweeping aft and out to the quarters, each ending in a crook with the lantern on a link; curved braces from the strap plate up under the arms; forged scrolls between. The lanterns stay at the quarters. Checked on the approved ship: clear of the hull, rails and rigging.</p>
+<h2>LODs and textures for Roblox (plan)</h2>
+<table><tr><th></th><th>Shop / spawn close-up (LOD0)</th><th>Harbor and match (LOD1)</th><th>Strategy board (LOD2)</th></tr>
+<tr><td>Single lanterns</td><td>3,844-5,428</td><td>1,400</td><td>about 240</td></tr>
+<tr><td>Twin Lanterns v2</td><td>11,344</td><td>3,000</td><td>about 400</td></tr></table>
+<p>LOD1 drops rivets, hinges, latch and the oil lamp, then decimates, keeping LOD0's UVs so both share one 512 texture set per lantern (to bake from these recipes). Brackets use the ship's own iron set; glass needs no texture. Lighting: one PointLight only on your own ship in the harbor at dusk; elsewhere a small Neon flame and no light; none on the board.</p>
+<h2>Rendering</h2>
+<p>Cycles (CPU), 28 samples with denoising, 4 light bounces, image textures capped at 512 px, the ship cut down to its stern (14k triangles) for the installed views. Peak Blender memory about 1.3 GB per view. Visual compromises from the preview settings: slight denoise smoothing on fine scratches; the ship's textures are at preview size.</p>
+<h2>Scores (preliminary)</h2>
+<p>Material believability 4 (Brass, Harbor Red, Storm), 3 (Moonlight: the pewter is a little clean; Sea Green: strong patina); identity between designs 4; restraint of the light 4; ready for baking: after review.</p>
+<h2>Remaining weaknesses</h2>
+<p>The floor inside the Brass lantern is too blotchy orange-green; the Twin bracket's scrolls are thin at board distance; the dusk views keep the stern mostly dark (the lantern's solid base throws little light down).</p>

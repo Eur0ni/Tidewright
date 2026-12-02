@@ -1,0 +1,21 @@
+<h2>The harbor material benchmark (provisional)</h2>
+<p>The approved benchmark harbor house (5,432 triangles, shape unchanged) with the shared material library (<code>art/production/tools/matlib.py</code>), the same recipes the lanterns and banners use:</p>
+<ul><li><b>Weathered coastal stone</b> in courses (long and short stones, wobbling joints, rounded edges, rough pitted faces), rough lime mortar; <b>dressed stone</b> with tooling marks and chipped edges for quoins, sills, lintels, steps.</li>
+<li><b>Aged slate</b> in courses, each slate a different grey, thicker at its lap, moss and salt in places.</li>
+<li><b>Dark structural timber</b> with grain along each piece (UVs in metres along every beam and board); <b>painted, weathered shutters</b> and <b>worn doors</b> (paint worn back on edges, dirt and splash low down); painted window frames.</li>
+<li>Worn iron (hinges, gutters, lamp), aged brass (the door ring), old crown glass, terracotta pots, flower boxes, <b>cobblestone paving</b>.</li>
+<li>Also in the library, for the rest of the harbor: quay masonry, old dock timber, canvas, rope, lime render.</li></ul>
+<h2>Localized weathering (not one noise over everything)</h2>
+<p>Damp rising from the foundations (darker, less rough, a trace of green at the very bottom); salt bloom between 0.2 and 1.2 m; darkening where surfaces are sheltered (under the eaves, in reveals); rain streaks down the faces; broad grime; sparse lichen on faces open to the sky; dirt and scuffs on paint near the ground. Kept light: an inhabited, working town.</p>
+<h2>Lighting</h2>
+<p>Neutral daylight (white sun, grey-blue sky) for judging colour; late afternoon (low warm sun at 16 degrees, blue-violet sky fill) as the intended harbor light.</p>
+<h2>Self-review and corrections (3 passes)</h2>
+<ul><li>Pass 1: the walls read as modern brick cladding (small, even, high-contrast blocks); the paving read as gravel; shutters and door were all one brown (the building predated the split material slots); a hard dark band behind the house.</li>
+<li>Pass 2: bigger, irregular courses with calmer colour; larger setts; the approved buildings rebuilt with separate shutter, door and frame slots (same shapes, same triangle counts); a soft backdrop.</li>
+<li>Pass 3: close up the stones were flat painted rectangles and the dressed stone too clean: rough pitted faces, rounded arrises, tooling marks, stronger damp, streaks and grime, warmer dressed stone, dirt low on the paint.</li></ul>
+<h2>Rendering and textures</h2>
+<p>Cycles, 28 samples with denoising, 1280 x 800, peak Blender memory about 1.1 GB. These are procedural recipes at real size; for Roblox they become shared tiling SurfaceAppearance sets in metres (as the ship's), with few material slots per building (PERFORMANCE.md). Not baked yet.</p>
+<h2>Scores (preliminary)</h2>
+<p>Stone 3 (believable at street distance, still too regular close up), slate 4, timber 3, paint 3 (looks plastic on flat surfaces), cobbles 3, weathering restraint 4, overall material quality vs the approved ship 3.</p>
+<h2>Remaining weaknesses</h2>
+<p>The wall reads as cut ashlar more than coastal rubble; paint wear and wood grain under the paint are too faint; flat swatches show the paint as plastic; glazing needs inner-room depth; the other approved buildings and props are not yet rendered with materials (same library, next step after your direction on this benchmark).</p>

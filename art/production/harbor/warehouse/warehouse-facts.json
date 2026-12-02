@@ -10,10 +10,14 @@
  "triangles_by_material": {
   "Stone": 482,
   "Dressed": 864,
-  "Timber": 2272,
+  "Timber": 1696,
   "Glass": 48,
-  "Iron": 1168,
+  "Iron": 880,
   "Cloth": 52,
+  "Shutter": 144,
+  "Door": 144,
+  "WinFrame": 288,
+  "Brass": 288,
   "Roof": 52
  },
  "size_m": [

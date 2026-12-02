@@ -106,7 +106,7 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 
-def shoot(name, eye, target, lens, light, res=(1600, 1000), exposure=0.0):
+def shoot(name, eye, target, lens, light, res=(1280, 800), exposure=0.0):
     ML.cycles(sc, SAMPLES, res, exposure)
     light()
     cd.lens = lens

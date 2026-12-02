@@ -1,0 +1,66 @@
+# Phase 2 review sheets (review_sheets\Q<n>-*.jpg), 2-4 large pictures each, before/after side by side.
+#   powershell -ExecutionPolicy Bypass -File tools\make_sheets_phase2.ps1 [-Only Q4,Q5]
+param([string[]]$Only = @())
+Set-Location (Split-Path $PSScriptRoot -Parent)
+$g = Join-Path $PSScriptRoot 'grid.ps1'
+function New-Sheet([string]$id, [string]$title, [string[]]$imgs, [string[]]$labels, [int]$cols = 2, [int]$cell = 760) {
+  if ($Only.Count -and -not ($Only | Where-Object { $id.StartsWith($_) })) { return }
+  $ok = @(); $lb = @()
+  for ($i = 0; $i -lt $imgs.Count; $i++) { if (Test-Path $imgs[$i]) { $ok += $imgs[$i]; $lb += $labels[$i] } else { "  (missing $($imgs[$i]))" } }
+  if ($ok.Count -eq 0) { "skip $id"; return }
+  & $g -Out "review_sheets\$id.jpg" -Cols $cols -Cell $cell -Images $ok -Labels $lb -Title $title | Out-Null
+  "sheet $id ($($ok.Count))"
+}
+# Q1 lanterns
+$L = 'lanterns'
+foreach ($n in @(@('brass', 'Brass Lantern'), @('sea-green', 'Sea Green'), @('harbor-red', 'Harbor Red'), @('moonlight', 'Moonlight'), @('storm', 'Storm Lantern'))) {
+  $d = "$L\$($n[0])\renders_textured"
+  $imgs = @("$d\t1-front.jpg", "$d\t3-detail.jpg", "$d\t4-installed-afternoon.jpg", "$d\t5-installed-dusk.jpg")
+  New-Sheet "Q1-0$([array]::IndexOf(@('brass','sea-green','harbor-red','moonlight','storm'), $n[0]) + 1)-$($n[0])" "$($n[1]): materials (Cycles preview)" $imgs @('Studio, neutral light', 'Close-up: tarnish, oxidation in joints, worn edges', 'On the approved ship, late afternoon', 'At dusk, lit') 2 760
+}
+New-Sheet 'Q1-06-twin-v1-vs-v2' 'Twin Lanterns: v1 bar against the v2 stern ironwork (clay, geometry review)' @("$L\twin-v1\renders\1-front.jpg", "$L\twin\renders\1-front.jpg", "$L\twin-v1\renders\5-installed-close.jpg", "$L\twin\renders\5-installed-close.jpg") @('v1: a straight bar (rejected)', 'v2: backplate, strap plate, swan-neck arms, braces, scrolls', 'v1 on the ship', 'v2 on the ship: bolted to the transom') 2 760
+New-Sheet 'Q1-07-twin-materials' 'Twin Lanterns v2 with materials (Cycles preview)' @("$L\twin\renders_textured\t1-front.jpg", "$L\twin\renders_textured\t2-three-quarter.jpg", "$L\twin\renders_textured\t4-installed-afternoon.jpg", "$L\twin\renders_textured\t5-installed-dusk.jpg") @('Front', 'Three-quarter', 'On the ship, late afternoon', 'At dusk') 2 760
+New-Sheet 'Q1-08-lineup' 'The five single lanterns: one shared material library, five identities' @("$L\brass\renders_textured\t1-front.jpg", "$L\sea-green\renders_textured\t1-front.jpg", "$L\harbor-red\renders_textured\t1-front.jpg", "$L\moonlight\renders_textured\t1-front.jpg", "$L\storm\renders_textured\t1-front.jpg") @('Brass: aged brass', 'Sea Green: bronze, green glass', 'Harbor Red: copper + brass, red glass', 'Moonlight: pewter, frosted blue', 'Storm: dark iron') 5 420
+# Q4 landmarks
+$H = 'harbor'
+foreach ($b in @(@('merchant-house', 'Merchant house'), @('tavern', 'Tavern'), @('chandler-shop', 'Chandler''s shop'), @('warehouse', 'Warehouse'))) {
+  $k = [array]::IndexOf(@('merchant-house', 'tavern', 'chandler-shop', 'warehouse'), $b[0]) + 1
+  New-Sheet "Q4-0$k-$($b[0])" "$($b[1]): before and after (clay, geometry review)" @("$H\$($b[0])\renders\3-three-quarter.jpg", "$H\$($b[0])-v2\renders\3-three-quarter.jpg", "$H\$($b[0])\renders\2-street-level.jpg", "$H\$($b[0])-v2\renders\2-street-level.jpg") @('Before (overnight)', 'Revised', 'Before, street level', 'Revised, street level') 2 760
+}
+New-Sheet 'Q4-05-elevations' 'The four revised landmarks: front elevations' @("$H\merchant-house-v2\renders\1-front-elevation.jpg", "$H\tavern-v2\renders\1-front-elevation.jpg", "$H\chandler-shop-v2\renders\1-front-elevation.jpg", "$H\warehouse-v2\renders\1-front-elevation.jpg") @('Merchant house', 'Tavern', 'Chandler''s shop', 'Warehouse (gable to the quay)') 2 760
+# Q5 canopy
+$C = "$H\canopy-v2\renders"
+New-Sheet 'Q5-01-canopy-before-after' 'Captains'' meeting canopy: v1 against v2 (clay)' @("$C\v1-1-entrance.jpg", "$C\v2-1-entrance.jpg", "$C\v1-4-three-quarter.jpg", "$C\v2-4-three-quarter.jpg") @('v1 entrance', 'v2 entrance', 'v1 three-quarter', 'v2 three-quarter') 2 760
+New-Sheet 'Q5-02-canopy-views' 'Canopy v2: player height, seated camera, overhead, side' @("$C\v2-2-player-height.jpg", "$C\v2-6-seated.jpg", "$C\v2-3-overhead.jpg", "$C\v2-5-side.jpg") @('Player eye height', 'Seated player: follow camera clears the hem (2.82 m)', 'Overhead: six seats unchanged', 'Side') 2 760
+# Q6 compositions
+foreach ($v in @('A', 'B')) {
+  $R = "$H\composed\$v\renders"
+  New-Sheet "Q6-$v-1-overview" "Layout $v ($(if ($v -eq 'A') {'refined true scale'} else {'compact'})): plan, sea, elevated, berth" @("$R\c01-plan-walks.jpg", "$R\c04-from-the-sea.jpg", "$R\c05-elevated.jpg", "$R\c08-ship-berth.jpg") @('Plan with walks from the 20-stud spawn', 'From the sea', 'Elevated overview', 'Ship berth and warehouse dock') 2 760
+  New-Sheet "Q6-$v-2-player" "Layout ${v}: spawn camera (17 and 20 studs), player eye, captains' area" @("$R\c02-spawn-camera-20studs.jpg", "$R\c02-spawn-camera-17studs.jpg", "$R\c03-player-eye.jpg", "$R\c06-captains-area.jpg") @('Spawn camera, spawn 20 studs from the houses', 'Spawn camera, 17 studs', 'Player eye', 'Captains'' area') 2 760
+  New-Sheet "Q6-$v-3-places" "Layout ${v}: Chandler's corner, lighthouse, the lane" @("$R\c07-chandler-corner.jpg", "$R\c09-lighthouse-view.jpg", "$R\c10-from-the-lane.jpg") @('Chandler''s corner', 'Lighthouse viewpoint', 'From the back lane') 3 600
+}
+New-Sheet 'Q6-C-compare' 'Overnight assembly against layouts A and B (from the sea)' @("$H\assembled\renders\03-from-the-sea.jpg", "$H\composed\A\renders\c04-from-the-sea.jpg", "$H\composed\B\renders\c04-from-the-sea.jpg") @('Overnight: a straight row on a rectangle', 'A: refined true scale', 'B: compact (recommended)') 3 600
+# Q7 islands
+$I = 'islands'
+$B = "$I\benchmarks\renders"
+New-Sheet 'Q7-01-home-great' 'Home harbor and great port: overnight against corrected terrain' @("$I\board\renders\05-home-harbor.jpg", "$B\b-home-close.jpg", "$I\board\renders\07-great-port.jpg", "$B\b-great-close.jpg") @('Home, overnight', 'Home, corrected', 'Great port, overnight', 'Great port, corrected (fort on levelled high ground)') 2 760
+New-Sheet 'Q7-02-cove-reef' 'Cove and reef: overnight against corrected terrain' @("$I\board\renders\06-neutral-cove.jpg", "$B\b-cove-close.jpg", "$I\board\renders\12-reef.jpg", "$B\b-reef-close.jpg") @('Cove, overnight', 'Cove, corrected', 'Reef, overnight', 'Reef, corrected') 2 760
+New-Sheet 'Q7-03-game-cameras' 'Benchmarks at the game camera (52 deg down, FOV 50)' @("$B\b-game-300.jpg", "$B\b-game-140-home.jpg", "$B\b-game-140-great.jpg", "$B\b-phone-140-cove-reef.jpg") @('300 studs: home, great, cove, reef', '140 studs: home', '140 studs: great port', 'Phone, 140 studs: cove and reef') 2 760
+New-Sheet 'Q7-04-fort-lod' 'Fort visibility (other camera directions) and the board LOD' @("$B\b-fort-yaw90.jpg", "$B\b-fort-yaw180.jpg", "$B\b-600-full.jpg", "$B\b-600-board-lod.jpg") @('Fort, camera turned 90 deg', 'Fort, camera turned 180 deg', '600 studs: full islands', '600 studs: board LODs (about 1,000 tris each)') 2 760
+New-Sheet 'Q7-05-pines' 'Coastal pines (board scale, studs): new kinds against the old cone pines' @("$B\t1a-umbrella-maritime.jpg", "$B\t1b-windswept-young.jpg", "$B\t1c-old-pines.jpg", "$B\t2-trees-three-quarter.jpg") @('Umbrella (stone pine) and maritime pine', 'Windswept and young', 'Before: the old cone pines', 'New pines, three-quarter') 2 760
+# Q8 board
+$V = "$I\board\renders_v2"
+New-Sheet 'Q8-01-board' 'The 21-island board with the new terrain (positions, lanes, rings unchanged)' @("$V\02-start-600.jpg", "$V\03-mid-300.jpg", "$V\04-closest-140.jpg", "$V\01-overhead.jpg") @('Start view, 600 studs', '300 studs', '140 studs (closest)', 'Overhead') 2 760
+New-Sheet 'Q8-02-phone-before-after' 'Phone framing, and overnight against now' @("$V\10-phone-600.jpg", "$V\11-phone-140.jpg", "$I\board\renders\03-mid-300.jpg", "$V\03-mid-300.jpg") @('Phone, 600 studs', 'Phone, 140 studs', 'Overnight board, 300 studs', 'Revised board, 300 studs') 2 760
+New-Sheet 'Q8-03-closeups' 'Board close-ups: G2 fort, a home harbor, a reef' @("$V\08-fortified.jpg", "$V\05-home-harbor.jpg", "$V\12-reef.jpg", "$V\09-ship-scale.jpg") @('G2: the fort reads on its hilltop', 'A home harbor', 'A reef', 'Ship scale') 2 760
+# Q2 banners
+$BN = 'banners'
+New-Sheet 'Q2-01-anchor-loop' 'Anchor banner: one 2-second wind loop, eight frames (skinned, 7 bones; the hoist never moves)' @("$BN\anchor\anim\f00.jpg", "$BN\anchor\anim\f07.jpg", "$BN\anchor\anim\f15.jpg", "$BN\anchor\anim\f22.jpg", "$BN\anchor\anim\f30.jpg", "$BN\anchor\anim\f37.jpg", "$BN\anchor\anim\f45.jpg", "$BN\anchor\anim\f52.jpg") @('frame 0', 'frame 7', 'frame 15', 'frame 22', 'frame 30', 'frame 37', 'frame 45', 'frame 52') 4 480
+New-Sheet 'Q2-02-all-banners' 'The six banners in the wind (frame 15), baked game textures' @("$BN\anchor\anim\f15.jpg", "$BN\compass-rose\anim\f15.jpg", "$BN\crossed-oars\anim\f15.jpg", "$BN\gull-and-wave\anim\f15.jpg", "$BN\lighthouse\anim\f15.jpg", "$BN\plain-pennant\anim\f15.jpg") @('Anchor', 'Compass Rose', 'Crossed Oars', 'Gull and Wave', 'Lighthouse', 'Plain Pennant') 3 620
+New-Sheet 'Q2-03-baked-colour-maps' 'Baked cloth colour maps (1024 x 512): artwork kept, hems, subtle wear' @("$BN\anchor\tex\anchor_cloth_albedo.png", "$BN\compass-rose\tex\compass-rose_cloth_albedo.png", "$BN\crossed-oars\tex\crossed-oars_cloth_albedo.png", "$BN\gull-and-wave\tex\gull-and-wave_cloth_albedo.png", "$BN\lighthouse\tex\lighthouse_cloth_albedo.png", "$BN\plain-pennant\tex\plain-pennant_cloth_albedo.png") @('Anchor (emblem placed, undistorted)', 'Compass Rose (placed)', 'Crossed Oars (whole design over the cloth)', 'Gull and Wave (whole design)', 'Lighthouse (placed)', 'Plain Pennant (canvas)') 3 620
+New-Sheet 'Q2-04-on-the-ship' 'Anchor banner with its fabric material (Cycles): close, and on the main truck in late-afternoon light' @("$BN\anchor\stills_textured\s1-cloth-neutral.jpg", "$BN\anchor\stills_textured\s2-masthead-afternoon.jpg") @('Fabric close-up, neutral light', 'On the main truck; the captain pennant (orange) stays separate on the foremast') 2 760
+# Q3 harbor materials
+$HT = 'harbor\harbor-house\renders_textured'
+New-Sheet 'Q3-01-benchmark-house' 'Benchmark harbor house with the harbor material library (Cycles preview)' @("$HT\m1-neutral-three-quarter.jpg", "$HT\m3-afternoon-three-quarter.jpg", "$HT\m4-afternoon-street.jpg", "$HT\m2-neutral-door-detail.jpg") @('Neutral daylight', 'Late afternoon (the intended harbor light)', 'Late afternoon, street level', 'Door and wall close-up') 2 760
+New-Sheet 'Q3-02-before-after' 'Benchmark house: approved clay geometry and the same geometry with materials' @("harbor\harbor-house\renders\3-three-quarter.jpg", "$HT\m1-neutral-three-quarter.jpg") @('Approved geometry (clay)', 'With materials') 2 760
+New-Sheet 'Q3-03-material-library' 'The shared material library (one recipe per material, used by every asset)' @("$HT\m0-material-library-1.jpg", "$HT\m0-material-library-2.jpg") @('Masonry, paving, render, timber', 'Painted wood, canvas, rope, metals, glass') 1 1400
