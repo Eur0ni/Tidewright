@@ -1,0 +1,39 @@
+{
+ "name": "Sea Green",
+ "object": "Lantern_SeaGreen_LOD0",
+ "triangles": 4880,
+ "triangles_by_material": {
+  "Frame": 3584,
+  "Glass": 48,
+  "Lamp": 336,
+  "Wick": 12,
+  "Bracket": 900
+ },
+ "size_m (x, y, z)": [
+  0.9,
+  1.26,
+  1.54
+ ],
+ "bbox_min_m": [
+  -0.45,
+  -0.134,
+  -0.45
+ ],
+ "bbox_max_m": [
+  0.45,
+  1.124,
+  1.094
+ ],
+ "origin": "ATT_Lantern_Stern (top of the taffrail rail)",
+ "bracket": "iron gooseneck on the taffrail, eye 0.72 m aft",
+ "lantern_height_m": 1.466,
+ "lantern_scale_vs_sheet_size": 1.3,
+ "lantern_bottom_below_rail_m": 0.45,
+ "glow_points_m": [
+  [
+   0.0,
+   0.72,
+   0.073
+  ]
+ ]
+}

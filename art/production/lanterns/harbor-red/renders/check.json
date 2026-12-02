@@ -1,0 +1,32 @@
+{
+ "lantern": "Lantern_HarborRed_LOD0",
+ "triangles": 5428,
+ "clear": {
+  "Hull_LOD0": 0,
+  "Hull_Trim_LOD0": 26,
+  "Hull_Inner_LOD0": 0,
+  "Windows_LOD0": 0,
+  "Spars_LOD0": 0,
+  "Rigging_LOD0": 0,
+  "Ironwork_LOD0": 0,
+  "Fittings_LOD0": 0,
+  "Boat_LOD0": 0,
+  "Sails_LOD0": 0,
+  "Cosmetic_Banner_LOD0": 0,
+  "Captain_Pennant_LOD0": 0
+ },
+ "contacts": {},
+ "seated_on_rail_tris": 26,
+ "blocking": {},
+ "verdict": "CLEAR",
+ "size_m": [
+  0.83,
+  1.25,
+  1.61
+ ],
+ "size_studs": [
+  0.36,
+  0.53,
+  0.69
+ ]
+}
