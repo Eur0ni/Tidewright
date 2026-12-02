@@ -64,3 +64,23 @@ $HT = 'harbor\harbor-house\renders_textured'
 New-Sheet 'Q3-01-benchmark-house' 'Benchmark harbor house with the harbor material library (Cycles preview)' @("$HT\m1-neutral-three-quarter.jpg", "$HT\m3-afternoon-three-quarter.jpg", "$HT\m4-afternoon-street.jpg", "$HT\m2-neutral-door-detail.jpg") @('Neutral daylight', 'Late afternoon (the intended harbor light)', 'Late afternoon, street level', 'Door and wall close-up') 2 760
 New-Sheet 'Q3-02-before-after' 'Benchmark house: approved clay geometry and the same geometry with materials' @("harbor\harbor-house\renders\3-three-quarter.jpg", "$HT\m1-neutral-three-quarter.jpg") @('Approved geometry (clay)', 'With materials') 2 760
 New-Sheet 'Q3-03-material-library' 'The shared material library (one recipe per material, used by every asset)' @("$HT\m0-material-library-1.jpg", "$HT\m0-material-library-2.jpg") @('Masonry, paving, render, timber', 'Painted wood, canvas, rope, metals, glass') 1 1400
+# Q9 baked lantern game textures (provisional material review), the five approved singles
+$Q9 = [ordered]@{ 'brass' = 'Brass'; 'sea-green' = 'Sea Green'; 'harbor-red' = 'Harbor Red'; 'moonlight' = 'Moonlight'; 'storm' = 'Storm' }
+New-Sheet 'Q9-01-closeups' 'PROVISIONAL - top: the reviewed materials (procedural), bottom: the baked game textures, same camera and light' `
+  (@($Q9.Keys | ForEach-Object { "$L\$_\renders_textured\t1-front.jpg" }) + @($Q9.Keys | ForEach-Object { "$L\$_\renders_baked\t1-front.jpg" })) `
+  (@($Q9.Values | ForEach-Object { "$_ - reviewed materials" }) + @($Q9.Values | ForEach-Object { "$_ - baked textures" })) 5 380
+$pairs = @(@('Q9-02-on-the-ship-1', 'brass', 'sea-green'), @('Q9-03-on-the-ship-2', 'harbor-red', 'moonlight'), @('Q9-04-on-the-ship-3', 'storm'))
+foreach ($p in $pairs) {
+  $im = @(); $lb = @()
+  foreach ($n in $p[1..($p.Count - 1)]) { $im += "$L\$n\renders_textured\t4-installed-afternoon.jpg", "$L\$n\renders_baked\t4-installed-afternoon.jpg"; $lb += "$($Q9[$n]) - reviewed materials", "$($Q9[$n]) - baked game textures" }
+  New-Sheet $p[0] 'PROVISIONAL - on the approved ship, late afternoon: reviewed materials (left) and baked game textures (right)' $im $lb 2 760
+}
+$maps = @(); $ml = @()
+foreach ($n in $Q9.Keys) {
+  $four = @('albedo', 'normal', 'roughness', 'metalness') | ForEach-Object { "$L\$n\tex\${n}_$_.png" }
+  $maps += $four; $ml += @('colour', 'normal', 'roughness', 'metalness') | ForEach-Object { "$($Q9[$n]) $_" }
+  if (-not $Only.Count -or ($Only | Where-Object { 'Q9'.StartsWith($_) })) {          # one 2 x 2 picture per lantern (for the hub)
+    & $g -Out "$L\$n\tex\$n-maps.jpg" -Cols 2 -Cell 512 -Images $four -Labels @('Colour', 'Normal (OpenGL)', 'Roughness', 'Metalness') -Title "$($Q9[$n]): baked maps, 1024 (provisional)" | Out-Null
+  }
+}
+New-Sheet 'Q9-05-maps' 'PROVISIONAL - the baked maps (1024; a 512 copy of each is made for LOD1)' $maps $ml 4 360

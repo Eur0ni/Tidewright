@@ -14,9 +14,14 @@ geometry review; v1 is kept in `twin-v1/`.
   thick clear (Storm), frosted white (Twin), all slightly greasy and sooty in patches. Shadow rays pass through
   tinted, so the flame lights the stern in the glass's colour.
 - **The flame:** a small emissive teardrop plus one small warm point light (restrained).
-- **Textures for Roblox (plan):** each lantern body gets one unique 512 set (colour, normal, roughness, metalness)
-  baked from these recipes, shared by its LOD0 and LOD1 (same UVs). The bracket uses the ship's own `iron` tiling set
-  and the glass needs no texture, so a lantern adds about one 512 set. Not baked yet.
+- **Textures for Roblox (baked 2 Dec, provisional):** `bake_lanterns.py` bakes each single lantern's body (Frame,
+  Trim, Lamp, Wick) from these recipes into colour, normal (OpenGL), roughness and metalness at 1024 (LOD0, the shop
+  and spawn close-ups, 227-326 texels per metre) plus a 512 copy (LOD1, 114-163), on a Smart UV atlas ("Bake" UV map,
+  31-53 % of the square used). LOD1 is remade from the baked LOD0 so it shares the UVs. Output: `<name>/tex/`,
+  `<name>/<name>_lantern_baked.blend`; the approved `<name>_lantern.blend` is not changed. `renders_baked/` uses the
+  same cameras and light as `renders_textured/` (review package Q9). The bracket keeps tiling UVs for the ship's own
+  `iron` set and the glass needs no texture. A material change after review = one ~5 min re-bake per lantern. The Twin
+  is not baked (geometry review). Materials are shared with the pictures through `schemes.py`.
 - Pictures: `<name>/renders_textured/` (t1 front, t3 close-up, t4 on the ship in late-afternoon light, t5 at dusk).
   Cycles, run with `run_stageb.ps1`.
 

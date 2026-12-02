@@ -1,6 +1,7 @@
 # Phase 2 review: one PDF per package from review_sheets\Q<n>-*.jpg plus a notes page (review_sheets\Q<n>-notes.html).
 # Run from art/production:  powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1
-# Output (git-ignored): review\Tidewright-Q<n>-<name>.pdf
+# Output (git-ignored): review\Tidewright-Q<n>-<name>.pdf     -Only Q9 builds just that package
+param([string[]]$Only = @())
 $root = (Resolve-Path .).Path
 New-Item -ItemType Directory -Force review | Out-Null
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
@@ -13,9 +14,11 @@ $packs = @(
   @('Q5', 'meeting-canopy', 'Package 5 - Revised captains meeting canopy (geometry)'),
   @('Q6', 'harbor-compositions', 'Package 6 - Harbor composition alternatives A and B'),
   @('Q7', 'island-terrain', 'Package 7 - Corrected island terrain benchmarks and coastal pines'),
-  @('Q8', 'strategy-board', 'Package 8 - Strategy board preview and performance budget')
+  @('Q8', 'strategy-board', 'Package 8 - Strategy board preview and performance budget'),
+  @('Q9', 'baked-lantern-textures', 'Package 9 - Baked lantern game textures (provisional material review)')
 )
 foreach ($pk in $packs) {
+  if ($Only.Count -and $Only -notcontains $pk[0]) { continue }
   $imgs = Get-ChildItem review_sheets -Filter "$($pk[0])-*.jpg" | Sort-Object Name
   if ($imgs.Count -eq 0) { "skip $($pk[0]) (no sheets)"; continue }
   $notes = Join-Path $root "review_sheets\$($pk[0])-notes.html"
