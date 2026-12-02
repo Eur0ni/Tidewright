@@ -1,9 +1,9 @@
 {
  "lantern": "Lantern_Twin_LOD0",
- "triangles": 7844,
+ "triangles": 11344,
  "clear": {
   "Hull_LOD0": 0,
-  "Hull_Trim_LOD0": 72,
+  "Hull_Trim_LOD0": 38,
   "Hull_Inner_LOD0": 0,
   "Windows_LOD0": 0,
   "Spars_LOD0": 0,
@@ -16,17 +16,17 @@
   "Captain_Pennant_LOD0": 0
  },
  "contacts": {},
- "seated_on_rail_tris": 72,
+ "seated_on_rail_tris": 38,
  "blocking": {},
  "verdict": "CLEAR",
  "size_m": [
-  4.34,
-  0.89,
-  1.19
+  4.28,
+  0.93,
+  1.57
  ],
  "size_studs": [
-  1.85,
-  0.38,
-  0.51
+  1.82,
+  0.4,
+  0.67
  ]
 }

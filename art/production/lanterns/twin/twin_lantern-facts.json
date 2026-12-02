@@ -1,42 +1,47 @@
 {
  "name": "Twin Lanterns",
  "object": "Lantern_Twin_LOD0",
- "triangles": 7844,
+ "triangles": 11344,
  "triangles_by_material": {
-  "Bracket": 1516,
+  "Bracket": 5016,
   "Frame": 5504,
   "Glass": 128,
   "Lamp": 672,
   "Wick": 24
  },
  "size_m (x, y, z)": [
-  4.34,
-  0.89,
-  1.19
+  4.28,
+  0.93,
+  1.57
  ],
  "bbox_min_m": [
-  -2.171,
-  -0.182,
-  -0.71
+  -2.139,
+  -0.222,
+  -1.0
  ],
  "bbox_max_m": [
-  2.171,
+  2.139,
   0.706,
-  0.48
+  0.572
  ],
  "origin": "ATT_Lantern_Stern (top of the taffrail rail)",
- "bracket": "iron bar on a backplate standing on the taffrail; lanterns at the quarters (x +/-1.853, above the Port/Starboard mounts), 0.42 m aft",
+ "bracket": "v2: backplate on the taffrail and a strap plate bolted to the transom; swan-neck arms with crooks, curved braces from the strap plate, forged scrolls; lanterns at the quarters (x +/-1.853, above the Port/Starboard mounts), 0.42 m aft",
  "lantern_height_m": 1.019,
+ "lods": {
+  "LOD0 (shop, spawn close-up)": 11344,
+  "LOD1 (harbor, match)": 9820,
+  "LOD2 (strategy board)": 402
+ },
  "glow_points_m": [
   [
    -1.853,
    0.42,
-   -0.284
+   -0.336
   ],
   [
    1.853,
    0.42,
-   -0.284
+   -0.336
   ]
  ]
 }

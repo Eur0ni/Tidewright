@@ -1,0 +1,714 @@
+"""Tidewright material library (Blender 5.x, Cycles). One source for every Stage B material: lanterns, banners and
+the harbor use the same recipes, so a metal, a stone or a timber looks the same on every asset.
+
+Recipes are procedural node graphs in metres (object or world coordinates), with the local weathering that sells
+age: crevices (Ambient Occlusion), worn edges (Bevel), surfaces facing up or down (normal), height above the ground.
+For Roblox they are baked to texture sets (see bake_maps) or replaced by the ship's shared tiling sets; see each
+asset's README for which.
+
+Colours follow the art pack and the approved ship (prototypes/blender-ship/make_textures.py): brass #a07c3c with
+dark #5e4620 and patina #3e5a44, iron #2a2826 with rust #5a3418. Nothing glossy or new-looking: these are working
+fittings on a sailing ship and a lived-in harbor.
+"""
+import bpy, math
+
+
+def srgb(h, a=1.0):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    return tuple((x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c) + (a,)
+
+
+class N:
+    """A small node-graph builder for one material. Values are sockets, numbers or RGBA tuples."""
+
+    def __init__(self, name, reuse=False):
+        if reuse and name in bpy.data.materials:
+            self.mat = bpy.data.materials[name]
+        else:
+            self.mat = bpy.data.materials.new(name)
+        self.mat.use_nodes = True
+        self.nt = self.mat.node_tree
+        for n in list(self.nt.nodes):
+            self.nt.nodes.remove(n)
+        self.out = self.nt.nodes.new("ShaderNodeOutputMaterial")
+        self.bsdf = self.nt.nodes.new("ShaderNodeBsdfPrincipled")
+        self.nt.links.new(self.bsdf.outputs[0], self.out.inputs["Surface"])
+        self._tc = None
+        self._geo = None
+
+    # plumbing
+    def put(self, sock, val):
+        if isinstance(val, (int, float)):
+            sock.default_value = val
+        elif isinstance(val, tuple):
+            sock.default_value = val
+        else:
+            self.nt.links.new(val, sock)
+
+    def node(self, kind, **props):
+        n = self.nt.nodes.new(kind)
+        for k, v in props.items():
+            setattr(n, k, v)
+        return n
+
+    def m(self, op, a, b=None, clamp=False):
+        n = self.node("ShaderNodeMath", operation=op, use_clamp=clamp)
+        self.put(n.inputs[0], a)
+        if b is not None:
+            self.put(n.inputs[1], b)
+        return n.outputs[0]
+
+    def add(self, a, b):
+        return self.m("ADD", a, b)
+
+    def sub(self, a, b):
+        return self.m("SUBTRACT", a, b)
+
+    def mul(self, a, b):
+        return self.m("MULTIPLY", a, b)
+
+    def clamp(self, a):
+        return self.m("ADD", a, 0.0, clamp=True)
+
+    def ss(self, e0, e1, x):
+        """smoothstep; e0 > e1 gives the falling edge."""
+        lo, hi = (e0, e1) if e0 < e1 else (e1, e0)
+        n = self.node("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP", clamp=True)
+        self.put(n.inputs["Value"], x)
+        n.inputs["From Min"].default_value = lo
+        n.inputs["From Max"].default_value = hi
+        r = n.outputs["Result"]
+        return r if e0 < e1 else self.sub(1.0, r)
+
+    def mix(self, a, b, t):
+        return self.add(a, self.mul(self.sub(b, a), t))
+
+    def cmix(self, a, b, t, blend="MIX"):
+        n = self.node("ShaderNodeMix", data_type="RGBA", blend_type=blend)
+        self.put(n.inputs[0], t)
+        self.put(n.inputs[6], a)
+        self.put(n.inputs[7], b)
+        return n.outputs[2]
+
+    def cmul(self, a, f):
+        return self.cmix(a, self.grey(f), 1.0, "MULTIPLY")
+
+    def grey(self, v):
+        n = self.node("ShaderNodeCombineColor")
+        for i in range(3):
+            self.put(n.inputs[i], v)
+        return n.outputs[0]
+
+    # inputs
+    def tc(self):
+        if self._tc is None:
+            self._tc = self.node("ShaderNodeTexCoord")
+        return self._tc
+
+    def geo(self):
+        if self._geo is None:
+            self._geo = self.node("ShaderNodeNewGeometry")
+        return self._geo
+
+    def coords(self, space="Object", scale=(1, 1, 1), rot=(0, 0, 0), loc=(0, 0, 0)):
+        mp = self.node("ShaderNodeMapping")
+        self.nt.links.new(self.tc().outputs[space], mp.inputs["Vector"])
+        mp.inputs["Scale"].default_value = scale
+        mp.inputs["Rotation"].default_value = rot
+        mp.inputs["Location"].default_value = loc
+        return mp.outputs[0]
+
+    def noise(self, vec, scale, detail=4.0, rough=0.55, dist=0.0, w=None):
+        n = self.node("ShaderNodeTexNoise")
+        if w is not None:
+            n.noise_dimensions = "4D"
+            n.inputs["W"].default_value = w
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        n.inputs["Roughness"].default_value = rough
+        n.inputs["Distortion"].default_value = dist
+        self.put(n.inputs["Vector"], vec)
+        return n.outputs["Fac"]
+
+    def voronoi(self, vec, scale, feature="F1", rand=1.0, out="Distance"):
+        n = self.node("ShaderNodeTexVoronoi", feature=feature)
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Randomness"].default_value = rand
+        self.put(n.inputs["Vector"], vec)
+        return n.outputs[out]
+
+    def wave(self, vec, scale, dist, detail=2.0, direction="X", profile="SIN"):
+        n = self.node("ShaderNodeTexWave", wave_type="BANDS", bands_direction=direction, wave_profile=profile)
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Distortion"].default_value = dist
+        n.inputs["Detail"].default_value = detail
+        self.put(n.inputs["Vector"], vec)
+        return n.outputs["Fac"]
+
+    def ao(self, distance, samples=8, inside=False):
+        """1 = open, 0 = deep crevice (Cycles)."""
+        n = self.node("ShaderNodeAmbientOcclusion", samples=samples, only_local=True, inside=inside)
+        n.inputs["Distance"].default_value = distance
+        return n.outputs["AO"]
+
+    def edge(self, radius, lo=0.985, hi=0.9):
+        """0 on flat surfaces, 1 on worn convex edges and corners (Bevel normal against the true normal)."""
+        b = self.node("ShaderNodeBevel", samples=6)
+        b.inputs["Radius"].default_value = radius
+        d = self.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        self.nt.links.new(b.outputs[0], d.inputs[0])
+        self.nt.links.new(self.geo().outputs["Normal"], d.inputs[1])
+        return self.ss(lo, hi, d.outputs["Value"])
+
+    def up(self):
+        """World normal's Z: 1 facing the sky, -1 facing down."""
+        s = self.node("ShaderNodeSeparateXYZ")
+        self.nt.links.new(self.geo().outputs["Normal"], s.inputs[0])
+        return s.outputs[2]
+
+    def zpos(self, space="Object"):
+        s = self.node("ShaderNodeSeparateXYZ")
+        self.nt.links.new(self.tc().outputs[space], s.inputs[0])
+        return s.outputs[2]
+
+    def bump(self, height, strength, distance=0.002, normal=None):
+        b = self.node("ShaderNodeBump")
+        b.inputs["Strength"].default_value = strength
+        b.inputs["Distance"].default_value = distance
+        self.put(b.inputs["Height"], height)
+        if normal is not None:
+            self.nt.links.new(normal, b.inputs["Normal"])
+        return b.outputs["Normal"]
+
+    def scratches(self, vec, scale, amount):
+        """Fine directional scratches: two crossing sets of thin distorted bands. Returns 0..1 (1 = in a scratch)."""
+        acc = None
+        for i, (d, r) in enumerate((("X", (0.3, 0.5, 0.2)), ("Y", (1.1, 0.2, 0.9)))):
+            mp = self.node("ShaderNodeMapping")
+            self.put(mp.inputs["Vector"], vec)
+            mp.inputs["Rotation"].default_value = r
+            w = self.wave(mp.outputs[0], scale * (1 + 0.37 * i), 6.0 + 3 * i, 3.0, d, "SAW")
+            line = self.ss(0.975, 0.995, w)
+            gate = self.ss(0.55, 0.7, self.noise(vec, scale * 0.08, 2.0, 0.5))
+            s = self.mul(line, gate)
+            acc = s if acc is None else self.m("MAXIMUM", acc, s)
+        return self.mul(acc, amount)
+
+    def set(self, **kw):
+        names = {"color": "Base Color", "metal": "Metallic", "rough": "Roughness", "normal": "Normal",
+                 "ior": "IOR", "transmission": "Transmission Weight", "alpha": "Alpha", "spec": "Specular IOR Level",
+                 "emit": "Emission Color", "emit_strength": "Emission Strength", "coat": "Coat Weight",
+                 "sheen": "Sheen Weight", "subsurface": "Subsurface Weight"}
+        for k, v in kw.items():
+            self.put(self.bsdf.inputs[names[k]], v)
+        return self
+
+
+# ------------------------------------------------------------------ metals
+METALS = {
+    # name: base, dark tarnish, polished, patina/rust, roughness, metallic, patina amount, rust (dielectric) mode
+    "aged_brass":      ("#a07c3c", "#5e4620", "#c9a35c", "#3e5a44", 0.42, 1.0, 0.55, False),
+    "polished_brass":  ("#b08a44", "#6e5428", "#d2ae66", "#46604a", 0.36, 1.0, 0.35, False),
+    "bronze":          ("#7a5a30", "#3e2c18", "#a8834a", "#3f6a52", 0.48, 1.0, 0.9, False),
+    "tarnished_copper": ("#8a5634", "#4a2a18", "#b87850", "#3e6a58", 0.46, 1.0, 0.75, False),
+    "pewter":          ("#8c8c88", "#4e4e4c", "#b4b4ae", "#5c5e58", 0.44, 1.0, 0.25, False),
+    "worn_iron":       ("#2a2826", "#141312", "#5c5a56", "#5a3418", 0.62, 0.85, 0.45, True),
+    "storm_iron":      ("#26292a", "#121414", "#585c5c", "#5e3216", 0.66, 0.8, 0.6, True),
+}
+
+
+def metal(name, kind, scale=1.0, patina=None):
+    """Worn metal at real size (object coordinates in metres): broad tarnish, mottling, fine scratches, oxidation
+    or rust collecting in crevices and on surfaces that hold water, polished edges where hands and ropes rub."""
+    base, dark, polished, ox, rough, metallic, amt, rusty = METALS[kind]
+    amt = amt if patina is None else patina
+    g = N(name)
+    p = g.coords("Object", (scale,) * 3)
+    broad = g.noise(p, 2.2, 5.0, 0.6)
+    mott = g.noise(p, 26.0, 4.0, 0.55)
+    scr = g.scratches(p, 9.0, 1.0)
+    cav = g.sub(1.0, g.ao(0.035, 8))                 # 0 open .. 1 deep
+    edge = g.edge(0.004)
+    upf = g.ss(0.35, 0.9, g.up())                    # tops that hold salt water
+    ox_mask = g.clamp(g.mul(g.add(g.mul(g.ss(0.18, 0.6, cav), 0.85), g.mul(upf, 0.25)),
+                            g.add(0.35, g.mul(g.ss(0.35, 0.7, g.noise(p, 9.0, 4.0, 0.6)), 1.2))))
+    ox_mask = g.mul(ox_mask, amt)
+    col = g.cmix(srgb(base), srgb(dark), g.add(g.mul(broad, 0.55), g.mul(mott, 0.25)))
+    col = g.cmix(col, srgb(polished), g.mul(edge, 0.7))
+    col = g.cmix(col, srgb(polished), g.mul(scr, 0.35))
+    col = g.cmix(col, srgb(ox), g.ss(0.15, 0.55, ox_mask))
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.35)))  # grime in the deepest corners
+    r = g.add(rough, g.mul(g.sub(broad, 0.5), 0.18))
+    r = g.sub(r, g.mul(edge, 0.16))
+    r = g.add(r, g.mul(g.sub(0.5, scr), 0.06))
+    r = g.mix(r, 0.82 if not rusty else 0.9, g.ss(0.15, 0.6, ox_mask))
+    met = g.mix(metallic, 0.0, g.ss(0.2, 0.6, ox_mask))
+    h = g.add(g.mul(mott, 0.4), g.sub(g.mul(g.ss(0.2, 0.6, ox_mask), 0.5), g.mul(scr, 0.3)))
+    if rusty:
+        pit = g.ss(0.62, 0.7, g.noise(p, 60.0, 2.0, 0.5))
+        h = g.sub(h, g.mul(pit, 0.4))
+        col = g.cmix(col, srgb(dark), g.mul(pit, 0.4))
+    g.set(color=col, metal=met, rough=g.clamp(r), normal=g.bump(h, 0.25, 0.0015))
+    g.kind = kind
+    return g.mat
+
+
+def glass(name, tint, frost=0.0, soot=0.25):
+    """Lantern glass: tinted, slightly greasy, with soot clouding it in patches. Shadow rays pass through tinted (no
+    caustics needed), so the flame inside lights the ship and the glass colours that light."""
+    g = N(name)
+    p = g.coords("Object")
+    smear = g.noise(p, 14.0, 3.0, 0.5)
+    cloud = g.ss(0.45, 0.85, g.noise(g.coords("Object", (1, 1, 0.3)), 3.0, 2.0, 0.5))
+    col = g.cmix(srgb(tint), srgb("#4a3e30"), g.mul(cloud, soot))
+    g.set(color=col, transmission=1.0, ior=1.47, rough=g.add(frost, g.mul(smear, 0.08)), metal=0.0)
+    tr = g.node("ShaderNodeBsdfTransparent")
+    g.put(tr.inputs["Color"], col)
+    lp = g.node("ShaderNodeLightPath")
+    mx = g.node("ShaderNodeMixShader")
+    g.nt.links.new(lp.outputs["Is Shadow Ray"], mx.inputs[0])
+    g.nt.links.new(g.bsdf.outputs[0], mx.inputs[1])
+    g.nt.links.new(tr.outputs[0], mx.inputs[2])
+    g.nt.links.new(mx.outputs[0], g.out.inputs["Surface"])
+    return g.mat
+
+
+def flame(name, strength=18.0, color="#ffb35a"):
+    g = N(name)
+    em = g.node("ShaderNodeEmission")
+    em.inputs["Color"].default_value = srgb(color)
+    em.inputs["Strength"].default_value = strength
+    g.nt.links.new(em.outputs[0], g.out.inputs["Surface"])
+    return g.mat
+
+
+def wick(name):
+    return flat(name, "#2e261e", 0.95)
+
+
+def flat(name, hexcol, rough=0.8, metal=0.0):
+    g = N(name)
+    g.set(color=srgb(hexcol), rough=rough, metal=metal)
+    return g.mat
+
+
+# ------------------------------------------------------------------ timber
+TIMBERS = {
+    # name: light, dark, weathered (grey), roughness
+    "staff_pine":      ("#8a6a44", "#5a4028", "#7a7266", 0.62),
+    "dark_structural": ("#4a3424", "#22160e", "#5e574e", 0.78),
+    "dock_old":        ("#6e6458", "#3a3028", "#8c8a82", 0.86),
+    "door_oak":        ("#5e4028", "#2e1e12", "#6a6258", 0.74),
+}
+
+
+def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=None, paint_wear=0.35):
+    """Sawn timber at real size. coords='UV' expects UVs in metres with the grain along U (the harbor kit and the
+    ship do this); coords='Object' uses object space with the grain along `grain`. Weathering greys the wood where it
+    faces the sky and at the ends; paint (hex) is worn back to the wood on edges and low down."""
+    light, dark, grey_, rough = TIMBERS[kind]
+    g = N(name)
+    st = {"X": (0.6, 9.0, 9.0), "Y": (9.0, 0.6, 9.0), "Z": (9.0, 9.0, 0.6)}[grain]
+    if coords == "UV":
+        st = (0.6, 9.0, 9.0)
+        p = g.coords("UV", tuple(s * scale for s in st))
+        praw = g.coords("UV", (scale,) * 3)
+    else:
+        p = g.coords("Object", tuple(s * scale for s in st))
+        praw = g.coords("Object", (scale,) * 3)
+    rings = g.wave(p, 1.0, 6.0, 3.0, {"X": "Y", "Y": "X", "Z": "X"}[grain] if coords != "UV" else "Y", "SIN")
+    streak = g.noise(p, 3.0, 6.0, 0.65)
+    knots = g.ss(0.78, 0.86, g.noise(praw, 2.5, 2.0, 0.4))
+    cav = g.sub(1.0, g.ao(0.06, 6))
+    edge = g.edge(0.01, 0.98, 0.85)
+    upf = g.ss(0.2, 0.9, g.up())
+    col = g.cmix(srgb(light), srgb(dark), g.clamp(g.add(g.mul(rings, 0.45), g.mul(streak, 0.4))))
+    col = g.cmix(col, srgb(dark), g.mul(knots, 0.7))
+    wmask = g.clamp(g.mul(g.add(g.mul(upf, 0.6), g.add(0.25, g.mul(g.noise(praw, 1.5, 3.0, 0.5), 0.5))), weather))
+    col = g.cmix(col, srgb(grey_), wmask)
+    r = g.add(rough, g.mul(g.sub(streak, 0.5), 0.1))
+    h = g.add(g.mul(rings, 0.25), g.mul(streak, 0.5))
+    if paint is not None:
+        chip = g.ss(0.55, 0.62, g.add(g.mul(g.noise(praw, 7.0, 4.0, 0.6), 0.7), g.mul(edge, 0.6)))
+        chip = g.clamp(g.add(g.mul(chip, paint_wear * 2.0), g.mul(edge, paint_wear)))
+        pc = g.cmix(srgb(paint), g.cmul(srgb(paint), 0.72), g.mul(g.noise(praw, 2.0, 3.0, 0.5), 0.6))
+        pc = g.cmix(pc, g.cmix(srgb(paint), srgb("#d8d2c4"), 0.25), g.mul(upf, 0.4))   # sun-faded on top
+        col = g.cmix(pc, col, chip)
+        r = g.mix(0.6, r, chip)
+        h = g.add(h, g.mul(g.sub(1.0, chip), 0.3))
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.3, 0.003))
+    return g.mat
+
+
+# ------------------------------------------------------------------ masonry, roofing, paving (harbor)
+def _tri_weights(g, sharp=4.0):
+    """Blend weights of the three box projections from the object-space normal (sharper = harder switch)."""
+    s = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(g.tc().outputs["Normal"], s.inputs[0])
+    ws = [g.m("POWER", g.m("ABSOLUTE", s.outputs[i]), sharp) for i in range(3)]
+    tot = g.add(g.add(ws[0], ws[1]), g.add(ws[2], 1e-4))
+    return [g.m("DIVIDE", w, tot) for w in ws]
+
+
+def _planes(g, space="Object", jitter=0.0):
+    """The three projection planes of a point (metres): X-facing walls use (y, z), Y-facing (x, z), tops (x, y)."""
+    s = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(g.tc().outputs[space], s.inputs[0])
+    x, y, z = s.outputs[0], s.outputs[1], s.outputs[2]
+    out = []
+    for a, b in ((y, z), (x, z), (x, y)):
+        c = g.node("ShaderNodeCombineXYZ")
+        g.put(c.inputs[0], a)
+        g.put(c.inputs[1], b)
+        out.append(c.outputs[0])
+    return out
+
+
+def _bricks(g, vec, width, row, mortar, offset=0.5, wobble=0.0):
+    """Coursed blocks: returns (per-block random 0..1, mortar mask 1 in the joints)."""
+    if wobble:
+        nz = g.node("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 3.0
+        nz.inputs["Detail"].default_value = 2.0
+        g.put(nz.inputs["Vector"], vec)
+        vm = g.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+        g.nt.links.new(nz.outputs["Color"], vm.inputs[0])
+        vm.inputs[1].default_value = (wobble, wobble, 0)
+        g.put(vm.inputs[2], vec)
+        vec = vm.outputs[0]
+    b = g.node("ShaderNodeTexBrick", offset=offset, offset_frequency=2, squash=1.0, squash_frequency=2)
+    b.inputs["Color1"].default_value = (0, 0, 0, 1)
+    b.inputs["Color2"].default_value = (1, 1, 1, 1)
+    b.inputs["Mortar"].default_value = (1, 1, 1, 1)
+    b.inputs["Scale"].default_value = 1.0
+    b.inputs["Mortar Size"].default_value = mortar
+    b.inputs["Mortar Smooth"].default_value = 0.35
+    b.inputs["Bias"].default_value = 0.0
+    b.inputs["Brick Width"].default_value = width
+    b.inputs["Row Height"].default_value = row
+    g.put(b.inputs["Vector"], vec)
+    sep = g.node("ShaderNodeSeparateColor")
+    g.nt.links.new(b.outputs["Color"], sep.inputs[0])
+    return sep.outputs[0], b.outputs["Fac"]
+
+
+def _tri_bricks(g, width, row, mortar, sharp=4.0, wobble=0.012, space="Object"):
+    w = _tri_weights(g, sharp)
+    pl = _planes(g, space)
+    rnd, mor = None, None
+    for wi, p in zip(w, pl):
+        r, m = _bricks(g, p, width, row, mortar, wobble=wobble)
+        rnd = g.mul(r, wi) if rnd is None else g.add(rnd, g.mul(r, wi))
+        mor = g.mul(m, wi) if mor is None else g.add(mor, g.mul(m, wi))
+    return rnd, mor
+
+
+def _weather(g, col, rough, z, cav, space_scale=1.0, damp=0.8, salt=0.5, streaks=0.5, lichen=0.3):
+    """Local weathering for walls standing on the ground (z in metres above the paving):
+    damp rising from the foundations, salt bloom low down, darkening in sheltered spots (under eaves, in reveals),
+    runoff streaks down the face, sparse lichen on surfaces open to the sky."""
+    p = g.coords("Object", (space_scale,) * 3)
+    dampm = g.mul(g.ss(0.9, 0.05, z), g.add(0.6, g.mul(g.noise(p, 2.0, 3.0, 0.5), 0.6)))
+    col = g.cmul(col, g.sub(1.0, g.mul(dampm, 0.28 * damp)))
+    col = g.cmix(col, srgb("#4e5a3e"), g.mul(g.ss(0.25, 0.0, z), 0.25 * damp))
+    rough = g.sub(rough, g.mul(dampm, 0.12 * damp))
+    saltm = g.mul(g.mul(g.ss(0.15, 0.4, z), g.ss(1.4, 0.7, z)), g.ss(0.55, 0.75, g.noise(p, 3.5, 4.0, 0.6)))
+    col = g.cmix(col, srgb("#d9d6cc"), g.mul(saltm, 0.35 * salt))
+    st = g.ss(0.52, 0.72, g.noise(g.coords("Object", (22 * space_scale, 22 * space_scale, 0.9 * space_scale)), 1.0, 3.0, 0.55))
+    col = g.cmul(col, g.sub(1.0, g.mul(st, 0.16 * streaks)))
+    col = g.cmul(col, g.sub(1.0, g.mul(g.ss(0.1, 0.7, cav), 0.4)))
+    up = g.ss(0.55, 0.95, g.up())
+    lich = g.mul(g.ss(0.66, 0.74, g.noise(p, 4.0, 5.0, 0.6)), g.add(0.3, up))
+    col = g.cmix(col, srgb("#a29a6a"), g.mul(lich, 0.4 * lichen))
+    return col, rough
+
+
+STONES = {
+    # wall stone: light, dark, warm accent, mortar, block width, course height, joint, roughness
+    "coastal": ("#a39d92", "#6f695f", "#8e7d68", "#b3ab9b", 0.62, 0.30, 0.018, 0.86),
+    "quay":    ("#7e7a72", "#4c4943", "#6a5e4e", "#8c867a", 1.15, 0.46, 0.014, 0.82),
+}
+
+
+def stone_wall(name, kind="coastal", wash=None):
+    """Weathered coastal stone in coursed blocks (box-projected in object space, metres). wash = a limewash colour
+    over the stones (thin, worn through on the arrises)."""
+    li, da, wa, mo, bw, rh, jt, rough = STONES[kind]
+    g = N(name)
+    rnd, mor = _tri_bricks(g, bw, rh, jt)
+    p = g.coords("Object")
+    speck = g.noise(p, 40.0, 3.0, 0.6)
+    broad = g.noise(p, 1.3, 4.0, 0.55)
+    col = g.cmix(srgb(li), srgb(da), g.clamp(g.add(g.mul(rnd, 0.75), g.mul(broad, 0.3))))
+    col = g.cmix(col, srgb(wa), g.mul(g.ss(0.6, 0.9, rnd), 0.5))
+    col = g.cmul(col, g.add(0.88, g.mul(speck, 0.22)))
+    if wash:
+        col = g.cmix(col, srgb(wash), g.mul(g.sub(1.0, g.mul(g.edge(0.02), 0.8)), 0.7))
+    col = g.cmix(col, srgb(mo), g.ss(0.25, 0.7, mor))
+    r = g.add(rough, g.mul(g.sub(speck, 0.5), 0.1))
+    col, r = _weather(g, col, r, g.zpos(), g.sub(1.0, g.ao(0.7, 6)))
+    pillow = g.sub(1.0, g.ss(0.0, 0.9, mor))
+    h = g.add(g.mul(pillow, 0.7), g.add(g.mul(speck, 0.12), g.mul(g.noise(p, 9.0, 5.0, 0.6), 0.25)))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.55, 0.02))
+    return g.mat
+
+
+def dressed_stone(name, colour="#b6afa2"):
+    """Dressed stone (quoins, lintels, sills, voussoirs, string courses): finer, lighter, chipped arrises."""
+    g = N(name)
+    p = g.coords("Object")
+    fine = g.noise(p, 30.0, 4.0, 0.6)
+    broad = g.noise(p, 2.0, 3.0, 0.5)
+    edge = g.edge(0.012, 0.99, 0.9)
+    chip = g.mul(edge, g.ss(0.5, 0.65, g.noise(p, 12.0, 3.0, 0.6)))
+    col = g.cmul(g.cmix(srgb(colour), srgb("#8e877a"), g.mul(broad, 0.5)), g.add(0.9, g.mul(fine, 0.18)))
+    col = g.cmix(col, srgb("#d6d0c4"), g.mul(chip, 0.5))
+    r = g.add(0.8, g.mul(fine, 0.1))
+    col, r = _weather(g, col, r, g.zpos(), g.sub(1.0, g.ao(0.5, 6)), streaks=0.6, lichen=0.2)
+    h = g.sub(g.mul(fine, 0.3), g.mul(chip, 0.5))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.4, 0.01))
+    return g.mat
+
+
+def slate(name, colour="#4b5159"):
+    """Aged slate roofing: rows of slates laid along the eaves (projected from above: rows run along X),
+    each slate a slightly different grey, thicker at its tail (the lap), moss and salt in places."""
+    g = N(name)
+    w = _tri_weights(g, 10.0)
+    pl = _planes(g)
+    rnd, mor = None, None
+    for wi, pp in zip(w, pl):
+        r, m = _bricks(g, pp, 0.32, 0.17, 0.006, wobble=0.004)
+        rnd = g.mul(r, wi) if rnd is None else g.add(rnd, g.mul(r, wi))
+        mor = g.mul(m, wi) if mor is None else g.add(mor, g.mul(m, wi))
+    p = g.coords("Object")
+    sep = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(g.tc().outputs["Object"], sep.inputs[0])
+    lap = g.m("FRACT", g.mul(sep.outputs[1], 1.0 / 0.17))            # sawtooth across each course
+    col = g.cmix(srgb(colour), srgb("#33373d"), g.mul(rnd, 0.7))
+    col = g.cmix(col, srgb("#5a5462"), g.mul(g.ss(0.75, 0.95, rnd), 0.5))
+    col = g.cmul(col, g.add(0.9, g.mul(g.noise(p, 25.0, 3.0, 0.6), 0.2)))
+    col = g.cmul(col, g.sub(1.0, g.mul(mor, 0.5)))
+    moss = g.mul(g.ss(0.68, 0.78, g.noise(p, 2.2, 5.0, 0.6)), g.add(0.4, g.mul(mor, 0.8)))
+    col = g.cmix(col, srgb("#6f7448"), g.mul(moss, 0.45))
+    salt = g.ss(0.62, 0.8, g.noise(p, 5.0, 4.0, 0.6))
+    col = g.cmix(col, srgb("#9a9a96"), g.mul(salt, 0.18))
+    r = g.add(0.62, g.add(g.mul(rnd, 0.14), g.mul(moss, 0.2)))
+    h = g.add(g.mul(lap, 0.5), g.sub(g.mul(rnd, 0.15), g.mul(mor, 0.6)))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.6, 0.02))
+    return g.mat
+
+
+def plaster(name, colour="#d9d1c1"):
+    """Lime render: patchy, softly stained, with damp and runoff."""
+    g = N(name)
+    p = g.coords("Object")
+    patch = g.noise(p, 1.8, 5.0, 0.6)
+    fine = g.noise(p, 22.0, 4.0, 0.6)
+    col = g.cmix(srgb(colour), g.cmul(srgb(colour), 0.82), g.mul(patch, 0.6))
+    col = g.cmul(col, g.add(0.94, g.mul(fine, 0.1)))
+    r = g.add(0.9, g.mul(fine, 0.06))
+    col, r = _weather(g, col, r, g.zpos(), g.sub(1.0, g.ao(0.7, 6)), streaks=0.8, lichen=0.1)
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(g.add(g.mul(fine, 0.4), g.mul(patch, 0.3)), 0.2, 0.01))
+    return g.mat
+
+
+def cobbles(name, space="Object", scale=1.0):
+    """Cobblestone paving: rounded setts in dark joints, tops polished by feet, dirt in the joints, damp patches."""
+    g = N(name)
+    p = g.coords(space, (scale, scale, scale))
+    s = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(p, s.inputs[0])
+    c2 = g.node("ShaderNodeCombineXYZ")
+    g.put(c2.inputs[0], s.outputs[0])
+    g.put(c2.inputs[1], g.mul(s.outputs[1], 1.25))
+    v = g.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
+    v.inputs["Scale"].default_value = 6.0
+    g.nt.links.new(c2.outputs[0], v.inputs["Vector"])
+    vc = g.node("ShaderNodeTexVoronoi", feature="F1")
+    vc.inputs["Scale"].default_value = 6.0
+    g.nt.links.new(c2.outputs[0], vc.inputs["Vector"])
+    cell = g.node("ShaderNodeSeparateColor")
+    g.nt.links.new(vc.outputs["Color"], cell.inputs[0])
+    rnd = cell.outputs[0]
+    joint = g.ss(0.09, 0.02, v.outputs["Distance"])
+    dome = g.ss(0.0, 0.35, v.outputs["Distance"])
+    fine = g.noise(p, 30.0, 3.0, 0.6)
+    col = g.cmix(srgb("#8a857c"), srgb("#5c5853"), g.add(g.mul(rnd, 0.8), g.mul(fine, 0.2)))
+    col = g.cmix(col, srgb("#7a6a58"), g.mul(g.ss(0.75, 0.95, rnd), 0.6))
+    col = g.cmix(col, srgb("#2e2a24"), g.mul(joint, 0.85))
+    dampm = g.ss(0.6, 0.8, g.noise(p, 0.6, 3.0, 0.5))
+    col = g.cmul(col, g.sub(1.0, g.mul(dampm, 0.2)))
+    r = g.sub(g.add(0.78, g.mul(joint, 0.15)), g.add(g.mul(dome, 0.18), g.mul(dampm, 0.2)))
+    h = g.add(g.mul(dome, 0.8), g.mul(fine, 0.1))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.7, 0.03))
+    return g.mat
+
+
+def canvas(name, colour="#cfc4ac"):
+    g = N(name)
+    p = g.coords("Object")
+    weave = g.mul(g.add(g.mul(g.m("SINE", g.mul(g.zpos(), 2 * math.pi / 0.003)), 0.5), 0.5), 1.0)
+    stain = g.ss(0.55, 0.8, g.noise(p, 2.5, 4.0, 0.6))
+    col = g.cmix(srgb(colour), g.cmul(srgb(colour), 0.75), g.mul(stain, 0.5))
+    col = g.cmul(col, g.add(0.92, g.mul(g.noise(p, 50.0, 2.0, 0.5), 0.12)))
+    g.set(color=col, rough=0.9, sheen=0.4, normal=g.bump(g.noise(p, 60.0, 2.0, 0.5), 0.15, 0.002))
+    return g.mat
+
+
+def rope(name, colour="#a08a62"):
+    g = N(name)
+    p = g.coords("UV")
+    s = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(p, s.inputs[0])
+    strands = g.m("SINE", g.mul(g.add(g.mul(s.outputs[0], 1.0 / 0.012), g.mul(s.outputs[1], 1.0 / 0.02)), 2 * math.pi))
+    col = g.cmul(srgb(colour), g.add(0.8, g.mul(strands, 0.15)))
+    g.set(color=col, rough=0.9, normal=g.bump(strands, 0.5, 0.004))
+    return g.mat
+
+
+def painted_wood(name, colour, kind="door_oak", wear=0.35):
+    return timber(name, kind, coords="UV", paint=colour, paint_wear=wear, weather=0.2)
+
+
+# ------------------------------------------------------------------ render setup and lighting
+def cycles(scene, samples=64, res=(1200, 1200), exposure=0.0):
+    scene.render.engine = "CYCLES"
+    c = scene.cycles
+    c.device = "CPU"
+    c.samples = samples
+    c.use_adaptive_sampling = True
+    c.adaptive_threshold = 0.03
+    c.use_denoising = True
+    try:
+        c.denoiser = "OPENIMAGEDENOISE"
+    except Exception:
+        pass
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 6, 2, 3
+    c.transmission_bounces, c.transparent_max_bounces = 8, 8
+    c.caustics_reflective = c.caustics_refractive = False
+    c.blur_glossy = 1.0
+    scene.render.resolution_x, scene.render.resolution_y = res
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "JPEG"
+    scene.render.image_settings.quality = 90
+    scene.view_settings.view_transform = "AgX"
+    try:
+        scene.view_settings.look = "AgX - Medium High Contrast"
+    except Exception:
+        pass
+    scene.view_settings.exposure = exposure
+
+
+def _world_gradient(scene, zenith, horizon, ground, strength=1.0, sun_glow=None):
+    w = bpy.data.worlds.new("Env")
+    w.use_nodes = True
+    nt = w.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = strength
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = -1.0
+    mr.inputs["From Max"].default_value = 1.0
+    nt.links.new(sep.outputs[2], mr.inputs["Value"])
+    nt.links.new(mr.outputs[0], ramp.inputs["Fac"])
+    el = ramp.color_ramp.elements
+    el[0].position, el[0].color = 0.0, srgb(ground)
+    el[1].position, el[1].color = 1.0, srgb(zenith)
+    e = el.new(0.5)
+    e.color = srgb(horizon)
+    e2 = el.new(0.47)
+    e2.color = srgb(ground)
+    nt.links.new(ramp.outputs[0], bg.inputs["Color"])
+    nt.links.new(bg.outputs[0], out.inputs["Surface"])
+    scene.world = w
+    return w
+
+
+def _light(scene, name, kind, loc, target, energy, color=(1, 1, 1), size=1.0, angle=None):
+    from mathutils import Vector
+    ld = bpy.data.lights.new(name, kind)
+    ld.energy = energy
+    ld.color = color
+    if kind == "AREA":
+        ld.size = size
+    if kind == "SUN" and angle is not None:
+        ld.angle = math.radians(angle)
+    if kind == "POINT":
+        ld.shadow_soft_size = size
+    ob = bpy.data.objects.new(name, ld)
+    scene.collection.objects.link(ob)
+    ob.location = loc
+    ob.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    return ob
+
+
+def clear_lights(scene):
+    for o in list(scene.objects):
+        if o.type == "LIGHT" and o.name.startswith("RIG_"):
+            bpy.data.objects.remove(o)
+
+
+def studio(scene, centre, size):
+    """Neutral product lighting: soft key, fill and rim softboxes in a grey room (for judging materials)."""
+    from mathutils import Vector
+    clear_lights(scene)
+    c = Vector(centre)
+    _world_gradient(scene, "#c8ccd0", "#9a9ea2", "#2e2f30", 0.55)
+    d = size * 3.0
+    _light(scene, "RIG_key", "AREA", c + Vector((d * 0.8, d * 0.9, d * 0.7)), c, 260 * size * size, (1.0, 0.97, 0.93), size * 1.6)
+    _light(scene, "RIG_fill", "AREA", c + Vector((-d * 1.0, d * 0.5, d * 0.2)), c, 90 * size * size, (0.92, 0.95, 1.0), size * 2.0)
+    _light(scene, "RIG_rim", "AREA", c + Vector((-d * 0.3, -d * 1.0, d * 0.9)), c, 200 * size * size, (1.0, 1.0, 1.0), size * 1.2)
+
+
+def late_afternoon(scene, azimuth_deg=235.0, elevation_deg=17.0, strength=3.2):
+    """The intended harbor light: low warm sun, blue-violet sky fill, long shadows."""
+    clear_lights(scene)
+    _world_gradient(scene, "#5d7fa8", "#d9b48c", "#3a3a3c", 0.9)
+    az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
+    d = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
+    ld = bpy.data.lights.new("RIG_sun", "SUN")
+    ld.energy, ld.color, ld.angle = strength, (1.0, 0.74, 0.5), math.radians(1.2)
+    ob = bpy.data.objects.new("RIG_sun", ld)
+    scene.collection.objects.link(ob)
+    from mathutils import Vector
+    ob.rotation_euler = Vector(d).to_track_quat("Z", "Y").to_euler()
+    return ob
+
+
+def neutral_day(scene, azimuth_deg=215.0, elevation_deg=48.0):
+    """Neutral daylight for judging colour: white sun, grey-blue sky."""
+    clear_lights(scene)
+    _world_gradient(scene, "#9fb2c4", "#c9cdd0", "#4a4a48", 1.0)
+    az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
+    d = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
+    ld = bpy.data.lights.new("RIG_sun", "SUN")
+    ld.energy, ld.color, ld.angle = 3.0, (1.0, 0.98, 0.95), math.radians(2.0)
+    ob = bpy.data.objects.new("RIG_sun", ld)
+    scene.collection.objects.link(ob)
+    from mathutils import Vector
+    ob.rotation_euler = Vector(d).to_track_quat("Z", "Y").to_euler()
+    return ob
+
+
+def dusk(scene, azimuth_deg=250.0):
+    """Blue hour: the lanterns matter, a faint warm glow left on the horizon."""
+    clear_lights(scene)
+    _world_gradient(scene, "#1c2a48", "#8a6a62", "#0c0e12", 0.35)
+    az, el = math.radians(azimuth_deg), math.radians(3.0)
+    d = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
+    ld = bpy.data.lights.new("RIG_sun", "SUN")
+    ld.energy, ld.color, ld.angle = 0.35, (1.0, 0.55, 0.35), math.radians(4)
+    ob = bpy.data.objects.new("RIG_sun", ld)
+    scene.collection.objects.link(ob)
+    from mathutils import Vector
+    ob.rotation_euler = Vector(d).to_track_quat("Z", "Y").to_euler()
+    return ob

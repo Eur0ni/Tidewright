@@ -167,8 +167,9 @@ def wave_strip(name, out_jpg, frames=4):
     bpy.ops.render.render(write_still=True)
 
 
-ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for n in (ARGS or list(BANNERS)):
-    build(n)
-if not ARGS:
-    wave_strip("anchor", os.path.join(HERE, "wave-feasibility-anchor.jpg"))
+if __name__ == "__main__":
+    ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for n in (ARGS or list(BANNERS)):
+        build(n)
+    if not ARGS:
+        wave_strip("anchor", os.path.join(HERE, "wave-feasibility-anchor.jpg"))

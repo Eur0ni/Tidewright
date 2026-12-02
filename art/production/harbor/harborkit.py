@@ -13,35 +13,56 @@ from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STUDS_PER_M = 5 / 1.75
-K.MATS[:] = ["Stone", "Dressed", "Roof", "Timber", "Glass", "Iron", "Clay", "Plaster", "Cloth", "Ground"]
+K.MATS[:] = ["Stone", "Dressed", "Roof", "Timber", "Glass", "Iron", "Clay", "Plaster", "Cloth", "Ground",
+           "Shutter", "Door", "WinFrame", "Brass", "Plant"]     # Stage B: painted shutters, doors, frames split out
 K.CLAY.clear()
 K.CLAY.update({"Stone": (0.74, 0.71, 0.66, 1), "Dressed": (0.84, 0.82, 0.77, 1), "Roof": (0.38, 0.40, 0.43, 1),
                "Timber": (0.46, 0.38, 0.31, 1), "Glass": (0.20, 0.23, 0.26, 1), "Iron": (0.18, 0.18, 0.19, 1),
                "Clay": (0.66, 0.42, 0.32, 1), "Plaster": (0.86, 0.84, 0.79, 1), "Cloth": (0.85, 0.80, 0.68, 1),
-               "Ground": (0.56, 0.54, 0.50, 1)})
+               "Ground": (0.56, 0.54, 0.50, 1), "Shutter": (0.46, 0.38, 0.31, 1), "Door": (0.46, 0.38, 0.31, 1),
+               "WinFrame": (0.46, 0.38, 0.31, 1), "Brass": (0.18, 0.18, 0.19, 1), "Plant": (0.85, 0.80, 0.68, 1)})
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 clear_scene = K.clear_scene
 
 
 def prism(bm, outline, P, Q, A, a0, a1):
     """Extrude a 2D outline [(p, q)] (in the plane spanned by P, Q) along A from a0 to a1. Closed solid."""
+    K.layers(bm)
     P, Q, A = Vector(P), Vector(Q), Vector(A)
     v0 = [bm.verts.new(P * p + Q * q + A * a0) for p, q in outline]
     v1 = [bm.verts.new(P * p + Q * q + A * a1) for p, q in outline]
     fs = [bm.faces.new(v0), bm.faces.new(list(reversed(v1)))]
     n = len(outline)
+    uvl = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    per = [0.0]
+    for i in range(n):
+        a, b = outline[i], outline[(i + 1) % n]
+        per.append(per[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    for f, vs in ((fs[0], v0), (fs[1], list(reversed(v1)))):        # ends: U along Q (a door's planks run up)
+        for lp in f.loops:
+            k = (vs.index(lp.vert))
+            p_, q_ = outline[k] if f is fs[0] else outline[n - 1 - k]
+            lp[uvl].uv = (q_, p_)
     for i in range(n):
         j = (i + 1) % n
-        fs.append(bm.faces.new((v0[i], v0[j], v1[j], v1[i])))
+        f = bm.faces.new((v0[i], v0[j], v1[j], v1[i]))
+        for lp, uv in zip(f.loops, ((a0, per[i]), (a0, per[i + 1]), (a1, per[i + 1]), (a1, per[i]))):
+            lp[uvl].uv = uv
+        fs.append(f)
     bmesh.ops.recalc_face_normals(bm, faces=fs)
     return fs
 
 
 def block(bm, lo, hi):
-    """Axis-aligned box from corner lo to corner hi."""
+    """Axis-aligned box from corner lo to corner hi, swept along its longest side, so its UVs (metres) run along the
+    length: the grain of a plank, beam, batten or shutter board follows the piece."""
     lo, hi = Vector(lo), Vector(hi)
     c = (lo + hi) / 2
     h = (hi - lo) / 2
+    if h.x >= h.y and h.x >= h.z:
+        return K.box(bm, c, Y, Z, X, h.y, h.z, h.x)
+    if h.y >= h.x and h.y >= h.z:
+        return K.box(bm, c, Z, X, Y, h.z, h.x, h.y)
     return K.box(bm, c, X, Y, Z, h.x, h.y, h.z)
 
 
@@ -78,7 +99,7 @@ def window(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.22, panes=(2, 3), sh
     block(cutters, (x - w / 2, min(y0 + face * 0.2, inner), z), (x + w / 2, max(y0 + face * 0.2, inner), z + h))
     ft = 0.07                                     # frame
     yf = inner + face * 0.04
-    bmw = G["Timber"]
+    bmw = G["WinFrame"]
     for a, b in (((x - w / 2, z), (x + w / 2, z + ft)), ((x - w / 2, z + h - ft), (x + w / 2, z + h)),
                  ((x - w / 2, z), (x - w / 2 + ft, z + h)), ((x + w / 2 - ft, z), (x + w / 2, z + h))):
         block(bmw, (a[0], min(inner, yf), a[1]), (b[0], max(inner, yf), b[1]))
@@ -97,7 +118,7 @@ def window(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.22, panes=(2, 3), sh
     if box:                                       # a flower box on the sill
         block(G["Timber"], (x - w / 2 + 0.02, min(y0 + face * 0.32, y0 + face * 0.09), z), (x + w / 2 - 0.02, max(y0 + face * 0.32, y0 + face * 0.09), z + 0.2))
         for k in range(5):
-            K.lathe(G["Cloth"], [(0, 0), (0.09, 0.02), (0.1, 0.1), (0.05, 0.16), (0, 0.17)], 6,
+            K.lathe(G["Plant"], [(0, 0), (0.09, 0.02), (0.1, 0.1), (0.05, 0.16), (0, 0.17)], 6,
                     (x - w / 2 + 0.12 + k * (w - 0.24) / 4, y0 + face * 0.2, z + 0.18), flat=False)
     if shutters:
         sw = w / 2
@@ -106,10 +127,10 @@ def window(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.22, panes=(2, 3), sh
         for s in (-1, 1):                         # plank leaves hinged at the opening's edges, open flat to the wall
             xa, xb = sorted((x + s * (w / 2 + 0.03), x + s * (w / 2 + 0.03 + sw)))
             ya, yb = yr(0.0, 0.045)
-            block(G["Timber"], (xa, ya, z + 0.02), (xb, yb, z + h - 0.02))
+            block(G["Shutter"], (xa, ya, z + 0.02), (xb, yb, z + h - 0.02))
             for zz in (z + 0.2, z + h - 0.2):    # ledges (battens) and strap hinges back to the hinge pins
                 ya, yb = yr(0.045, 0.075)
-                block(G["Timber"], (xa + 0.04, ya, zz - 0.05), (xb - 0.04, yb, zz + 0.05))
+                block(G["Shutter"], (xa + 0.04, ya, zz - 0.05), (xb - 0.04, yb, zz + 0.05))
                 ya, yb = yr(0.075, 0.085)
                 hx = x + s * (w / 2 + 0.03)
                 block(G["Iron"], (min(hx, hx + s * 0.34), ya, zz - 0.02), (max(hx, hx + s * 0.34), yb, zz + 0.02))
@@ -126,14 +147,14 @@ def door(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.34, face=-1, arch=True
     sh = [(x + p, z + q) for p, q in outline]
     prism(cutters, sh, X, Z, Y, min(y0 + face * 0.2, inner), max(y0 + face * 0.2, inner))
     leaf = [(x + p * 0.98, z + q * 0.99) for p, q in outline]
-    prism(G["Timber"], leaf, X, Z, Y, min(inner, inner + face * 0.07), max(inner, inner + face * 0.07))
+    prism(G["Door"], leaf, X, Z, Y, min(inner, inner + face * 0.07), max(inner, inner + face * 0.07))
     yl = inner + face * 0.07
     for k in range(5):                            # planks: shallow vertical grooves read as separate boards
         xx = x - w / 2 + w * (k + 0.5) / 5
-        block(G["Timber"], (xx - 0.004, min(yl, yl + face * 0.01), z + 0.05), (xx + 0.004, max(yl, yl + face * 0.01), z + h - w / 2 - 0.02))
+        block(G["Door"], (xx - 0.004, min(yl, yl + face * 0.01), z + 0.05), (xx + 0.004, max(yl, yl + face * 0.01), z + h - w / 2 - 0.02))
     for zz in (z + 0.35, z + h - w / 2 - 0.15):  # strap hinges
         block(G["Iron"], (x - w / 2 + 0.02, min(yl, yl + face * 0.015), zz - 0.03), (x + w * 0.25, max(yl, yl + face * 0.015), zz + 0.03))
-    K.torus(G["Iron"], Vector((x + w * 0.3, yl + face * 0.03, z + 1.0)), (0, 1, 0), 0.06, 0.012, 12, 6)
+    K.torus(G["Brass"], Vector((x + w * 0.3, yl + face * 0.03, z + 1.0)), (0, 1, 0), 0.06, 0.012, 12, 6)
     if arch:                                      # voussoirs round the arch, keystone proud
         r = w / 2
         zc = z + h - r

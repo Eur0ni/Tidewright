@@ -16,6 +16,7 @@ writes <name>/<name>_lantern.blend and <name>/<name>_lantern-facts.json
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lankit as K
+import lods
 import bmesh
 from mathutils import Vector, Matrix
 
@@ -85,6 +86,7 @@ def barrel(G, mat, centre, axis, r, half, n=10):
 
 def door(G, mat, n, r, z0, z1, rr=0.012):
     """The access door is the aft (+Y) pane: two hinge knuckles with leaves on one corner post, a latch on the other."""
+    K.TAG = 1                                           # hinges and latch: close-up detail (LOD1 drops them)
     cs, _ = K.ngon_corners(n, r, 0.0)
     fc = [c for c in cs if c.y > 0]
     hinge, latch = max(fc, key=lambda c: c.x), min(fc, key=lambda c: c.x)
@@ -97,6 +99,7 @@ def door(G, mat, n, r, z0, z1, rr=0.012):
     p = latch + out * 0.022 + Z * ((z0 + z1) / 2) - e * 0.03
     K.box(G[mat], p, e, out, Z, 0.022, 0.006, 0.012)
     barrel(G, mat, p + out * 0.012, out, 0.009, 0.008, n=8)
+    K.TAG = 0
 
 
 # ------------------------------------------------------------------ the six lanterns (local frame: z = 0 at the bottom)
@@ -396,6 +399,137 @@ def gooseneck(G, eye_y, arm_z):
     return Vector((0, eye_y, ze - Re)), re
 
 
+def spline(ctrl, n_per=6):
+    """Catmull-Rom curve through the control points."""
+    P = [Vector(p) for p in ctrl]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(n_per):
+            t = k / n_per
+            out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-2])
+    return out
+
+
+def hull_y(z):
+    """The transom planking below the taffrail mouldings, in the mount frame (survey_transom.py: it leans aft 0.32 m
+    per metre of height; valid for z -1.05 .. -0.6)."""
+    return -0.130 + 0.32 * (z + 0.7)
+
+
+TRANSOM_N = Vector((0, 0.954, -0.300)).normalized()
+
+
+def scroll(bm, centre, e, R0, turns_deg, shrink=0.72, w=0.03, t=0.016, a0=90.0, n=28):
+    """A flat forged scroll in the vertical plane through `centre` along horizontal direction e: it starts at angle
+    a0 (90 = straight above the centre) and winds clockwise (seen with e to the right) inward."""
+    e = Vector(e).normalized()
+    pn = e.cross(Z)
+    path = []
+    for i in range(n + 1):
+        f = i / n
+        a = math.radians(a0 - turns_deg * f)
+        r = R0 * (1 - shrink * f)
+        path.append(Vector(centre) + r * (math.cos(a) * e + math.sin(a) * Z))
+    K.sweep(bm, path, K.rect(w, t), up=pn)
+    return path
+
+
+def twin_bracket_v2(G, lantern_x=1.853, hang_y=0.42):
+    """Twin Lanterns, revised after review (the v1 bar read as a plain rod): the ship preview's stern ironwork.
+    - a shaped backplate standing on the taffrail (cast saddle round the rail) with a cast boss where the arms spring;
+    - a strap plate bolted to the transom planking below the mouldings, four bolts;
+    - two swan-neck arms, tapering forged square bar, rising, then sweeping aft and out to the quarters, each ending in
+      a crook that curls back under itself; the lantern hangs from a link at the bottom of the crook;
+    - a curved brace from the strap plate sweeping up and out under each arm (it carries the arm into the hull), with
+      a collar where it meets the arm;
+    - flat forged scrolls filling the space between arm and brace.
+    The lanterns stay where v1 had them (x +/-1.853, 0.42 m aft), clear of the hull."""
+    bm = G["Bracket"]
+    pts = [(-0.13, -0.02), (0.13, -0.02), (0.13, 0.44), (0.105, 0.46), (0.105, 0.50), (0.07, 0.54), (-0.07, 0.54),
+           (-0.105, 0.50), (-0.105, 0.46), (-0.13, 0.44)]
+    front = [bm.verts.new((x, 0.022, z)) for x, z in pts]
+    back = [bm.verts.new((x, -0.022, z)) for x, z in pts]
+    plate = [bm.faces.new(front), bm.faces.new(list(reversed(back)))]
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        plate.append(bm.faces.new((back[i], back[j], front[j], front[i])))
+    bmesh.ops.recalc_face_normals(bm, faces=plate)
+    rail_clamp(G, 0.0, 0.28)
+    for x, z in ((-0.08, 0.10), (0.08, 0.10), (0, 0.50)):
+        K.rivet(bm, (x, 0.022, z), Y, 0.017)
+    arm_z = 0.43
+    K.box(bm, (0, 0.05, arm_z), X, Y, Z, 0.085, 0.03, 0.05)                                     # cast boss
+    K.lathe(bm, [(0.03, 0), (0.014, 0.022), (0, 0.028)], 4, (0, 0.08, arm_z), axis=Y, phase=45)
+    # the strap plate on the planking
+    z_top, z_bot = -0.62, -1.0
+    outline = [(-0.12, z_top), (0.12, z_top), (0.12, z_bot + 0.09), (0.05, z_bot), (-0.05, z_bot), (-0.12, z_bot + 0.09)]
+    fr = [bm.verts.new((x, hull_y(z) + 0.004 + 0.028, z)) for x, z in outline]
+    bk = [bm.verts.new((x, hull_y(z) + 0.004, z)) for x, z in outline]
+    sp = [bm.faces.new(fr), bm.faces.new(list(reversed(bk)))]
+    for i in range(len(outline)):
+        j = (i + 1) % len(outline)
+        sp.append(bm.faces.new((bk[i], bk[j], fr[j], fr[i])))
+    bmesh.ops.recalc_face_normals(bm, faces=sp)
+    for x, z in ((-0.07, z_top - 0.06), (0.07, z_top - 0.06), (-0.07, z_bot + 0.12), (0.07, z_bot + 0.12)):
+        K.rivet(bm, Vector((x, hull_y(z) + 0.032, z)), TRANSOM_N, 0.02)
+    hangs = []
+    for s in (-1, 1):
+        sx = Vector((s, 0, 0))
+        # arm: springs from the boss, rises, sweeps aft and out to the quarter, then the crook
+        ctrl = [(s * 0.06, 0.05, arm_z), (s * 0.40, 0.10, arm_z + 0.05), (s * 0.85, 0.22, arm_z + 0.09),
+                (s * 1.30, 0.34, arm_z + 0.105), (s * 1.66, 0.405, arm_z + 0.09), (s * lantern_x, hang_y, arm_z + 0.055)]
+        arm = spline(ctrl, 6)
+        cz = arm_z + 0.055 - 0.085
+        crook = K.arc((s * lantern_x, hang_y, cz), sx, Z, 0.085, 90, -140, 14)
+        path = arm + crook[1:]
+        n = len(path)
+        na = len(arm)
+        scales = [1.0 - 0.26 * min(i, na) / na - 0.14 * max(0, i - na) / (n - na) for i in range(n)]
+        K.sweep(bm, path, K.chamfer_rect(0.054, 0.054), up=Z, scales=scales)
+        tip, tdir = path[-1], (path[-1] - path[-2]).normalized()
+        K.lathe(bm, [(0, -0.004), (0.022, 0.0), (0.026, 0.016), (0.016, 0.032), (0, 0.036)], 8, tip, axis=tdir, flat=False)
+        half = 0.054 * scales[na + 7] / 2                         # bar half-size at the bottom of the crook
+        bottom_z = cz - 0.085
+        Rl, rl = 0.034, 0.009
+        lz = bottom_z - half - (Rl - rl)
+        K.torus(bm, (s * lantern_x, hang_y, lz), X, Rl, rl, 16, 8)                                 # the link
+        hangs.append(Vector((s * lantern_x, hang_y, lz - Rl)))
+        for x in (0.32, 1.50):                                                                    # collars
+            p = min(arm, key=lambda q: abs(q.x - s * x))
+            k = arm.index(p)
+            d = (arm[min(k + 1, na - 1)] - arm[max(k - 1, 0)]).normalized()
+            K.sweep(bm, [p - d * 0.016, p + d * 0.016], K.chamfer_rect(0.07, 0.07), up=Z)
+        # brace: from the strap plate, out and up under the arm
+        y0 = hull_y(-0.88) + 0.032 + 0.022
+        bctrl = [(s * 0.07, y0, -0.88), (s * 0.20, -0.06, -0.78), (s * 0.42, 0.10, -0.54), (s * 0.72, 0.245, -0.20),
+                 (s * 1.00, 0.33, 0.14), (s * 1.22, 0.37, arm_z + 0.04)]
+        brace = spline(bctrl, 6)
+        nb = len(brace)
+        K.sweep(bm, brace, K.chamfer_rect(0.042, 0.042), up=X, scales=[1.0 - 0.2 * i / (nb - 1) for i in range(nb)])
+        K.box(bm, brace[0], X, TRANSOM_N, TRANSOM_N.cross(X), 0.04, 0.018, 0.05)                 # cast foot
+        K.rivet(bm, brace[0] + TRANSOM_N * 0.02 + Vector((0, 0, 0.03)), TRANSOM_N, 0.014)
+        pa = min(arm, key=lambda q: abs(q.x - s * 1.22))
+        d = (arm[arm.index(pa) + 1] - arm[arm.index(pa) - 1]).normalized()
+        K.sweep(bm, [pa - d * 0.02, pa + d * 0.02], K.chamfer_rect(0.075, 0.075), up=Z)            # meeting collar
+        # scrolls: one hanging from the arm, one rising from the brace
+        for x, R0, turns in ((0.62, 0.15, 470), (1.02, 0.10, 430)):
+            p = min(arm, key=lambda q: abs(q.x - s * x))
+            k = arm.index(p)
+            e = arm[k + 1] - arm[k - 1]
+            e = Vector((e.x, e.y, 0)).normalized()
+            under = p.z - 0.054 * scales[k] / 2
+            scroll(bm, Vector((p.x, p.y, under - R0)), e, R0, turns)
+        pb = min(brace, key=lambda q: abs(q.x - s * 0.55))
+        e = Vector((pb.x, pb.y, 0)) - Vector((0, 0.0, 0))
+        e = Vector((s, 0.25, 0)).normalized()
+        scroll(bm, pb + Vector((0, 0, 0.13)), e, 0.11, 400, a0=-90.0)
+    return hangs, 0.009
+
+
 def twin_bracket(G, bar_z, bar_y, lantern_x):
     """The Twin Lanterns' iron bar: a shaped backplate standing on the rail (clamped), a knuckle and an arm aft, the
     long square bar with faceted pointed ends, a pair of scrolls under the middle, strap collars with hanging loops,
@@ -454,7 +588,7 @@ def twin_bracket(G, bar_z, bar_y, lantern_x):
 # ------------------------------------------------------------------ assemble, place on the mount, save
 BUILDERS = {"brass": brass, "sea-green": sea_green, "harbor-red": harbor_red, "moonlight": moonlight, "storm": storm}
 TITLES = {"brass": "Brass Lantern", "sea-green": "Sea Green", "harbor-red": "Harbor Red", "moonlight": "Moonlight",
-          "storm": "Storm Lantern", "twin": "Twin Lanterns"}
+          "storm": "Storm Lantern", "twin": "Twin Lanterns", "twin-v1": "Twin Lanterns (v1 bar)"}
 BOTTOM = -0.45      # every single lantern hangs with its lower part in front of the stern, free of it
 EYE_Y = 0.72
 SCALE = 1.3         # sheet proportions, sized up to a big ship's poop lantern so the cosmetic reads at game distance
@@ -481,11 +615,17 @@ def build_single(name):
                                                               "lantern_bottom_below_rail_m": round(-lift, 3)})
 
 
-def build_twin():
+def build_twin(version="twin"):
     K.clear_scene()
     Gb = K.Geo()
     LX = 1.853
-    hangs, _ = twin_bracket(Gb, 0.40, 0.42, LX)
+    if version == "twin-v1":
+        hangs, wire = twin_bracket(Gb, 0.40, 0.42, LX)
+        desc = "v1: iron bar on a backplate standing on the taffrail, two stays to the rail"
+    else:
+        hangs, wire = twin_bracket_v2(Gb, LX, 0.42)
+        desc = ("v2: backplate on the taffrail and a strap plate bolted to the transom; swan-neck arms with crooks, "
+                "curved braces from the strap plate, forged scrolls")
     parts = Gb.build("B")
     glows = []
     TS = 1.2
@@ -496,13 +636,13 @@ def build_twin():
         for ob in objs:
             ob.data.transform(Matrix.Scale(TS, 4))
         H, hr = (0.81 + 0.04) * TS, 0.009 * TS
-        d = Vector((h.x, h.y, h.z + 0.004 + hr - H))
+        d = Vector((h.x, h.y, h.z + wire + hr - H))
         K.translate(objs, d)
         glows.append(glow + d)
         parts += objs
-    return finish("twin", parts, glows, {"bracket": "iron bar on a backplate standing on the taffrail; lanterns at the "
-                                                    "quarters (x +/-1.853, above the Port/Starboard mounts), 0.42 m aft",
-                                         "lantern_height_m": round(0.849 * TS, 3)})
+    return finish(version, parts, glows, {"bracket": desc + "; lanterns at the quarters (x +/-1.853, above the "
+                                                            "Port/Starboard mounts), 0.42 m aft",
+                                          "lantern_height_m": round(0.849 * TS, 3)})
 
 
 def finish(name, parts, glows, extra):
@@ -519,11 +659,15 @@ def finish(name, parts, glows, extra):
              "size_m (x, y, z)": [round(v, 2) for v in hi - lo], "bbox_min_m": [round(v, 3) for v in lo],
              "bbox_max_m": [round(v, 3) for v in hi], "origin": "ATT_Lantern_Stern (top of the taffrail rail)"}
     facts.update(extra)
+    l1 = lods.lod1(ob)
+    l2 = lods.lod2(ob, clusters=2 if name.startswith("twin") else 1)
+    facts["lods"] = {"LOD0 (shop, spawn close-up)": K.triangles(ob), "LOD1 (harbor, match)": K.triangles(l1),
+                     "LOD2 (strategy board)": K.triangles(l2)}
     print("FACT", facts)
-    K.save(os.path.join(out, "%s_lantern.blend" % name), ob, facts, "Lantern_" + name, glows)
+    K.save(os.path.join(out, "%s_lantern.blend" % name), ob, facts, "Lantern_" + name, glows, extra=(l1, l2))
     return facts
 
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 for nm in (ARGS or list(BUILDERS) + ["twin"]):
-    build_twin() if nm == "twin" else build_single(nm)
+    build_twin(nm) if nm.startswith("twin") else build_single(nm)

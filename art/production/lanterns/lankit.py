@@ -32,6 +32,27 @@ def rail_top(x):
 
 
 RAIL_R = 0.11
+TAG = 0            # while 1, every face made is tagged as close-up detail (face attribute "lod" = 1)
+
+
+def tag(bm, faces, force=False):
+    """Mark faces as close-up detail: LOD1 drops them (rivets, hinges, latches, the oil lamp) and keeps everything
+    else with the same UVs, so LOD0 and LOD1 share one texture set."""
+    if not (TAG or force):
+        return faces
+    lay = bm.faces.layers.int.get("lod")       # made up front by layers(): adding it later would void face refs
+    for f in faces:
+        f[lay] = 1
+    return faces
+
+
+def layers(bm, lod=False):
+    """Make the UV layer (and the LOD tag layer) before any face exists: adding a layer later voids the Python
+    references to faces already made."""
+    if bm.loops.layers.uv.get("UVMap") is None:
+        bm.loops.layers.uv.new("UVMap")
+    if (lod or TAG) and bm.faces.layers.int.get("lod") is None:
+        bm.faces.layers.int.new("lod")
 
 
 def clear_scene():
@@ -50,6 +71,8 @@ class Geo:
 
     def __init__(self):
         self.bms = {m: bmesh.new() for m in MATS}
+        for bm in self.bms.values():
+            layers(bm, lod=True)
         self.objs = []
 
     def __getitem__(self, mat):
@@ -98,6 +121,7 @@ def ngon_phase(n):
 def lathe(bm, profile, n=6, centre=(0, 0, 0), axis=(0, 0, 1), flat=True, phase=None, loop=False, cap=False):
     """profile: [(r, z)] bottom to top. r = 0 makes a pole. loop=True joins the last ring to the first (a closed
     solid section such as a hollow band). cap=True closes open first/last rings with n-gons."""
+    layers(bm)
     c = Vector(centre)
     if tuple(axis) == (0, 0, 1):
         u, v, a = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -114,24 +138,36 @@ def lathe(bm, profile, n=6, centre=(0, 0, 0), axis=(0, 0, 1), flat=True, phase=N
             rings.append([bm.verts.new(c + a * z + u * (R * math.cos(ph + 2 * math.pi * i / n))
                                        + v * (R * math.sin(ph + 2 * math.pi * i / n))) for i in range(n)])
     pairs = list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if loop else [])
+    # UVs in metres: U round the turned part (at its widest radius), V along the profile
+    uvl = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    rmax = max([r for r, _ in profile] + [1e-3]) * k
+    vs = [0.0]
+    for (ra, za), (rb, zb) in zip(profile, profile[1:] + ([profile[0]] if loop else [])):
+        vs.append(vs[-1] + math.hypot((rb - ra) * k, zb - za))
     faces = []
-    for r0, r1 in pairs:
+    for pi_, (r0, r1) in enumerate(pairs):
         for i in range(n):
             j = (i + 1) % n
             if len(r0) == 1 and len(r1) == 1:
                 continue
             if len(r0) == 1:
-                faces.append(bm.faces.new((r0[0], r1[j], r1[i])))
+                f = bm.faces.new((r0[0], r1[j], r1[i]))
+                uvs = [((i + 0.5) / n, vs[pi_]), ((i + 1) / n, vs[pi_ + 1]), (i / n, vs[pi_ + 1])]
             elif len(r1) == 1:
-                faces.append(bm.faces.new((r0[i], r0[j], r1[0])))
+                f = bm.faces.new((r0[i], r0[j], r1[0]))
+                uvs = [(i / n, vs[pi_]), ((i + 1) / n, vs[pi_]), ((i + 0.5) / n, vs[pi_ + 1])]
             else:
-                faces.append(bm.faces.new((r0[i], r0[j], r1[j], r1[i])))
+                f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+                uvs = [(i / n, vs[pi_]), ((i + 1) / n, vs[pi_]), ((i + 1) / n, vs[pi_ + 1]), (i / n, vs[pi_ + 1])]
+            for lp, (a_, b_) in zip(f.loops, uvs):
+                lp[uvl].uv = (a_ * 2 * math.pi * rmax, b_)
+            faces.append(f)
     if cap and not loop:
         if len(rings[0]) > 1:
             faces.append(bm.faces.new(list(reversed(rings[0]))))
         if len(rings[-1]) > 1:
             faces.append(bm.faces.new(rings[-1]))
-    return faces
+    return tag(bm, faces)
 
 
 def circle(r, n=8):
@@ -173,6 +209,7 @@ def _frames(path, closed, up):
 
 def sweep(bm, path, section, closed=False, caps=True, scales=None, up=None):
     """section: [(u, v)] CCW, u along the frame normal (starts close to `up`), v along the binormal."""
+    layers(bm)
     path = [Vector(p) for p in path]
     T, N, B = _frames(path, closed, up)
     rings = []
@@ -181,16 +218,32 @@ def sweep(bm, path, section, closed=False, caps=True, scales=None, up=None):
         sx, sy = (s, s) if not isinstance(s, tuple) else s
         rings.append([bm.verts.new(p + N[i] * (u * sx) + B[i] * (v * sy)) for u, v in section])
     m = len(section)
+    # UVs in metres: U along the path (the grain of a beam, plank or bar), V round the section
+    uvl = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    su = [0.0]
+    for a, b in zip(path, path[1:] + ([path[0]] if closed else [])):
+        su.append(su[-1] + (b - a).length)
+    sec = [Vector((u, v)) for u, v in section]
+    sv = [0.0]
+    for k in range(m):
+        sv.append(sv[-1] + (sec[(k + 1) % m] - sec[k]).length)
     faces = []
     pairs = list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if closed else [])
-    for r0, r1 in pairs:
+    for i, (r0, r1) in enumerate(pairs):
         for k in range(m):
             j = (k + 1) % m
-            faces.append(bm.faces.new((r0[k], r0[j], r1[j], r1[k])))
+            f = bm.faces.new((r0[k], r0[j], r1[j], r1[k]))
+            for lp, uv in zip(f.loops, ((su[i], sv[k]), (su[i], sv[k + 1]), (su[i + 1], sv[k + 1]), (su[i + 1], sv[k]))):
+                lp[uvl].uv = uv
+            faces.append(f)
     if caps and not closed:
-        faces.append(bm.faces.new(list(reversed(rings[0]))))
-        faces.append(bm.faces.new(rings[-1]))
-    return faces
+        f0 = bm.faces.new(list(reversed(rings[0])))
+        f1 = bm.faces.new(rings[-1])
+        for f, idx in ((f0, list(reversed(range(m)))), (f1, list(range(m)))):
+            for lp, kk in zip(f.loops, idx):
+                lp[uvl].uv = (sec[kk].y, sec[kk].x)
+        faces += [f0, f1]
+    return tag(bm, faces)
 
 
 def tube(bm, path, r, n=8, closed=False, caps=True, up=None):
@@ -219,6 +272,7 @@ def torus(bm, centre, normal, R, r, n_major=16, n_minor=8):
 
 def rivet(bm, p, nrm, r, segs=None):
     """A low round-headed rivet (open underneath, sunk 2 mm into the surface). 8 sides when big, 6 when small."""
+    layers(bm, lod=True)
     segs = segs or (8 if r >= 0.014 else 6)
     u, v, a = _basis(nrm)
     p = Vector(p) - a * 0.002
@@ -227,10 +281,17 @@ def rivet(bm, p, nrm, r, segs=None):
     mid = [bm.verts.new(p + a * (0.5 * r) + 0.78 * r * (math.cos(2 * math.pi * i / segs) * u
                                                        + math.sin(2 * math.pi * i / segs) * v)) for i in range(segs)]
     top = bm.verts.new(p + a * (0.68 * r))
+    fs = []
+    uvl = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
     for i in range(segs):
         j = (i + 1) % segs
-        bm.faces.new((base[i], base[j], mid[j], mid[i]))
-        bm.faces.new((mid[i], mid[j], top))
+        fs.append(bm.faces.new((base[i], base[j], mid[j], mid[i])))
+        fs.append(bm.faces.new((mid[i], mid[j], top)))
+    for f in fs:                                       # a small planar patch: rivets read as one spot of metal
+        for lp in f.loops:
+            d = lp.vert.co - p
+            lp[uvl].uv = (d.dot(u), d.dot(v))
+    tag(bm, fs, force=True)
 
 
 def box(bm, centre, X, Y, Z, hx, hy, hz):
@@ -294,7 +355,10 @@ def vent_drum(name, n, r_out, wall, z0, z1, slots, slot_w, slot_h, slot_z, mat="
 
 
 def lamp(G, z0, scale=1.0, wick=True):
-    """The oil lamp inside: a round fount, a burner collar with a gallery, and a flat braided wick."""
+    """The oil lamp inside: a round fount, a burner collar with a gallery, and a flat braided wick (close-up detail:
+    LOD1 drops it; the flame and light stay)."""
+    global TAG
+    TAG = 1
     s = scale
     lathe(G["Lamp"], [(0, z0), (0.085 * s, z0), (0.095 * s, z0 + 0.012 * s), (0.095 * s, z0 + 0.065 * s),
                       (0.075 * s, z0 + 0.088 * s), (0.045 * s, z0 + 0.098 * s), (0.045 * s, z0 + 0.105 * s),
@@ -302,6 +366,7 @@ def lamp(G, z0, scale=1.0, wick=True):
                       (0.026 * s, z0 + 0.16 * s), (0, z0 + 0.16 * s)], 12, flat=False)
     if wick:
         box(G["Wick"], (0, 0, z0 + 0.16 * s + 0.04 * s), (1, 0, 0), (0, 1, 0), (0, 0, 1), 0.013 * s, 0.0035 * s, 0.04 * s)
+    TAG = 0
     return Vector((0, 0, z0 + 0.16 * s + 0.09 * s))   # where the flame (and the PointLight) goes
 
 
@@ -330,12 +395,13 @@ def translate(objs, d):
         ob.data.transform(Matrix.Translation(Vector(d)))
 
 
-def save(path, ob, facts, collection_name, glows):
+def save(path, ob, facts, collection_name, glows, extra=()):
     coll = bpy.data.collections.new(collection_name)
     bpy.context.scene.collection.children.link(coll)
-    for c in list(ob.users_collection):
-        c.objects.unlink(ob)
-    coll.objects.link(ob)
+    for o in [ob] + list(extra):
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        coll.objects.link(o)
     att = bpy.data.objects.new("ATT_Lantern_Stern", None)
     att.empty_display_type, att.empty_display_size = "ARROWS", 0.3
     coll.objects.link(att)

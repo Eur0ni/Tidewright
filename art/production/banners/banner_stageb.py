@@ -1,0 +1,445 @@
+"""Stage B for the six banners: cloth UVs, fabric material, baked game textures, a skinned wind rig and a looping
+animation (Blender 5.x, Cycles for the bake).
+
+  blender -b --factory-startup --python banner_stageb.py -- <name> [size=1024]
+  -> <name>/<name>_banner_stageb.blend, <name>/tex/<name>_cloth_{albedo,normal,rough}.png, <name>/anim-facts.json
+
+The approved geometry is kept: same length, hoist, taper, swallow tail, grid (28 x 8) and staff (build_banners.py).
+What changes:
+- Rest pose: the cloth hangs in a calm pose (droop and a slight belly, no frozen wave); the wave comes from the rig.
+- UVs: the cloth fills the whole 0..1 texture (U along the cloth, V across it at every point), so no texture is
+  wasted on the taper. A second UV map ("Metric", metres) places the artwork.
+- Artwork: the art pack picture is kept exactly (same pixels, no recolour). Its emblem is placed undistorted about
+  40% along the cloth, sized to two thirds of the cloth's height there, and the plain canvas around it is continued
+  from the picture's own empty canvas (mirrored). A picture with no emblem (plain pennant) is just canvas.
+- Fabric: sewn hems (doubled cloth with a stitch line) on every free edge, subtle wear: grime at the hoist, faded
+  patches, darker frayed fly ends. Normal map: weave, hem ridges, stitches.
+- Rig: 7 bones along the cloth. Bone 0 holds the hoist, the sleeve, the staff and the rings and is never animated, so
+  the cloth stays on the staff. Bones 1-6 carry a travelling wave (sideways, a little twist and lift), one loop of
+  60 frames at 30 fps = 2 s. Stretch is measured every frame (anim-facts.json).
+"""
+import bpy, bmesh, math, os, sys, json
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "lanterns"))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+sys.path.insert(0, HERE)
+import lankit as K
+import matlib as ML
+import build_banners as BB
+from mathutils import Vector, Matrix
+
+A = sys.argv[sys.argv.index("--") + 1:]
+NAME = A[0]
+OPT = dict(a.split("=", 1) for a in A[1:] if "=" in a)
+SIZE = int(OPT.get("size", 1024))
+OUT = os.path.join(HERE, NAME)
+TEX = os.path.join(OUT, "tex")
+os.makedirs(TEX, exist_ok=True)
+title, pattern, L, H, tipr, notch, amp, waves, phase, droop = BB.BANNERS[NAME]
+NU, NS = BB.NU, BB.NS
+ZC = BB.STAFF_TOP - 0.12 - H / 2
+FRAMES, FPS = 60, 30
+BONES = 7
+EMBLEM_AT = 0.40
+
+
+def height(u):
+    return H * (1 - (1 - tipr) * u ** 1.4)
+
+
+def inner(u):
+    if u <= 1 - notch:
+        return 0.0
+    return (u - (1 - notch)) / notch * height(1.0) / 2 * 0.72
+
+
+def rest_point(u, s):
+    """The calm pose: the cloth droops along its length and bellies a little (fuller in the middle)."""
+    belly = 0.06 * H * (1 - (2 * s / H) ** 2) * math.sin(math.pi * min(u, 1.0)) * 0.8
+    return Vector((belly, -u * L, ZC + s * (1 - 0.03 * u) - droop * u * u))
+
+
+def edge_dist(u, s):
+    h2, a = height(u) / 2, inner(u)
+    d = h2 - abs(s)
+    if a > 0:
+        d = min(d, abs(s) - a)
+    d = min(d, (1 - u) * L)
+    return max(d, 0.0)
+
+
+# ------------------------------------------------------------------ emblem detection (numpy on the art pack picture)
+def detect(img):
+    import numpy as np
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    a = px.reshape(h, w, 4)[::4, ::4, :3]
+    med = np.median(a.reshape(-1, 3), axis=0)
+    d = np.linalg.norm(a - med, axis=2)
+    m = d > 0.16
+    cols = np.where(m.mean(axis=0) > 0.02)[0]
+    rows = np.where(m.mean(axis=1) > 0.02)[0]
+    if len(cols) < 3 or len(rows) < 3:
+        return None, med
+    hh, ww = m.shape
+    u0, u1 = cols.min() / ww, (cols.max() + 1) / ww
+    v1, v0 = 1 - rows.min() / hh, 1 - (rows.max() + 1) / hh       # image rows run top-down, V runs bottom-up
+    return (u0, u1, v0, v1), med
+
+
+# ------------------------------------------------------------------ geometry: rest cloth + staff, UVs, edge attribute
+def build_rest():
+    K.clear_scene()
+    bm = bmesh.new()
+    uvf = bm.loops.layers.uv.new("UVMap")
+    uvm = bm.loops.layers.uv.new("Metric")
+    faces = []
+    for sign in (1, -1):
+        grid = []
+        for i in range(NU + 1):
+            u = i / NU
+            h2, a = height(u) / 2, inner(u)
+            grid.append([(u, sign * (a + (h2 - a) * j / NS)) for j in range(NS + 1)])
+        vmap = {}
+        for i in range(NU + 1):
+            for j in range(NS + 1):
+                u, s = grid[i][j]
+                vmap[i, j] = bm.verts.new(rest_point(u, s))
+        for i in range(NU):
+            for j in range(NS):
+                q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                if sign < 0:
+                    q = q[::-1]
+                f = bm.faces.new([vmap[k] for k in q])
+                for loop, k in zip(f.loops, q):
+                    u, s = grid[k[0]][k[1]]
+                    loop[uvf].uv = (u, 0.5 + s / height(u))
+                    loop[uvm].uv = (u * L, s)
+                faces.append(f)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    dup = bmesh.ops.duplicate(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces))
+    bmesh.ops.reverse_faces(bm, faces=[g for g in dup["geom"] if isinstance(g, bmesh.types.BMFace)])
+    cloth = K.obj_from_bm("Cloth", bm, "Glass", sharp_deg=80)
+    G = K.Geo()
+    hoist_top, hoist_bot = ZC + H / 2, ZC - H / 2
+    K.tube(G["Frame"], [Vector((0, -0.035, hoist_bot)), Vector((0, -0.035, hoist_top))], 0.022, n=8)
+    K.lathe(G["Bracket"], [(0, 0.08), (0.075, 0.08), (0.075, 0.12), (0.045, 0.14), (0, 0.14)], 12, flat=False)
+    K.lathe(G["Trim"], [(0, 0.12), (0.032, 0.12), (0.026, BB.STAFF_TOP), (0, BB.STAFF_TOP)], 10, flat=False)
+    K.lathe(G["Trim"], [(0.05 * math.sin(math.radians(a)), BB.STAFF_TOP + 0.05 - 0.05 * math.cos(math.radians(a)))
+                        for a in range(0, 181, 30)], 10, flat=False)
+    for zz in (hoist_bot + 0.06, (hoist_bot + hoist_top) / 2, hoist_top - 0.06):
+        K.torus(G["Bracket"], (0, 0, zz), Vector((0, 0, 1)), 0.04, 0.008, 12, 6)
+    parts = G.build("B")
+    for p in parts:                                   # fittings get simple UVs (they use flat-ish materials)
+        if not p.data.uv_layers:
+            p.data.uv_layers.new(name="UVMap")
+            p.data.uv_layers.new(name="Metric")
+    ob = K.join("Banner_%s_LOD0" % "".join(w.title() for w in NAME.split("-")), [cloth] + parts)
+    me = ob.data
+    # per-vertex distance to the nearest free edge (metres), for hems; cloth only (the fittings get a large value)
+    att = me.attributes.new("edge", "FLOAT", "POINT")
+    gi = K.MATS.index("Glass")
+    cloth_v = set()
+    for p in me.polygons:
+        if p.material_index == gi:
+            cloth_v.update(p.vertices)
+    uvf_l = me.uv_layers["UVMap"].data
+    uvm_l = me.uv_layers["Metric"].data
+    vals = [1.0] * len(me.vertices)
+    for p in me.polygons:
+        if p.material_index != gi:
+            continue
+        for li in p.loop_indices:
+            vi = me.loops[li].vertex_index
+            u = uvm_l[li].uv.x / L
+            s = uvm_l[li].uv.y
+            vals[vi] = edge_dist(u, s)
+    att.data.foreach_set("value", vals)
+    return ob, sorted(cloth_v)
+
+
+# ------------------------------------------------------------------ fabric material (procedural, for the bake)
+def cloth_material(img, box, med):
+    g = ML.N("Banner_Cloth_Proc")
+    nt = g.nt
+    uvm = g.node("ShaderNodeUVMap", uv_map="Metric")
+    sep = g.node("ShaderNodeSeparateXYZ")
+    nt.links.new(uvm.outputs[0], sep.inputs[0])
+    x, y = sep.outputs[0], sep.outputs[1]                # metres along, metres across (+ up)
+    uvf = g.node("ShaderNodeUVMap", uv_map="UVMap")
+    sepf = g.node("ShaderNodeSeparateXYZ")
+    nt.links.new(uvf.outputs[0], sepf.inputs[0])
+    uf = sepf.outputs[0]
+    # canvas fill: the picture's own empty canvas (left 26%), mirrored, at the picture's scale
+    if box is None:
+        Hd = max(0.9, H * 0.9)
+        eu_c, ev_c = 0.5, 0.5
+    else:
+        u0, u1, v0, v1 = box
+        hc = height(EMBLEM_AT)
+        Hd = (0.66 * hc) / max(v1 - v0, 0.05)
+        Hd = min(Hd, (L * 0.5) / max(2 * (u1 - u0), 0.05))     # never wider than half the cloth
+        eu_c, ev_c = (u0 + u1) / 2, (v0 + v1) / 2
+    Wd = 2 * Hd
+    cu = g.add(0.03, g.m("PINGPONG", g.mul(x, 1.0 / Wd), 0.24))
+    cv = g.add(0.03, g.m("PINGPONG", g.add(g.mul(y, 1.0 / Hd), 0.5), 0.94))
+    cc = g.node("ShaderNodeCombineXYZ")
+    g.put(cc.inputs[0], cu)
+    g.put(cc.inputs[1], cv)
+    t1 = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
+    nt.links.new(cc.outputs[0], t1.inputs[0])
+    col = t1.outputs[0]
+    if box is not None:
+        au = g.add(eu_c, g.mul(g.sub(x, EMBLEM_AT * L), 1.0 / Wd))
+        av = g.add(ev_c, g.mul(y, 1.0 / Hd))
+        ca = g.node("ShaderNodeCombineXYZ")
+        g.put(ca.inputs[0], au)
+        g.put(ca.inputs[1], av)
+        t2 = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
+        nt.links.new(ca.outputs[0], t2.inputs[0])
+        mu = 0.05
+        inside_u = g.mul(g.ss(u0 - 2 * mu, u0 - mu, au), g.ss(u1 + 2 * mu, u1 + mu, au))
+        inside_v = g.mul(g.ss(v0 - 2 * mu, v0 - mu, av), g.ss(v1 + 2 * mu, v1 + mu, av))
+        col = g.cmix(col, t2.outputs[0], g.mul(inside_u, inside_v))
+    # hems and stitching from the edge distance
+    at = g.node("ShaderNodeAttribute", attribute_name="edge")
+    ed = at.outputs["Fac"]
+    hem = g.ss(0.045, 0.035, ed)
+    stitch = g.mul(g.ss(0.006, 0.0, g.m("ABSOLUTE", g.sub(ed, 0.03))),
+                   g.ss(0.5, 0.25, g.m("ABSOLUTE", g.sub(g.m("FRACT", g.mul(g.add(x, y), 1.0 / 0.012)), 0.5))))
+    # wear: grime at the hoist (hands, the staff), faded patches, darker frayed fly ends, salt spots
+    pm = g.coords("UV")
+    grime = g.mul(g.ss(0.18, 0.0, uf), 0.12)
+    fade = g.mul(g.ss(0.45, 0.8, g.noise(pm, 1.2, 3.0, 0.5)), 0.06)
+    flyend = g.mul(g.ss(0.85, 1.0, uf), g.add(0.04, g.mul(g.noise(pm, 25.0, 3.0, 0.6), 0.06)))
+    col = g.cmul(col, g.sub(1.0, g.add(g.mul(hem, 0.07), g.add(g.mul(stitch, 0.18), g.add(grime, flyend)))))
+    col = g.cmix(col, g.cmul(col, 1.08), fade)
+    # weave for the normal map: fine threads at the picture's own weave scale
+    wv = g.mul(g.m("SINE", g.mul(x, 2 * math.pi / 0.004)), g.m("SINE", g.mul(y, 2 * math.pi / 0.004)))
+    hgt = g.add(g.add(g.mul(wv, 0.15), g.mul(hem, 0.6)), g.sub(g.mul(stitch, -0.3), 0.0))
+    rough = g.add(0.84, g.add(g.mul(g.noise(pm, 6.0, 2.0, 0.5), 0.06), g.mul(hem, 0.03)))
+    g.set(color=col, rough=rough, normal=g.bump(hgt, 0.35, 0.002), sheen=0.35)
+    return g, col, rough, hgt
+
+
+def bake(ob, g, col, rough, hgt):
+    sc = bpy.context.scene
+    ML.cycles(sc, 16, (64, 64))
+    sc.cycles.use_denoising = False
+    me = ob.data
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    me.uv_layers["UVMap"].active_render = True
+    imgs = {}
+    for key, w, h, data in (("albedo", SIZE, SIZE // 2, False), ("rough", SIZE // 2, SIZE // 4, True),
+                            ("normal", SIZE // 2, SIZE // 4, True)):
+        im = bpy.data.images.new("%s_cloth_%s" % (NAME, key), w, h, alpha=False, float_buffer=False)
+        im.colorspace_settings.name = "Non-Color" if data else "sRGB"
+        imgs[key] = im
+    nt = g.nt
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    em = nt.nodes.new("ShaderNodeEmission")
+    for key in ("albedo", "rough"):
+        tex.image = imgs[key]
+        nt.nodes.active = tex
+        g.put(em.inputs["Color"], col if key == "albedo" else g.grey(rough))
+        nt.links.new(em.outputs[0], g.out.inputs["Surface"])
+        bpy.ops.object.select_all(action="DESELECT")
+        ob.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.bake(type="EMIT", margin=4, use_clear=True)
+        imgs[key].filepath_raw = os.path.join(TEX, imgs[key].name + ".png")
+        imgs[key].file_format = "PNG"
+        imgs[key].save()
+    nt.links.new(g.bsdf.outputs[0], g.out.inputs["Surface"])
+    tex.image = imgs["normal"]
+    nt.nodes.active = tex
+    sc.render.bake.normal_space = "TANGENT"
+    sc.render.bake.normal_g = "POS_Y"                    # OpenGL (+Y up), what Roblox SurfaceAppearance expects
+    bpy.ops.object.bake(type="NORMAL", margin=4, use_clear=True)
+    imgs["normal"].filepath_raw = os.path.join(TEX, imgs["normal"].name + ".png")
+    imgs["normal"].file_format = "PNG"
+    imgs["normal"].save()
+    nt.nodes.remove(tex)
+    nt.nodes.remove(em)
+    return imgs
+
+
+def game_materials(ob, imgs, canvas_rgb):
+    """What Roblox would get: the baked maps on the fill UVs (SurfaceAppearance), plus plain fittings."""
+    g = ML.N("Banner_Cloth")
+    nt = g.nt
+    uv = g.node("ShaderNodeUVMap", uv_map="UVMap")
+    nodes = {}
+    for key in ("albedo", "rough", "normal"):
+        t = g.node("ShaderNodeTexImage", image=imgs[key], interpolation="Cubic")
+        nt.links.new(uv.outputs[0], t.inputs[0])
+        nodes[key] = t
+    nm = g.node("ShaderNodeNormalMap", space="TANGENT", uv_map="UVMap")
+    nt.links.new(nodes["normal"].outputs[0], nm.inputs["Color"])
+    g.set(color=nodes["albedo"].outputs[0], rough=nodes["rough"].outputs[0], normal=nm.outputs[0], sheen=0.35)
+    nt.nodes.active = nodes["albedo"]
+    hexcol = "#%02x%02x%02x" % tuple(int(255 * (c ** (1 / 2.2))) for c in canvas_rgb)
+    mats = {"Glass": g.mat, "Frame": ML.flat("Banner_Hem", hexcol, 0.88),
+            "Trim": ML.timber("Banner_Staff", "staff_pine", coords="Object", grain="Z", weather=0.25),
+            "Bracket": ML.metal("Banner_Fittings", "worn_iron")}
+    for i, m in enumerate(ob.data.materials):
+        base = m.name.split(".")[0]
+        if base in mats:
+            ob.data.materials[i] = mats[base]
+
+
+# ------------------------------------------------------------------ rig and animation
+def bone_u():
+    us = [0.0, 0.06]
+    for k in range(1, BONES):
+        us.append(0.06 + (1.0 - 0.06) * k / (BONES - 1))
+    return us                                          # joints: BONES + 1 values
+
+
+def centre(u):
+    return Vector((0.0, -u * L, ZC - droop * u * u))
+
+
+def rig(ob):
+    us = bone_u()
+    ad = bpy.data.armatures.new("WindRig")
+    arm = bpy.data.objects.new("Banner_%s_Rig" % NAME, ad)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    prev = None
+    names = []
+    for k in range(BONES):
+        eb = ad.edit_bones.new("Hoist" if k == 0 else "Fly%d" % k)
+        eb.head, eb.tail = centre(us[k]), centre(us[k + 1])
+        eb.align_roll(Vector((0, 0, 1)))
+        if prev is not None:
+            eb.parent, eb.use_connect = prev, True
+        prev = eb
+        names.append(eb.name)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # weights: blend between neighbouring bone centres along the cloth; hoist, sleeve, staff and rings on bone 0
+    cent = [(us[k] + us[k + 1]) / 2 for k in range(BONES)]
+    groups = [ob.vertex_groups.new(name=n) for n in names]
+    me = ob.data
+    uvm = me.uv_layers["Metric"].data
+    gi = K.MATS.index("Glass")
+    vu = {}
+    for p in me.polygons:
+        if p.material_index == gi:
+            for li in p.loop_indices:
+                vu[me.loops[li].vertex_index] = uvm[li].uv.x / L
+    for v in me.vertices:
+        u = vu.get(v.index, 0.0)
+        if u <= cent[0] + 0.02:
+            groups[0].add([v.index], 1.0, "REPLACE")
+            continue
+        for k in range(BONES - 1):
+            if cent[k] <= u < cent[k + 1]:
+                t = (u - cent[k]) / (cent[k + 1] - cent[k])
+                t = t * t * (3 - 2 * t)
+                groups[k].add([v.index], 1 - t, "REPLACE")
+                groups[k + 1].add([v.index], t, "REPLACE")
+                break
+        else:
+            groups[-1].add([v.index], 1.0, "REPLACE")
+    md = ob.modifiers.new("Wind", "ARMATURE")
+    md.object = arm
+    ob.parent = arm
+    return arm, names
+
+
+def animate(arm, names, A_side, A_twist=0.10, A_lift=0.035, lag=0.95):
+    """One loop: a wave travels from the hoist to the fly. Bone k lags k * `lag` radians; amplitudes grow toward the
+    fly (the hoist is held, the free end moves most). A second harmonic adds a small ripple at the fly end."""
+    bpy.context.scene.render.fps = FPS
+    bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, FRAMES - 1
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "XYZ"
+    for f in range(0, FRAMES + 1):
+        t = 2 * math.pi * f / FRAMES
+        for k, nm in enumerate(names):
+            pb = arm.pose.bones[nm]
+            if k == 0:
+                pb.rotation_euler = (0, 0, 0)
+            else:
+                g = 0.45 + 0.55 * k / (BONES - 1)
+                side = A_side * g * math.sin(t - k * lag) + 0.25 * A_side * g * (k / (BONES - 1)) ** 2 * math.sin(2 * t - 2 * k * lag + 0.6)
+                twist = A_twist * g * math.sin(t - k * lag + 1.2)
+                lift = A_lift * g * math.sin(2 * t - k * lag)
+                pb.rotation_euler = (lift, twist, side)
+            pb.keyframe_insert("rotation_euler", frame=f)
+
+
+def measure(ob, cloth_v):
+    """Every frame: the largest stretch and squash of any cloth edge against the rest pose, the hoist's largest
+    movement (must be 0: the cloth stays on the staff), and the fly tip's sideways swing."""
+    sc = bpy.context.scene
+    me = ob.data
+    cv = set(cloth_v)
+    edges = [(e.vertices[0], e.vertices[1]) for e in me.edges if e.vertices[0] in cv and e.vertices[1] in cv]
+    rest = [v.co.copy() for v in me.vertices]
+    rl = [(rest[a] - rest[b]).length for a, b in edges]
+    hoist = [i for i in cv if abs(rest[i].y) < 1e-4]
+    tip = min(cv, key=lambda i: rest[i].y)
+    worst_s, worst_c, hoist_move, tips = 0.0, 0.0, 0.0, []
+    for f in range(0, FRAMES, 2):
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = ob.evaluated_get(dg)
+        m2 = ev.to_mesh()
+        co = [ob.matrix_world.inverted() @ (ev.matrix_world @ v.co) for v in m2.vertices]
+        for (a, b), l0 in zip(edges, rl):
+            if l0 < 1e-6:
+                continue
+            r = (co[a] - co[b]).length / l0
+            worst_s, worst_c = max(worst_s, r - 1), max(worst_c, 1 - r)
+        hoist_move = max(hoist_move, max((co[i] - rest[i]).length for i in hoist))
+        tips.append(co[tip].x)
+        ev.to_mesh_clear()
+    sc.frame_set(0)
+    return {"max_stretch_pct": round(100 * worst_s, 2), "max_squash_pct": round(100 * worst_c, 2),
+            "hoist_max_move_m": round(hoist_move, 5), "tip_swing_m": round(max(tips) - min(tips), 3),
+            "tip_swing_of_length": round((max(tips) - min(tips)) / L, 3)}
+
+
+def main():
+    ob, cloth_v = build_rest()
+    img = bpy.data.images.load(os.path.join(BB.PACK, pattern))
+    box, med = detect(img)
+    g, col, rough, hgt = cloth_material(img, box, med)
+    gi = K.MATS.index("Glass")
+    ob.data.materials[gi] = g.mat
+    imgs = bake(ob, g, col, rough, hgt)
+    game_materials(ob, imgs, med)
+    arm, names = rig(ob)
+    # pick the sideways amplitude so the fly end swings about 22% of the cloth length overall (calm, steady breeze)
+    animate(arm, names, 0.16)
+    m = measure(ob, cloth_v)
+    scale = 0.22 / max(m["tip_swing_of_length"], 1e-3)
+    for act in bpy.data.actions:
+        bpy.data.actions.remove(act)
+    animate(arm, names, 0.16 * scale)
+    m = measure(ob, cloth_v)
+    facts = {"name": title, "bones": BONES, "frames": FRAMES, "fps": FPS, "loop_s": FRAMES / FPS,
+             "side_amplitude_rad": round(0.16 * scale, 3), "emblem_box_in_art": [round(v, 3) for v in box] if box else None,
+             "emblem_at_along_cloth": EMBLEM_AT if box else None, "textures": {k: os.path.basename(v.filepath_raw) for k, v in imgs.items()},
+             "texture_sizes": {k: list(v.size) for k, v in imgs.items()}, "triangles": K.triangles(ob)}
+    facts.update(m)
+    with open(os.path.join(OUT, "anim-facts.json"), "w") as f:
+        json.dump(facts, f, indent=1)
+    print("FACT", json.dumps(facts))
+    for o in (ob, arm):
+        o.name = o.name
+    coll = bpy.data.collections.new("Banner_" + NAME)
+    bpy.context.scene.collection.children.link(coll)
+    for o in (ob, arm):
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        coll.objects.link(o)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "%s_banner_stageb.blend" % NAME), relative_remap=True)
+
+
+main()

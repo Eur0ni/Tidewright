@@ -29,6 +29,11 @@
  "lantern_height_m": 1.479,
  "lantern_scale_vs_sheet_size": 1.3,
  "lantern_bottom_below_rail_m": 0.45,
+ "lods": {
+  "LOD0 (shop, spawn close-up)": 3844,
+  "LOD1 (harbor, match)": 2800,
+  "LOD2 (strategy board)": 240
+ },
  "glow_points_m": [
   [
    0.0,
