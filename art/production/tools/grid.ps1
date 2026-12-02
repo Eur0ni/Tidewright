@@ -1,4 +1,4 @@
-﻿# Tiles images into one grid JPG with captions: grid.ps1 -Out out.jpg -Cols 3 -Cell 600 -Images a.jpg,b.jpg -Labels "A","B"
+# Tiles images into one grid JPG with captions: grid.ps1 -Out out.jpg -Cols 3 -Cell 600 -Images a.jpg,b.jpg -Labels "A","B"
 param([string]$Out, [int]$Cols = 3, [int]$Cell = 600, [string[]]$Images, [string[]]$Labels = @(), [string]$Title = '')
 Add-Type -AssemblyName System.Drawing
 $rows = [math]::Ceiling($Images.Count / $Cols); $top = if ($Title) { 60 } else { 0 }; $cap = 34
@@ -18,4 +18,4 @@ for ($i = 0; $i -lt $Images.Count; $i++) {
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 $p = New-Object System.Drawing.Imaging.EncoderParameters 1
 $p.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 88L
-$bmp.Save((Join-Path (Get-Location) $Out), $enc, $p); $g.Dispose(); $bmp.Dispose(); "wrote $Out"
+$o = if ([IO.Path]::IsPathRooted($Out)) { $Out } else { Join-Path (Get-Location) $Out }; $bmp.Save($o, $enc, $p); $g.Dispose(); $bmp.Dispose(); "wrote $Out"

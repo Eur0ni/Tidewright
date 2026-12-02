@@ -1,0 +1,23 @@
+{
+ "name": "Lighthouse",
+ "object": "Banner_Lighthouse_LOD0",
+ "pattern": "TIDEWRIGHT_Art_Pack/07_Banners/Flat_Patterns/lighthouse_banner_pattern.png",
+ "triangles": 1568,
+ "cloth_triangles": 896,
+ "cloth_m": {
+  "length": 3.8,
+  "hoist": 1.3,
+  "tip_hoist": 0.52,
+  "swallowtail_depth": 0.8
+ },
+ "staff_m": {
+  "height_above_truck": 1.7999999999999998
+ },
+ "material_slots": {
+  "Glass": "Cloth (double-sided)",
+  "Frame": "Hem / sleeve",
+  "Trim": "Staff (wood)",
+  "Bracket": "Iron cap and rings"
+ },
+ "origin": "ATT_Banner (main truck, 0.1 m below its top); cloth flies forward (-Y)"
+}

@@ -1,0 +1,14 @@
+{
+ "banner": "Banner_GullAndWave_LOD0",
+ "triangles": 1568,
+ "touch": {
+  "Spars_LOD0": 22
+ },
+ "blocking": {},
+ "verdict": "CLEAR",
+ "size_m": [
+  0.61,
+  3.67,
+  1.92
+ ]
+}

@@ -16,7 +16,7 @@ Material review ready > Export ready.
 | Figurehead: Lady of the Lantern | `figureheads/lady-of-the-lantern/` | **Pose checkpoint** | 4,460 | Pose and proportions only; face, hair and drapery pass after approval |
 | Figurehead: The Kraken | `figureheads/kraken/` | **Geometry review ready** | 4,620 | Domed mantle, eight curling arms, lidded eyes |
 | Lanterns (6) | `lanterns/` | **Corrected greybox, review ready** (2 passes) | 3,844-7,844 | All CLEAR on the ship. Decide: 1.3x size, Twin at the quarters vs compact. Sheets `review_sheets/P1-0*` |
-| Banners (6) | `banners/` | Not started | | Plain Pennant, Anchor, Crossed Oars, Compass Rose, Gull and Wave, Lighthouse |
+| Banners (6) | `banners/` | **Corrected greybox, review ready** (2 passes) | 1,568 each | Flagstaff on the main truck (decision); UV check with pack artwork; sheets `P1-07..09` |
 | Harbor house (benchmark) | `harbor/` | Not started | | Then merchant house, warehouse, Chandler, cottage, quay, pier, lighthouse |
 | Harbor props | `props/` | Not started | | Captains' table and chairs keep their seat interactions |
 | Board islands kit | `islands/` | Not started | | Visual only: the 21-island graph, coordinates and lanes never change |
