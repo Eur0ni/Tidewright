@@ -1,0 +1,25 @@
+{
+ "shot": "tree-hybrid-umbrella",
+ "trees": [
+  {
+   "style": "hybrid",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 278,
+    "cards": 676,
+    "core": 364
+   },
+   "total": 1318
+  }
+ ],
+ "tris": {},
+ "render_s": 55.9,
+ "seconds": 56.6
+}

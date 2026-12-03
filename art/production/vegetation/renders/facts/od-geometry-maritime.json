@@ -1,0 +1,35 @@
+{
+ "shot": "od-geometry-maritime",
+ "trees": [
+  {
+   "style": "geometry",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 236,
+    "cards": 0,
+    "core": 1440
+   },
+   "total": 1676
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.0677,
+  "all_mean": 1.87,
+  "all_p95": 4.38,
+  "cards_mean": 0.0,
+  "opaque_mean": 1.87,
+  "depth_tested_mean": 0.99,
+  "depth_tested_p95": 1.0,
+  "fragments_per_screen_px_all": 0.128,
+  "fragments_per_screen_px_depth_tested": 0.068
+ },
+ "seconds": 1.3
+}

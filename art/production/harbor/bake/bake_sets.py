@@ -43,12 +43,12 @@ TRIM_LAYOUT = {"footing": [0, FOOTING_ROWS], "rubble_foot": [430, 430 + FOOT_ROW
 # ------------------------------------------------------------------ the sets
 # tile = metres covered by the image (u, v); px = image size; plane = "wall" (vertical, like a front wall) or "roof"
 SETS = {
-    "RUBBLE":   dict(tile=(2.4, 2.4), px=1024, plane="wall", foot="rubble_foot", equalize=(0.35, 0.6),
+    "RUBBLE":   dict(tile=(2.4, 2.4), px=1024, plane="wall", foot="rubble_foot", equalize=(0.35, 0.6), flatten=(3, 1.0),
                      recipe=lambda: ML.rubble_wall("bake_rubble", wash=None, tint=None)),
-    "LIMEWASH": dict(tile=(2.4, 2.4), px=1024, plane="wall", foot="wash_foot", equalize=(0.35, 0.6),
+    "LIMEWASH": dict(tile=(2.4, 2.4), px=1024, plane="wall", foot="wash_foot", equalize=(0.35, 0.6), flatten=(3, 1.0),
                      recipe=lambda: ML.rubble_wall("bake_wash", wash="#e0d6c2", tint=None)),
-    "PLASTER":  dict(tile=(2.4, 2.4), px=1024, plane="wall", equalize=(0.35, 0.6), recipe=lambda: ML.plaster("bake_plaster")),
-    "DRESSED":  dict(tile=(1.6, 1.6), px=1024, plane="wall", equalize=(0.3, 0.4),
+    "PLASTER":  dict(tile=(2.4, 2.4), px=1024, plane="wall", equalize=(0.35, 0.6), flatten=(3, 1.0), recipe=lambda: ML.plaster("bake_plaster")),
+    "DRESSED":  dict(tile=(1.6, 1.6), px=1024, plane="wall", equalize=(0.3, 0.4), flatten=(3, 1.0),   # flatten: Q12 review (checker)
                      recipe=lambda: ML.dressed_stone("bake_dressed", style="v2", footing=None, damp=0.85)),
     # slate: 8 slates (0.32 m) across, 10 courses down the slope; baked from above like the recipe's main
     # projection, the courses 0.17 m apart on plan = about 0.23 m along a 43 degree roof
@@ -280,6 +280,23 @@ def equalize_gain(col, sigma_px, strength):
     return ((lum.mean() / np.maximum(blur, 1e-4)) ** strength).astype(np.float32)
 
 
+def flatten_gain(col, kmax, strength):
+    """Q12 review ("a faint checker in the dressed stone"): the repeat shows through tone drift at the scale of the
+    tile itself (1-3 waves across it: a brighter edge band, two soft stripes). A blur-based gain cannot reach it (the
+    blur softens that drift too), so remove exactly those Fourier components of the luminance: every frequency with
+    at most kmax waves across the tile in x and in y, except the mean. Stone grain, joints and specks are far finer
+    and are untouched; the tile stays seamless (the components are periodic)."""
+    lum = col[..., :3].mean(axis=2).astype(np.float64)
+    F = np.fft.fft2(lum)
+    h, w = lum.shape
+    ky = np.abs(np.fft.fftfreq(h) * h)[:, None]
+    kx = np.abs(np.fft.fftfreq(w) * w)[None, :]
+    keep = (np.maximum(kx, ky) <= kmax + 0.01) & ((kx + ky) > 0)
+    low = np.real(np.fft.ifft2(np.where(keep, F, 0.0)))
+    m = lum.mean()
+    return (m / np.maximum(m + strength * low, 1e-4)).astype(np.float32)
+
+
 def apply_gain(col, gain):
     out = col.copy()
     out[..., :3] = np.clip(col[..., :3] * gain[..., None], 0.0, 1.0)
@@ -292,6 +309,9 @@ def finish_colour(d, S, T):
     eq = S.get("equalize")
     src = load(os.path.join(d, "color_src.png"))
     gain = equalize_gain(src, eq[0] / S["tile"][0] * T, eq[1]) if eq else np.ones(src.shape[:2], np.float32)
+    fl = None if "noflatten" in A else S.get("flatten")      # noflatten: the Q12 maps, for before/after renders
+    if fl:
+        gain = gain * flatten_gain(apply_gain(src, gain), fl[0], fl[1])
     col = apply_gain(src, gain)
     save(col, os.path.join(d, "color.png"), "sRGB")
     tile_preview(col, os.path.join(d, "tile3x3.jpg"))

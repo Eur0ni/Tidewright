@@ -153,3 +153,62 @@ New-Sheet 'Q12-04-sea-and-above' 'Layout B v2: coastal water, foam, the ship in 
 New-Sheet 'Q12-05-hillside' 'Layout B v2: the hill up close - a known weakness (see notes)' @("$LVP\l4-afternoon-hillside.jpg") @('PREVIEW (12 samples, half size): a walker on the bank looking up the slope. Pines read well from the street, not yet at arm''s length') 1 1280
 New-Sheet 'Q12-06-landmarks-before-after' 'Landmark corrections (clay, geometry review): Q4 (left of each pair) and now (right)' @("$H\tavern-v2\renders\1-front-elevation.jpg", "$H\tavern-v2\renders_q12\1-front-elevation.jpg", "$H\chandler-shop-v2\renders\1-front-elevation.jpg", "$H\chandler-shop-v2\renders_q12\1-front-elevation.jpg", "$H\warehouse-v2\renders\7-side.jpg", "$H\warehouse-v2\renders_q12\7-side.jpg", "$H\merchant-house-v2\renders\7-side.jpg", "$H\merchant-house-v2\renders_q12\7-side.jpg") @('Tavern, Q4', 'Tavern: inn gable', 'Chandler, Q4', 'Chandler: sail-loft lucam', 'Warehouse long side, Q4', 'Warehouse: loft dormer, roof lights', 'Merchant gable, Q4', 'Merchant gable: window surrounds') 4 460
 New-Sheet 'Q12-07-landmarks-three-quarter' 'Revised landmarks, three-quarter (clay)' @("$H\tavern-v2\renders_q12\3-three-quarter.jpg", "$H\chandler-shop-v2\renders_q12\3-three-quarter.jpg", "$H\warehouse-v2\renders_q12\3-three-quarter.jpg", "$H\warehouse-v2\renders_q12\5-roof-level.jpg") @('Tavern', 'Chandler''s shop', 'Warehouse', 'Warehouse roof') 2 640
+
+# Q13 (4 Dec, after the Q12 preliminary review): the wall-tile checker fix, the four landmarks for final geometry
+# approval, the vegetation optimisation prototype (detailed vs optimised), the harbor with the optimised ground group
+$BS = 'harbor\bake\sets'
+New-Sheet 'Q13-01-tile-repeats' 'The checker fix: each wall tile repeated 5 x 5 (about a house wall). Q12 maps (left), Q13 maps (right)' @("$BS\DRESSED\repeat5x5_q12.jpg", "$BS\DRESSED\repeat5x5_q13.jpg", "$BS\LIMEWASH\repeat5x5_q12.jpg", "$BS\LIMEWASH\repeat5x5_q13.jpg", "$BS\RUBBLE\repeat5x5_q12.jpg", "$BS\RUBBLE\repeat5x5_q13.jpg", "$BS\PLASTER\repeat5x5_q12.jpg", "$BS\PLASTER\repeat5x5_q13.jpg") @('Dressed stone, Q12: a grid of darker bands', 'Dressed stone, Q13', 'Limewash, Q12: bright blotches repeating', 'Limewash, Q13', 'Rubble, Q12: faint dark rows', 'Rubble, Q13', 'Plaster, Q12: faint dark rows', 'Plaster, Q13') 2 520
+foreach ($b in @(@('harbor-house', 'Harbor house (rubble and dressed stone)', '02'), @('townhouse-wide', 'Wide townhouse (limewash and dressed stone)', '03'))) {
+  $d = "harbor\$($b[0])"
+  New-Sheet "Q13-$($b[2])-checker-$($b[0])" "$($b[1]): Q12 maps (left) and Q13 maps (right), same cameras, light and samples" @("$d\renders_baked_q12maps\m4-afternoon-street.jpg", "$d\renders_baked_q13\m4-afternoon-street.jpg", "$d\renders_baked_q12maps\m3-afternoon-three-quarter.jpg", "$d\renders_baked_q13\m3-afternoon-three-quarter.jpg", "$d\renders_baked_q12maps\m2-neutral-door-detail.jpg", "$d\renders_baked_q13\m2-neutral-door-detail.jpg") @('Street distance, Q12', 'Street distance, Q13', 'Three-quarter, Q12', 'Three-quarter, Q13', 'Close range, Q12', 'Close range, Q13') 2 640
+}
+$k = 4
+foreach ($b in @(@('tavern-v2', 'Tavern', 'inn gable'), @('chandler-shop-v2', 'Chandler''s shop', 'sail-loft lucam'), @('warehouse-v2', 'Warehouse', 'loft dormer, roof lights'), @('merchant-house-v2', 'Merchant house', 'stone window surrounds'))) {
+  $d = "$H\$($b[0])\renders_q12"
+  $t = (Get-Content "$H\$($b[0])\$($b[0])-facts.json" -Raw | ConvertFrom-Json).triangles
+  New-Sheet "Q13-0$k-geometry-$($b[0])" "$($b[1]) for final geometry approval (clay; correction: $($b[2])); LOD0 $('{0:N0}' -f $t) triangles" @("$d\1-front-elevation.jpg", "$d\2-street-level.jpg", "$d\3-three-quarter.jpg", "$d\7-side.jpg", "$d\4-rear.jpg", "$d\5-roof-level.jpg", "$d\6-wire.jpg") @('Front elevation', 'Street level', 'Three-quarter', 'Side', 'Rear', 'Roof level', 'Wireframe') 4 460
+  $k++
+}
+$VR = 'vegetation\renders'
+function VegFacts([string]$shot) { $p = "$VR\facts\$shot.json"; if (Test-Path $p) { Get-Content $p -Raw | ConvertFrom-Json } }
+function VegLabel([string]$shot, [string]$name) {
+  $f = VegFacts $shot
+  if (-not $f) { return $name }
+  $t = $f.trees[0]
+  $parts = @(); foreach ($p in $t.tris.PSObject.Properties) { if ($p.Value) { $parts += "$($p.Name) $('{0:N0}' -f $p.Value)" } }
+  "$name - $('{0:N0}' -f $t.total) tris ($($parts -join ', '))"
+}
+function OdLabel([string]$shot, [string]$name) {
+  $f = VegFacts $shot
+  if (-not $f) { return $name }
+  $o = $f.overdraw
+  "$name - every face: $($o.all_mean) layers/px (p95 $($o.all_p95)); after depth test: $($o.depth_tested_mean)"
+}
+New-Sheet 'Q13-08-needle-textures' 'The needle textures (numpy, no bake): the alpha card atlas over grey, and the opaque core tile' @('vegetation\tex\needle_cards_preview.jpg', 'vegetation\tex\needle_mass_color.png') @('Card atlas 1024: clump of tufts, branchlet (bottom); one big tuft, sparse with old needles (top)', 'Core tile 512 (tiles left-right): shaded underside (bottom), sunlit top') 2 640
+$ST = @(@('bench', 'Benchmark (Q12 detailed, unchanged)'), @('cards', 'Cards: alpha sprays only'), @('geometry', 'Geometry: cores + spikes, no alpha'), @('hybrid', 'Hybrid: cores + rim sprays'), @('lod1', 'LOD1: cores only (far)'), @('lod2', 'LOD2: a few masses (very far)'))
+foreach ($kk in @(@('umbrella', 'Stone (umbrella) pine, 11 m', '09', '10', '11'), @('maritime', 'Maritime pine, 13 m', '12', '13', '14'))) {
+  $kind = $kk[0]
+  New-Sheet "Q13-$($kk[2])-$kind-street" "$($kk[1]) from across the street (18 m): the benchmark and the optimised styles" ($ST | ForEach-Object { "$VR\tree-$($_[0])-$kind.jpg" }) ($ST | ForEach-Object { VegLabel "tree-$($_[0])-$kind" $_[1] }) 3 480
+  New-Sheet "Q13-$($kk[3])-$kind-close" "$($kk[1]) at arm's length: under the crown's edge, looking up" ($ST[0..3] | ForEach-Object { "$VR\close-$($_[0])-$kind.jpg" }) ($ST[0..3] | ForEach-Object { $_[1] }) 4 420
+  New-Sheet "Q13-$($kk[4])-$kind-overdraw" "$($kk[1]): overdraw (surfaces shaded per pixel; blue 1, green 4, yellow 6, red 12+). Top: every front face. Bottom: after the depth test (opaque first)" (@($ST[0..3] | ForEach-Object { "$VR\od-$($_[0])-$kind-all.jpg" }) + @($ST[0..3] | ForEach-Object { "$VR\od-$($_[0])-$kind-depth.jpg" })) (@($ST[0..3] | ForEach-Object { OdLabel "od-$($_[0])-$kind" $_[1] }) + @($ST[0..3] | ForEach-Object { "$($_[1]): depth-tested" })) 4 360
+}
+function HillLabel([string]$shot, [string]$name) {
+  $f = VegFacts $shot
+  if (-not $f) { return $name }
+  "$name - trees $('{0:N0}' -f $f.tris.trees), gorse $('{0:N0}' -f $f.tris.gorse), rock $('{0:N0}' -f $f.tris.rock) tris"
+}
+New-Sheet 'Q13-15-hillside' 'A hillside of 8 pines with gorse, rock, needle litter and a path (14 m below): benchmark (top) and optimised (bottom)' @("$VR\group-bench.jpg", "$VR\group-opt.jpg") @((HillLabel 'group-bench' 'Benchmark: every tree the detailed Q12 pine'), (HillLabel 'group-opt' 'Optimised: hybrid within 35 m, LOD1 beyond; spiky gorse, lighter rock')) 1 1280
+New-Sheet 'Q13-16-hillside-far' 'The same hillside from 95 m (across the harbor water): benchmark (top) and optimised LOD1/LOD2 (bottom)' @("$VR\far-bench.jpg", "$VR\far-opt.jpg") @((HillLabel 'far-bench' 'Benchmark'), (HillLabel 'far-opt' 'Optimised: LOD1, LOD2 beyond 125 m')) 1 1280
+$V3 = 'harbor\composed\B\renders_v3'
+New-Sheet 'Q13-17-harbor-street' 'Layout B, the street (game camera): Q12 with the detailed ground group (top), Q13 with the optimised one and the tile fix (bottom)' @("$LV\l1-afternoon-street.jpg", "$V3\l1-afternoon-street.jpg") @('Q12: ground group 64.4k triangles', 'Q13: optimised ground group (see notes for the count)') 1 1280
+New-Sheet 'Q13-18-harbor-sea' 'Layout B from the sea: Q12 (top) and Q13 (bottom); the ship in its approved materials' @("$LV\l2-afternoon-from-the-sea.jpg", "$V3\l2-afternoon-from-the-sea.jpg") @('Q12', 'Q13: optimised ground group, tile fix') 1 1280
+function BoardLabel([string]$shot, [string]$name) {
+  $f = VegFacts $shot
+  if (-not $f) { return $name }
+  $tot = ($f.trees | Measure-Object -Property total -Sum).Sum
+  "$name - 8 trees, $('{0:N0}' -f $tot) tris ($('{0:N0}' -f [int]($tot / 8)) each)"
+}
+New-Sheet 'Q13-19-board-pines' 'Board scale (studs), the game camera at 140 studs (top) and 60 studs (bottom): the board v2 pine and the new family' @("$VR\board-old-140.jpg", "$VR\board-lod2-140.jpg", "$VR\board-old-60.jpg", "$VR\board-lod2-60.jpg", "$VR\board-lod1-60.jpg") @((BoardLabel 'board-old-140' 'Board v2 pine (Q8)'), (BoardLabel 'board-lod2-140' 'New: LOD2'), (BoardLabel 'board-old-60' 'Board v2 pine (Q8)'), (BoardLabel 'board-lod2-60' 'New: LOD2'), (BoardLabel 'board-lod1-60' 'New: LOD1 (zoomed in)')) 2 640
+# Q13-20: the figureheads and the ambient whale are still at "geometry review ready"; their texture stage (Stage B) waits
+# for a geometry approval, so they are shown again here, latest passes, for that decision
+New-Sheet 'Q13-20-figureheads-waiting' 'Waiting for geometry approval before Stage B (textures, LODs): five figureheads, the Lady pose, the ambient whale' @('figureheads\plain-bow\checkpoint-geometry.jpg', 'figureheads\whale\checkpoint-geometry.jpg', 'figureheads\gull\checkpoint-geometry.jpg', 'figureheads\sea-serpent\checkpoint-geometry.jpg', 'figureheads\kraken\checkpoint-geometry.jpg', 'figureheads\lady-of-the-lantern\checkpoint-geometry.jpg', 'ambient-whale\checkpoint-geometry.jpg', 'ambient-whale\renders_scale\scale-140-studs.jpg') @('Plain Bow, 3,016 tris', 'The Whale (pass 2), 4,436 tris', 'The Gull (pass 4), 4,796 tris', 'Sea Serpent, 3,776 tris', 'The Kraken, 4,620 tris', 'Lady of the Lantern: pose checkpoint only, 4,460 tris', 'Ambient sperm whale v2, 4,820 tris', 'Whale beside the board ship at 140 studs (1x / 1.5x / 2x; 1.5x preferred)') 2 760

@@ -1,0 +1,24 @@
+{
+ "shot": "tree-bench-umbrella",
+ "trees": [
+  {
+   "style": "bench",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "needles": 1320,
+    "bark": 360
+   },
+   "total": 1680
+  }
+ ],
+ "tris": {},
+ "render_s": 49.5,
+ "seconds": 50.2
+}

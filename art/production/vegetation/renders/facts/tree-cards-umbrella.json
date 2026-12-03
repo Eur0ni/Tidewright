@@ -1,0 +1,25 @@
+{
+ "shot": "tree-cards-umbrella",
+ "trees": [
+  {
+   "style": "cards",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 278,
+    "cards": 936,
+    "core": 0
+   },
+   "total": 1214
+  }
+ ],
+ "tris": {},
+ "render_s": 75.8,
+ "seconds": 76.5
+}

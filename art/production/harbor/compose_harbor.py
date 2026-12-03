@@ -34,6 +34,13 @@ import flora as FL
 from mathutils import Vector, Matrix, noise
 
 VAR = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "A"
+# 4 Dec (Q13): veg=opt builds the optimised ground group (vegetation/pines2.py: hybrid pines near the lane, lod1 higher
+# up, spiky gorse, a coarser hill, lighter ledges) into harbor_<VAR>_vegopt.blend; the default is the Q12 benchmark
+VEG = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("veg=")), "bench")
+SUF = "" if VEG == "bench" else "_veg" + VEG
+if VEG != "bench":
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vegetation"))
+    import pines2 as P2
 OUT = os.path.join(H.HERE, "composed", VAR)
 os.makedirs(OUT, exist_ok=True)
 SHIP = os.path.normpath(os.path.join(H.HERE, "..", "..", "..", "prototypes", "blender-ship", "tidewright_ship.blend"))
@@ -174,13 +181,14 @@ def hill_detail(x, y, d):
 
 for _ in range((n + 1) * (n + 1)):                    # the old per-vertex jitter's draws: everything placed after the
     rng.uniform(-0.25, 0.25)                          # hill (rocks, pines, props) keeps exactly its place
-NX, NY = 96, 60                                       # finer grid: the hill's relief is now in the shape itself
+NX, NY = (96, 60) if VEG == "bench" else (64, 36)    # finer grid: the hill's relief is now in the shape itself
+#                                                       (opt: coarser, the rows packed towards the lane, where it is seen)
 grid = []
 for i in range(NX + 1):
     row_ = []
     for j in range(NY + 1):
         x = Q[0].x - 30 + (SH[-1].x - Q[0].x + 60) * i / NX
-        y = y0 + 6.0 + 70 * j / NY
+        y = y0 + 6.0 + 70 * ((j / NY) if VEG == "bench" else (j / NY) ** 1.35)
         row_.append(bm.verts.new((x, y, hill(x, y))))
     grid.append(row_)
 for i in range(NX):
@@ -198,11 +206,11 @@ G = K.Geo()
 rk = random.Random(5)                                 # the new detail draws from its own stream
 
 
-def outcrop(bm, at, s, sy, sz, seed):
+def outcrop(bm, at, s, sy, sz, seed, subdiv=2):
     """A weathered outcrop: lumpy, broken into bedding ledges (flat tops, stepped faces), a third of it buried."""
     rr = random.Random(seed)
     off = Vector((rr.uniform(0, 90), rr.uniform(0, 90), rr.uniform(0, 90)))
-    res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    res = bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
     tilt = Matrix.Rotation(rr.uniform(-0.25, 0.25), 3, "X") @ Matrix.Rotation(rr.uniform(0, 6.28), 3, "Z")
     for v in res["verts"]:
         p = v.co.copy()
@@ -222,21 +230,33 @@ for lk in range(9):                                   # bedding ledges along the
     lx = Q[0].x - 4 + rk.uniform(0, SH[-1].x - Q[0].x + 8)
     ly = y0 + 8 + rk.uniform(0, 12)
     ls = rk.uniform(1.6, 2.4)
-    outcrop(G["Stone"], (lx, ly, hill(lx, ly) - 0.5 * ls), ls, 0.45, 0.42, 90 + lk)
-    outcrop(G["Stone"], (lx + ls * 2.2, ly + rk.uniform(-0.6, 0.6), hill(lx + ls * 2.2, ly) - 0.5 * ls), ls * 0.8, 0.45, 0.4, 120 + lk)
+    sd = 2 if VEG == "bench" else 1                   # opt: the long low ledges at 80 triangles (were 320)
+    outcrop(G["Stone"], (lx, ly, hill(lx, ly) - 0.5 * ls), ls, 0.45, 0.42, 90 + lk, sd)
+    outcrop(G["Stone"], (lx + ls * 2.2, ly + rk.uniform(-0.6, 0.6), hill(lx + ls * 2.2, ly) - 0.5 * ls), ls * 0.8, 0.45, 0.4, 120 + lk, sd)
+OPT_PINES = {"hybrid": P2.Mesh(), "lod1": P2.Mesh()} if VEG != "bench" else None
 for k in range(22):
     x = Q[0].x - 8 + rng.uniform(0, SH[-1].x - Q[0].x + 16)
     y = y0 + 8 + rng.uniform(0, 30)
     z = hill(x, y)
     kd = rng.choice(["umbrella", "maritime", "umbrella", "young"])
-    FL.pine_hq(G["Plant"], G["Timber"], (x, y, z - 0.3), {"umbrella": 11, "maritime": 13, "young": 6}[kd] * rng.uniform(0.85, 1.1), kd, 70 + k, wind=(1.0, 0.3))
+    hk = {"umbrella": 11, "maritime": 13, "young": 6}[kd] * rng.uniform(0.85, 1.1)      # same draws as before
+    if VEG == "bench":
+        FL.pine_hq(G["Plant"], G["Timber"], (x, y, z - 0.3), hk, kd, 70 + k, wind=(1.0, 0.3))
+    else:                                             # the same tree's place, kind and height; built the Q13 way
+        st = "hybrid" if y - y0 < 17.0 else "lod1"
+        OPT_PINES[st].extend(P2.pine(kd, hk, 70 + k, st, wind=(1.0, 0.3), at=(x, y, z - 0.3), heading=(70 + k) * 0.9))
 Gs = K.Geo()                                          # gorse on the bank and the gentler ground, in drifts
+OPT_GORSE = P2.Mesh() if VEG != "bench" else None
 for gk in range(16):                                  # (own names: the script's later steps read x, y, cx_ ...)
     gx0 = Q[0].x - 4 + rk.uniform(0, SH[-1].x - Q[0].x + 8)
     gy0 = y0 + 7 + rk.uniform(0, 26)
     for gm in range(rk.randint(2, 4)):
         gx, gy = gx0 + rk.uniform(-2.5, 2.5), gy0 + rk.uniform(-1.5, 1.5)
-        FL.shrub(Gs["Plant"], (gx, gy, hill(gx, gy) - 0.15), rk.uniform(0.55, 1.05), 300 + gk * 7 + gm)
+        gr = rk.uniform(0.55, 1.05)
+        if VEG == "bench":
+            FL.shrub(Gs["Plant"], (gx, gy, hill(gx, gy) - 0.15), gr, 300 + gk * 7 + gm)
+        else:
+            P2.gorse(OPT_GORSE, (gx, gy, hill(gx, gy) - 0.15), gr, 300 + gk * 7 + gm)
 
 
 def natural(objs, table):
@@ -250,7 +270,14 @@ def natural(objs, table):
 
 
 place(natural(G.build("pines"), {"Timber": "Bark", "Stone": "Rock"}), group="ground")
-place(natural(Gs.build("gorse"), {"Plant": "Shrub"}), group="ground")
+if VEG == "bench":
+    place(natural(Gs.build("gorse"), {"Plant": "Shrub"}), group="ground")
+else:
+    def named(*ns):
+        return [bpy.data.materials.get(n) or bpy.data.materials.new(n) for n in ns]
+    for st, M_ in OPT_PINES.items():                  # one mesh per LOD for the whole hill (3 materials each)
+        place([M_.build("pines_" + st, named("Bark", "NeedleCards", "NeedleCore"), bpy.context.scene.collection)], group="ground")
+    place([OPT_GORSE.build("gorse_opt", named("Shrub", "Shrub", "Shrub"), bpy.context.scene.collection)], group="ground")
 
 # ---------------------------------------------------------------- buildings
 wh = L["warehouse"]
@@ -339,12 +366,19 @@ for (x, y) in ((Q[0].x + 2.0, Q[0].y - 6.0), (Q[0].x + 2.5, Q[1].y + 4.0), (tl[0
     make(BK.lamp_post, (x, y, 0.0), rng.uniform(0, 6.28), "props")
 make(BK.bunting, (tx, ty + 6.0 * math.sin(math.radians(35)), 3.6), 0.0, "props", L=2 * 6.0 * math.cos(math.radians(35)))   # between the two lamp posts
 G = K.Geo()                                          # stone planters with young pines: they break up the plaza
+PL_ = P2.Mesh() if VEG != "bench" else None
 sxx, syy = L["spawn_x"], L["spawn_y"][20]
 for (px_, py_) in (((sxx + cx_) / 2 + 0.5, (syy + cy_) / 2 - 3.2), (tx - 8.0, ty + 1.0), (tx + 8.0, ty + 0.5)):
     block(G["Dressed"], (px_ - 0.75, py_ - 0.75, 0.0), (px_ + 0.75, py_ + 0.75, 0.55))
     block(G["Ground"], (px_ - 0.62, py_ - 0.62, 0.5), (px_ + 0.62, py_ + 0.62, 0.56))
-    FL.pine_hq(G["Plant"], G["Timber"], (px_, py_, 0.5), 5.2, "umbrella", int(abs(px_) * 10) % 97, wind=(0.4, 0.2))
+    if VEG == "bench":
+        FL.pine_hq(G["Plant"], G["Timber"], (px_, py_, 0.5), 5.2, "umbrella", int(abs(px_) * 10) % 97, wind=(0.4, 0.2))
+    else:                                             # the nearest pines of all: hybrid, full detail
+        PL_.extend(P2.pine("umbrella", 5.2, int(abs(px_) * 10) % 97, "hybrid", wind=(0.4, 0.2), at=(px_, py_, 0.5)))
 place(natural(G.build("planters"), {"Timber": "Bark"}), group="places")
+if VEG != "bench":
+    place([PL_.build("planter_pines", [bpy.data.materials.get(n) or bpy.data.materials.new(n) for n in ("Bark", "NeedleCards", "NeedleCore")],
+                     bpy.context.scene.collection)], group="places")
 make(BK.fish_stall, (fx_ - 3.6, fy_ - 0.8, 0.0), math.radians(-8), "places")      # a second fish table: a small market
 
 # ---------------------------------------------------------------- the ship along the berth
@@ -396,7 +430,7 @@ facts = {"variant": VAR, "quay_extent_m": [round(max(qx) - min(qx), 1), round(L[
                                  "table": [tx, ty], "chandler_stall": [cx_, cy_], "fish_stall": [fx_, fy_],
                                  "ship_centre": list(L["ship"]), "gangway_on_quay": [bx, sy + 1.0]},
          "walks_from_spawn20_studs": walks, "triangles_by_group": tris, "triangles_total": sum(tris.values())}
-with open(os.path.join(OUT, "layout-facts.json"), "w") as f:
+with open(os.path.join(OUT, "layout-facts%s.json" % SUF), "w") as f:
     json.dump(facts, f, indent=1)
 print("FACT", json.dumps(facts))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "harbor_%s.blend" % VAR), relative_remap=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "harbor_%s%s.blend" % (VAR, SUF)), relative_remap=True)

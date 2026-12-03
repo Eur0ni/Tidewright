@@ -18,7 +18,8 @@ $packs = @(
   @('Q9', 'baked-lantern-textures', 'Package 9 - Baked lantern game textures (provisional material review)'),
   @('Q10', 'building-lods', 'Package 10 - Building LODs from the approved geometry, and the Roblox export helper'),
   @('Q11', 'harbor-layout-materials', 'Package 11 - The spawn harbor as one place: layout B with materials (look-dev)'),
-  @('Q12', 'baked-sets-and-harbor-v2', 'Package 12 - Baked building texture sets, the assembled harbor v2, landmark corrections')
+  @('Q12', 'baked-sets-and-harbor-v2', 'Package 12 - Baked building texture sets, the assembled harbor v2, landmark corrections'),
+  @('Q13', 'tiles-landmarks-vegetation', 'Package 13 - Tile checker fix, landmark geometry sheets, pine optimisation prototype, harbor v3')
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }

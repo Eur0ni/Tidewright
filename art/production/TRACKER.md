@@ -38,3 +38,10 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs.ps1` -> `revie
 
 ## Phase 2 review package (2 Dec)
 PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` -> `review\Tidewright-Q1..Q8-*.pdf`; sheets `review_sheets\Q*.jpg` (`tools\make_sheets_phase2.ps1`); notes `review_sheets\Q*-notes.html`. Blender jobs run through `tools\blendrun.ps1 -Jobs tools\jobs_phase2.ps1` (one at a time, memory-guarded, resumable; ledger in `review\render-ledger.csv`).
+
+## Package 13: in progress (stopped 4 Dec 2026, 00:00)
+- Done: the wall-tile checker fixed (DRESSED, LIMEWASH, RUBBLE, PLASTER; colour maps only, Fourier flatten in `bake_sets.py`), sheets Q13-01..03; the four landmarks, one final-geometry sheet each (Q13-04..07); needle textures (Q13-08).
+- Vegetation prototype (`vegetation/`, README there): pine styles cards / geometry / hybrid / LOD1 / LOD2. Stone pine set rendered with overdraw numbers (vegetation/renders/facts); maritime mostly rendered.
+- Not done yet: `veg-tree-lod1-maritime`, `veg-tree-lod2-maritime`, `veg-od-lod1-maritime`, `veg-group-*`, `veg-far-*`, `veg-board-*`; then `compose-B-vegopt`, `layoutv3-B-street`, `layoutv3-B-sea`; sheets Q13-09..20; `review_sheets/Q13-notes.html`; the Q13 PDF; hub publish (build_hub.ps1 already lists Q13, needs the missing renders first).
+- Figureheads and the ambient whale: still waiting for a geometry approval before Stage B (sheet Q13-20 shows them for that decision).
+- The full-quality aerial render stays deferred (memory).

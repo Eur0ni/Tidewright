@@ -172,4 +172,48 @@ foreach ($sh in $l2) {
 $jobs += @{ Name = 'layoutv2-B-hill-preview'; Group = 'layoutv2-hillprev'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v2_preview', 'samples=12', 'pct=50', 'shots=hill')
             Out = @('composed\B\renders_v2_preview\l4-afternoon-hillside.jpg') }
 
+
+# 4 Dec (Q13): the tile-scale tone drift ("a faint checker in the dressed stone", Q12 review) removed from the four wall
+# sets (bake_sets.py flatten; colour only, from the saved _src maps). Before (maps finished with noflatten) and after,
+# same cameras: the harbor house (rubble + dressed) and the wide townhouse (limewash + dressed), street and close.
+$q13shot = @{ ndetail = 'm2-neutral-door-detail.jpg'; a34 = 'm3-afternoon-three-quarter.jpg'; astreet = 'm4-afternoon-street.jpg' }
+$q13pal = @{ 'harbor-house' = 'blue'; 'townhouse-wide' = 'red' }
+foreach ($when in @('before', 'after')) {
+  $sub = @{ before = 'renders_baked_q12maps'; after = 'renders_baked_q13' }[$when]
+  foreach ($bd in @('harbor-house', 'townhouse-wide')) {
+    foreach ($sh in @('ndetail', 'a34', 'astreet')) {
+      $jobs += @{ Name = "q13-$when-$bd-$sh"; Group = "q13-$when"; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_baked.blend", '--factory-startup', '--python', 'texture_harbor.py', '--', "$bd\$sub", "shots=$sh", 'samples=28', 'recipe=baked', "palette=$($q13pal[$bd])")
+                  Out = @("$bd\$sub\$($q13shot[$sh])") } } } }
+
+
+# 4 Dec (Q13): the pine optimisation prototype (vegetation/): needle textures, one tree per style from across the
+# street and at arm's length, overdraw counts, then a hillside of 8 pines (benchmark vs optimised) near and far
+$jobs += @{ Name = 'veg-needles'; Group = 'veg'; Dir = 'vegetation'; Args = @('-b', '--factory-startup', '--python', 'needles.py')
+            Out = @('tex\needle_cards_color.png', 'tex\needle_mass_color.png') }
+foreach ($k in @('umbrella', 'maritime')) {
+  foreach ($st in @('bench', 'cards', 'geometry', 'hybrid', 'lod1', 'lod2')) {
+    foreach ($v in @('tree', 'close', 'od')) {
+      $sh = "$v-$st-$k"
+      $out = if ($v -eq 'od') { "renders\$sh-all.jpg" } else { "renders\$sh.jpg" }
+      $jobs += @{ Name = "veg-$sh"; Group = "veg-$v"; Dir = 'vegetation'; Args = @('-b', '--factory-startup', '--python', 'proto_pines.py', '--', 'renders', "shot=$sh", 'samples=24')
+                  Out = @($out) } } } }
+foreach ($sh in @('group-bench', 'group-opt', 'far-bench', 'far-opt')) {
+  $jobs += @{ Name = "veg-$sh"; Group = 'veg-hill'; Dir = 'vegetation'; Args = @('-b', '--factory-startup', '--python', 'proto_pines.py', '--', 'renders', "shot=$sh", 'samples=24')
+              Out = @("renders\$sh.jpg") } }
+
+
+# Q13: the harbor with the optimised ground group (compose veg=opt -> harbor_B_vegopt.blend; the Q12 file stays the
+# benchmark), street and sea at full quality (the same cameras and samples as Q12's renders_v2)
+$jobs += @{ Name = 'compose-B-vegopt'; Group = 'vegopt'; Dir = 'harbor'; Args = @('-b', '--factory-startup', '--python', 'compose_harbor.py', '--', 'B', 'veg=opt')
+            Out = @('composed\B\harbor_B_vegopt.blend', 'composed\B\layout-facts_vegopt.json') }
+foreach ($sh in @(@('street', 'l1-afternoon-street'), @('sea', 'l2-afternoon-from-the-sea'))) {
+  $jobs += @{ Name = "layoutv3-B-$($sh[0])"; Group = 'layoutv3'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B_vegopt.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v3', "shots=$($sh[0])", 'samples=32')
+              Out = @("composed\B\renders_v3\$($sh[1]).jpg") } }
+
+
+# Q13: board-scale vegetation (studs): the board v2 pine against the new family's LOD2 / LOD1 through the game camera
+foreach ($sh in @('board-old-140', 'board-lod2-140', 'board-old-60', 'board-lod2-60', 'board-lod1-60')) {
+  $jobs += @{ Name = "veg-$sh"; Group = 'veg-board'; Dir = 'vegetation'; Args = @('-b', '--factory-startup', '--python', 'proto_pines.py', '--', 'renders', "shot=$sh", 'samples=24')
+              Out = @("renders\$sh.jpg") } }
+
 $jobs
