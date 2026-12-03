@@ -8,21 +8,21 @@
  "pitch_deg": 42,
  "floor_level_m": 0.3,
  "object": "Building_TavernV2",
- "triangles": 12636,
+ "triangles": 12984,
  "triangles_by_material": {
   "Stone": 238,
   "Dressed": 1536,
-  "Roof": 124,
-  "Timber": 3824,
+  "Roof": 128,
+  "Timber": 4160,
   "Glass": 204,
   "Iron": 3158,
   "Clay": 300,
   "Shutter": 288,
   "Door": 172,
-  "WinFrame": 1224,
+  "WinFrame": 1248,
   "Brass": 964,
   "Plant": 540,
-  "Plaster": 64
+  "Plaster": 48
  },
  "size_m": [
   10.89,

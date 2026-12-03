@@ -1,0 +1,134 @@
+<h2>Package 12: baked building texture sets, the assembled harbor v2, landmark corrections (3 December, evening)</h2>
+<p>Continues the owner's approval of Q3 (building materials, for baking), Q10 (building LODs, geometry corrections,
+the export approach) and Q11 (layout B as the spawn harbor). Layout B is unchanged: the same proportions, curved
+waterfront, building placement, raised streets and lighthouse position. Blender renders (Cycles, late afternoon), not
+Roblox screenshots. Nothing went into the game, and nothing here has been measured inside Studio.</p>
+
+<h3>1. The approved materials, baked into shared texture sets</h3>
+<ul>
+<li><b>Seven repeating sets</b>, all 1024 px (colour, normal, roughness): rubble wall (2.4 m tile), limewash wall
+(2.4 m), plaster (2.4 m), dressed stone (1.6 m), slate (2.56 x 2.32 m), structural timber v2 (1.6 m), plus worn iron
+(1 m, 512 px, with a metal map). Each is baked from the approved recipe on a flat patch, then made seamless by image
+quilting (the seam is cut along the line where the stones differ least) and evened out, so no single dark stone
+marks the repeat.</li>
+<li><b>One TRIM strip set</b> for the bottom of the walls: the footing stones, and the damp bands of the rubble and the
+limewash walls. Each damp band is the wall tile's own bottom rows with the damp added, so wall and band continue
+without a seam.</li>
+<li><b>Four detail atlases</b>, one per palette (blue, green, red, cream): shutters, doors, window frames, glass with the
+curtain behind it, plants, chimney pots, the brass ring. Baked from real pieces of an approved house in place, so the
+worn paint sits on the real edges and the occlusion comes from the real wall.</li>
+<li><b>Every approved house is mapped onto these shared sets</b> (LOD0 and LOD1): 6-9 material parts per house
+(lighthouse 6). Each house keeps its character through a tint per set (its own stone and slate tone), carried in
+SurfaceAppearance.Color. <b>Unverified:</b> that Roblox tints a SurfaceAppearance this way is to be checked in Studio.</li>
+<li><b>Result (Q12-01):</b> the baked harbor house beside the approved procedural one, same cameras, light and
+samples. Door, ring, shutters, hinges, curtains and the foot band match closely; at the three-quarter distance the
+two are hard to tell apart.</li>
+<li><b>Export check</b> (the Q10 helper, on all five baked LOD0s): every part read back, no missing or extra parts, no
+triangle mismatches, no same-depth overlaps. Files 0.9-1.7 MB. The only warning is the lantern glass, which is a
+flat warm colour by design.</li>
+<li><b>Memory (estimate, not measured):</b> the whole set library is 33 maps at 1024 px and 4 at 512 px, shared by
+all five houses (and later the landmarks and props). That is about 190 MB uncompressed with mip levels, or about
+25-45 MB if Roblox compresses them on the graphics card as it normally does. Before baking, every house would have
+needed its own maps. The real number must be read in Studio (Developer Console, Memory, GraphicsTexture).</li>
+</ul>
+
+<h3>2. The assembled harbor, layout B v2 (Q12-03 to Q12-05)</h3>
+<p>The street and sea views are full quality (32 samples, 1280 x 720). <b>The elevated and hillside views are previews</b>
+(12 samples, half size). The full elevated render was stopped by the memory guard while the scene was loading (other
+programs on this laptop spiked). Per our rule it was not restarted. The elevated preview was made before the last
+lighthouse tone change.</p>
+<ul>
+<li><b>Buildings:</b> the five approved buildings are their baked game versions, placed exactly where layout B put them.
+The landmarks still wear library materials (they are in geometry review).</li>
+<li><b>The ship</b> now keeps its own approved materials and texture set. Before, every part was given the kit's timber
+or canvas.</li>
+<li><b>Coastal water:</b> a long low swell with chop on it, darker blue-green in the harbor and lighter green-grey in the
+shallows by the quay and the rocks, and a lacy foam line wherever water meets a wall, rock, pile or hull, with broken
+foam a little farther out.</li>
+<li><b>Sky:</b> a warm haze band on the horizon, a glow round the low sun and a thin late-afternoon cloud layer. It is
+seen by the camera only, so the light on the town is the approved light.</li>
+<li><b>Lighthouse:</b> still the whitest thing in the harbor, but its render is now an old lime white, weathered slightly
+grey and warm, so it no longer glows against the hill.</li>
+<li><b>Cobbles and structural timber:</b> the refined v2 versions (granite setts with real joints; lighter, sparser timber
+with tar patches, checks and nails) on the paving, quay timber and props.</li>
+<li><b>Pines and terrain:</b>
+  <ul>
+  <li>A new close-up pine, the version for the harbor and close views (the board keeps its cheap pine). It has a
+  flared, plated trunk that forks, limbs that fork again, and at every twig end a cluster of star-rimmed needle tufts.
+  The spiky rim is the needle tips against the sky, and there is sky between the branches.</li>
+  <li>Gorse drifts on the bank, and outcrops broken into bedding ledges.</li>
+  <li>The hill keeps its shape and has knolls, hollows and ribs at the scale a walker reads.</li>
+  <li>New materials: plated bark, needles that are darker inside the crown, lichened rock, grass with heather and bare
+  earth. Before, rocks were wall masonry and trunks were sawn timber.</li>
+  </ul></li>
+</ul>
+
+<h3>3. Landmark corrections (geometry review, Q12-06 and Q12-07)</h3>
+<p>These fix the weaknesses listed in Q4:</p>
+<ul>
+<li><b>Tavern</b> ("keeps the townhouse massing"): one big inn gable over the door bay instead of two dormers. It is
+framed in exposed oak with plaster between (sole plate, posts, braces, a head rail over a pair of windows, a tie beam,
+a king post and raking struts) under its own slate roof. No house in the row has one, so the inn is told by its
+roofline from the far quay.</li>
+<li><b>Chandler's shop</b> (same): a sail-loft lucam, the boarded hoist housing, projecting over the street on two
+struts. It has a pair of loading doors (one ajar) and a hoist beam with pulley, rope and hook. It stands between the
+first-floor windows, clear of the open shutters, and its body hides the eave where it passes through. One small
+dormer moves to the left.</li>
+<li><b>Warehouse</b> ("the roof is large and plain"): a loft dormer on the street slope with a hoist beam whose rope falls
+clear of the gutter and buttress, and cast-iron roof lights on both slopes.</li>
+<li><b>Merchant house</b> ("the side windows are plain"): the gable windows get the front's stone surrounds, with a hood
+over the principal floor.</li>
+<li>Triangles: tavern 12,984 (was 12,636), Chandler 15,436 (14,736), warehouse 17,508 (16,932), merchant house 17,956
+(17,788). Their LOD1 comes after geometry approval, the same way as the five houses' (Q10).</li>
+</ul>
+
+<h3>Self-review (not approval)</h3>
+<ul>
+<li><b>Baked sets:</b>
+  <ul>
+  <li>Close to the approved look.</li>
+  <li>Weaker than procedural in one way: every shutter, door and frame of a palette is now the same picture (one
+  representative piece per type), so the small differences between shutters are gone.</li>
+  <li>About 40% of each detail atlas is empty. A tighter packing would raise its detail from 308 to about 400 pixels
+  per metre at the same size.</li>
+  <li>The wall tiles do not show an obvious repeat at street or harbor distance in these renders.</li>
+  </ul></li>
+<li><b>Water and sky are Blender look-dev and do not carry over to Roblox one to one.</b> In the game the water is
+Roblox Terrain water or a mesh with a texture, and the foam line would be a texture strip along the quay. The sky
+would be Roblox Sky and Atmosphere settings matched to these colours. They are here to judge the place, and are not
+an asset to export.</li>
+<li><b>Cost of the nature pass (honest number):</b> the hill group went from 7.6k to 64.4k triangles. That is about
+1,600-2,000 per close-up pine (25 trees), the finer hill grid (11.5k) and the bedded rocks. It is over the harbor's
+per-view budget if all of it stays at full detail. Proposal:
+  <ul>
+  <li>The close-up pine only for the roughly 8 trees nearest the street, the board pine (about 100 triangles) as
+  their far LOD and for the trees higher up.</li>
+  <li>The hill as Roblox Terrain or a coarser mesh with these materials baked.</li>
+  <li>Rock LODs.</li>
+  </ul>
+  Not done yet: a decision for you.</li>
+<li><b>The hill up close is not at the buildings' quality yet (Q12-05).</b>
+  <ul>
+  <li>From the street and the sea the new pines read as real umbrella and maritime pines (crowns, sky between the
+  branches).</li>
+  <li>At arm's length their needle tufts read as flat star-shaped leaves, the bark plates are too regular, and the
+  ground is a smooth lawn without blades.</li>
+  <li>Next step proposed: branch cards with an alpha needle texture (Roblox SurfaceAppearance supports transparency).
+  For the hill in the game, Roblox Terrain grass with its decoration turned on, which draws real moving grass blades.
+  This picture is not the in-game surface.</li>
+  </ul></li>
+<li><b>Not reached in this pass:</b> the island benchmarks and the 21-island board still have the board pine and Q7
+terrain (the harbor came first); landmark LOD1 (after approval); the cosmetics and strategy-board continuation.</li>
+<li>Layout approval is not Roblox integration. Memory, performance, collision, navigation and visual quality still
+have to be verified inside Studio.</li>
+</ul>
+
+<h3>Decisions for review</h3>
+<ol>
+<li>Are the baked sets approved as the buildings' game textures, including the shared detail atlas per palette (same
+shutter picture on every shutter)?</li>
+<li>The landmark corrections (tavern gable, Chandler lucam, warehouse loft dormer and roof lights, merchant gable
+surrounds): approved for materials?</li>
+<li>The close-up pine and the hill: direction approved? And the LOD proposal for them?</li>
+<li>Water, foam and sky as the look target for the Roblox water and sky settings?</li>
+</ol>

@@ -31,7 +31,7 @@ import build_kit as BK
 import build_buildings as BB
 import build_landmarks as BL
 import flora as FL
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, noise
 
 VAR = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "A"
 OUT = os.path.join(H.HERE, "composed", VAR)
@@ -97,6 +97,7 @@ def building(name, loc, rot, **over):
     for o in parts:                                   # dress_layout.py: which building, and where its foot is
         o["tw_building"] = name
         o["tw_base"] = list(loc)
+        o["tw_rot"] = rot                             # 3 Dec evening: dress_layout.py swaps in the baked building
     return spec
 
 
@@ -157,17 +158,33 @@ def hill(x, y):
     d = max(0.0, y - y0 - 6.0)
     z = 1.2 + 24.0 * (1 - math.exp(-d / 13.0)) + 6.0 * max(0.0, d - 25) / 35
     z += 2.2 * math.sin(x * 0.17 + 0.8) * math.sin(d * 0.09) + 1.2 * math.sin(x * 0.41) * min(1.0, d / 8)
-    return z
+    return z + hill_detail(x, y, d)
+
+
+def hill_detail(x, y, d):
+    """3 Dec evening (owner brief: natural terrain to match the architecture): the same hill, roughened at the scale
+    a walker reads: knolls and hollows of 1-2 m, a ridged rib here and there, smaller lumps; nothing at the lane's edge
+    (the retaining wall still meets it at 1.2 m)."""
+    f = min(1.0, d / 6.0)
+    n1 = noise.noise(Vector((x * 0.07, y * 0.07, 0.5)))
+    n2 = noise.noise(Vector((x * 0.21 + 13.0, y * 0.21, 1.5)))
+    rib = (1.0 - abs(noise.noise(Vector((x * 0.045, y * 0.11, 3.0))))) ** 3
+    return f * (1.3 * n1 + 0.45 * n2 + 1.2 * rib)
+
+
+for _ in range((n + 1) * (n + 1)):                    # the old per-vertex jitter's draws: everything placed after the
+    rng.uniform(-0.25, 0.25)                          # hill (rocks, pines, props) keeps exactly its place
+NX, NY = 96, 60                                       # finer grid: the hill's relief is now in the shape itself
 grid = []
-for i in range(n + 1):
+for i in range(NX + 1):
     row_ = []
-    for j in range(n + 1):
-        x = Q[0].x - 30 + (SH[-1].x - Q[0].x + 60) * i / n
-        y = y0 + 6.0 + 70 * j / n
-        row_.append(bm.verts.new((x, y, hill(x, y) + rng.uniform(-0.25, 0.25))))
+    for j in range(NY + 1):
+        x = Q[0].x - 30 + (SH[-1].x - Q[0].x + 60) * i / NX
+        y = y0 + 6.0 + 70 * j / NY
+        row_.append(bm.verts.new((x, y, hill(x, y))))
     grid.append(row_)
-for i in range(n):
-    for j in range(n):
+for i in range(NX):
+    for j in range(NY):
         bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
 land = K.obj_from_bm("Hill", bm, "Ground")
 groups.setdefault("ground", []).append(land)
@@ -178,18 +195,62 @@ for k in range(5):
     block(G["Dressed"], (-14.0 + 0.0, y0 - 0.6 - 2.0 + k * 0.4, 0.0), (-12.6, y0 - 0.6 - 1.6 + k * 0.4, 0.26 * (k + 1)))
 place(G.build("lane"), group="ground")
 G = K.Geo()
+rk = random.Random(5)                                 # the new detail draws from its own stream
+
+
+def outcrop(bm, at, s, sy, sz, seed):
+    """A weathered outcrop: lumpy, broken into bedding ledges (flat tops, stepped faces), a third of it buried."""
+    rr = random.Random(seed)
+    off = Vector((rr.uniform(0, 90), rr.uniform(0, 90), rr.uniform(0, 90)))
+    res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    tilt = Matrix.Rotation(rr.uniform(-0.25, 0.25), 3, "X") @ Matrix.Rotation(rr.uniform(0, 6.28), 3, "Z")
+    for v in res["verts"]:
+        p = v.co.copy()
+        p *= 1.0 + 0.3 * noise.noise(p * 1.3 + off) + 0.1 * noise.noise(p * 4.0 + off)
+        t = p.z * 3.0
+        p.z = (math.floor(t) + 0.35 * (t - math.floor(t))) / 3.0 + 0.12      # bedding: ledges and short risers
+        v.co = Vector(at) + tilt @ Vector((p.x * s * 1.3, p.y * s * sy, p.z * s * sz))
+
+
 for k in range(12):                                   # rock outcrops on the bank and the slope
     x = Q[0].x - 6 + rng.uniform(0, SH[-1].x - Q[0].x + 12)
     y = y0 + 7 + rng.uniform(0, 22)
     s = rng.uniform(1.5, 3.2)
-    bmesh.ops.create_icosphere(G["Stone"], subdivisions=1, radius=s, matrix=Matrix.Translation((x, y, hill(x, y) - 0.4 * s)) @ Matrix.Diagonal((1.3, rng.uniform(0.7, 1.0), rng.uniform(0.6, 0.9), 1)))
+    sy, sz = rng.uniform(0.7, 1.0), rng.uniform(0.6, 0.9)
+    outcrop(G["Stone"], (x, y, hill(x, y) - 0.45 * s), s, sy, sz, 40 + k)
+for lk in range(9):                                   # bedding ledges along the bank: long, low, following the contour
+    lx = Q[0].x - 4 + rk.uniform(0, SH[-1].x - Q[0].x + 8)
+    ly = y0 + 8 + rk.uniform(0, 12)
+    ls = rk.uniform(1.6, 2.4)
+    outcrop(G["Stone"], (lx, ly, hill(lx, ly) - 0.5 * ls), ls, 0.45, 0.42, 90 + lk)
+    outcrop(G["Stone"], (lx + ls * 2.2, ly + rk.uniform(-0.6, 0.6), hill(lx + ls * 2.2, ly) - 0.5 * ls), ls * 0.8, 0.45, 0.4, 120 + lk)
 for k in range(22):
     x = Q[0].x - 8 + rng.uniform(0, SH[-1].x - Q[0].x + 16)
     y = y0 + 8 + rng.uniform(0, 30)
     z = hill(x, y)
     kd = rng.choice(["umbrella", "maritime", "umbrella", "young"])
-    FL.pine(G["Plant"], G["Timber"], (x, y, z - 0.3), {"umbrella": 11, "maritime": 13, "young": 6}[kd] * rng.uniform(0.85, 1.1), kd, 70 + k, wind=(1.0, 0.3))
-place(G.build("pines"), group="ground")
+    FL.pine_hq(G["Plant"], G["Timber"], (x, y, z - 0.3), {"umbrella": 11, "maritime": 13, "young": 6}[kd] * rng.uniform(0.85, 1.1), kd, 70 + k, wind=(1.0, 0.3))
+Gs = K.Geo()                                          # gorse on the bank and the gentler ground, in drifts
+for gk in range(16):                                  # (own names: the script's later steps read x, y, cx_ ...)
+    gx0 = Q[0].x - 4 + rk.uniform(0, SH[-1].x - Q[0].x + 8)
+    gy0 = y0 + 7 + rk.uniform(0, 26)
+    for gm in range(rk.randint(2, 4)):
+        gx, gy = gx0 + rk.uniform(-2.5, 2.5), gy0 + rk.uniform(-1.5, 1.5)
+        FL.shrub(Gs["Plant"], (gx, gy, hill(gx, gy) - 0.15), rk.uniform(0.55, 1.05), 300 + gk * 7 + gm)
+
+
+def natural(objs, table):
+    """Hill pieces get their own material names (the town's rubble-wall Stone and sawn Timber are not rock and bark)."""
+    for o in objs:
+        for i, m in enumerate(o.data.materials):
+            if m is not None and m.name.split(".")[0] in table:
+                nm = table[m.name.split(".")[0]]
+                o.data.materials[i] = bpy.data.materials.get(nm) or bpy.data.materials.new(nm)
+    return objs
+
+
+place(natural(G.build("pines"), {"Timber": "Bark", "Stone": "Rock"}), group="ground")
+place(natural(Gs.build("gorse"), {"Plant": "Shrub"}), group="ground")
 
 # ---------------------------------------------------------------- buildings
 wh = L["warehouse"]
@@ -282,8 +343,8 @@ sxx, syy = L["spawn_x"], L["spawn_y"][20]
 for (px_, py_) in (((sxx + cx_) / 2 + 0.5, (syy + cy_) / 2 - 3.2), (tx - 8.0, ty + 1.0), (tx + 8.0, ty + 0.5)):
     block(G["Dressed"], (px_ - 0.75, py_ - 0.75, 0.0), (px_ + 0.75, py_ + 0.75, 0.55))
     block(G["Ground"], (px_ - 0.62, py_ - 0.62, 0.5), (px_ + 0.62, py_ + 0.62, 0.56))
-    FL.pine(G["Plant"], G["Timber"], (px_, py_, 0.5), 5.2, "umbrella", int(abs(px_) * 10) % 97, wind=(0.4, 0.2))
-place(G.build("planters"), group="places")
+    FL.pine_hq(G["Plant"], G["Timber"], (px_, py_, 0.5), 5.2, "umbrella", int(abs(px_) * 10) % 97, wind=(0.4, 0.2))
+place(natural(G.build("planters"), {"Timber": "Bark"}), group="places")
 make(BK.fish_stall, (fx_ - 3.6, fy_ - 0.8, 0.0), math.radians(-8), "places")      # a second fish table: a small market
 
 # ---------------------------------------------------------------- the ship along the berth
@@ -294,9 +355,8 @@ bpy.context.scene.collection.children.link(ship_coll)
 sx, sy = L["ship"]
 for o in ship_coll.all_objects:
     o.matrix_world = Matrix.Translation((sx, sy, WATER)) @ Matrix.Rotation(math.pi, 4, "Z") @ o.matrix_world
-    if o.type == "MESH":
-        o.data.materials.clear()
-        o.data.materials.append(bpy.data.materials["Timber"] if "Sail" not in o.name else bpy.data.materials["Cloth"])
+    if o.type == "MESH":                             # 3 Dec evening: the ship keeps its own approved materials
+        o["tw_group"] = "ship"                        # (before, every part was given the kit's Timber or Cloth)
 groups["ship"] = [o for o in ship_coll.all_objects if o.type == "MESH"]
 G = K.Geo()                                          # gangway from the ship's rail to the quay
 bx = L["berth_x"]

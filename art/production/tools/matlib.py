@@ -357,14 +357,20 @@ TIMBERS = {
 }
 
 
-def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=None, paint_wear=0.35, paint_style="v1"):
+def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=None, paint_wear=0.35, paint_style="v1",
+           style="v1"):
     """Sawn timber at real size. coords='UV' expects UVs in metres with the grain along U (the harbor kit and the
     ship do this); coords='Object' uses object space with the grain along `grain`. Weathering greys the wood where it
     faces the sky and at the ends; paint (hex) is worn back to the wood on edges and low down.
     paint_style="v2" (3 Dec; Q3 found v1 paint plastic, with the grain and wear too faint): chalky, uneven sheen;
     the grain shows through the paint (thinner over the ridges, brush strokes along the grain); hairline cracks along
-    the grain; larger chips that bare silver-grey wood on the edges and low down."""
+    the grain; larger chips that bare silver-grey wood on the edges and low down.
+    style="v2" (3 Dec evening, raw timber only; Q3 scored the structural timber 3, "still v1"): fine fibres along the
+    grain, raised grain (the soft wood between the rings wears away), long drying checks, old tar worn off in patches,
+    a slow tone drift along each piece and the odd rusted nail head. Painted wood ignores it."""
     light, dark, grey_, rough = TIMBERS[kind]
+    if style == "v2" and paint is None and kind == "dark_structural":
+        light, dark = "#5a4230", "#2c1e14"                    # v2: a shade lighter, so grain and checks can read
     g = N(name)
     st = {"X": (0.6, 9.0, 9.0), "Y": (9.0, 0.6, 9.0), "Z": (9.0, 9.0, 0.6)}[grain]
     if coords == "UV":
@@ -386,6 +392,30 @@ def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=No
     col = g.cmix(col, srgb(grey_), wmask)
     r = g.add(rough, g.mul(g.sub(streak, 0.5), 0.1))
     h = g.add(g.mul(rings, 0.25), g.mul(streak, 0.5))
+    if style == "v2" and paint is None:
+        gdir = {"X": "Y", "Y": "X", "Z": "X"}[grain] if coords != "UV" else "Y"
+        # pass 2: v1's ring stripes kept (they read at street distance), fibres and checks added on top; old tar only
+        # in patches; the edges worn lighter like the dressed stone's arrises
+        fibre = g.noise(p, 26.0, 3.0, 0.6)                                       # 7 cm long, 4 mm wide
+        drift = g.noise(praw, 0.45, 2.0, 0.5)                                     # one piece lighter, the next darker
+        col = g.cmul(col, g.add(0.9, g.add(g.mul(g.sub(fibre, 0.5), 0.5), g.mul(drift, 0.22))))
+        late = g.ss(0.35, 0.75, rings)                                            # raised late wood
+        col = g.cmul(col, g.add(0.9, g.mul(late, 0.22)))
+        chk = g.mul(g.ss(0.955, 0.99, g.wave(p, 0.9, 10.0, 3.0, gdir, "SAW")), g.mul(g.ss(0.53, 0.62, g.noise(praw, 1.1, 2.0, 0.5)), g.ss(0.35, 0.6, g.noise(p, 0.7, 2.0, 0.5))))   # sparse, tapering
+        col = g.cmul(col, g.sub(1.0, g.mul(chk, 0.75)))
+        tar = g.mul(g.ss(0.5, 0.66, g.noise(praw, 0.9, 4.0, 0.6)), g.sub(1.0, wmask))
+        col = g.cmix(col, g.cmul(col, 0.6), g.mul(tar, 0.3))
+        r = g.sub(r, g.mul(tar, 0.14))
+        tedge = g.edge(0.012, 0.99, 0.9)
+        col = g.cmix(col, srgb(grey_), g.mul(tedge, 0.35))
+        nv = g.voronoi(praw, 3.2, out="Distance")
+        nsel = g.ss(0.86, 0.9, g.voronoi(praw, 3.2, out="Color"))                # one cell in eight has a nail
+        head = g.mul(g.ss(0.016, 0.01, nv), nsel)
+        halo = g.mul(g.ss(0.06, 0.012, nv), nsel)
+        col = g.cmix(col, srgb("#7a4422"), g.mul(halo, 0.5))
+        col = g.cmix(col, srgb("#1c1a18"), head)
+        r = g.add(r, g.mul(halo, 0.06))
+        h = g.add(g.add(h, g.mul(late, 0.35)), g.sub(g.mul(fibre, 0.15), g.add(g.mul(chk, 0.8), g.mul(head, -0.2))))
     if paint is not None and paint_style == "v2":
         gdir = {"X": "Y", "Y": "X", "Z": "X"}[grain] if coords != "UV" else "Y"
         crack = g.mul(g.ss(0.9, 0.97, g.wave(p, 2.3, 9.0, 3.0, gdir, "SAW")), g.ss(0.45, 0.6, g.noise(praw, 3.0, 3.0, 0.5)))
@@ -413,7 +443,8 @@ def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=No
     col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))
     grime = g.ss(0.55, 0.0, g.zpos())                          # splash and dirt low down, scuffs where feet and hands go
     col = g.cmix(col, g.cmul(col, 0.62), g.mul(grime, 0.7))
-    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.3, 0.003))
+    bs = 0.42 if (style == "v2" and paint is None) else 0.3
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, bs, 0.003))
     return g.mat
 
 
@@ -685,6 +716,9 @@ def dressed_stone(name, colour="#a49c8e", style="v1", footing=None, damp=0.8):
     return g.mat
 
 
+FOOT_BLOCK = 1.15      # footing block length (m); the bakes use 1.2 so that two blocks repeat exactly in a 2.4 m strip
+
+
 def _dressed_v2(name, colour, footing, damp):
     g = N(name)
     p = g.coords("Object")
@@ -715,7 +749,7 @@ def _dressed_v2(name, colour, footing, damp):
         ax = g.m("ABSOLUTE", g.sub(s.outputs[0], cx))
         ay = g.m("ABSOLUTE", g.sub(s.outputs[1], cy))
         foot = g.mul(g.mul(g.ss(hx + 0.12, hx + 0.08, ax), g.ss(hy + 0.12, hy + 0.08, ay)), g.ss(top - 0.004, top - 0.03, z))
-        brnd, bmor = _tri_bricks(g, 1.15, 0.95, 0.012, wobble=0.01)          # one course of long footing blocks
+        brnd, bmor = _tri_bricks(g, FOOT_BLOCK, 0.95, 0.012, wobble=0.01)    # one course of long footing blocks
         col_f = g.cmul(col, g.add(0.8, g.mul(brnd, 0.14)))                      # each block its own tone, darker
         col_f = g.cmix(col_f, srgb("#6f6a60"), g.mul(bmor, 0.8))                # recessed joints
         col = g.cmix(col, col_f, foot)
@@ -770,8 +804,12 @@ def plaster(name, colour="#d9d1c1"):
     return g.mat
 
 
-def cobbles(name, space="Object", scale=1.0):
-    """Cobblestone paving: rounded setts in dark joints, tops polished by feet, dirt in the joints, damp patches."""
+def cobbles(name, space="Object", scale=1.0, style="v1"):
+    """Cobblestone paving: rounded setts in dark joints, tops polished by feet, dirt in the joints, damp patches.
+    style="v2" (3 Dec evening; Q3 scored the v1 cobbles 3: a random crazy-paving of round blobs): granite setts laid in
+    courses, see _setts."""
+    if style == "v2":
+        return _setts(name, space, scale)
     g = N(name)
     p = g.coords(space, (scale, scale, scale))
     s = g.node("ShaderNodeSeparateXYZ")
@@ -799,6 +837,77 @@ def cobbles(name, space="Object", scale=1.0):
     r = g.sub(g.add(0.78, g.mul(joint, 0.15)), g.add(g.mul(dome, 0.18), g.mul(dampm, 0.2)))
     h = g.add(g.mul(dome, 0.8), g.mul(fine, 0.1))
     g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.7, 0.03))
+    return g.mat
+
+
+def _setts(name, space="Object", scale=1.0):
+    """v2 harbor paving: granite setts laid in courses along X (12.5 cm deep), each course its own sett length
+    (17-24 cm) and its own offset, so the joints never line up into a grid. Every sett is a rounded, hand-hewn block
+    (ragged edges from noise), its own stone (mostly grey granite, some blue-grey, the odd warm or pink one), domed
+    and polished on top by feet and cart wheels, a little tilted as it settled. The joints are sunk and filled with
+    dark grit and sand, with moss in the quieter patches. Hollows hold a film of damp.
+    (Pass 1 used Blender's brick texture: straight, crisp joints that read as bathroom tiles.)"""
+    g = N(name)
+    p = g.coords(space, (scale, scale, scale))
+    s = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(p, s.inputs[0])
+    x, y = s.outputs[0], s.outputs[1]
+
+    def white(w=None, vec=None, out="Value"):
+        n = g.node("ShaderNodeTexWhiteNoise", noise_dimensions="1D" if vec is None else "3D")
+        if vec is None:
+            g.put(n.inputs["W"], w)
+        else:
+            g.put(n.inputs["Vector"], vec)
+        return n.outputs[out]
+
+    rh = 0.125
+    yy = g.add(y, g.mul(g.sub(g.noise(p, 1.6, 2.0, 0.5), 0.5), 0.05))         # courses wander gently
+    row = g.m("FLOOR", g.m("DIVIDE", yy, rh))
+    fy = g.sub(g.m("DIVIDE", yy, rh), row)
+    w = g.add(0.17, g.mul(white(row), 0.07))                                   # this course's sett length
+    xx = g.m("DIVIDE", g.add(x, g.mul(white(g.add(row, 17.3)), 0.6)), w)
+    col_i = g.m("FLOOR", xx)
+    fx = g.sub(xx, col_i)
+    cell = g.node("ShaderNodeCombineXYZ")
+    g.put(cell.inputs[0], col_i)
+    g.put(cell.inputs[1], row)
+    rnd = white(vec=cell.outputs[0])
+    rnd2 = g.m("FRACT", g.mul(rnd, 7.31))
+    dx = g.mul(g.m("MINIMUM", fx, g.sub(1.0, fx)), w)                          # metres to the sett's ends
+    dy = g.mul(g.m("MINIMUM", fy, g.sub(1.0, fy)), rh)                         # and to its sides
+    rr = 0.03                                                                   # rounded corners
+    qx, qy = g.sub(rr, dx), g.sub(rr, dy)
+    mx, my = g.m("MAXIMUM", qx, 0.0), g.m("MAXIMUM", qy, 0.0)
+    ln = g.m("SQRT", g.add(g.mul(mx, mx), g.mul(my, my)))
+    e = g.sub(rr, g.add(ln, g.m("MINIMUM", g.m("MAXIMUM", qx, qy), 0.0)))     # depth inside the sett (m)
+    e = g.add(e, g.mul(g.sub(g.noise(p, 26.0, 3.0, 0.6), 0.5), 0.016))         # hewn, ragged arrises
+    jw = g.add(0.006, g.mul(g.noise(p, 3.0, 2.0, 0.5), 0.008))                 # joints 1.2-2.8 cm wide
+    joint = g.ss(0.014, 0.006, g.sub(e, g.sub(jw, 0.006)))
+    dome = g.ss(0.0, 0.03, g.sub(e, jw))                                       # flat-topped, rounded arris
+    fine = g.noise(p, 34.0, 3.0, 0.6)
+    grain = g.noise(p, 75.0, 2.0, 0.5)                                         # granite crystals
+    col = g.cmix(srgb("#706c66"), srgb("#55524d"), g.ss(0.15, 0.85, rnd))       # grey granite, light to dark
+    col = g.cmix(col, srgb("#5a5e62"), g.mul(g.ss(0.62, 0.7, rnd2), 0.5))       # blue-grey
+    col = g.cmix(col, srgb("#74675b"), g.mul(g.ss(0.92, 0.96, rnd2), 0.7))      # the odd warm one
+    col = g.cmix(col, srgb("#7a6c68"), g.mul(g.ss(0.05, 0.01, rnd2), 0.6))      # and a pinkish one
+    col = g.cmul(col, g.add(0.84, g.add(g.mul(fine, 0.14), g.mul(grain, 0.2))))
+    col = g.cmix(col, srgb("#2e2b27"), g.mul(g.ss(0.66, 0.74, grain), 0.45))    # dark mica specks
+    col = g.cmix(col, srgb("#b0aba2"), g.mul(g.ss(0.3, 0.22, grain), 0.25))     # and pale feldspar
+    polish = g.mul(g.ss(0.3, 1.0, dome), g.add(0.45, g.mul(g.noise(p, 0.8, 2.0, 0.5), 0.6)))
+    col = g.cmix(col, g.cmul(col, 1.06), g.mul(polish, 0.5))
+    col = g.cmul(col, g.add(0.8, g.mul(dome, 0.2)))                             # sides of each sett in shadow-dirt
+    moss = g.mul(g.ss(0.55, 0.75, g.noise(p, 1.3, 4.0, 0.6)), g.ss(0.4, 0.7, g.noise(p, 9.0, 3.0, 0.6)))
+    jcol = g.cmix(srgb("#3a342d"), srgb("#6a6153"), g.ss(0.4, 0.7, g.noise(p, 18.0, 3.0, 0.6)))   # grit and sand
+    jcol = g.cmix(jcol, srgb("#4a5233"), g.mul(moss, 0.75))
+    col = g.cmix(col, jcol, joint)
+    dampm = g.ss(0.58, 0.8, g.noise(p, 0.55, 3.0, 0.5))
+    col = g.cmul(col, g.sub(1.0, g.mul(dampm, 0.22)))
+    r = g.sub(g.add(0.8, g.mul(joint, 0.12)), g.add(g.mul(polish, 0.24), g.mul(dampm, 0.22)))
+    tilt = g.mul(g.sub(rnd2, 0.5), g.mul(g.sub(fx, 0.5), 0.5))                  # settled: one end lower
+    top = g.mul(g.noise(p, 9.0, 3.0, 0.6), 0.18)                                 # hewn tops, not pillows
+    h = g.add(g.mul(dome, 0.45), g.add(g.add(g.mul(fine, 0.08), g.mul(top, dome)), g.sub(tilt, g.mul(joint, 0.25))))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.6, 0.03))
     return g.mat
 
 

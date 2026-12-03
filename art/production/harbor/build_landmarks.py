@@ -174,8 +174,12 @@ def merchant_house(name):
     for M_ in (Matrix.Translation((0, D, 0)) @ Matrix.Rotation(math.radians(-90), 4, "Z"),   # left gable, faces -X
                Matrix.Translation((W, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z")):  # right gable, faces +X
         Gg, cg = K.Geo(), bmesh.new()
-        for zb, (ww, hh) in ((FL + 0.9, (0.95, 1.5)), (z1 + 0.7, (1.0, 1.9)), (z2 + 0.65, (0.95, 1.4))):
-            window(Gg, cg, D / 2, zb, ww, hh, panes=(2, 3), shutters=False, lintel=True)
+        for k, (zb, (ww, hh)) in enumerate(((FL + 0.9, (0.95, 1.5)), (z1 + 0.7, (1.0, 1.9)), (z2 + 0.65, (0.95, 1.4)))):
+            # 3 Dec evening (Q4: "the side windows are plain"): the same surrounds as the front, a hood over the
+            # principal (first) floor; the ground floor keeps its lintel, as on the front
+            window(Gg, cg, D / 2, zb, ww, hh, panes=(2, 3), shutters=False, lintel=k == 0)
+            if k:
+                architrave(Gg, D / 2, zb, ww, hh, 0.0, hood=k == 1)
         bmesh.ops.transform(cg, matrix=M_, verts=cg.verts)
         for bmx in Gg.bms.values():
             bmesh.ops.transform(bmx, matrix=M_, verts=bmx.verts)
@@ -214,8 +218,59 @@ def merchant_house(name):
 
 
 # ------------------------------------------------------------------ tavern
+def inn_gable(G, s, w=3.6, gable_h=1.5, rise=1.9):
+    """3 Dec evening (Q4: "the tavern keeps the townhouse massing"): one big gable over the door bay, its face in the
+    wall plane just behind the gutter, framed in exposed oak with plaster between (sole plate, posts, a head rail over
+    a pair of windows, a tie beam, a king post and raking struts in the triangle) under its own slate roof running
+    back into the main roof. No townhouse in the row has one: the inn is told from the far quay by its roofline."""
+    W, D, EH, RH = s["W"], s["D"], s["EH"], s["RH"]
+    xc = s["door_x"]
+    sl = (RH - EH) / (D / 2)
+    zb, ze = EH - 0.15, EH + gable_h
+    zr = ze + rise
+    yb = (zr + 0.2 - EH) / sl                      # back to where the main roof rises above its ridge
+    hw = w / 2
+    bm = bmesh.new()
+    prism(bm, [(xc - hw, zb), (xc + hw, zb), (xc + hw, ze), (xc, zr), (xc - hw, ze)], X, Z, Y, 0.0, yb)
+    body = K.obj_from_bm("InnGable", bm, "Plaster")
+    dcut = bmesh.new()
+    wz, wh = EH + 0.22, 0.95
+    for sx in (-1, 1):
+        window(G, dcut, xc + sx * 0.75, wz, 0.8, wh, wall_face_y=0.0, depth=0.12, panes=(2, 3), shutters=False,
+               lintel=False, sill=True)
+    G.objs.append(H.cut(body, dcut, "innwin"))
+    H.set_mat(body, "Plaster")
+    T = G["Timber"]
+    up = Vector((0, 1, 0))
+
+    def member(a, b, wd=0.15):
+        K.beam(T, Vector((a[0], -0.03, a[1])), Vector((b[0], -0.03, b[1])), 0.07, wd, up=up)
+    member((xc - hw + 0.02, EH + 0.1), (xc + hw - 0.02, EH + 0.1), 0.17)          # sole plate
+    for px in (xc - hw + 0.09, xc + hw - 0.09, xc):                                 # corner posts, middle post
+        member((px, EH + 0.1), (px, ze), 0.16)
+    for sx in (-1, 1):
+        member((xc + sx * 1.22, EH + 0.1), (xc + sx * 1.22, ze), 0.12)              # studs beside the windows
+        member((xc + sx * (hw - 0.12), EH + 0.18), (xc + sx * 1.3, wz + wh), 0.11)  # a brace in each outer panel
+        member((xc + sx * 0.08, zr - 0.62), (xc + sx * (hw - 0.35), ze + 0.06), 0.13)  # raking struts
+    member((xc - hw + 0.1, wz + wh + 0.08), (xc + hw - 0.1, wz + wh + 0.08), 0.12)  # head rail
+    member((xc - hw - 0.05, ze), (xc + hw + 0.05, ze), 0.2)                          # tie beam
+    member((xc, ze), (xc, zr - 0.22), 0.16)                                          # king post
+    # the gable's roof, barge boards with a little drop finial, a ridge cap into the main roof
+    ov = 0.32
+    for sx in (-1, 1):
+        a = Vector((xc + sx * (hw + 0.28), -ov, ze - 0.14))
+        b = Vector((xc, -ov, zr + 0.03))
+        n = Vector((sx * rise, 0, hw + 0.28)).normalized()
+        quad = [(a.x, a.z), (b.x, b.z), (b.x - n.x * 0.12, b.z - n.z * 0.12), (a.x - n.x * 0.12, a.z - n.z * 0.12)]
+        prism(G["Roof"], quad, X, Z, Y, -ov, yb)
+        K.beam(T, Vector((a.x, -ov - 0.03, a.z - 0.06)), Vector((b.x, -ov - 0.03, b.z - 0.03)), 0.24, 0.05, up=Z)
+    K.tube(G["Roof"], [Vector((xc, -ov, zr + 0.06)), Vector((xc, yb, zr + 0.06))], 0.08, n=8)
+    K.beam(T, Vector((xc, -ov - 0.05, zr - 0.05)), Vector((xc, -ov - 0.05, zr - 0.62)), 0.09, 0.09, up=Y)
+
+
 def tavern_extra(G, cutters, s):
     W, D, EH, FL, xs = s["W"], s["D"], s["EH"], s["FL"], s["xs"]
+    inn_gable(G, s)
     x = xs[0]
     # bow window on the left bay: a real opening behind it, a stone base, glazing on three faces, a little roof
     block(cutters, (x - 0.8, -0.2, FL + 0.55), (x + 0.8, 0.3, FL + 2.35))
@@ -320,8 +375,64 @@ def ships_wheel(G, c, R=0.45, axis=(0, 1, 0)):
         K.lathe(G["Door"], [(0, 0), (0.025, 0.0), (0.03, 0.05), (0, 0.08)], 6, c + d * (R + 0.13), axis=d, flat=False)
 
 
+def lucam(G, s, xc=6.0, hw=0.85, proj=0.95, h_below=0.75, h_above=0.9, rise=0.9):
+    """3 Dec evening (Q4: "the Chandler keeps the townhouse massing"): a lucam, the boarded hoist housing of a sail
+    loft, projecting from the front slope over the street on two timber struts, with a pair of loading doors, a hoist
+    beam out of its gable with a pulley, rope and hook. It stands between the first-floor windows (clear of the open
+    shutters and the lintels) and its body hides the eave, fascia and gutter where they pass through it."""
+    D, EH, RH = s["D"], s["EH"], s["RH"]
+    sl = (RH - EH) / (D / 2)
+    zb, ze = EH - h_below, EH + h_above
+    zr = ze + rise
+    yb = (zr + 0.2 - EH) / sl
+    T = G["Timber"]
+    prism(T, [(xc - hw, zb), (xc + hw, zb), (xc + hw, ze), (xc, zr), (xc - hw, ze)], X, Z, Y, -proj, yb)
+    for zz in [zb + 0.18 * k for k in range(1, int((ze - zb) / 0.18) + 1)]:        # weatherboard laps on the cheeks
+        for sx in (-1, 1):
+            block(T, (xc + sx * hw - (0.0 if sx > 0 else 0.025), -proj, zz - 0.025),
+                  (xc + sx * hw + (0.025 if sx > 0 else 0.0), max(0.0, (zz - EH) / sl), zz))   # up to the roof
+    # the loading doors: a frame, two ledged leaves (one ajar), strap hinges, a sill with a worn iron edge
+    x0, x1, z0, z1 = xc - 0.6, xc + 0.6, zb + 0.12, ze - 0.06
+    for a, b in (((x0 - 0.1, z0 - 0.08), (x1 + 0.1, z0)), ((x0 - 0.1, z1), (x1 + 0.1, z1 + 0.1)),
+                 ((x0 - 0.1, z0), (x0, z1)), ((x1, z0), (x1 + 0.1, z1))):
+        block(T, (a[0], -proj - 0.06, a[1]), (b[0], -proj + 0.01, b[1]))
+    block(G["Door"], (x0, -proj - 0.03, z0), (xc - 0.01, -proj + 0.01, z1))
+    K.box(G["Door"], Vector((xc + 0.36, -proj - 0.2, (z0 + z1) / 2)), Vector((0.8, 0.6, 0)),     # the right leaf,
+          Vector((-0.6, 0.8, 0)), Z, 0.3, 0.02, (z1 - z0) / 2)                                    # swung open
+    with H.detail():
+        for zz in (z0 + 0.25, z1 - 0.3):
+            block(G["Iron"], (x0 + 0.02, -proj - 0.045, zz), (x0 + 0.45, -proj - 0.03, zz + 0.05))
+    block(G["Iron"], (x0 - 0.1, -proj - 0.1, z0 - 0.02), (x1 + 0.1, -proj - 0.06, z0 + 0.02))
+    # the bearer and struts that carry it
+    block(T, (xc - hw - 0.05, -proj - 0.04, zb - 0.16), (xc + hw + 0.05, -proj + 0.16, zb))
+    for sx in (-1, 1):
+        px = xc + sx * 0.35
+        K.beam(T, Vector((px, 0.0, zb - 0.95)), Vector((px, -proj + 0.08, zb - 0.08)), 0.12, 0.12, up=X)
+        block(T, (px - 0.07, -0.08, zb - 1.2), (px + 0.07, 0.0, zb - 0.75))               # wall post the strut sits on
+    # its roof, barge boards, the hoist beam with a pulley, rope and hook
+    ov = 0.18
+    for sx in (-1, 1):
+        a = Vector((xc + sx * (hw + 0.2), -proj - ov, ze - 0.12))
+        b = Vector((xc, -proj - ov, zr + 0.03))
+        n = Vector((sx * rise, 0, hw + 0.2)).normalized()
+        quad = [(a.x, a.z), (b.x, b.z), (b.x - n.x * 0.1, b.z - n.z * 0.1), (a.x - n.x * 0.1, a.z - n.z * 0.1)]
+        prism(G["Roof"], quad, X, Z, Y, -proj - ov, yb)
+        K.beam(T, Vector((a.x, -proj - ov - 0.02, a.z - 0.05)), Vector((b.x, -proj - ov - 0.02, b.z - 0.02)), 0.2, 0.04, up=Z)
+    zh = zr - 0.32
+    K.beam(T, Vector((xc, 0.3, zh)), Vector((xc, -proj - 0.85, zh)), 0.16, 0.18, up=X)
+    py = -proj - 0.7
+    K.lathe(T, [(0, -0.04), (0.14, -0.04), (0.14, 0.04), (0, 0.04)], 12, (xc, py, zh - 0.25), axis=(1, 0, 0), flat=False)
+    K.tube(G["Iron"], [Vector((xc, py, zh - 0.09)), Vector((xc, py, zh - 0.25))], 0.018, n=5)
+    K.tube(G["Cloth"], [Vector((xc, py - 0.13, zh - 0.25)), Vector((xc, py - 0.13, zb - 0.55))], 0.02, n=6)
+    K.tube(G["Iron"], [Vector((xc, py - 0.13, zb - 0.55)), Vector((xc, py - 0.13, zb - 0.72)), Vector((xc + 0.07, py - 0.13, zb - 0.8)),
+                       Vector((xc + 0.11, py - 0.13, zb - 0.72))], 0.02, n=6)
+    K.tube(G["Cloth"], [Vector((xc, py + 0.13, zh - 0.25)), Vector((xc, -proj - 0.12, z0 + 0.5)), Vector((xc + hw - 0.1, -proj - 0.08, z0 + 0.35))], 0.02, n=6)
+
+
 def chandler_extra(G, cutters, s):
     W, FL = s["W"], s["FL"]
+    lucam(G, s)
+    H.dormer(G, None, 2.4, 1.15, s["EH"], s["RH"], s["D"], h=1.25, pitch_rise=0.55)
     for a, b in ((0.35, 3.55), (5.45, 8.65)):                # two display windows
         block(cutters, (a + 0.12, -0.1, 0.62), (b - 0.12, 0.3, FL + 2.5))
         block(G["WinFrame"], (a, -0.38, 0.0), (b, 0.0, 0.62))
@@ -496,6 +607,35 @@ def warehouse_v2(name, W=12.0, D=16.0, EH=8.4, pitch=40):
         for s in (-1, 1):
             block(G["Timber"], (xc + s * 0.6 - 0.04 + s * 0.04, vy - 1.15, zz), (xc + s * 0.6 + 0.04 + s * 0.04, vy + 1.15, zz + 0.05))
     prism(G["Roof"], [(xc - 0.85, RH + 0.72), (xc + 0.85, RH + 0.72), (xc, RH + 1.15)], X, Z, Y, vy - 1.35, vy + 1.35)
+    # 3 Dec evening (Q4: "the warehouse roof is large and plain"): a loft dormer on the street slope with a hoist beam
+    # (the long side has the cart doors), and cast-iron roof lights on both slopes, which also explain how the loft
+    # floors get daylight
+    Gd = K.Geo()
+    sl = (RH - EH) / (W / 2)
+    zf = H.dormer(Gd, None, D / 2, 1.6, EH, RH, W, w=2.2, h=1.9, pitch_rise=0.9)
+    zr_d = zf + 1.9 + 0.9
+    hz, xd = zr_d - 0.35, D / 2                       # the hoist beam reaches past the eave: the rope falls clear of
+    K.beam(Gd["Timber"], Vector((xd, 2.0, hz)), Vector((xd, -0.95, hz)), 0.18, 0.2, up=X)   # gutter and buttress
+    K.lathe(Gd["Timber"], [(0, -0.04), (0.15, -0.04), (0.15, 0.04), (0, 0.04)], 12, (xd, -0.75, hz - 0.27), axis=(1, 0, 0), flat=False)
+    K.tube(Gd["Iron"], [Vector((xd, -0.75, hz - 0.1)), Vector((xd, -0.75, hz - 0.27))], 0.018, n=5)
+    K.tube(Gd["Cloth"], [Vector((xd, -0.9, hz - 0.27)), Vector((xd, -0.9, 3.4))], 0.022, n=6)
+    K.tube(Gd["Iron"], [Vector((xd, -0.9, 3.4)), Vector((xd, -0.9, 3.22)), Vector((xd + 0.08, -0.9, 3.12)), Vector((xd + 0.13, -0.9, 3.22))], 0.022, n=6)
+    K.tube(Gd["Cloth"], [Vector((xd, -0.6, hz - 0.27)), Vector((xd, -0.45, zf + 0.35)), Vector((xd - 0.9, 0.9, zf + 0.25))], 0.02, n=6)
+    for o in Gd.build("Loft"):
+        o.data.transform(Mtx)
+        roof.append(o)
+    L = math.hypot(1.0, sl)
+    for side_x, ys_ in ((1, (3.0, 13.0)), (-1, (3.5, 8.0, 12.5))):
+        for yy in ys_:
+            d = 2.7
+            x = W - d if side_x > 0 else d
+            n = Vector((side_x * sl, 0, 1)) / L
+            u = Vector((-side_x, 0, sl)) / L
+            c = Vector((x, yy, EH + d * sl + 0.02))
+            A_ = Y if side_x > 0 else -Y                  # right-handed (A_, u, n) so the faces point outwards
+            K.box(G["Iron"], c + n * 0.05, A_, u, n, 0.46, 0.62, 0.05)
+            K.box(G["Glass"], c + n * 0.105, A_, u, n, 0.4, 0.56, 0.008)
+            K.box(G["Iron"], c + n * 0.12, A_, u, n, 0.02, 0.56, 0.012)
     return [mass] + G.build(name) + side + roof, {"W": W, "D": D, "eave_m": EH, "ridge_m": round(RH, 2),
                                                  "dock_height_m": DK, "dock_depth_m": -dy, "gable_to_quay": True}
 
@@ -510,10 +650,10 @@ def bpy_mesh_from_bm(bm):
 
 LANDMARKS = {
     "merchant-house-v2": (merchant_house, dict()),
-    "tavern-v2": (BB.townhouse, dict(W=10.4, D=8.4, bays=3, door_x=5.2, pitch=42, dormers=2, porch_on=False, sign=False,
+    "tavern-v2": (BB.townhouse, dict(W=10.4, D=8.4, bays=3, door_x=5.2, pitch=42, dormers=0, porch_on=False, sign=False,
                                      door_w=1.5, door_h=2.5, chimneys=("right", "left"), flower_boxes=(1,), FL=0.3,
                                      floor_h=(3.1, 2.7), gf_skip=(0,), extra=tavern_extra)),
-    "chandler-shop-v2": (BB.townhouse, dict(W=9.0, D=7.6, bays=3, door_x=4.5, pitch=44, dormers=1, shop=False, sign=False,
+    "chandler-shop-v2": (BB.townhouse, dict(W=9.0, D=7.6, bays=3, door_x=4.5, pitch=44, dormers=0, shop=False, sign=False,
                                             floor_h=(3.3, 2.6), chimneys=("right",), flower_boxes=(1,), FL=0.16,
                                             gf_skip=(0, 2), lamp=False, extra=chandler_extra)),
     "warehouse-v2": (warehouse_v2, dict()),

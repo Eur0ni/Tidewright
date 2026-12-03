@@ -53,7 +53,7 @@ def recipes(palette, recipe="v1", footing=None, tag=""):
         "Stone": lambda: ML.rubble_wall(n("Stone"), wash=P["wash"], tint=P["tint"]) if V2 else ML.stone_wall(n("Stone"), "coastal", wash=P["wash"]),
         "Dressed": lambda: ML.dressed_stone(n("Dressed"), style="v2", footing=footing, damp=P["damp"]) if V2 else ML.dressed_stone(n("Dressed")),
         "Roof": lambda: ML.slate(n("Roof"), P["roof"]) if V2 else ML.slate(n("Roof")),
-        "Timber": lambda: ML.timber(n("Timber"), "dark_structural", coords="UV", weather=P["timber"] if V2 else 0.3),
+        "Timber": lambda: ML.timber(n("Timber"), "dark_structural", coords="UV", weather=P["timber"] if V2 else 0.3, style=recipe),
         "Shutter": lambda: ML.painted_wood(n("Shutter"), P["shutter"], "door_oak", wear=0.3, style=recipe),
         "Door": lambda: ML.painted_wood(n("Door"), P["door"], "door_oak", wear=0.4, style=recipe),
         "WinFrame": lambda: ML.painted_wood(n("WinFrame"), P["frame"], "door_oak", wear=0.22, style=recipe),
@@ -63,7 +63,7 @@ def recipes(palette, recipe="v1", footing=None, tag=""):
         "Clay": lambda: ML.plaster(n("Clay"), "#9a5a3c"),
         "Plaster": lambda: ML.plaster(n("Plaster")),
         "Cloth": lambda: ML.canvas(n("Cloth")),
-        "Ground": lambda: ML.cobbles(n("Ground"), space="Object"),
+        "Ground": lambda: ML.cobbles(n("Ground"), space="Object", style=recipe),
         "Plant": lambda: plants(n("Plant")),
     }
 

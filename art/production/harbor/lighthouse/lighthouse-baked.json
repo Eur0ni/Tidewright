@@ -1,0 +1,103 @@
+{
+ "building": "lighthouse",
+ "palette": "blue",
+ "wall_set": "RUBBLE",
+ "wall_base_m": 1.0,
+ "damp_band_m": 0.6891,
+ "footing": [
+  1.0,
+  0.0,
+  0.0,
+  3.1500000953674316,
+  3.1500000953674316
+ ],
+ "tint": {
+  "RUBBLE": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TRIM": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "SLATE": [
+   0.8824,
+   0.9878,
+   1.0
+  ],
+  "PLASTER": [
+   0.8,
+   0.78,
+   0.74
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_blue": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "lods": {
+  "LOD0": {
+   "object": "Lighthouse_LOD0",
+   "parts": 6,
+   "tris": 3780,
+   "per_set": {
+    "PLASTER": 668,
+    "DRESSED": 620,
+    "TRIM": 32,
+    "DETAIL_blue": 460,
+    "LANTERNGLASS": 136,
+    "METAL": 1864
+   },
+   "detail": {
+    "glass_a": 2,
+    "glass_b": 1,
+    "door": 1,
+    "groove": 5,
+    "frame": 15,
+    "brass": 1
+   }
+  },
+  "LOD1": {
+   "object": "Lighthouse_LOD1",
+   "parts": 6,
+   "tris": 3552,
+   "per_set": {
+    "PLASTER": 668,
+    "DRESSED": 620,
+    "TRIM": 32,
+    "DETAIL_blue": 256,
+    "LANTERNGLASS": 136,
+    "METAL": 1840
+   },
+   "detail": {
+    "glass_a": 2,
+    "glass_b": 1,
+    "door": 1,
+    "frame": 15
+   }
+  }
+ }
+}

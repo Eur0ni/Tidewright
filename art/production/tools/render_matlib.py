@@ -27,9 +27,13 @@ SW3 = [("Coastal stone v1 (coursed)", lambda: ML.stone_wall("t1", "coastal"), 0.
        ("Shutter paint v1 (1.4 m up)", lambda: ML.painted_wood("t3", "#3d5e7a", wear=0.35), 1.4), ("Shutter paint v2 (1.4 m up)", lambda: ML.painted_wood("t4", "#3d5e7a", wear=0.35, style="v2"), 1.4),
        ("Door paint v1 (0.4 m up)", lambda: ML.painted_wood("t5", "#2f4a3a", wear=0.45), 0.4), ("Door paint v2 (0.4 m up)", lambda: ML.painted_wood("t6", "#2f4a3a", wear=0.45, style="v2"), 0.4),
        ("Window glass v2", lambda: ML.window_glass("t7"), 1.4), ("Pewter v2 (Moonlight)", lambda: ML.metal("t8", "aged_pewter", weathering="v2"), 0.0)]
+# set 4 (3 Dec evening): structural timber and cobbles, v1 left, v2 right, larger and closer (the last two v1 recipes)
+SW4 = [("Timber v1", lambda: ML.timber("u1", "dark_structural", coords="UV", weather=0.36), 2.0),
+       ("Timber v2", lambda: ML.timber("u2", "dark_structural", coords="UV", weather=0.36, style="v2"), 2.0),
+       ("Cobbles v1", lambda: ML.cobbles("u3"), 0.0), ("Cobbles v2 setts", lambda: ML.cobbles("u4", style="v2"), 0.0)]
 HALF = int(OPT.get("set", 1))                  # boards of eight keep Cycles inside this laptop's memory
-SW = SW[:8] if HALF == 1 else SW[8:] if HALF == 2 else SW3
-cols = 4
+SW = SW[:8] if HALF == 1 else SW[8:] if HALF == 2 else SW3 if HALF == 3 else SW4
+cols = 4 if HALF != 4 else 2
 for i, (label, fn, *rest) in enumerate(SW):
     x, y = (i % cols) * 1.7, -(i // cols) * 2.6
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, 0.5))
@@ -61,6 +65,9 @@ sc.camera = cam
 cd.lens = 50
 cam.location = (2.55, -9.6, 8.4)
 cam.rotation_euler = (Vector((2.55, -1.5, 0.2)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+if HALF == 4:                                   # two by two, close enough to judge grain, checks and joints
+    cam.location = (0.85, -6.4, 4.4)
+    cam.rotation_euler = (Vector((0.85, -1.45, 0.3)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
 print("WROTE", OUT)

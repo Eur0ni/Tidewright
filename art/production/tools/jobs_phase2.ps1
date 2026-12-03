@@ -70,6 +70,11 @@ foreach ($sh in @('n34', 'ndetail', 'a34', 'astreet', 'nwin')) {
               Out = @("harbor-house\renders_textured_v2\$($hshot[$sh])") } }
 $jobs += @{ Name = 'material-library-3'; Group = 'matlib3'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', '..\harbor\harbor-house\renders_textured_v2\m0-material-library-3.jpg', 'set=3')
             Out = @('..\harbor\harbor-house\renders_textured_v2\m0-material-library-3.jpg') }
+# Timber v2 and cobbles v2 (3 Dec evening, before the bakes): preview, then full quality
+$jobs += @{ Name = 'material-library-4-preview'; Group = 'matlib4p'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', '..\harbor\harbor-house\renders_textured_v2\preview\m0-material-library-4.jpg', 'set=4', 'samples=8')
+            Out = @('..\harbor\harbor-house\renders_textured_v2\preview\m0-material-library-4.jpg') }
+$jobs += @{ Name = 'material-library-4'; Group = 'matlib4'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', '..\harbor\harbor-house\renders_textured_v2\m0-material-library-4.jpg', 'set=4', 'samples=28')
+            Out = @('..\harbor\harbor-house\renders_textured_v2\m0-material-library-4.jpg') }
 $bpal = [ordered]@{ 'townhouse-narrow' = 'green'; 'townhouse-wide' = 'red'; 'fisherman-cottage' = 'cream'; 'lighthouse' = 'blue' }
 foreach ($bd in $bpal.Keys) { foreach ($sh in @('n34', 'a34')) {
   $jobs += @{ Name = "bv2-$bd-$sh"; Group = "bv2-$bd"; Dir = 'harbor'; Args = @('-b', "$bd\$bd.blend", '--factory-startup', '--python', 'texture_harbor.py', '--', "$bd\renders_textured", "shots=$sh", 'samples=28', 'recipe=v2', "palette=$($bpal[$bd])")
@@ -119,4 +124,52 @@ foreach ($sh in @(@('street', 'l1-afternoon-street'), @('sea', 'l2-afternoon-fro
   $jobs += @{ Name = "layoutlook-B-$($sh[0])"; Group = 'layoutlook'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_materials', "shots=$($sh[0])", 'samples=32')
               Out = @("composed\B\renders_materials\$($sh[1]).jpg") }
 }
+
+# Shared texture sets for the approved buildings (Q3 approved 3 Dec): harbor\bake\bake_sets.py, one Blender per set.
+# TRIM only assembles strips that RUBBLE, LIMEWASH and FOOTING wrote, so it runs last.
+foreach ($set in 'RUBBLE', 'LIMEWASH', 'PLASTER', 'DRESSED', 'SLATE', 'TIMBER', 'METAL', 'FOOTING', 'TRIM') {
+    $jobs += @{ Name = "bake-$set"; Group = 'bakesets'; Dir = 'harbor\bake'; Args = @('-b', '--factory-startup', '--python', 'bake_sets.py', '--', $set, 'samples=8')
+                Out = @("sets\$set\color.png") }
+}
+
+
+# Per-palette DETAIL atlases (shutters, doors, frames, glass, plants, pots, ring) baked from real pieces in place,
+# then every approved building mapped onto the sets (LOD0 + LOD1), then the export check on the baked LOD0.
+$dpal = [ordered]@{ blue = 'harbor-house'; green = 'townhouse-narrow'; red = 'townhouse-wide'; cream = 'fisherman-cottage' }
+foreach ($p in $dpal.Keys) { $bd = $dpal[$p]
+    $jobs += @{ Name = "detail-$p"; Group = 'bakedetail'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_lods.blend", '--factory-startup', '--python', 'bake\bake_detail.py', '--', $p, 'samples=16')
+                Out = @("bake\sets\DETAIL_$p\color.png") } }
+$bpretty = [ordered]@{ 'harbor-house' = 'HarborHouse'; 'townhouse-narrow' = 'TownhouseNarrow'; 'townhouse-wide' = 'TownhouseWide'; 'fisherman-cottage' = 'FishermanCottage'; 'lighthouse' = 'Lighthouse' }
+foreach ($bd in $bpretty.Keys) {
+    $jobs += @{ Name = "apply-$bd"; Group = 'bakeapply'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_lods.blend", '--factory-startup', '--python', 'bake\apply_bakes.py')
+                Out = @("$bd\${bd}_baked.blend", "$bd\$bd-baked.json") }
+    $jobs += @{ Name = "export-baked-$bd"; Group = 'bakeexport'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_baked.blend", '--factory-startup', '--python', '..\tools\export_glb.py', '--', "..\review\export-baked\$bd", "name=$($bpretty[$bd])", "objects=$($bpretty[$bd])_LOD0")
+                Out = @("..\review\export-baked\$bd\$($bpretty[$bd]).glb") }
+}
+# The bake against the approved procedural pictures: same cameras, light and samples (harbor house close-ups and
+# three-quarter; the other houses are judged in the assembled harbor)
+foreach ($sh in @('ndetail', 'nwin', 'a34')) {
+    $jobs += @{ Name = "baked-house-$sh"; Group = 'bakedlook'; Dir = 'harbor'; Args = @('-b', 'harbor-house\harbor-house_baked.blend', '--factory-startup', '--python', 'texture_harbor.py', '--', 'harbor-house\renders_baked', "shots=$sh", 'samples=28', 'recipe=baked', 'palette=blue')
+                Out = @("harbor-house\renders_baked\$(@{ ndetail = 'm2-neutral-door-detail.jpg'; nwin = 'm6-neutral-window.jpg'; a34 = 'm3-afternoon-three-quarter.jpg' }[$sh])") } }
+
+
+# 3 Dec evening (Q12): the landmark corrections in clay (new folder; the Q4 pictures stay), then layout B with the
+# baked buildings, the ship's own materials, coastal water and sky, the close-up pines, gorse, rock and terrain
+foreach ($n in $lm) {
+  $jobs += @{ Name = "q12-render-$n"; Group = 'landmarks-q12'; Dir = 'harbor'; Args = @('-b', "$n\$n.blend", '--factory-startup', '--python', 'render_arch.py', '--', "$n\renders_q12")
+              Out = ($arch | ForEach-Object { "$n\renders_q12\$_" }) }
+}
+$l2 = @(@('street', 'l1-afternoon-street'), @('sea', 'l2-afternoon-from-the-sea'), @('elevated', 'l3-afternoon-elevated'), @('hill', 'l4-afternoon-hillside'))
+$jobs += @{ Name = 'layoutv2-B-preview'; Group = 'layoutv2-preview'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v2_preview', 'samples=12', 'pct=50', 'shots=street,sea,elevated,hill')
+            Out = ($l2 | ForEach-Object { "composed\B\renders_v2_preview\$($_[1]).jpg" }) }
+foreach ($sh in $l2) {
+  $jobs += @{ Name = "layoutv2-B-$($sh[0])"; Group = 'layoutv2'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v2', "shots=$($sh[0])", 'samples=32')
+              Out = @("composed\B\renders_v2\$($sh[1]).jpg") }
+}
+
+
+# the hill shot alone at preview quality (the full layoutv2 batch was stopped by the memory guard on 3 Dec, 21:46)
+$jobs += @{ Name = 'layoutv2-B-hill-preview'; Group = 'layoutv2-hillprev'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v2_preview', 'samples=12', 'pct=50', 'shots=hill')
+            Out = @('composed\B\renders_v2_preview\l4-afternoon-hillside.jpg') }
+
 $jobs

@@ -11,10 +11,10 @@
  "pediment_m": 1.65,
  "terrace_front_m": -5.2,
  "object": "Building_MerchantHouseV2",
- "triangles": 17788,
+ "triangles": 17956,
  "triangles_by_material": {
   "Stone": 700,
-  "Dressed": 8292,
+  "Dressed": 8460,
   "Roof": 124,
   "Timber": 1548,
   "Glass": 464,

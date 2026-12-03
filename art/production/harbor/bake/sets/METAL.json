@@ -1,0 +1,22 @@
+{
+ "set": "METAL",
+ "tile_m": [
+  1.0,
+  1.0
+ ],
+ "px": [
+  512,
+  512
+ ],
+ "overlap_px": 64,
+ "samples": 8,
+ "maps": [
+  "color",
+  "normal",
+  "rough",
+  "metal"
+ ],
+ "plane": "wall",
+ "equalize": null,
+ "seconds": 23
+}

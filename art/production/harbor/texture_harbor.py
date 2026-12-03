@@ -13,6 +13,8 @@ red and cream shutters on warm grey stone).
 recipe=v2 (3 Dec, after the Q3 review): random rubble walls instead of coursed blocks (v1 read as ashlar), chalky
 paint with grain, cracks and bare silvered wood showing through, and windows with a room and curtains behind the glass.
 Shots: n = neutral daylight (for judging colour), a = late afternoon (the intended harbor light).
+recipe=baked (3 Dec evening): run on <name>_baked.blend from bake/apply_bakes.py; the baked game texture sets are kept
+as they are (no recipes) and LOD1 is hidden, so the same cameras compare the bake with the procedural original.
 """
 import bpy, os, sys, math, time
 T_START = time.time()
@@ -43,8 +45,16 @@ main = [o for o in obs if not o.name.startswith("ScalePlayer")]
 find_footing = HM.find_footing
 
 
+BAKED = RECIPE == "baked"
+if BAKED:                                         # the game sets: keep them, show LOD0 only
+    for o in obs:
+        if o.name.endswith("_LOD1"):
+            o.hide_render = True
+    main = [o for o in main if not o.name.endswith("_LOD1")]
 FOOT = find_footing(main) if V2 else None
-MATS = HM.recipes(PAL, RECIPE, FOOT)
+MATS = HM.recipes(PAL, "v2" if BAKED else RECIPE, FOOT)
+if BAKED:
+    MATS = {k: v for k, v in MATS.items() if k == "Ground"}
 print("FOOTING", FOOT)
 for o in obs:
     if o.name.startswith("ScalePlayer"):
@@ -80,6 +90,8 @@ sc.camera = cam
 def shoot(name, eye, target, lens, light, res=(1280, 800), exposure=0.0):
     ML.cycles(sc, SAMPLES, res, exposure)
     sc.render.resolution_percentage = PCT
+    if BAKED:                                      # judge the game textures at their real size (1024)
+        sc.cycles.texture_limit_render = "OFF"
     light()
     cd.lens = lens
     cam.location = Vector(eye)

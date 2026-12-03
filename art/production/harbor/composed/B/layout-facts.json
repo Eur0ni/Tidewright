@@ -47,13 +47,13 @@
   "spawn_to_lighthouse_pier": 35.0
  },
  "triangles_by_group": {
-  "ground": 7646,
+  "ground": 64429,
   "quay": 12404,
   "props": 11246,
-  "buildings": 87166,
-  "places": 18592,
+  "buildings": 88958,
+  "places": 24104,
   "ship": 37830,
   "players": 624
  },
- "triangles_total": 175508
+ "triangles_total": 239595
 }

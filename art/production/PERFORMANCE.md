@@ -59,3 +59,17 @@ LOD2 (2,187 each), lanes and rings as before: about **35,000 triangles** total.
 ## What has to happen in Studio (not done)
 Import one building, one lantern and one island at each LOD; read triangles, draw calls and texture memory in the
 MicroProfiler and the Developer Console; check a mid-range phone; adjust these budgets from the real numbers.
+
+## Baked building texture sets and the harbor v2 (3 Dec evening, Q12) - estimates, not measured in Studio
+- **Shared sets** (`harbor/bake/sets/`): RUBBLE, LIMEWASH, PLASTER, DRESSED, SLATE, TIMBER, TRIM at 1024 px x 3 maps,
+  METAL at 512 px x 4 maps, DETAIL_<palette> x 4 at 1024 px x 3 maps = 33 maps at 1024 + 4 at 512, shared by every
+  house (and later the landmarks and props). About 190 MB uncompressed with mips; about 25-45 MB if Roblox
+  GPU-compresses them as usual. To measure: Developer Console > Memory > GraphicsTexture with the harbor loaded.
+- **Per house:** 6-9 MeshPart/SurfaceAppearance parts (one per set used), LOD0 3,780-6,950 tris, LOD1 2,513-3,889.
+  Tints per set in SurfaceAppearance.Color (to verify that Roblox multiplies it as Blender does).
+- **Harbor v2 ground group** (hill, pines, gorse, rock): 64.4k tris (was 7.6k). Close-up pine 700-2,000 each.
+  Proposal: close-up pine only for the ~8 trees nearest the street, the board pine (~100) as their far LOD and for
+  the trees higher up; the hill as Roblox Terrain or a coarser mesh with baked materials; rock LODs. With that the
+  ground group lands near 20k.
+- Water and sky in the renders are Blender look-dev: in Roblox, Terrain water (or a textured mesh with a foam strip
+  along the quay) and Sky/Atmosphere settings matched to the renders.
