@@ -22,6 +22,18 @@ geometry review; v1 is kept in `twin-v1/`.
   same cameras and light as `renders_textured/` (review package Q9). The bracket keeps tiling UVs for the ship's own
   `iron` set and the glass needs no texture. A material change after review = one ~5 min re-bake per lantern. The Twin
   is not baked (geometry review). Materials are shared with the pictures through `schemes.py`.
+- **Corrections (3 Dec, re-baked, provisional):** Brass and Moonlight use `matlib.metal(..., weathering="v2")`.
+  - Brass floor: the blotches were in the recipe, not the UVs or the bake (they show in the unbaked render). v1 ran
+    its tall rain-streak noise over flat tops, where it turns into 5 cm spots, and put standing-water verdigris on every
+    upward face, even inside the glass. v2: streaks only on walls open to the sky (an AO "sky" test, 0.8 m), broad soft
+    stains on open tops, soot and heat tarnish where sheltered, crevices 3 cm instead of 6.
+  - Moonlight: new `aged_pewter` (darker, warmer) plus its `METAL_AGE` extras: hand-sized tarnish clouds, a tarnish
+    film that dulls the metal, fine roughness variation, dark oxide in joints, faint bloom on open tops. `pewter` (v1)
+    stays in the table.
+  - Sea Green, Harbor Red and Storm stay on v1 (their baked sets match it) until the material review asks for a re-bake.
+  - Before/after: `renders_baked/` (v1, incl. a v1 close-up `t3-detail.jpg`) against `renders_baked_v2/`, same cameras
+    and light; v1 maps in Git and as `tex/<name>-maps-v1.jpg`. The v2 bake is slower (~6-8 min: the sky test is
+    evaluated in every map). Jobs `lfix-*` in `tools/jobs_phase2.ps1`; sheets Q9-06..08.
 - Pictures: `<name>/renders_textured/` (t1 front, t3 close-up, t4 on the ship in late-afternoon light, t5 at dusk).
   Cycles, run with `run_stageb.ps1`.
 

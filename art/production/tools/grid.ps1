@@ -1,6 +1,8 @@
 # Tiles images into one grid JPG with captions: grid.ps1 -Out out.jpg -Cols 3 -Cell 600 -Images a.jpg,b.jpg -Labels "A","B"
 param([string]$Out, [int]$Cols = 3, [int]$Cell = 600, [string[]]$Images, [string[]]$Labels = @(), [string]$Title = '')
 Add-Type -AssemblyName System.Drawing
+if ($Images.Count -eq 1) { $Images = @($Images[0] -split ',') }        # -File passes a list as one string
+if ($Labels.Count -eq 1) { $Labels = @($Labels[0] -split '\|') }       # (labels: separate with |)
 $rows = [math]::Ceiling($Images.Count / $Cols); $top = if ($Title) { 60 } else { 0 }; $cap = 34
 $bmp = New-Object System.Drawing.Bitmap ($Cols * $Cell), ($top + $rows * ($Cell + $cap))
 $g = [System.Drawing.Graphics]::FromImage($bmp); $g.InterpolationMode = 'HighQualityBicubic'

@@ -212,18 +212,39 @@ METALS = {
     "polished_brass":  ("#9c7a3e", "#5a4420", "#cca862", "#557c64", 0.44, 1.0, 0.5, False),
     "bronze":          ("#6a4e2c", "#332413", "#9c7a46", "#477a5e", 0.54, 1.0, 1.0, False),
     "tarnished_copper": ("#7e4a2e", "#3e2216", "#b4744a", "#4a7a66", 0.52, 1.0, 0.85, False),
-    "pewter":          ("#7e7e7a", "#454543", "#aeaea8", "#5e625a", 0.50, 1.0, 0.35, False),
+    "pewter":          ("#7e7e7a", "#454543", "#aeaea8", "#5e625a", 0.50, 1.0, 0.35, False),   # v1 Moonlight (read as clean steel)
+    "aged_pewter":     ("#6c6b65", "#3a3935", "#b8b7ae", "#3f413e", 0.52, 1.0, 0.75, False),   # dark oxide film in the joints
     "worn_iron":       ("#2a2826", "#141312", "#5c5a56", "#5a3418", 0.64, 0.85, 0.5, True),
     "storm_iron":      ("#26292a", "#121414", "#585c5c", "#3a2416", 0.68, 0.8, 0.55, True),   # dark rust: not copper-like
 }
 
 
-def metal(name, kind, scale=1.0, patina=None):
+# Extras per metal, used only with weathering="v2": film = how much the tarnish film dulls the metal (less metallic,
+# rougher), rough_var = roughness spread from tarnish (v1: 0.14), salt = pale salt and oxide bloom on tops open to the sky,
+# cloud = extra hand-sized tarnish clouds (reads on thin parts, where the 30 cm clouds do not), grime = crevice
+# darkening (v1: 0.45).
+METAL_AGE = {
+    "aged_pewter": dict(film=0.3, rough_var=0.24, salt=0.3, cloud=0.4, grime=0.6),
+}
+
+
+def metal(name, kind, scale=1.0, patina=None, weathering="v1"):
     """Worn metal at real size (object coordinates in metres): layered tarnish (three scales), rain streaks, fine
     scratches, oxidation (verdigris or rust) collecting in joints, round rivets and on surfaces that hold water,
-    and bright worn metal on the edges where hands and ropes rub. Nothing new or shiny."""
+    and bright worn metal on the edges where hands and ropes rub. Nothing new or shiny.
+
+    weathering="v2" (3 Dec, first used on Brass and Moonlight) corrects where the weather lands:
+    - rain streaks only on walls that are open to the sky. v1 also ran its tall streak noise over flat tops, where it
+      turns into 5 cm spots: the blotchy Brass floor, which sits inside the glass where no rain reaches;
+    - tops open to the sky collect broad soft water stains instead;
+    - sheltered surfaces (behind the glass, under the roof) get a little soot and heat tarnish instead of verdigris;
+    - crevices reach 3 cm instead of 6 (v1 drew a wide green halo round the oil fount);
+    - plus the metal's METAL_AGE extras.
+    v1 stays the default, so the lanterns already baked keep matching their reviewed pictures."""
     base, dark, polished, ox, rough, metallic, amt, rusty = METALS[kind]
     amt = amt if patina is None else patina
+    v2 = weathering == "v2"
+    age = METAL_AGE.get(kind, {}) if v2 else {}
     g = N(name)
     p = g.coords("Object", (scale,) * 3)
     broad = g.noise(p, 3.0, 5.0, 0.6)
@@ -232,23 +253,44 @@ def metal(name, kind, scale=1.0, patina=None):
     tarn = g.ss(0.38, 0.68, g.add(g.add(g.mul(broad, 0.5), g.mul(mid, 0.35)), g.mul(mott, 0.15)))
     streak = g.ss(0.5, 0.78, g.noise(g.coords("Object", (20 * scale, 20 * scale, 1.6 * scale)), 1.0, 3.0, 0.55))
     scr = g.scratches(p, 9.0, 1.0)
-    cav = g.sub(1.0, g.ao(0.06, 4))                  # 0 open .. 1 deep
+    cav = g.sub(1.0, g.ao(0.03 if v2 else 0.06, 4))  # 0 open .. 1 deep
     edge = g.edge(0.005, 0.99, 0.9)
     upf = g.ss(0.35, 0.9, g.up())                    # tops that hold salt water
+    if v2:
+        sky = g.ss(0.35, 0.8, g.ao(0.8, 8))           # 1 open to rain, 0 behind the glass or under the roof
+        wall = g.ss(0.85, 0.5, g.m("ABSOLUTE", g.up()))   # 1 on walls, 0 on flat tops and floors
+        streak = g.mul(g.mul(streak, wall), sky)
+        pool = g.ss(0.35, 0.75, g.noise(p, 2.2, 3.0, 0.5))  # broad, soft stains where water stands
+        upf = g.mul(g.mul(upf, sky), g.add(0.35, g.mul(pool, 0.65)))
     ox_mask = g.add(g.mul(g.ss(0.1, 0.45, cav), g.add(0.45, g.mul(g.ss(0.3, 0.7, mid), 0.9))),
                     g.add(g.mul(upf, 0.25), g.mul(streak, 0.3)))
     ox_mask = g.clamp(g.mul(ox_mask, amt))
     col = g.cmix(srgb(base), srgb(dark), g.add(g.mul(tarn, 0.8), g.mul(mott, 0.12)))
     col = g.cmix(col, srgb(dark), g.mul(streak, 0.35))
+    if age.get("cloud"):
+        col = g.cmix(col, srgb(dark), g.mul(g.ss(0.4, 0.72, g.noise(p, 11.0, 3.0, 0.55)), age["cloud"]))
+    if v2:                                           # soot and heat tarnish where the weather cannot reach
+        col = g.cmix(col, srgb(dark), g.mul(g.sub(1.0, sky), g.add(0.12, g.mul(broad, 0.2))))
     col = g.cmix(col, srgb(polished), g.mul(edge, 0.75))
     col = g.cmix(col, srgb(polished), g.mul(scr, 0.4))
     col = g.cmix(col, srgb(ox), g.mul(g.ss(0.18, 0.55, ox_mask), 0.9))
-    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))  # grime in the deepest corners
-    r = g.add(rough, g.mul(tarn, 0.14))
+    bloom = None
+    if age.get("salt"):
+        bloom = g.mul(g.mul(upf, g.ss(0.45, 0.75, mid)), age["salt"])
+        col = g.cmix(col, srgb("#a7a9a4"), bloom)
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, age.get("grime", 0.45))))  # grime in the deepest corners
+    r = g.add(rough, g.mul(tarn, age.get("rough_var", 0.14)))
     r = g.sub(r, g.mul(edge, 0.2))
     r = g.add(r, g.mul(g.sub(0.5, scr), 0.08))
+    if v2:
+        r = g.add(r, g.mul(g.sub(mott, 0.5), 0.1))  # fine, even variation (hand-rubbed, never uniform)
     r = g.mix(r, 0.82 if not rusty else 0.9, g.ss(0.18, 0.55, ox_mask))
     met = g.mix(metallic, 0.0, g.ss(0.2, 0.6, ox_mask))
+    if age.get("film"):
+        met = g.clamp(g.sub(met, g.mul(tarn, age["film"])))
+    if bloom is not None:
+        r = g.mix(r, 0.85, bloom)
+        met = g.mix(met, 0.0, bloom)
     h = g.add(g.mul(mott, 0.4), g.sub(g.mul(g.ss(0.2, 0.6, ox_mask), 0.5), g.mul(scr, 0.3)))
     if rusty:
         pit = g.ss(0.62, 0.7, g.noise(p, 60.0, 2.0, 0.5))

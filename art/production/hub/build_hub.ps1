@@ -100,23 +100,39 @@ $cats += [ordered]@{ id = 'figureheads'; title = 'Living whale and the six figur
 # ---------------------------------------------------------------- lanterns
 $la = @()
 foreach ($l in @(@('brass', 'Brass Lantern', 'brass_lantern', 3844, 'aged brass, warm clear glass'), @('sea-green', 'Sea Green', 'sea_green_lantern', 4880, 'bronze with heavy verdigris, green glass'),
-                 @('harbor-red', 'Harbor Red', 'harbor_red_lantern', 5428, 'tarnished copper with brass trim, red glass'), @('moonlight', 'Moonlight', 'moonlight_lantern', 4484, 'pewter, frosted pale-blue glass'),
+                 @('harbor-red', 'Harbor Red', 'harbor_red_lantern', 5428, 'tarnished copper with brass trim, red glass'), @('moonlight', 'Moonlight', 'moonlight_lantern', 4484, 'aged pewter (corrected 3 Dec), frosted pale-blue glass'),
                  @('storm', 'Storm Lantern', 'storm_lantern', 4292, 'dark storm iron, thick clear glass'))) {
-  $rt = Join-Path $PL "$($l[0])\renders_textured"; $rb = Join-Path $PL "$($l[0])\renders_baked"
+  $rt = Join-Path $PL "$($l[0])\renders_textured"; $rb = Join-Path $PL "$($l[0])\renders_baked"; $r2 = Join-Path $PL "$($l[0])\renders_baked_v2"
   $bf = Get-Content (Join-Path $PL "$($l[0])\tex\$($l[0])-bake-facts.json") | ConvertFrom-Json
-  $prv = @((Img "$rt\t1-front.jpg" "lanterns/$($l[0])-front.jpg" 'Reviewed materials, neutral light' 'cycles' -Tall), (Img "$rt\t3-detail.jpg" "lanterns/$($l[0])-detail.jpg" 'Close-up: tarnish and oxidation' 'cycles'),
-           (Img "$rt\t4-installed-afternoon.jpg" "lanterns/$($l[0])-afternoon.jpg" 'On the ship, late afternoon' 'cycles'))
-  if (Test-Path "$rt\t5-installed-dusk.jpg") { $prv += Img "$rt\t5-installed-dusk.jpg" "lanterns/$($l[0])-dusk.jpg" 'At dusk, lit' 'cycles' }
-  $prv += Img (Join-Path $PL "$($l[0])\renders\3-three-quarter.jpg") "lanterns/$($l[0])-clay.jpg" 'Approved geometry (clay)' 'clay'
+  $fix = @{ brass = 'Interior floor corrected (3 Dec): the blotches were in the material recipe itself (they show before any bake; the bake copied them). Rain streaks and standing-water verdigris now land only where the sky reaches, so the floor inside the glass reads as sheltered brass. Re-baked.'
+            moonlight = 'Aged pewter (3 Dec): the v1 pewter read as clean steel. Now darker and warmer, soft tarnish clouds on the thin bars, slightly dulled metal, dark oxide in the joints, a faint bloom on the open tops; no rust or pitting. Re-baked.' }[$l[0]]
+  if ($fix) {        # corrected and re-baked: previous = the v1 bake, latest = the v2 bake, same cameras and light
+    $prv = @((Img "$rb\t1-front.jpg" "lanterns/$($l[0])-baked-front.jpg" 'Baked v1, neutral light' 'baked' -Tall), (Img "$rb\t3-detail.jpg" "lanterns/$($l[0])-baked-detail.jpg" 'Baked v1, close-up' 'baked'),
+             (Img "$rb\t4-installed-afternoon.jpg" "lanterns/$($l[0])-baked-afternoon.jpg" 'Baked v1, on the ship, late afternoon' 'baked'),
+             (Img (Join-Path $PL "$($l[0])\tex\$($l[0])-maps-v1.jpg") "lanterns/$($l[0])-maps-v1.jpg" 'The v1 maps (1024)' 'texture'),
+             (Img (Join-Path $PL "$($l[0])\renders\3-three-quarter.jpg") "lanterns/$($l[0])-clay.jpg" 'Approved geometry (clay)' 'clay'))
+    $lat = @((Img "$r2\t1-front.jpg" "lanterns/$($l[0])-baked2-front.jpg" 'Baked v2 (corrected), same camera and light' 'baked' -Tall), (Img "$r2\t3-detail.jpg" "lanterns/$($l[0])-baked2-detail.jpg" 'Baked v2, close-up' 'baked'),
+             (Img "$r2\t4-installed-afternoon.jpg" "lanterns/$($l[0])-baked2-afternoon.jpg" 'Baked v2, on the ship, late afternoon' 'baked'),
+             (Img (Join-Path $PL "$($l[0])\tex\$($l[0])-maps.jpg") "lanterns/$($l[0])-maps.jpg" 'The four v2 maps (1024)' 'texture'))
+    if ($l[0] -eq 'brass') { $lat += Img (Join-Path $P 'review_sheets\Q9-08-brass-floor-cause.jpg') 'lanterns/brass-floor-cause.jpg' 'Where the blotches came from: material v1, baked v1, baked v2' 'sheet' }
+    $note = 'Corrected material, re-baked (provisional)'
+  } else {
+    $prv = @((Img "$rt\t1-front.jpg" "lanterns/$($l[0])-front.jpg" 'Reviewed materials, neutral light' 'cycles' -Tall), (Img "$rt\t3-detail.jpg" "lanterns/$($l[0])-detail.jpg" 'Close-up: tarnish and oxidation' 'cycles'),
+             (Img "$rt\t4-installed-afternoon.jpg" "lanterns/$($l[0])-afternoon.jpg" 'On the ship, late afternoon' 'cycles'))
+    if (Test-Path "$rt\t5-installed-dusk.jpg") { $prv += Img "$rt\t5-installed-dusk.jpg" "lanterns/$($l[0])-dusk.jpg" 'At dusk, lit' 'cycles' }
+    $prv += Img (Join-Path $PL "$($l[0])\renders\3-three-quarter.jpg") "lanterns/$($l[0])-clay.jpg" 'Approved geometry (clay)' 'clay'
+    $lat = @((Img "$rb\t1-front.jpg" "lanterns/$($l[0])-baked-front.jpg" 'Baked game textures, same camera and light' 'baked' -Tall),
+             (Img "$rb\t4-installed-afternoon.jpg" "lanterns/$($l[0])-baked-afternoon.jpg" 'Baked, on the ship, late afternoon' 'baked'),
+             (Img (Join-Path $PL "$($l[0])\tex\$($l[0])-maps.jpg") "lanterns/$($l[0])-maps.jpg" 'The four baked maps (1024)' 'texture'))
+    $note = 'Baked game textures (provisional)'
+  }
+  $facts = @("Material: $($l[4]).", "LOD0 $(Fmt '{0:N0}' $l[3]) / LOD1 1,400 / LOD2 about 240 triangles (shop / harbor and match / board); the bake did not change the geometry.",
+             (Fmt 'Game texture set (provisional): colour, normal, roughness and metalness at 1024 for LOD0 ({0} texels per metre) and a 512 copy for LOD1 ({1}); {2:N0}% of the square used. The bracket keeps the ship''s iron tiling set; the glass needs no texture.' $bf.atlas.texels_per_metre $bf.atlas.texels_per_metre_small $bf.atlas.fill_pct))
+  if ($fix) { $facts = @($fix) + $facts }
   $la += A "lan-$($l[0])" $l[1] 'provisional' @{ statusText = 'PROVISIONAL MATERIAL REVIEW ASSET. Geometry and the 1.3x size are approved and unchanged. The baked game textures are made from the provisional materials and wait for the material review.'
-    latestNote = 'Baked game textures (provisional)'; pack = 'Q9'
+    latestNote = $note; pack = 'Q9'
     ref = @((Ref "06_Lanterns\Model_Sheets\$($l[2])_views.png" 'Model sheet'), (Ref "06_Lanterns\Ship_Previews\$($l[2])_ship.png" 'On the ship'))
-    prev = $prv
-    latest = @((Img "$rb\t1-front.jpg" "lanterns/$($l[0])-baked-front.jpg" 'Baked game textures, same camera and light' 'baked' -Tall),
-               (Img "$rb\t4-installed-afternoon.jpg" "lanterns/$($l[0])-baked-afternoon.jpg" 'Baked, on the ship, late afternoon' 'baked'),
-               (Img (Join-Path $PL "$($l[0])\tex\$($l[0])-maps.jpg") "lanterns/$($l[0])-maps.jpg" 'The four baked maps (1024)' 'texture'))
-    facts = @("Material: $($l[4]).", "LOD0 $(Fmt '{0:N0}' $l[3]) / LOD1 1,400 / LOD2 about 240 triangles (shop / harbor and match / board); the bake did not change the geometry.",
-              (Fmt 'Game texture set (provisional): colour, normal, roughness and metalness at 1024 for LOD0 ({0} texels per metre) and a 512 copy for LOD1 ({1}); {2:N0}% of the square used. The bracket keeps the ship''s iron tiling set; the glass needs no texture.' $bf.atlas.texels_per_metre $bf.atlas.texels_per_metre_small $bf.atlas.fill_pct))
+    prev = $prv; latest = $lat; facts = $facts
     docs = @((PdfL 'Tidewright-Q9-baked-lantern-textures.pdf' 'Q9 PDF: baked textures'), (PdfL 'Tidewright-Q1-textured-lanterns.pdf' 'Q1 PDF: materials')) }
 }
 $tw = Join-Path $PL 'twin'
@@ -245,7 +261,7 @@ $cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individ
 
 # ---------------------------------------------------------------- write
 $data = [ordered]@{
-  intro = 'Updated 2 December 2026 (phase 2; baked game textures for the five approved lanterns added, provisional). Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
+  intro = 'Updated 3 December 2026 (Brass floor and Moonlight pewter corrected and re-baked, provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
   kinds = [ordered]@{ concept = 'Art-pack concept (painting)'; roblox = 'Roblox screenshot (today''s game)'; clay = 'Blender render · clay (Workbench)'; cycles = 'Blender render · materials (Cycles)'; baked = 'Blender render · baked game textures (Cycles)'
                       anim = 'Blender render · animation frame'; video = 'Blender animation video'; texture = 'Baked texture map'; sheet = 'Review sheet (Blender renders)' }
   statuses = [ordered]@{ reference = 'Reference'; approved = 'Approved'; material = 'Geometry approved · materials in review'; provisional = 'Provisional material review asset'; review = 'Awaiting external review'; revised = 'Revised · geometry review'; proposal = 'Proposal only'; wip = 'Next' }
@@ -257,7 +273,7 @@ $tpl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'template.html'))
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 $ep = New-Object System.Drawing.Imaging.EncoderParameters 1
 $ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 84L
-$n, $miss = 0, @()
+$n, $miss = 0, @(); $script:fresh = @()
 foreach ($dest in $script:copies.Keys) {
   $src, $shrink = $script:copies[$dest]
   $dp = Join-Path $OUT ($dest -replace '/', '\')
@@ -269,7 +285,9 @@ foreach ($dest in $script:copies.Keys) {
     $bmp = New-Object System.Drawing.Bitmap ([int]($im.Width * $s)), ([int]($im.Height * $s)); $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.InterpolationMode = 'HighQualityBicubic'; $g.DrawImage($im, 0, 0, $bmp.Width, $bmp.Height); $bmp.Save($dp, $enc, $ep); $g.Dispose(); $bmp.Dispose(); $im.Dispose()
   } else { Copy-Item $src $dp -Force }
-  $n++
+  $n++; $script:fresh += $dest
 }
+# the files to send with the next publish (index.html is rewritten every run)
+@('index.html') + $script:fresh | Set-Content -Encoding ascii (Join-Path $P 'review\hub-changed.txt')
 $all = Get-ChildItem $OUT -Recurse -File
 "hub: {0} files referenced, {1} copied now, {2:N1} MB staged, missing: {3}" -f $script:copies.Count, $n, (($all | Measure-Object Length -Sum).Sum / 1MB), ($(if ($miss) { $miss -join '; ' } else { 'none' }))

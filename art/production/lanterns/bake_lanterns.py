@@ -36,7 +36,7 @@ TEX = os.path.join(HERE, NAME, "tex")
 os.makedirs(TEX, exist_ok=True)
 sc = bpy.context.scene
 vl = bpy.context.view_layer
-facts = {"lantern": NAME, "size": SIZE, "samples": SAMPLES}
+facts = {"lantern": NAME, "size": SIZE, "samples": SAMPLES, "weathering": LS.weathering(NAME)}
 
 lan = next(o for o in bpy.data.objects if o.name.startswith("Lantern_") and o.name.endswith("_LOD0"))
 for o in list(bpy.data.objects):

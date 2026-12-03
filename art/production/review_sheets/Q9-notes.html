@@ -1,9 +1,31 @@
 <h2>Status: provisional material review assets</h2>
 <p>The five single lanterns (Brass, Sea Green, Harbor Red, Moonlight, Storm) have approved geometry at the approved
 1.3x size. This package turns their provisional materials from Package 1 into the texture sets Roblox needs. The
-materials themselves have not changed and are still waiting for the material review: if the review changes a
-material, its set is baked again in about five minutes. The Twin Lanterns are not included (their bracket is back at
-geometry review).</p>
+materials are still waiting for the material review: if the review changes a material, its set is baked again in
+about six minutes. The Twin Lanterns are not included (their bracket is back at geometry review).</p>
+<h2>Update 3 December: two corrections, re-baked</h2>
+<ul>
+<li><b>Brass, interior floor.</b> Where the blotches came from (sheet Q9-08): they are already in the reviewed
+material before any bake, and the bake copies them faithfully. So the cause is the material recipe, not the UV layout
+and not the bake. The shared metal recipe ran its rain-streak noise (made tall and thin for walls) over flat tops
+too, where it turns into 5 cm spots, and added "standing water" verdigris to every upward face, even the floor inside
+the glass where no rain reaches. A 6 cm crevice reach also drew a wide green halo round the oil fount.
+<b>Fix (recipe "weathering v2"):</b> rain streaks only on walls open to the sky; open tops collect broad, soft water
+stains instead; sheltered surfaces (behind the glass, under the roof) get a little soot and heat tarnish instead of
+verdigris; crevices reach 3 cm. The floor now reads as sheltered, softly tarnished brass. Side effect: the outer base
+ledge is a little less green than before.</li>
+<li><b>Moonlight, aged pewter.</b> The v1 pewter read as clean steel. v2: a darker, warmer pewter; hand-sized tarnish
+clouds that show on the thin cage bars; the tarnish dulls the metal slightly (a little less metallic, rougher); a
+fine, even roughness variation; dark oxide in the joints and round the rivets; a faint pale bloom on the tops that
+are open to the weather. No rust, no pitting, no green: it stays elegant.</li>
+<li>Only these two lanterns were re-baked. Sea Green, Harbor Red and Storm keep their sets and the v1 recipe they
+were made from (v2 becomes the default for them only if the material review asks for a re-bake).</li>
+<li>Geometry unchanged: LOD0 Brass 3,844 and Moonlight 4,484 triangles, as approved; LOD1 1,400 each. Same unwrap,
+same texture use (53 % and 31 %), same texels per metre. The approved lantern files were not written.</li>
+<li>Before and after use the same three cameras and the same light (front in the studio, close-up, on the ship in
+late afternoon): sheets Q9-06 (Brass) and Q9-07 (Moonlight). The "before" close-ups were rendered from the v1 baked
+sets before they were replaced. The v1 maps are kept in Git and as <code>tex/&lt;name&gt;-maps-v1.jpg</code>.</li>
+</ul>
 <h2>What was made</h2>
 <ul>
 <li>Each lantern body (frame, trim, oil lamp, wick) has one texture set: colour, normal (OpenGL, as Roblox expects),
@@ -19,20 +41,21 @@ before/after. All are Blender renders (Cycles), not Roblox screenshots.</li>
 </ul>
 <h2>Measurements (Blender)</h2>
 <table>
-<tr><th>Lantern</th><th>LOD0 / LOD1 triangles</th><th>Body surface</th><th>Texture square used</th><th>Texels per metre (1024 / 512)</th></tr>
-<tr><td>Brass</td><td>3,844 / 1,400</td><td>5.2 m&sup2;</td><td>53 %</td><td>326 / 163</td></tr>
-<tr><td>Sea Green</td><td>4,880 / 1,400</td><td>7.5 m&sup2;</td><td>43 %</td><td>247 / 123</td></tr>
-<tr><td>Harbor Red</td><td>5,428 / 1,400</td><td>8.2 m&sup2;</td><td>40 %</td><td>227 / 114</td></tr>
-<tr><td>Moonlight</td><td>4,484 / 1,400</td><td>4.9 m&sup2;</td><td>31 %</td><td>256 / 128</td></tr>
-<tr><td>Storm</td><td>4,292 / 1,400</td><td>7.2 m&sup2;</td><td>39 %</td><td>240 / 120</td></tr>
+<tr><th>Lantern</th><th>Recipe</th><th>LOD0 / LOD1 triangles</th><th>Body surface</th><th>Texture square used</th><th>Texels per metre (1024 / 512)</th></tr>
+<tr><td>Brass</td><td>v2 (3 Dec)</td><td>3,844 / 1,400</td><td>5.2 m&sup2;</td><td>53 %</td><td>326 / 163</td></tr>
+<tr><td>Sea Green</td><td>v1</td><td>4,880 / 1,400</td><td>7.5 m&sup2;</td><td>43 %</td><td>247 / 123</td></tr>
+<tr><td>Harbor Red</td><td>v1</td><td>5,428 / 1,400</td><td>8.2 m&sup2;</td><td>40 %</td><td>227 / 114</td></tr>
+<tr><td>Moonlight</td><td>v2 (3 Dec)</td><td>4,484 / 1,400</td><td>4.9 m&sup2;</td><td>31 %</td><td>256 / 128</td></tr>
+<tr><td>Storm</td><td>v1</td><td>4,292 / 1,400</td><td>7.2 m&sup2;</td><td>39 %</td><td>240 / 120</td></tr>
 </table>
 <h2>Self-review (preliminary)</h2>
 <ul>
-<li>The baked lanterns match the reviewed materials closely, close up and on the ship. Edge highlights are a little
+<li>The baked lanterns match their materials closely, close up and on the ship. Edge highlights are a little
 softer, as expected from a texture.</li>
-<li>Carried over from the materials: the Brass interior floor is blotchy; Moonlight's pewter still reads clean.</li>
+<li>Brass: the floor is fixed; a thin line of verdigris stays where the floor meets the oil fount and the posts
+(intended). Moonlight: aged but still clean-lined; at board distance the change is mostly a darker, warmer tone.</li>
 <li>The normal maps are subtle (the materials use a light bump), so most of the look is in the colour map.</li>
 <li>The automatic unwrap uses 31-53 % of each square. A hand-placed unwrap could give sharper textures at the same
-size later.</li>
+size (planned for the optimization phase).</li>
 <li>Not yet checked in Roblox: nothing has been imported.</li>
 </ul>

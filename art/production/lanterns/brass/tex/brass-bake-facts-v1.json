@@ -1,0 +1,28 @@
+{
+ "lantern": "brass",
+ "size": 1024,
+ "samples": 32,
+ "body_triangles": 2896,
+ "unwrap": {
+  "method": "smart_project",
+  "angle": 80,
+  "gap_px": 4,
+  "bleed_px": 8
+ },
+ "atlas": {
+  "faces_outside_0_1": 0,
+  "fill_pct": 53.0,
+  "texels_per_metre": 326,
+  "texels_per_metre_small": 163,
+  "body_surface_m2": 5.232
+ },
+ "bake_seconds": {
+  "albedo": 55.5,
+  "roughness": 55.8,
+  "metalness": 25.0,
+  "normal": 172.3
+ },
+ "lod1_triangles": 1400,
+ "lod1_has_bake_uv": true,
+ "lod0_triangles": 3844
+}

@@ -66,21 +66,39 @@ New-Sheet 'Q3-02-before-after' 'Benchmark house: approved clay geometry and the 
 New-Sheet 'Q3-03-material-library' 'The shared material library (one recipe per material, used by every asset)' @("$HT\m0-material-library-1.jpg", "$HT\m0-material-library-2.jpg") @('Masonry, paving, render, timber', 'Painted wood, canvas, rope, metals, glass') 1 1400
 # Q9 baked lantern game textures (provisional material review), the five approved singles
 $Q9 = [ordered]@{ 'brass' = 'Brass'; 'sea-green' = 'Sea Green'; 'harbor-red' = 'Harbor Red'; 'moonlight' = 'Moonlight'; 'storm' = 'Storm' }
-New-Sheet 'Q9-01-closeups' 'PROVISIONAL - top: the reviewed materials (procedural), bottom: the baked game textures, same camera and light' `
-  (@($Q9.Keys | ForEach-Object { "$L\$_\renders_textured\t1-front.jpg" }) + @($Q9.Keys | ForEach-Object { "$L\$_\renders_baked\t1-front.jpg" })) `
-  (@($Q9.Values | ForEach-Object { "$_ - reviewed materials" }) + @($Q9.Values | ForEach-Object { "$_ - baked textures" })) 5 380
+# Brass and Moonlight were corrected on 3 Dec (matlib weathering v2) and re-baked: their current set is renders_baked_v2
+$V2 = @('brass', 'moonlight')
+function Baked([string]$n) { if ($V2 -contains $n) { "$L\$n\renders_baked_v2" } else { "$L\$n\renders_baked" } }
+function Tag([string]$n) { if ($V2 -contains $n) { ' (corrected, v2)' } else { '' } }
+New-Sheet 'Q9-01-closeups' 'PROVISIONAL - top: the reviewed materials (procedural, v1), bottom: the current baked game textures, same camera and light' `
+  (@($Q9.Keys | ForEach-Object { "$L\$_\renders_textured\t1-front.jpg" }) + @($Q9.Keys | ForEach-Object { "$(Baked $_)\t1-front.jpg" })) `
+  (@($Q9.Values | ForEach-Object { "$_ - reviewed materials" }) + @($Q9.Keys | ForEach-Object { "$($Q9[$_]) - baked$(Tag $_)" })) 5 380
 $pairs = @(@('Q9-02-on-the-ship-1', 'brass', 'sea-green'), @('Q9-03-on-the-ship-2', 'harbor-red', 'moonlight'), @('Q9-04-on-the-ship-3', 'storm'))
 foreach ($p in $pairs) {
   $im = @(); $lb = @()
-  foreach ($n in $p[1..($p.Count - 1)]) { $im += "$L\$n\renders_textured\t4-installed-afternoon.jpg", "$L\$n\renders_baked\t4-installed-afternoon.jpg"; $lb += "$($Q9[$n]) - reviewed materials", "$($Q9[$n]) - baked game textures" }
-  New-Sheet $p[0] 'PROVISIONAL - on the approved ship, late afternoon: reviewed materials (left) and baked game textures (right)' $im $lb 2 760
+  foreach ($n in $p[1..($p.Count - 1)]) { $im += "$L\$n\renders_textured\t4-installed-afternoon.jpg", "$(Baked $n)\t4-installed-afternoon.jpg"; $lb += "$($Q9[$n]) - reviewed materials (v1)", "$($Q9[$n]) - baked game textures$(Tag $n)" }
+  New-Sheet $p[0] 'PROVISIONAL - on the approved ship, late afternoon: reviewed materials (left) and current baked game textures (right)' $im $lb 2 760
+}
+# the two corrections: v1 baked against v2 baked, same three cameras and light
+foreach ($c in @(@('Q9-06-brass-correction', 'brass', 'Brass: interior floor corrected'), @('Q9-07-moonlight-correction', 'moonlight', 'Moonlight: aged pewter'))) {
+  $n = $c[1]; $im = @(); $lb = @()
+  foreach ($s in @(@('t1-front.jpg', 'front'), @('t3-detail.jpg', 'close-up'), @('t4-installed-afternoon.jpg', 'on the ship'))) {
+    $im += "$L\$n\renders_baked\$($s[0])", "$L\$n\renders_baked_v2\$($s[0])"; $lb += "BEFORE (baked v1) - $($s[1])", "AFTER (baked v2) - $($s[1])" }
+  New-Sheet $c[0] "PROVISIONAL - $($c[2]): before and after, same cameras and light" $im $lb 2 640
+}
+if (-not $Only.Count -or ($Only | Where-Object { 'Q9-08'.StartsWith($_) })) {     # where the blotches came from: the same floor crop
+  $cr = Join-Path $PSScriptRoot 'crop.ps1'
+  & $cr -Out "review_sheets\Q9-08-brass-floor-cause.jpg" -X 300 -Y 900 -W 400 -H 130 -Scale 1.6 `
+    -Images @("$L\brass\renders_textured\t1-front.jpg", "$L\brass\renders_baked\t1-front.jpg", "$L\brass\renders_baked_v2\t1-front.jpg") `
+    -Labels @('1. reviewed material v1 (no bake): blotches already there', '2. baked v1: the bake copies them faithfully', '3. baked v2: material corrected') | Out-Null
+  "sheet Q9-08-brass-floor-cause (3)"
 }
 $maps = @(); $ml = @()
 foreach ($n in $Q9.Keys) {
   $four = @('albedo', 'normal', 'roughness', 'metalness') | ForEach-Object { "$L\$n\tex\${n}_$_.png" }
-  $maps += $four; $ml += @('colour', 'normal', 'roughness', 'metalness') | ForEach-Object { "$($Q9[$n]) $_" }
+  $maps += $four; $ml += @('colour', 'normal', 'roughness', 'metalness') | ForEach-Object { "$($Q9[$n]) $_$(if ($V2 -contains $n) { ' (v2)' })" }
   if (-not $Only.Count -or ($Only | Where-Object { 'Q9'.StartsWith($_) })) {          # one 2 x 2 picture per lantern (for the hub)
-    & $g -Out "$L\$n\tex\$n-maps.jpg" -Cols 2 -Cell 512 -Images $four -Labels @('Colour', 'Normal (OpenGL)', 'Roughness', 'Metalness') -Title "$($Q9[$n]): baked maps, 1024 (provisional)" | Out-Null
+    & $g -Out "$L\$n\tex\$n-maps.jpg" -Cols 2 -Cell 512 -Images $four -Labels @('Colour', 'Normal (OpenGL)', 'Roughness', 'Metalness') -Title "$($Q9[$n]): baked maps, 1024$(Tag $n) (provisional)" | Out-Null
   }
 }
 New-Sheet 'Q9-05-maps' 'PROVISIONAL - the baked maps (1024; a 512 copy of each is made for LOD1)' $maps $ml 4 360

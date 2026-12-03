@@ -2,6 +2,7 @@
  "lantern": "moonlight",
  "size": 1024,
  "samples": 32,
+ "weathering": "v2",
  "body_triangles": 3488,
  "unwrap": {
   "method": "smart_project",
@@ -17,10 +18,10 @@
   "body_surface_m2": 4.913
  },
  "bake_seconds": {
-  "albedo": 36.8,
-  "roughness": 37.7,
-  "metalness": 17.3,
-  "normal": 118.3
+  "albedo": 55.9,
+  "roughness": 55.1,
+  "metalness": 38.1,
+  "normal": 186.0
  },
  "lod1_triangles": 1400,
  "lod1_has_bake_uv": true,

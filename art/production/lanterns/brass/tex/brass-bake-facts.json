@@ -2,6 +2,7 @@
  "lantern": "brass",
  "size": 1024,
  "samples": 32,
+ "weathering": "v2",
  "body_triangles": 2896,
  "unwrap": {
   "method": "smart_project",
@@ -17,10 +18,10 @@
   "body_surface_m2": 5.232
  },
  "bake_seconds": {
-  "albedo": 55.5,
-  "roughness": 55.8,
-  "metalness": 25.0,
-  "normal": 172.3
+  "albedo": 81.5,
+  "roughness": 80.9,
+  "metalness": 49.9,
+  "normal": 273.3
  },
  "lod1_triangles": 1400,
  "lod1_has_bake_uv": true,

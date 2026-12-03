@@ -71,4 +71,20 @@ foreach ($ln in @('brass', 'sea-green', 'harbor-red', 'moonlight', 'storm')) {
                 Out = @("$ln\renders_baked\$($shotfile[$sh])") }
   }
 }
+# Material corrections (3 Dec): Brass floor and Moonlight pewter on matlib weathering v2, the other three untouched.
+# In order: the v1 baked close-up (the "before" for the detail camera; run before the re-bake overwrites the v1 set),
+# a cheap v2 test frame, the re-bake (run with -Force: it replaces the v1 set, which stays in Git), then the same
+# three cameras on the v2 set into renders_baked_v2.
+foreach ($ln in @('brass', 'moonlight')) {
+  $jobs += @{ Name = "v1-detail-$ln"; Group = "lfix-$ln"; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', $ln, "$ln\renders_baked", 'shots=detail', 'samples=28', "blend=$ln\${ln}_lantern_baked.blend")
+              Out = @("$ln\renders_baked\t3-detail.jpg") }
+  $jobs += @{ Name = "fixtest-$ln"; Group = "lfix-$ln"; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', $ln, "$ln\renders_v2_test", 'shots=detail,front', 'samples=12', 'pct=50', 'tag=test-')
+              Out = @("$ln\renders_v2_test\test-t3-detail.jpg", "$ln\renders_v2_test\test-t1-front.jpg") }
+  $jobs += @{ Name = "rebake-$ln"; Group = "lfix-$ln"; Dir = 'lanterns'; Args = @('-b', "$ln\${ln}_lantern.blend", '--factory-startup', '--python', 'bake_lanterns.py', '--', $ln)
+              Out = @("$ln\${ln}_lantern_baked.blend", "$ln\tex\$ln-bake-facts.json", "$ln\tex\${ln}_albedo_512.png") + (@('albedo', 'normal', 'roughness', 'metalness') | ForEach-Object { "$ln\tex\${ln}_$_.png" }) }
+  foreach ($sh in @('front', 'detail', 'afternoon')) {
+    $jobs += @{ Name = "baked2-$ln-$sh"; Group = "lfix-$ln"; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', $ln, "$ln\renders_baked_v2", "shots=$sh", 'samples=28', "blend=$ln\${ln}_lantern_baked.blend")
+                Out = @("$ln\renders_baked_v2\$($shotfile[$sh])") }
+  }
+}
 $jobs
