@@ -1,4 +1,4 @@
-﻿# Banners (Stage A geometry, awaiting review)
+﻿# Banners (geometry approved; textures and wind animation provisional, v2)
 
 Six cosmetic banners after `art/TIDEWRIGHT_Art_Pack/07_Banners` (Flat_Patterns = artwork, Ship_Previews = how they fly).
 
@@ -25,3 +25,15 @@ Cloth: 28 x 8 grid, double-sided (896 tris); the rest is the staff, cap, hem sle
 
 Self-review: pass 1 cloth too flat (looked like a board) and the ship camera missed the banner. Pass 2: stronger
 wave, ripple and twist; reframed. Remaining: folds are procedural (no sag creases at the hoist); fine for a greybox.
+
+## Stage B: textures and wind animation (provisional, v2 on 3 Dec)
+`banner_stageb.py <name>` (about 20 s each): calm rest pose, fill UVs, the art-pack picture kept pixel for pixel,
+hems and stitches, subtle wear, baked colour 1024 x 512 and roughness and normal 512 x 256, a 7-bone skinned rig and a
+60-frame (2 s) loop; `render_banner_anim.py` makes the Workbench MP4 and eight stills from the saved file.
+- v2: each banner's own wave (`wind()`, from its phase and waves numbers), lift 0.012 rad and twist 0.05 rad (v1 0.03
+  and 0.065: in-plane lift caused most of the stretch), edge stretch 2.1-2.5 % (v1 3.8-4.5 %), canvas round placed
+  emblems from three blended layers (v1 mirrored one strip: seams).
+- Fixed: the saved file now carries the baked game material (`Banner_Cloth`) on the cloth; v1 kept the bake's source
+  material, so the v1 previews showed the art-pack picture instead of the bake. An assert in `game_materials` checks it.
+- v1 previews kept in `<name>/anim_v1`; `inspect_stageb.py` prints a saved file's slots and image nodes.
+- Not yet exported to Roblox (skinned mesh and clip).

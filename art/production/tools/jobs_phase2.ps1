@@ -55,6 +55,8 @@ $jobs += @{ Name = 'mast-scene'; Group = 'mast'; Dir = 'lanterns'; Args = @('-b'
             Out = @('mast_scene.blend', 'mast-scene-facts.json') }
 $jobs += @{ Name = 'banner-anchor-stills'; Group = 'mast'; Dir = 'banners'; Args = @('-b', '..\lanterns\mast_scene.blend', '--factory-startup', '--python', 'banner_ship_stills.py', '--', 'anchor', 'anchor\stills_textured', 'samples=28')
             Out = @('anchor\stills_textured\s1-cloth-neutral.jpg', 'anchor\stills_textured\s2-masthead-afternoon.jpg') }
+$jobs += @{ Name = 'banner-anchor-stills-v2'; Group = 'mast'; Dir = 'banners'; Args = @('-b', '..\lanterns\mast_scene.blend', '--factory-startup', '--python', 'banner_ship_stills.py', '--', 'anchor', 'anchor\stills_textured_v2', 'samples=28')
+            Out = @('anchor\stills_textured_v2\s1-cloth-neutral.jpg', 'anchor\stills_textured_v2\s2-masthead-afternoon.jpg') }
 foreach ($s in 1, 2) { $jobs += @{ Name = "material-library-$s"; Group = 'matlib'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', "..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg", "set=$s")
             Out = @("..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg") } }
 # Lantern game texture sets: the five approved singles (the Twin stays at geometry review), then the same cameras and

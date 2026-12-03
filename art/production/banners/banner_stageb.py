@@ -11,7 +11,7 @@ What changes:
   wasted on the taper. A second UV map ("Metric", metres) places the artwork.
 - Artwork: the art pack picture is kept exactly (same pixels, no recolour). Its emblem is placed undistorted about
   40% along the cloth, sized to two thirds of the cloth's height there, and the plain canvas around it is continued
-  from the picture's own empty canvas (mirrored). A picture with no emblem (plain pennant) is just canvas.
+  from the picture's own empty canvas (v2: three blended layers, no mirror seams). No emblem (plain pennant): canvas.
 - Fabric: sewn hems (doubled cloth with a stitch line) on every free edge, subtle wear: grime at the hoist, faded
   patches, darker frayed fly ends. Normal map: weave, hem ridges, stitches.
 - Rig: 7 bones along the cloth. Bone 0 holds the hoist, the sleeve, the staff and the rings and is never animated, so
@@ -206,13 +206,29 @@ def cloth_material(img, box, med):
         Hd = min(Hd, (L * 0.5) / max(2 * (u1 - u0), 0.05))     # never wider than half the cloth
         eu_c, ev_c = (u0 + u1) / 2, (v0 + v1) / 2
         Wd = 2 * Hd
-        cu = g.add(0.03, g.m("PINGPONG", g.mul(x, 1.0 / Wd), 0.24))
-        cv = g.add(0.03, g.m("PINGPONG", g.add(g.mul(y, 1.0 / Hd), 0.5), 0.94))
-        cc = g.node("ShaderNodeCombineXYZ")
-        g.put(cc.inputs[0], cu)
-        g.put(cc.inputs[1], cv)
-        t1 = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
-        nt.links.new(cc.outputs[0], t1.inputs[0])
+        # the plain canvas round the emblem, from the picture's own empty canvas (its left quarter). v1 mirrored one
+        # strip back and forth, which left straight mirror seams and the same blotches every 0.48 picture widths. v2:
+        # two layers with different periods, offsets and a flipped V, their coordinates bent a little by noise, and
+        # mixed by a broad noise mask, so no seam line or repeat lines up.
+        pm2 = g.coords("UV")
+        wob = g.mul(g.sub(g.noise(g.coords("UV", (3.0, 3.0, 3.0)), 1.0, 2.0, 0.5), 0.5), 0.05)
+
+        def canvas_layer(period, off_u, off_v, flip):
+            yy = g.mul(y, -1.0 if flip else 1.0)
+            cu_ = g.add(0.03, g.m("PINGPONG", g.add(g.add(g.mul(x, 1.0 / Wd), off_u), wob), period))
+            cv_ = g.add(0.03, g.m("PINGPONG", g.add(g.add(g.mul(yy, 1.0 / Hd), 0.5 + off_v), g.mul(wob, 0.7)), 0.94))
+            cc_ = g.node("ShaderNodeCombineXYZ")
+            g.put(cc_.inputs[0], cu_)
+            g.put(cc_.inputs[1], cv_)
+            t_ = g.node("ShaderNodeTexImage", image=img, interpolation="Cubic", extension="EXTEND")
+            nt.links.new(cc_.outputs[0], t_.inputs[0])
+            return t_.outputs[0]
+        la = canvas_layer(0.24, 0.0, 0.0, False)
+        lb = canvas_layer(0.17, 0.11, 0.37, True)
+        lc = canvas_layer(0.21, 0.05, 0.71, False)
+        m1 = g.ss(0.38, 0.62, g.noise(g.coords("UV", (1.0, 1.0, 1.0)), 2.6, 2.0, 0.5))
+        m2 = g.ss(0.4, 0.6, g.noise(g.coords("UV", (1.0, 1.0, 1.0), loc=(5.3, 1.7, 0.0)), 1.7, 2.0, 0.5))
+        canvas = g.cmix(g.cmix(la, lb, m1), lc, g.mul(m2, 0.6))
         au = g.add(eu_c, g.mul(g.sub(x, EMBLEM_AT * L), 1.0 / Wd))
         av = g.add(ev_c, g.mul(y, 1.0 / Hd))
         ca = g.node("ShaderNodeCombineXYZ")
@@ -223,7 +239,7 @@ def cloth_material(img, box, med):
         mu = 0.05
         inside_u = g.mul(g.ss(u0 - 2 * mu, u0 - mu, au), g.ss(u1 + 2 * mu, u1 + mu, au))
         inside_v = g.mul(g.ss(v0 - 2 * mu, v0 - mu, av), g.ss(v1 + 2 * mu, v1 + mu, av))
-        col = g.cmix(t1.outputs[0], t2.outputs[0], g.mul(inside_u, inside_v))    # hems and stitching from the edge distance
+        col = g.cmix(canvas, t2.outputs[0], g.mul(inside_u, inside_v))    # hems and stitching from the edge distance
     at = g.node("ShaderNodeAttribute", attribute_name="edge")
     ed = at.outputs["Fac"]
     hem = g.ss(0.045, 0.035, ed)
@@ -304,10 +320,15 @@ def game_materials(ob, imgs, canvas_rgb):
     mats = {"Glass": g.mat, "Frame": ML.flat("Banner_Hem", hexcol, 0.88),
             "Trim": ML.timber("Banner_Staff", "staff_pine", coords="Object", grain="Z", weather=0.25),
             "Bracket": ML.metal("Banner_Fittings", "worn_iron")}
+    # the cloth slot by its index: it already holds Banner_Cloth_Proc (the bake source), so the name test below never
+    # matched it, and v1 saved the procedural material on the cloth instead of these baked maps (fixed 3 Dec)
+    ob.data.materials[K.MATS.index("Glass")] = mats.pop("Glass")
     for i, m in enumerate(ob.data.materials):
         base = m.name.split(".")[0]
         if base in mats:
             ob.data.materials[i] = mats[base]
+    used = [m.name for m in ob.data.materials]
+    assert "Banner_Cloth" in used and "Banner_Cloth_Proc" not in used, used
 
 
 # ------------------------------------------------------------------ rig and animation
@@ -372,24 +393,40 @@ def rig(ob):
     return arm, names
 
 
-def animate(arm, names, A_side, A_twist=0.065, A_lift=0.03, lag=0.95):
-    """One loop: a wave travels from the hoist to the fly. Bone k lags k * `lag` radians; amplitudes grow toward the
+# v2 wind (3 Dec). v1 gave all six banners the same wave, and its "lift" (a turn about the bone's X axis) bends the
+# cloth inside its own plane, which no cloth can do without stretching: strain ~ half the hoist x the angle step
+# between bones / bone length, the main part of v1's 4 %. v2 lifts much less (gravity droop already gives the vertical
+# shape), twists a little less, and gives each banner its own wave from its design numbers (phase, waves): a different
+# start in the loop, wave length along the cloth, fly-end ripple and twist timing. Still exactly 60 frames, seamless.
+A_TWIST, A_LIFT = 0.05, 0.012
+
+
+def wind(name):
+    p, w = phase, waves                               # from build_banners.BANNERS (the approved frozen poses)
+    return {"offset": 2 * math.pi * p, "lag": 0.70 + 0.2 * w, "ripple": 0.16 + 0.22 * p, "ripple_phase": 0.6 + 5.0 * p,
+            "twist_phase": 1.2 + 3.0 * p, "lift_phase": 4.0 * p, "swing": 0.20 + 0.05 * p}
+
+
+def animate(arm, names, A_side, A_twist=A_TWIST, A_lift=A_LIFT, wv=None):
+    """One loop: a wave travels from the hoist to the fly. Bone k lags k * lag radians; amplitudes grow toward the
     fly (the hoist is held, the free end moves most). A second harmonic adds a small ripple at the fly end."""
+    wv = wv or wind(NAME)
+    lag, o = wv["lag"], wv["offset"]
     bpy.context.scene.render.fps = FPS
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, FRAMES - 1
     for pb in arm.pose.bones:
         pb.rotation_mode = "XYZ"
     for f in range(0, 2 * FRAMES + 1):              # two loops keyed (the game clip is frames 0-59)
-        t = 2 * math.pi * f / FRAMES
+        t = 2 * math.pi * f / FRAMES + o
         for k, nm in enumerate(names):
             pb = arm.pose.bones[nm]
             if k == 0:
                 pb.rotation_euler = (0, 0, 0)
             else:
                 g = 0.45 + 0.55 * k / (BONES - 1)
-                side = A_side * g * math.sin(t - k * lag) + 0.25 * A_side * g * (k / (BONES - 1)) ** 2 * math.sin(2 * t - 2 * k * lag + 0.6)
-                twist = A_twist * g * math.sin(t - k * lag + 1.2)
-                lift = A_lift * g * math.sin(2 * t - k * lag)
+                side = A_side * g * math.sin(t - k * lag) + wv["ripple"] * A_side * g * (k / (BONES - 1)) ** 2 * math.sin(2 * t - 2 * k * lag + wv["ripple_phase"])
+                twist = A_twist * g * math.sin(t - k * lag + wv["twist_phase"])
+                lift = A_lift * g * math.sin(2 * t - k * lag + wv["lift_phase"])
                 pb.rotation_euler = (lift, twist, side)
             pb.keyframe_insert("rotation_euler", frame=f)
 
@@ -436,15 +473,17 @@ def main():
     imgs = bake(ob, g, col, rough, hgt)
     game_materials(ob, imgs, med)
     arm, names = rig(ob)
-    # pick the sideways amplitude so the fly end swings about 22% of the cloth length overall (calm, steady breeze)
-    animate(arm, names, 0.16)
+    # pick the sideways amplitude so the fly end swings 20-25% of the cloth length (calm, steady breeze; per banner)
+    wv = wind(NAME)
+    animate(arm, names, 0.16, wv=wv)
     m = measure(ob, cloth_v)
-    scale = 0.22 / max(m["tip_swing_of_length"], 1e-3)
+    scale = wv["swing"] / max(m["tip_swing_of_length"], 1e-3)
     for act in bpy.data.actions:
         bpy.data.actions.remove(act)
-    animate(arm, names, 0.16 * scale)
+    animate(arm, names, 0.16 * scale, wv=wv)
     m = measure(ob, cloth_v)
-    facts = {"name": title, "bones": BONES, "frames": FRAMES, "fps": FPS, "loop_s": FRAMES / FPS,
+    facts = {"name": title, "version": "v2", "bones": BONES, "frames": FRAMES, "fps": FPS, "loop_s": FRAMES / FPS,
+             "wind": {k: round(v, 3) for k, v in wv.items()}, "twist_rad": A_TWIST, "lift_rad": A_LIFT,
              "side_amplitude_rad": round(0.16 * scale, 3), "emblem_box_in_art": [round(v, 3) for v in box] if box else None,
              "emblem_at_along_cloth": EMBLEM_AT if MODE == "decal" else None, "artwork_mode": MODE, "textures": {k: os.path.basename(v.filepath_raw) for k, v in imgs.items()},
              "texture_sizes": {k: list(v.size) for k, v in imgs.items()}, "triangles": K.triangles(ob)}

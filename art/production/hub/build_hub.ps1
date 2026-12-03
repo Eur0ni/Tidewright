@@ -149,21 +149,31 @@ $ba = @()
 foreach ($b in @(@('anchor', 'Anchor', 'anchor', 'placed emblem'), @('compass-rose', 'Compass Rose', 'compass', 'placed emblem'), @('crossed-oars', 'Crossed Oars', 'crossed_oars', 'whole design over the cloth'),
                  @('gull-and-wave', 'Gull and Wave', 'gull_wave', 'whole design over the cloth'), @('lighthouse', 'Lighthouse', 'lighthouse', 'placed emblem'), @('plain-pennant', 'Plain Pennant', 'plain_pennant', 'canvas'))) {
   $fj = Get-Content (Join-Path $PB "$($b[0])\anim-facts.json") | ConvertFrom-Json
+  $f1 = Get-Content (Join-Path $PB "$($b[0])\anim-facts-v1.json") | ConvertFrom-Json
   $pat = if ($b[0] -eq 'plain-pennant') { 'plain_pennant_pattern.png' } else { "$($b[2])_banner_pattern.png" }
   $shp = if ($b[0] -eq 'plain-pennant') { 'plain_pennant_ship.png' } else { "$($b[2])_banner_ship.png" }
-  $lat = @((Img (Join-Path $PB "$($b[0])\anim\wind_0000-0119.mp4") "banners/$($b[0])-wind-loop.mp4" 'Wind loop (two loops of 2 s)' 'video'),
-           (Img (Join-Path $PB "$($b[0])\anim\f15.jpg") "banners/$($b[0])-f15.jpg" 'Frame 15, baked textures' 'anim'),
-           (Img (Join-Path $PB "$($b[0])\tex\$($b[0])_cloth_albedo.png") "banners/$($b[0])-albedo.png" 'Baked colour map 1024 x 512' 'texture'))
-  $lat[0].poster = "banners/$($b[0])-f15.jpg"   # still frame shown before the video plays
-  if ($b[0] -eq 'anchor') { $lat += Img (Join-Path $PB 'anchor\stills_textured\s2-masthead-afternoon.jpg') 'banners/anchor-masthead.jpg' 'On the main truck, late afternoon' 'cycles' }
-  $ba += A "ban-$($b[0])" "Banner: $($b[1])" 'material' @{ statusText = 'Geometry and main-truck mounting approved. Textures and animation are provisional prototypes.'; latestNote = 'Textured, animated'; pack = 'Q2'
+  # v2 (3 Dec): own wind per banner, less stretch, canvas without mirror seams, and the cloth now really carries the
+  # baked maps (v1 files kept the bake's source material, so v1 previews showed the art-pack picture, not the bake)
+  $lat = @((Img (Join-Path $PB "$($b[0])\anim\wind_0000-0119.mp4") "banners/$($b[0])-wind-loop-v2.mp4" 'v2 wind loop on the baked game texture (two loops of 2 s)' 'video'),
+           (Img (Join-Path $PB "$($b[0])\anim\f15.jpg") "banners/$($b[0])-f15-v2.jpg" 'v2 frame 15, baked game texture' 'anim'),
+           (Img (Join-Path $PB "$($b[0])\tex\$($b[0])_cloth_albedo.png") "banners/$($b[0])-albedo-v2.png" 'v2 baked colour map 1024 x 512' 'texture'))
+  $lat[0].poster = "banners/$($b[0])-f15-v2.jpg"   # still frame shown before the video plays
+  if ($b[0] -eq 'anchor') { $lat += @((Img (Join-Path $PB 'anchor\stills_textured_v2\s1-cloth-neutral.jpg') 'banners/anchor-cloth-v2.jpg' 'v2 fabric close-up (baked game material)' 'cycles'),
+                                      (Img (Join-Path $PB 'anchor\stills_textured_v2\s2-masthead-afternoon.jpg') 'banners/anchor-masthead-v2.jpg' 'v2 on the main truck, late afternoon' 'cycles')) }
+  $prv = @((Img (Join-Path $PB "$($b[0])\anim_v1\wind_0000-0119.mp4") "banners/$($b[0])-wind-loop.mp4" 'v1 wind loop (one wave for all six; showed the art-pack picture, not the bake)' 'video'),
+           (Img (Join-Path $PB "$($b[0])\anim_v1\f15.jpg") "banners/$($b[0])-f15.jpg" 'v1 frame 15' 'anim'),
+           (Img (Join-Path $PB "$($b[0])\renders\3-three-quarter.jpg") "banners/$($b[0])-clay.jpg" 'Approved geometry (clay)' 'clay'))
+  $prv[0].poster = "banners/$($b[0])-f15.jpg"
+  $ba += A "ban-$($b[0])" "Banner: $($b[1])" 'material' @{ statusText = 'Geometry and main-truck mounting approved. Textures and animation are provisional prototypes (v2, 3 Dec).'; latestNote = 'v2: own wind, less stretch, baked texture shown'; pack = 'Q2'
     ref = @((Ref "07_Banners\Flat_Patterns\$pat" 'Flat pattern (exact artwork)'), (Ref "07_Banners\Ship_Previews\$shp" 'On the ship'))
-    prev = @((Img (Join-Path $PB "$($b[0])\renders\3-three-quarter.jpg") "banners/$($b[0])-clay.jpg" 'Approved geometry (clay)' 'clay'))
+    prev = $prv
     latest = $lat
-    facts = @("Artwork: $($b[3]); original pixels kept.", (Fmt 'Wind rig: 7 bones (hoist bone fixed), 60 frames at 30 fps; largest edge stretch {0}%, squash {1}%; hoist movement {2} m; fly-end swing {3} m.' $fj.max_stretch_pct $fj.max_squash_pct $fj.hoist_max_move_m $fj.tip_swing_m), '1,568 triangles; baked colour 1024 x 512, roughness and normal 512 x 256.') }
+    facts = @("Artwork: $($b[3]); original pixels kept.",
+              (Fmt 'Wind rig v2: 7 bones (hoist bone fixed), 60 frames at 30 fps, this banner''s own wave (wave lag {4} rad per bone); largest edge stretch {0}% (v1 {5}%), squash {1}% (v1 {6}%); hoist movement {2} m; fly-end swing {3} m.' $fj.max_stretch_pct $fj.max_squash_pct $fj.hoist_max_move_m $fj.tip_swing_m $fj.wind.lag $f1.max_stretch_pct $f1.max_squash_pct),
+              '1,568 triangles; baked colour 1024 x 512, roughness and normal 512 x 256.') }
 }
 $cats += [ordered]@{ id = 'banners'; title = 'Banners: textures and wind animation'; short = 'Banners'
-  intro = 'The videos are Blender animation previews (Workbench, textured): the real skinned rig playing its loop, not still poses.'; assets = $ba }
+  intro = 'The videos are Blender animation previews (Workbench, textured): the real skinned rig playing its loop, not still poses. v2 (3 Dec) shows the baked game texture; the v1 previews showed the art-pack picture through the bake''s source material, which put the placed emblems too large and too far out.'; assets = $ba }
 
 # ---------------------------------------------------------------- harbor buildings and canopy
 $HT = Join-Path $PH 'harbor-house\renders_textured'
@@ -261,7 +271,7 @@ $cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individ
 
 # ---------------------------------------------------------------- write
 $data = [ordered]@{
-  intro = 'Updated 3 December 2026 (Brass floor and Moonlight pewter corrected and re-baked, provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
+  intro = 'Updated 3 December 2026 (Brass floor and Moonlight pewter corrected and re-baked; banners v2: own wind per banner, less stretch, baked texture really shown; all provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
   kinds = [ordered]@{ concept = 'Art-pack concept (painting)'; roblox = 'Roblox screenshot (today''s game)'; clay = 'Blender render · clay (Workbench)'; cycles = 'Blender render · materials (Cycles)'; baked = 'Blender render · baked game textures (Cycles)'
                       anim = 'Blender render · animation frame'; video = 'Blender animation video'; texture = 'Baked texture map'; sheet = 'Review sheet (Blender renders)' }
   statuses = [ordered]@{ reference = 'Reference'; approved = 'Approved'; material = 'Geometry approved · materials in review'; provisional = 'Provisional material review asset'; review = 'Awaiting external review'; revised = 'Revised · geometry review'; proposal = 'Proposal only'; wip = 'Next' }

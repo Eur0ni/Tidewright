@@ -1,3 +1,22 @@
+<h2>Update 3 December: banners v2 (provisional)</h2>
+<ul>
+<li><b>Each banner has its own wind.</b> v1 gave all six the same wave. v2 derives each banner's wave from its approved
+design numbers: a different start in the loop, wave length along the cloth, fly-end ripple and twist timing, and a
+fly-end swing of 20-25 % of the cloth. Still one seamless 2-second loop (60 frames at 30 fps), hoist fixed.</li>
+<li><b>Less stretch.</b> Most of v1's 4 % came from "lift": turning bones up and down bends the cloth inside its own
+plane, which real cloth cannot do without stretching. v2 lifts far less (the droop already gives the vertical shape)
+and twists a little less. Largest edge stretch now 2.1-2.5 % (v1 3.8-4.5 %); Plain Pennant 1.1 % (v1 1.4 %). The
+Anchor banner still clears the stays, sails and spars at every 4th frame of the loop.</li>
+<li><b>Canvas without mirror seams.</b> Round the placed emblems (Anchor, Compass Rose, Lighthouse) v1 mirrored one strip
+of the picture's empty canvas back and forth, leaving straight seams and repeated blotches. v2 blends three layers of
+that canvas with different periods and offsets, bent a little by noise. A faint trace of the canvas's own marks remains.</li>
+<li><b>A correction to v1's previews.</b> The v1 files kept the bake's source material on the cloth instead of the baked
+maps (a material-slot mix-up in the script), so the v1 Workbench previews showed the art-pack picture stretched over
+the cloth, not the baked texture. For the three placed emblems that drew the emblem too large and too far toward the
+fly. The baked maps themselves were right. v2 puts the baked game material on the cloth (the script now checks it),
+so every v2 preview shows exactly what Roblox would get. Sheet Q2-05 shows v1 and v2 side by side.</li>
+<li>v1 previews are kept in each banner's <code>anim_v1</code> folder.</li>
+</ul>
 <h2>Approved geometry, now textured and animated (provisional)</h2>
 <p>Same cloth outline, grid, staff and main-truck mounting as approved. New: a calm rest pose (droop and a slight belly); UVs that fill the whole texture; the original artwork kept pixel for pixel; sewn hems with a stitch line on every free edge; subtle wear (grime at the hoist, faded patches, darker fly ends); a weave and hem normal map. Baked game maps per banner: colour 1024 x 512, roughness and normal 512 x 256.</p>
 <h2>How the artwork sits on the tapered cloth</h2>
@@ -17,4 +36,4 @@
 <h2>Rendering</h2>
 <p>Animation previews: Workbench, textured, 960 x 540, two loops (MP4 in each banner's anim folder) plus eight stills. The fabric close-up and the masthead view: Cycles, 28 samples, with the ship cut down to the rigging above 16 m. Compromise: Workbench shows the colour map without the fabric's sheen and normal detail.</p>
 <h2>Remaining weaknesses</h2>
-<p>About 4% edge stretch remains where neighbouring bones twist differently (a 7th animated bone or less twist would lower it); the wave is the same on all six banners (could be varied per banner); the mirrored canvas round placed emblems repeats faintly; not yet exported to Roblox (FBX with the bones, Animator clip).</p>
+<p>v1 list (stretch, one wave for all, mirrored canvas) addressed in v2 above. Still open: the six waves differ in timing and shape but share one recipe (a gust or a slower second rhythm would need a longer loop); the v2 canvas is a little plainer than the picture's own canvas; not yet exported to Roblox (skinned mesh with its bones and the clip).</p>
