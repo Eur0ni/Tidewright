@@ -1,7 +1,7 @@
 {
  "name": "harbor-house",
  "lod0": 5432,
- "lod1": 3431,
+ "lod1": 3191,
  "lod0_by_material": {
   "Stone": 202,
   "Dressed": 1428,
@@ -28,10 +28,11 @@
   "Shutter": 204,
   "Door": 52,
   "WinFrame": 466,
-  "Plant": 360,
+  "Plant": 120,
   "Plaster": 27
  },
  "tagged_faces": 728,
  "hidden_faces_removed": 166,
- "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+ "plant_shell_faces": 120,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
 }

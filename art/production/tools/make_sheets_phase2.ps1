@@ -74,8 +74,10 @@ $b4 = @('townhouse-narrow', 'townhouse-wide', 'fisherman-cottage', 'lighthouse')
 $b4L = @('Narrow townhouse (green palette)', 'Wide townhouse (red palette, limewash)', 'Fisherman cottage (cream palette, limewash)', 'Lighthouse (blue palette)')
 New-Sheet 'Q3-08-approved-buildings-neutral' 'The other approved buildings with material library v2, neutral daylight (geometry unchanged)' @($b4 | ForEach-Object { "harbor\$_\renders_textured\m1-neutral-three-quarter.jpg" }) $b4L 2 760
 New-Sheet 'Q3-09-approved-buildings-afternoon' 'The other approved buildings with material library v2, late afternoon' @($b4 | ForEach-Object { "harbor\$_\renders_textured\m3-afternoon-three-quarter.jpg" }) $b4L 2 760
-# Q3-10 (3 Dec): limewash corrected (over stone and mortar, worn in patches); the full-quality re-render was stopped by low memory, so the fix is shown at preview quality
-New-Sheet 'Q3-10-limewash-fix' 'Limewash fix, wide townhouse: before (full quality) and after (PREVIEW quality: 12 samples, 60 %)' @('harbor\townhouse-wide\renders_textured\m3-afternoon-three-quarter.jpg', 'harbor\townhouse-wide\renders_wash_preview\m3-afternoon-three-quarter.jpg', 'harbor\townhouse-wide\renders_wash_preview\m2-neutral-door-detail.jpg') @('Before: white stones in dark joints (spotty)', 'After, preview: the wash covers stone and mortar', 'After, preview close-up') 3 620
+# Q3-10 / Q3-11 (3 Dec, evening): the limewash at full quality, and the dressed stone v2 with the footing (before = the
+# renders committed before this pass, kept in renders_textured_v2\before-stone-v2)
+New-Sheet 'Q3-10-limewash-full-quality' 'Limewash at full quality: brushed over stone and mortar alike, worn back in patches' @('harbor\townhouse-wide\renders_textured\crop-wash-front.jpg', 'harbor\fisherman-cottage\renders_textured\crop-wash-front.jpg') @('Wide townhouse, neutral daylight (2x crop)', 'Fisherman cottage, late afternoon (2x crop)') 1 1100
+New-Sheet 'Q3-11-dressed-stone-v2' 'Dressed stone v2 and the plinth footing, same camera: before (left) and after (right)' @("$HT2\before-stone-v2\m2-neutral-door-detail.jpg", "$HT2\m2-neutral-door-detail.jpg", "$HT2\before-stone-v2\m6-neutral-window.jpg", "$HT2\m6-neutral-window.jpg") @('Before: tooling lines and streaks read as wood grain; sharp mortar shards', 'After: mottled, pitted stone, worn edges; mortar without shards', 'Before: window, sill and quoins', 'After: sill, quoins and the plinth with its footing joints') 2 760
 # Q10 building LODs (3 Dec): made from the approved LOD0 by dropping tagged close-up detail (harbor\build_lods.py)
 $b5 = @('harbor-house', 'townhouse-narrow', 'townhouse-wide', 'fisherman-cottage', 'lighthouse')
 $b5L = @('Benchmark house', 'Narrow townhouse', 'Wide townhouse', 'Fisherman cottage', 'Lighthouse')
@@ -90,6 +92,11 @@ foreach ($i in 0..4) { $b = $b5[$i]
   $im += "harbor\$b\renders_lods\d1-lod0-18m.jpg", "harbor\$b\renders_lods\d1-lod1-18m.jpg", "harbor\$b\renders_lods\d2-lod0-45m.jpg", "harbor\$b\renders_lods\d2-lod1-45m.jpg"
   $lb += "$($b5L[$i]): LOD0 at 18 m", 'LOD1 at 18 m (across the street)', 'LOD0 at 45 m', 'LOD1 at 45 m (across the harbor)' }
 New-Sheet 'Q10-02-lods-at-distance' 'LOD0 vs LOD1, game camera, 18 m and 45 m: each pair should match' $im $lb 4 420
+New-Sheet 'Q10-03-plant-shells' 'Flower boxes at 18 m: LOD0 plants (36 triangles each) and the LOD1 shells (12 each)' @('harbor\townhouse-wide\renders_lods\plants-18m-crop.jpg') @('Wide townhouse, game camera at 18 m, 2x crop') 1 1100
+# Q11 (3 Dec): layout B with the material library (harbor/dress_layout.py), full quality
+$LB = 'harbor\composed\B\renders_materials'
+New-Sheet 'Q11-01-street' 'Layout B with materials: a player turned round from the spawn to the houses (game camera)' @("$LB\l1-afternoon-street.jpg") @('Late afternoon; tavern, harbor house and Chandler, the back lane above') 1 1280
+New-Sheet 'Q11-02-from-the-sea-and-above' 'Layout B with materials: from the sea and from above' @("$LB\l2-afternoon-from-the-sea.jpg", "$LB\l3-afternoon-elevated.jpg") @('From the sea', 'From above the lighthouse side') 1 1280
 # Q2 v2 (3 Dec): per-banner wind, less stretch, canvas without mirror seams; v1 kept in <name>\anim_v1
 $six = @('anchor', 'compass-rose', 'crossed-oars', 'gull-and-wave', 'lighthouse', 'plain-pennant')
 $sixL = @('Anchor', 'Compass Rose', 'Crossed Oars', 'Gull and Wave', 'Lighthouse', 'Plain Pennant')

@@ -9,6 +9,7 @@ LOD1  harbor distance: LOD0 minus the faces the builder tagged as close-up detai
       still read at harbor distance stay (flower-box plants, shutter ledges, glazing bars, quoins). Every face it keeps
       IS a LOD0 face, so it uses the same UVs and the same texture sets (no extra memory). No decimation.
       Faces buried in the stone mass (the backs of lintels, sills, quoins) are left out too: nobody can see them.
+      Each flower-box plant becomes one small shell (convex hull of its widest ring, top and foot); the boxes stay.
 No LOD2: the plan has none for buildings (LOD1 meets the budget); a far model for the board would be its own massing.
 Workbench clay renders through the game's camera (70 degree vertical field of view) at the same close camera and at
 18 m (51 studs, across the spawn street) and 45 m (130 studs, across the harbor), where LOD0 and LOD1 must match.
@@ -99,14 +100,66 @@ for f in bm.faces:
         hidden.append(f)
 bmesh.ops.delete(bm, geom=hidden, context="FACES")
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+
+# flower boxes (approved 4 Dec: keep the boxes, simplify the plants at distance): the five lathed plants of each box
+# become small shells (the convex hull of each plant's widest ring, top and foot). Same material; the box
+# and the window bars stay exactly as in LOD0.
+plant_i = {i for i, m in enumerate(ob1.data.materials) if m and m.name.split(".")[0] == "Plant"}
+pf = [f for f in bm.faces if f.material_index in plant_i]
+proxies = 0
+if pf:
+    bm.verts.ensure_lookup_table()
+    bm.verts.index_update()
+    par = {}
+
+    def find(i):
+        while par.setdefault(i, i) != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+
+    for f in pf:
+        for e in f.edges:
+            a, b = find(e.verts[0].index), find(e.verts[1].index)
+            if a != b:
+                par[a] = b
+    parts = {}
+    for f in pf:
+        for v in f.verts:
+            parts.setdefault(find(v.index), set()).add(v)
+    pmat = min(plant_i)
+    shells = []
+    for vs in parts.values():                       # one small shell per plant: the row of bumps above the box stays
+        c = sum((v.co for v in vs), Vector()) / len(vs)
+        rad = lambda v: math.hypot(v.co.x - c.x, v.co.y - c.y)
+        rmax = max(rad(v) for v in vs)
+        ring = sorted([v for v in vs if rad(v) > rmax - 0.003], key=lambda v: math.atan2(v.co.y - c.y, v.co.x - c.x))
+        ring = ring[::max(1, math.ceil(len(ring) / 6))]                          # at most 6 points round the widest ring
+        shells.append([v.co.copy() for v in ring] + [max(vs, key=lambda v: v.co.z).co.copy(), min(vs, key=lambda v: v.co.z).co.copy()])
+    bmesh.ops.delete(bm, geom=pf, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    uv = bm.loops.layers.uv.active
+    for pts in shells:
+        nv = [bm.verts.new(p) for p in pts]
+        res = bmesh.ops.convex_hull(bm, input=nv)
+        junk = list({g for g in res["geom_interior"] + res["geom_unused"] if isinstance(g, bmesh.types.BMVert) and g.is_valid})
+        if junk:
+            bmesh.ops.delete(bm, geom=junk, context="VERTS")
+        for f in [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace) and g.is_valid]:
+            f.material_index = pmat
+            f.smooth = True
+            if uv is not None:
+                for lp in f.loops:
+                    lp[uv].uv = (lp.vert.co.x + lp.vert.co.y, lp.vert.co.z)
+            proxies += 1
 bm.to_mesh(ob1.data)
 bm.free()
 
 facts = {"name": NAME, "lod0": tris(ob0.data), "lod1": tris(ob1.data),
-         "lod0_by_material": per_mat(ob0.data), "lod1_by_material": per_mat(ob1.data), "tagged_faces": len(tagged), "hidden_faces_removed": len(hidden),
-         "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."}
+         "lod0_by_material": per_mat(ob0.data), "lod1_by_material": per_mat(ob1.data), "tagged_faces": len(tagged), "hidden_faces_removed": len(hidden), "plant_shell_faces": proxies,
+         "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."}
 json.dump(facts, open(os.path.join(DIR, NAME + "-lods.json"), "w"), indent=1)
-print("LODS %s: LOD0 %d, LOD1 %d triangles (tagged faces %d, hidden faces %d)" % (NAME, facts["lod0"], facts["lod1"], len(tagged), len(hidden)))
+print("LODS %s: LOD0 %d, LOD1 %d triangles (tagged faces %d, hidden faces %d, plant shells %d faces)" % (NAME, facts["lod0"], facts["lod1"], len(tagged), len(hidden), proxies))
 
 # ------------------------------------------------------------------ save the three side by side in collections
 cols = {}

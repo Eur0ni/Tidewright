@@ -36,11 +36,26 @@ References: `art/TIDEWRIGHT_Art_Pack/02_Spawn_Harbor` (eye level, overhead plan,
   window-box plants, shutter ledges, straps and pins, door strips, straps and ring, rafter tails, gutter brackets.
   Tagging adds no geometry. `build_lods.py` makes LOD1 (tagged detail and faces buried in the stone dropped, same UVs,
   no decimation) from the approved LOD0, with clay comparisons through the game camera in `<building>/renders_lods/`.
-  No LOD2 for buildings. LOD1: house 3,431, narrow 3,902, wide 4,461, cottage 2,723, lighthouse 3,552 (Q10 notes).
+  No LOD2 for buildings. LOD1 (plants as one small shell each, 3 Dec evening): house 3,191, narrow 3,422, wide 3,861,
+  cottage 2,483, lighthouse 3,552 (Q10 notes).
 - Hidden construction faces that lay in a visible plane (z-fighting, black in Cycles) were corrected: sills and door
   jamb stones now start at the wall face; the roof slabs meet in a vertical mitre at the ridge (45 degree roofs).
   Fingerprints: only Dressed and Roof triangles moved, same counts, same bounding box.
 - `../tools/export_glb.py`: the reusable Roblox export (one mesh per material, names, scale, pivot, checks, read-back).
+
+## 3 Dec evening: stone, footing, character, the whole harbor
+- `harbor_materials.py`: the palettes, the slot -> matlib recipe table and the plinth finder, shared by
+  `texture_harbor.py` (one building) and `dress_layout.py` (a whole layout), so the two can never differ.
+- `matlib.dressed_stone(style="v2", footing=...)`: mineral dressed stone (no tooling stripes) and, on the plinth course,
+  larger footing blocks with fine joints. `find_footing` picks the level with the most upward dressed-stone area.
+  `_tri_rubble`: the sunken-mortar test now uses each stone's centre (no more shards). Palettes add a stone tint,
+  slate shade, timber wear, curtain colour and foundation damp per house.
+- `dress_layout.py`: a composed layout with materials (needs `compose_harbor.py` from 3 Dec: pieces carry
+  `tw_group`, `tw_building`, `tw_base`). Each building is moved to an origin at its own foot first. Renders in
+  `composed/B/renders_materials/` (jobs `layoutlook`, preview `layoutlook-preview`). Sheets Q11.
+- `../tools/harbor_cost.js`: triangles (LOD0, LOD1, mixed), MeshParts and texture memory for layouts A and B ->
+  `composed/harbor-cost.json`. Estimates only, not measured in Roblox.
+- `../tools/gpu_check.py` and `../MAIN-LAPTOP.md`: run the same jobs on the main laptop's GPU, if Jakub wants.
 
 ## Kit (triangles)
 quay wall 6 m 600, corner 372, landing steps 488, slipway 36, pier bay 1,184, pier head 1,236, barrel 752, half

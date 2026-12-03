@@ -104,4 +104,19 @@ foreach ($ln in @('brass', 'moonlight')) {
                 Out = @("$ln\renders_baked_v2\$($shotfile[$sh])") }
   }
 }
+# 3 Dec (later): LOD1 of the approved buildings (plants as one shell per flower box), the GPU check, and the material
+# look-dev of layout B (dress_layout.py; compose B again first so its pieces carry the tw_* tags). The look-dev at
+# full quality is the first big-scene job worth sending to the main laptop (MAIN-LAPTOP.md).
+foreach ($bd in @('harbor-house', 'townhouse-narrow', 'townhouse-wide', 'fisherman-cottage', 'lighthouse')) {
+  $jobs += @{ Name = "lods-$bd"; Group = 'lods'; Dir = 'harbor'; Args = @('-b', "$bd\$bd.blend", '--factory-startup', '--python', 'build_lods.py', '--', 'render=1')
+              Out = @("$bd\$bd-lods.json", "$bd\$($bd)_lods.blend", "$bd\renders_lods\d2-lod1-45m.jpg") }
+}
+$jobs += @{ Name = 'gpu-check'; Group = 'gpu'; Dir = '.'; Args = @('-b', '--factory-startup', '--python', 'tools\gpu_check.py', '--', 'render=1')
+            Out = @('review\gpu-check.json') }
+$jobs += @{ Name = 'layoutlook-B-preview'; Group = 'layoutlook-preview'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_materials_preview', 'samples=12', 'pct=50')
+            Out = @('l1-afternoon-street', 'l2-afternoon-from-the-sea', 'l3-afternoon-elevated' | ForEach-Object { "composed\B\renders_materials_preview\$_.jpg" }) }
+foreach ($sh in @(@('street', 'l1-afternoon-street'), @('sea', 'l2-afternoon-from-the-sea'), @('elevated', 'l3-afternoon-elevated'))) {
+  $jobs += @{ Name = "layoutlook-B-$($sh[0])"; Group = 'layoutlook'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_materials', "shots=$($sh[0])", 'samples=32')
+              Out = @("composed\B\renders_materials\$($sh[1]).jpg") }
+}
 $jobs

@@ -30,57 +30,22 @@ PAL = OPT.get("palette", "blue")
 RECIPE = OPT.get("recipe", "v1")
 PCT = int(OPT.get("pct", 100))
 os.makedirs(OUT, exist_ok=True)
-PALETTES = {
-    "blue": dict(shutter="#3d5e7a", door="#2f4a3a", frame="#d9d3c4", wash=None),
-    "green": dict(shutter="#3e5e44", door="#6a2a22", frame="#d9d3c4", wash=None),
-    "red": dict(shutter="#7a2e26", door="#33465e", frame="#e0dacb", wash="#d8cfbd"),
-    "cream": dict(shutter="#c9bfa6", door="#4a3524", frame="#e2dccd", wash="#e0d6c2"),
-}
+# palettes, the slot -> recipe table and the plinth finder live in harbor_materials.py (shared with dress_layout.py)
+sys.path.insert(0, HERE)
+import harbor_materials as HM
+PALETTES = HM.PALETTES
 P = PALETTES[PAL]
 sc = bpy.context.scene
-
-
-def glass(name):
-    g = ML.N(name)
-    p = g.coords("Object")
-    wob = g.noise(p, 3.0, 2.0, 0.5)
-    g.set(color=ML.srgb("#141a1e"), rough=g.add(0.04, g.mul(wob, 0.06)), metal=0.0, spec=0.6)
-    return g.mat
-
-
-def plants(name):
-    g = ML.N(name)
-    p = g.coords("Object")
-    v = g.voronoi(p, 40.0, out="Distance")
-    flower = g.ss(0.25, 0.1, v)
-    col = g.cmix(ML.srgb("#3c5a2a"), ML.srgb("#5e7a34"), g.noise(p, 12.0, 3.0, 0.5))
-    col = g.cmix(col, ML.srgb("#b8486a"), g.mul(flower, g.ss(0.5, 0.6, g.noise(p, 5.0, 2.0, 0.5))))
-    col = g.cmix(col, ML.srgb("#e8e0c8"), g.mul(flower, g.ss(0.6, 0.5, g.noise(p, 5.0, 2.0, 0.5))))
-    g.set(color=col, rough=0.8, normal=g.bump(g.noise(p, 30.0, 3.0, 0.5), 0.6, 0.02))
-    return g.mat
-
-
 V2 = RECIPE == "v2"
-MATS = {
-    "Stone": lambda: ML.rubble_wall("H_Stone", wash=P["wash"]) if V2 else ML.stone_wall("H_Stone", "coastal", wash=P["wash"]),
-    "Dressed": lambda: ML.dressed_stone("H_Dressed"),
-    "Roof": lambda: ML.slate("H_Roof"),
-    "Timber": lambda: ML.timber("H_Timber", "dark_structural", coords="UV", weather=0.3),
-    "Shutter": lambda: ML.painted_wood("H_Shutter", P["shutter"], "door_oak", wear=0.3, style=RECIPE),
-    "Door": lambda: ML.painted_wood("H_Door", P["door"], "door_oak", wear=0.4, style=RECIPE),
-    "WinFrame": lambda: ML.painted_wood("H_WinFrame", P["frame"], "door_oak", wear=0.22, style=RECIPE),
-    "Iron": lambda: ML.metal("H_Iron", "worn_iron"),
-    "Brass": lambda: ML.metal("H_Brass", "aged_brass"),
-    "Glass": lambda: ML.window_glass("H_Glass") if V2 else glass("H_Glass"),
-    "Clay": lambda: ML.plaster("H_Clay", "#9a5a3c"),
-    "Plaster": lambda: ML.plaster("H_Plaster"),
-    "Cloth": lambda: ML.canvas("H_Cloth"),
-    "Ground": lambda: ML.cobbles("H_Ground", space="Object"),
-    "Plant": lambda: plants("H_Plant"),
-}
 made = {}
 obs = [o for o in sc.objects if o.type == "MESH"]
 main = [o for o in obs if not o.name.startswith("ScalePlayer")]
+find_footing = HM.find_footing
+
+
+FOOT = find_footing(main) if V2 else None
+MATS = HM.recipes(PAL, RECIPE, FOOT)
+print("FOOTING", FOOT)
 for o in obs:
     if o.name.startswith("ScalePlayer"):
         o.hide_render = True

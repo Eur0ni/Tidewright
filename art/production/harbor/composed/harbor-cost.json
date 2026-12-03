@@ -1,0 +1,265 @@
+{
+ "note": "Estimates from the Blender sources. Not measured in Roblox: no layout has been imported or profiled yet.",
+ "near_m": 20,
+ "lod1_ratio_used_for_unapproved": 0.57,
+ "layouts": {
+  "A": {
+   "buildings": [
+    {
+     "name": "warehouse-v2",
+     "approved": false,
+     "dist_m": 20.5,
+     "dist_studs": 59,
+     "lod0": 16932,
+     "lod1": 9647,
+     "lod1_is_estimate": true,
+     "used": "LOD1",
+     "tris_used": 9647,
+     "materials": 11
+    },
+    {
+     "name": "tavern-v2",
+     "approved": false,
+     "dist_m": 13.5,
+     "dist_studs": 39,
+     "lod0": 12636,
+     "lod1": 7200,
+     "lod1_is_estimate": true,
+     "used": "LOD0",
+     "tris_used": 12636,
+     "materials": 13
+    },
+    {
+     "name": "harbor-house",
+     "approved": true,
+     "dist_m": 10.6,
+     "dist_studs": 30,
+     "lod0": 5432,
+     "lod1": 3191,
+     "lod1_is_estimate": false,
+     "used": "LOD0",
+     "tris_used": 5432,
+     "materials": 13
+    },
+    {
+     "name": "chandler-shop-v2",
+     "approved": false,
+     "dist_m": 13.6,
+     "dist_studs": 39,
+     "lod0": 14736,
+     "lod1": 8396,
+     "lod1_is_estimate": true,
+     "used": "LOD0",
+     "tris_used": 14736,
+     "materials": 14
+    },
+    {
+     "name": "townhouse-wide",
+     "approved": true,
+     "dist_m": 20.9,
+     "dist_studs": 60,
+     "lod0": 6922,
+     "lod1": 3861,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 3861,
+     "materials": 13
+    },
+    {
+     "name": "townhouse-narrow",
+     "approved": true,
+     "dist_m": 22.3,
+     "dist_studs": 64,
+     "lod0": 5756,
+     "lod1": 3422,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 3422,
+     "materials": 12
+    },
+    {
+     "name": "fisherman-cottage",
+     "approved": true,
+     "dist_m": 26.5,
+     "dist_studs": 76,
+     "lod0": 4604,
+     "lod1": 2483,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 2483,
+     "materials": 13
+    },
+    {
+     "name": "merchant-house-v2",
+     "approved": false,
+     "dist_m": 28.8,
+     "dist_studs": 82,
+     "lod0": 17788,
+     "lod1": 10135,
+     "lod1_is_estimate": true,
+     "used": "LOD1",
+     "tris_used": 10135,
+     "materials": 12
+    },
+    {
+     "name": "lighthouse",
+     "approved": true,
+     "dist_m": 39,
+     "dist_studs": 111,
+     "lod0": 3780,
+     "lod1": 3552,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 3552,
+     "materials": 7
+    }
+   ],
+   "buildings_all_lod0": 88586,
+   "buildings_all_lod1": 51887,
+   "buildings_mixed": 65904,
+   "ground_quay_props_places_players": 53378,
+   "ship_lod0": 37830,
+   "whole_layout_all_lod0": 179794,
+   "whole_layout_mixed": 157112,
+   "building_meshparts_now": 108,
+   "building_meshparts_with_atlases": 54,
+   "building_meshparts_both_lods_loaded": 108
+  },
+  "B": {
+   "buildings": [
+    {
+     "name": "warehouse-v2",
+     "approved": false,
+     "dist_m": 18.1,
+     "dist_studs": 52,
+     "lod0": 16932,
+     "lod1": 9647,
+     "lod1_is_estimate": true,
+     "used": "LOD0",
+     "tris_used": 16932,
+     "materials": 11
+    },
+    {
+     "name": "tavern-v2",
+     "approved": false,
+     "dist_m": 13.9,
+     "dist_studs": 40,
+     "lod0": 12636,
+     "lod1": 7200,
+     "lod1_is_estimate": true,
+     "used": "LOD0",
+     "tris_used": 12636,
+     "materials": 13
+    },
+    {
+     "name": "harbor-house",
+     "approved": true,
+     "dist_m": 10.6,
+     "dist_studs": 30,
+     "lod0": 5432,
+     "lod1": 3191,
+     "lod1_is_estimate": false,
+     "used": "LOD0",
+     "tris_used": 5432,
+     "materials": 13
+    },
+    {
+     "name": "chandler-shop-v2",
+     "approved": false,
+     "dist_m": 12.7,
+     "dist_studs": 36,
+     "lod0": 14736,
+     "lod1": 8396,
+     "lod1_is_estimate": true,
+     "used": "LOD0",
+     "tris_used": 14736,
+     "materials": 14
+    },
+    {
+     "name": "townhouse-narrow",
+     "approved": true,
+     "dist_m": 22.3,
+     "dist_studs": 64,
+     "lod0": 5756,
+     "lod1": 3422,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 3422,
+     "materials": 12
+    },
+    {
+     "name": "townhouse-wide",
+     "approved": true,
+     "dist_m": 20.6,
+     "dist_studs": 59,
+     "lod0": 6922,
+     "lod1": 3861,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 3861,
+     "materials": 13
+    },
+    {
+     "name": "fisherman-cottage",
+     "approved": true,
+     "dist_m": 28,
+     "dist_studs": 80,
+     "lod0": 4604,
+     "lod1": 2483,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 2483,
+     "materials": 13
+    },
+    {
+     "name": "merchant-house-v2",
+     "approved": false,
+     "dist_m": 28,
+     "dist_studs": 80,
+     "lod0": 17788,
+     "lod1": 10135,
+     "lod1_is_estimate": true,
+     "used": "LOD1",
+     "tris_used": 10135,
+     "materials": 12
+    },
+    {
+     "name": "lighthouse",
+     "approved": true,
+     "dist_m": 28.8,
+     "dist_studs": 82,
+     "lod0": 3780,
+     "lod1": 3552,
+     "lod1_is_estimate": false,
+     "used": "LOD1",
+     "tris_used": 3552,
+     "materials": 7
+    }
+   ],
+   "buildings_all_lod0": 88586,
+   "buildings_all_lod1": 51887,
+   "buildings_mixed": 73189,
+   "ground_quay_props_places_players": 50512,
+   "ship_lod0": 37830,
+   "whole_layout_all_lod0": 176928,
+   "whole_layout_mixed": 161531,
+   "building_meshparts_now": 108,
+   "building_meshparts_with_atlases": 54,
+   "building_meshparts_both_lods_loaded": 108
+  }
+ },
+ "textures": {
+  "method": "uncompressed upper bound, RGBA with mip maps, 4 maps per SurfaceAppearance (as PERFORMANCE.md); Roblox compresses textures, so the real figure is lower and must be measured in Studio",
+  "shared_atlases": {
+   "sets": 8,
+   "what": "masonry x3 (bare rubble, limewash, warm stone), roof, painted wood (palettes as atlas regions), metal, glass, plants",
+   "mb_1024": 171,
+   "mb_with_512_lod1_copies": 213
+  },
+  "unique_per_material_and_building": {
+   "sets": 108,
+   "buildings": 9,
+   "mb_1024": 2304
+  }
+ }
+}

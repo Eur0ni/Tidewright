@@ -183,24 +183,25 @@ $hl = Get-Content (Join-Path $PH 'harbor-house\harbor-house-lods.json') | Conver
 $ha = @(A 'house-benchmark' 'Benchmark harbor house' 'material' @{ statusText = 'Geometry approved. Material library v2 after the Q3 notes (provisional, waiting for the material review).'; latestNote = 'v2: rubble walls, paint with grain, windows with rooms'; pack = 'Q3'
   ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Eye-level concept'))
   prev = @((Img "$HT\m3-afternoon-three-quarter.jpg" 'harbor/house-afternoon.jpg' 'v1 late afternoon (coursed blocks read as ashlar)' 'cycles'), (Img "$HT\m2-neutral-door-detail.jpg" 'harbor/house-door.jpg' 'v1 door and wall close-up' 'cycles'),
-           (Img "$HT\m1-neutral-three-quarter.jpg" 'harbor/house-neutral.jpg' 'v1 neutral daylight' 'cycles'), (Img (Join-Path $PH 'harbor-house\renders\3-three-quarter.jpg') 'harbor/house-clay.jpg' 'Approved geometry (clay)' 'clay'))
+           (Img "$HT\m1-neutral-three-quarter.jpg" 'harbor/house-neutral.jpg' 'v1 neutral daylight' 'cycles'), (Img (Join-Path $PH 'harbor-house\renders\3-three-quarter.jpg') 'harbor/house-clay.jpg' 'Approved geometry (clay)' 'clay'),
+           (Img (Join-Path $PH 'harbor-house\renders_textured_v2\before-stone-v2\m2-neutral-door-detail.jpg') 'harbor/house-v2-door-before-stone.jpg' 'v2 before the dressed-stone fix (same camera)' 'cycles'))
   latest = @((Img "$HT2\m3-afternoon-three-quarter.jpg" 'harbor/house-v2-afternoon.jpg' 'v2 late afternoon (intended light)' 'cycles'), (Img "$HT2\m2-neutral-door-detail.jpg" 'harbor/house-v2-door.jpg' 'v2 door and rubble wall close-up' 'cycles'),
              (Img "$HT2\m6-neutral-window.jpg" 'harbor/house-v2-window.jpg' 'v2 window: room and curtains behind old glass, bars set back' 'cycles'), (Img "$HT2\m1-neutral-three-quarter.jpg" 'harbor/house-v2-neutral.jpg' 'v2 neutral daylight' 'cycles'),
              (Img "$HT2\m4-afternoon-street.jpg" 'harbor/house-v2-street.jpg' 'v2 street level' 'cycles'), (Img "$HT2\m0-material-library-3.jpg" 'harbor/matlib-3.jpg' 'Library v2 beside v1 (pairs: v1 left, v2 right)' 'cycles'),
              (Img "$HT\m0-material-library-1.jpg" 'harbor/matlib-1.jpg' 'Library: masonry, paving, timber (unchanged recipes)' 'cycles'), (Img "$HT\m0-material-library-2.jpg" 'harbor/matlib-2.jpg' 'Library: paint v1, cloth, rope, metals, glass' 'cycles'))
   facts = @('5,432 triangles. Shape unchanged; window joinery cleaned on 3 Dec: the bars sit 4-7 mm back from the frame and no two pieces share a face plane (black squares at every joint before; only window-frame triangles moved, proved by a geometry fingerprint).',
             'v2 walls: random coastal rubble (split field stones bedded wider than tall, a few pinning stones in wide gaps, recessed darker lime mortar) instead of coursed blocks. v2 paint: chalky, grain showing through, hairline cracks, bigger chips to silvered wood low down. v2 windows: a dim room, some with curtains.',
-            'Unchanged from v1: dressed stone, slate, structural timber, iron, brass, cobbles, the weathering placement.',
-            (Fmt 'LOD1 {0:N0} triangles (tagged close-up detail and hidden faces dropped, same UVs). Hidden construction faces corrected (sill and jamb-stone tails into the wall); the export check finds no visible same-plane overlaps (Q10).' $hl.lod1))
+            '3 Dec evening: dressed stone v2 (mineral, pitted, worn edges, no more wood-grain stripes), larger footing stones on the plinth, mortar without shards; all at full quality (Q3-11). Still v1: structural timber, iron, brass, cobbles.',
+            (Fmt 'LOD1 {0:N0} triangles (tagged close-up detail and hidden faces dropped, plants as one small shell each, same UVs). Hidden construction faces corrected (sill and jamb-stone tails into the wall); the export check finds no visible same-plane overlaps (Q10).' $hl.lod1))
   docs = @((PdfL 'Tidewright-Q3-harbor-material-benchmark.pdf' 'Q3 PDF'), (PdfL 'Tidewright-Q10-building-lods.pdf' 'Q10 PDF (LODs)')) })
 $bpal = @{ 'townhouse-narrow' = 'green shutters, red door'; 'townhouse-wide' = 'red shutters, blue door, limewash'; 'fisherman-cottage' = 'cream shutters, brown door, limewash'; 'lighthouse' = 'blue shutters, green door' }
 foreach ($b in @(@('townhouse-narrow', 'Narrow townhouse'), @('townhouse-wide', 'Wide townhouse'), @('fisherman-cottage', 'Fisherman''s cottage'), @('lighthouse', 'Lighthouse'))) {
   $fb = Get-Content (Join-Path $PH "$($b[0])\$($b[0])-facts.json") | ConvertFrom-Json; $fl = Get-Content (Join-Path $PH "$($b[0])\$($b[0])-lods.json") | ConvertFrom-Json
   $washed = @('townhouse-wide', 'fisherman-cottage') -contains $b[0]
-  $st = if ($washed) { 'Geometry approved. First materials (library v2, provisional). These pictures show the OLD limewash (white stones in dark joints); the corrected wash is in sheet Q3-10 at preview quality and needs a full-quality re-render.' } else { 'Geometry approved. First materials (library v2, provisional): they follow the benchmark and wait for its material review.' }
-  $ha += A "bld-$($b[0])" $b[1] 'material' @{ statusText = $st; latestNote = $(if ($washed) { 'Materials v2, old limewash (fix pending)' } else { 'Materials v2 (provisional)' }); pack = 'Q3'
+  $st = if ($washed) { 'Geometry approved. Materials library v2 (provisional), re-rendered at full quality on 3 Dec with the corrected limewash (over stone and mortar, worn in patches), dressed stone v2 and the footing.' } else { 'Geometry approved. Materials library v2 (provisional), re-rendered at full quality on 3 Dec (dressed stone v2, footing, its own stone and roof shade): they follow the benchmark and wait for its material review.' }
+  $ha += A "bld-$($b[0])" $b[1] 'material' @{ statusText = $st; latestNote = $(if ($washed) { 'Materials v2, limewash fixed (full quality)' } else { 'Materials v2 (provisional, full quality)' }); pack = 'Q3'
     prev = @((Img (Join-Path $PH "$($b[0])\renders\3-three-quarter.jpg") "harbor/$($b[0])-clay.jpg" 'Approved geometry (clay)' 'clay'))
-    latest = @((Img (Join-Path $PH "$($b[0])\renders_textured\m3-afternoon-three-quarter.jpg") "harbor/$($b[0])-v2-afternoon.jpg" 'Late afternoon, library v2' 'cycles'), (Img (Join-Path $PH "$($b[0])\renders_textured\m1-neutral-three-quarter.jpg") "harbor/$($b[0])-v2-neutral.jpg" 'Neutral daylight' 'cycles')) + $(if ($b[0] -eq 'townhouse-wide') { @((Img (Join-Path $PH 'townhouse-wide\renders_wash_preview\m3-afternoon-three-quarter.jpg') 'harbor/townhouse-wide-wash-preview.jpg' 'Limewash fix, PREVIEW quality (12 samples, 60 %)' 'cycles'), (Img (Join-Path $PH 'townhouse-wide\renders_wash_preview\m2-neutral-door-detail.jpg') 'harbor/townhouse-wide-wash-preview-close.jpg' 'Limewash fix close-up, PREVIEW quality' 'cycles')) } else { @() })
+    latest = @((Img (Join-Path $PH "$($b[0])\renders_textured\m3-afternoon-three-quarter.jpg") "harbor/$($b[0])-v2-afternoon.jpg" 'Late afternoon, library v2' 'cycles'), (Img (Join-Path $PH "$($b[0])\renders_textured\m1-neutral-three-quarter.jpg") "harbor/$($b[0])-v2-neutral.jpg" 'Neutral daylight' 'cycles')) + $(if ($washed) { @((Img (Join-Path $PH "$($b[0])\renders_textured\crop-wash-front.jpg") "harbor/$($b[0])-wash-crop.jpg" 'Limewash, 2x crop of the full-quality render' 'cycles')) } else { @() })
     facts = @((Fmt '{0:N0} triangles, LOD1 {1:N0}. Shape unchanged; hidden construction faces corrected as on the benchmark (Q10).' $fb.triangles $fl.lod1), "Palette: $($bpal[$b[0]]); rubble walls, slate, painted wood v2, windows with rooms.") }
 }
 foreach ($b in @(@('merchant-house', 'Merchant house', 'Pediment, balcony, terrace, banded ground floor, gable windows.'), @('tavern', 'Tavern', 'Veranda with benches and lanterns, bow window, big corner sign.'),
@@ -224,7 +225,7 @@ $ha += A 'canopy' 'Captains'' meeting canopy (revised)' 'revised' @{ statusText 
 $cats += [ordered]@{ id = 'harbor'; title = 'Harbor buildings and the meeting canopy'; short = 'Harbor'; assets = $ha }
 
 # ---------------------------------------------------------------- layouts
-$RA = Join-Path $PH 'composed\A\renders'; $RB = Join-Path $PH 'composed\B\renders'
+$RA = Join-Path $PH 'composed\A\renders'; $RB = Join-Path $PH 'composed\B\renders'; $RBM = Join-Path $PH 'composed\B\renders_materials'
 $lo = @((A 'layout-old' 'Overnight assembly (superseded)' 'proposal' @{ statusText = 'The true-scale overnight plan: a straight row on a rectangle. Replaced by A and B.'; latestNote = 'Superseded'; pack = 'P4'
     ref = @((Ref '02_Spawn_Harbor\spawn_harbor_overhead_layout.png' 'Harbor plan concept'))
     latest = @((Img (Join-Path $PH 'assembled\renders\03-from-the-sea.jpg') 'layouts/overnight-sea.jpg' 'From the sea' 'clay'), (Img (Join-Path $PH 'assembled\renders\01-overhead.jpg') 'layouts/overnight-plan.jpg' 'Plan' 'clay')) }),
@@ -233,10 +234,11 @@ $lo = @((A 'layout-old' 'Overnight assembly (superseded)' 'proposal' @{ statusTe
     latest = @((Img "$RA\c04-from-the-sea.jpg" 'layouts/a-sea.jpg' 'From the sea' 'clay'), (Img "$RA\c01-plan-walks.jpg" 'layouts/a-plan.jpg' 'Plan with walks' 'clay'), (Img "$RA\c05-elevated.jpg" 'layouts/a-elevated.jpg' 'Elevated' 'clay'),
                (Img "$RA\c02-spawn-camera-20studs.jpg" 'layouts/a-spawn20.jpg' 'Spawn camera, 20 studs' 'clay'), (Img "$RA\c06-captains-area.jpg" 'layouts/a-captains.jpg' 'Captains'' area' 'clay'))
     facts = @('Quay about 179 x 70 studs. Walks from the spawn: table 27.6, Chandler''s stall 26.0, fish stall 46.3 studs.') }),
-      (A 'layout-b' 'Harbor layout B: compact (recommended)' 'proposal' @{ statusText = 'Proposal only: live spawn, markers and interaction points are untouched.'; latestNote = '141 x 56 studs, recommended'; pack = 'Q6'
+      (A 'layout-b' 'Harbor layout B: compact (recommended)' 'proposal' @{ statusText = 'Proposal only: live spawn, markers and interaction points are untouched.'; latestNote = '141 x 56 studs, recommended; with materials in Q11'; pack = 'Q6'
     ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Eye-level concept'))
     prev = @((Img (Join-Path $AP '00_Original_References\spawn_island_now.png') 'ref/roblox_spawn_island_now.jpg' 'Today''s harbor in Roblox' 'roblox'))
-    latest = @((Img "$RB\c04-from-the-sea.jpg" 'layouts/b-sea.jpg' 'From the sea' 'clay'), (Img "$RB\c01-plan-walks.jpg" 'layouts/b-plan.jpg' 'Plan with walks' 'clay'), (Img "$RB\c05-elevated.jpg" 'layouts/b-elevated.jpg' 'Elevated' 'clay'),
+    latest = @((Img "$RBM\l1-afternoon-street.jpg" 'layouts/b-mat-street.jpg' 'With materials (look-dev, Q11): the street from the spawn' 'cycles'), (Img "$RBM\l2-afternoon-from-the-sea.jpg" 'layouts/b-mat-sea.jpg' 'With materials: from the sea' 'cycles'), (Img "$RBM\l3-afternoon-elevated.jpg" 'layouts/b-mat-elevated.jpg' 'With materials: from above' 'cycles'),
+               (Img "$RB\c04-from-the-sea.jpg" 'layouts/b-sea.jpg' 'From the sea' 'clay'), (Img "$RB\c01-plan-walks.jpg" 'layouts/b-plan.jpg' 'Plan with walks' 'clay'), (Img "$RB\c05-elevated.jpg" 'layouts/b-elevated.jpg' 'Elevated' 'clay'),
                (Img "$RB\c02-spawn-camera-17studs.jpg" 'layouts/b-spawn17.jpg' 'Spawn camera, 17 studs' 'clay'), (Img "$RB\c02-spawn-camera-20studs.jpg" 'layouts/b-spawn20.jpg' 'Spawn camera, 20 studs' 'clay'),
                (Img "$RB\c06-captains-area.jpg" 'layouts/b-captains.jpg' 'Captains'' area' 'clay'), (Img "$RB\c07-chandler-corner.jpg" 'layouts/b-chandler.jpg' 'Chandler''s corner' 'clay'),
                (Img "$RB\c08-ship-berth.jpg" 'layouts/b-berth.jpg' 'Ship berth' 'clay'), (Img "$RB\c09-lighthouse-view.jpg" 'layouts/b-lighthouse.jpg' 'Lighthouse' 'clay'))
@@ -274,7 +276,8 @@ $psets = @(@('P1', 'Ship cosmetics: six lanterns, six banners', 'Tidewright-P1-s
            @('Q5', 'Meeting canopy', 'Tidewright-Q5-meeting-canopy.pdf'), @('Q6', 'Harbor layouts A and B', 'Tidewright-Q6-harbor-compositions.pdf'),
            @('Q7', 'Island terrain and pines', 'Tidewright-Q7-island-terrain.pdf'), @('Q8', 'Strategy board and performance plan', 'Tidewright-Q8-strategy-board.pdf'),
            @('Q9', 'Baked lantern game textures (provisional material review)', 'Tidewright-Q9-baked-lantern-textures.pdf'),
-           @('Q10', 'Building LODs and the Roblox export check', 'Tidewright-Q10-building-lods.pdf'))
+           @('Q10', 'Building LODs, harbor cost and the Roblox export check', 'Tidewright-Q10-building-lods.pdf'),
+           @('Q11', 'Harbor layout B with materials (look-dev)', 'Tidewright-Q11-harbor-layout-materials.pdf'))
 foreach ($ps in $psets) {
   $pd = Pdf $ps[2]
   $sh = @(Get-ChildItem (Join-Path $P 'review_sheets') -Filter "$($ps[0])-*.jpg" | Sort-Object Name | ForEach-Object { Sheet $_.Name ($_.BaseName -replace '^[PQ]\d+-', '' -replace '-', ' ') })
@@ -282,11 +285,11 @@ foreach ($ps in $psets) {
 }
 $gr = Pdf 'Tidewright-geometry-review.pdf'
 $packs += [ordered]@{ code = 'Earlier'; title = 'Whale and figurehead geometry review'; pdf = $gr.href; size = $gr.size; sheets = @(); sub = 'Before the overnight batch' }
-$cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individual sheets'; short = 'Packages'; intro = 'Overnight packages P1-P6 and phase 2 packages Q1-Q10. Each sheet opens full size.'; packs = $packs }
+$cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individual sheets'; short = 'Packages'; intro = 'Overnight packages P1-P6 and phase 2 packages Q1-Q11. Each sheet opens full size.'; packs = $packs }
 
 # ---------------------------------------------------------------- write
 $data = [ordered]@{
-  intro = 'Updated 3 December 2026 (harbor material library v2 on the five approved buildings; building LODs and the Roblox export check, with hidden construction faces corrected (Q10); Brass floor and Moonlight pewter corrected and re-baked; banners v2; all provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
+  intro = 'Updated 3 December 2026, evening (harbor materials ready for review at full quality: dressed stone v2, footing and the corrected limewash; LOD1 with simpler plants and a whole-harbor cost estimate (Q10); layout B with materials (Q11)). Earlier that day: harbor material library v2 on the five approved buildings; building LODs and the Roblox export check, with hidden construction faces corrected (Q10); Brass floor and Moonlight pewter corrected and re-baked; banners v2; all provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
   kinds = [ordered]@{ concept = 'Art-pack concept (painting)'; roblox = 'Roblox screenshot (today''s game)'; clay = 'Blender render · clay (Workbench)'; cycles = 'Blender render · materials (Cycles)'; baked = 'Blender render · baked game textures (Cycles)'
                       anim = 'Blender render · animation frame'; video = 'Blender animation video'; texture = 'Baked texture map'; sheet = 'Review sheet (Blender renders)' }
   statuses = [ordered]@{ reference = 'Reference'; approved = 'Approved'; material = 'Geometry approved · materials in review'; provisional = 'Provisional material review asset'; review = 'Awaiting external review'; revised = 'Revised · geometry review'; proposal = 'Proposal only'; wip = 'Next' }

@@ -1,7 +1,7 @@
 {
  "name": "townhouse-narrow",
  "lod0": 5756,
- "lod1": 3902,
+ "lod1": 3422,
  "lod0_by_material": {
   "Stone": 226,
   "Dressed": 1764,
@@ -27,9 +27,10 @@
   "Shutter": 204,
   "Door": 52,
   "WinFrame": 538,
-  "Plant": 720
+  "Plant": 240
  },
  "tagged_faces": 644,
  "hidden_faces_removed": 201,
- "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+ "plant_shell_faces": 240,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
 }

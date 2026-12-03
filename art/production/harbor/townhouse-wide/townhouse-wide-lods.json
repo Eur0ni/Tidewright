@@ -1,7 +1,7 @@
 {
  "name": "townhouse-wide",
  "lod0": 6922,
- "lod1": 4461,
+ "lod1": 3861,
  "lod0_by_material": {
   "Stone": 240,
   "Dressed": 1464,
@@ -28,10 +28,11 @@
   "Shutter": 340,
   "Door": 52,
   "WinFrame": 654,
-  "Plant": 900,
+  "Plant": 300,
   "Plaster": 59
  },
  "tagged_faces": 896,
  "hidden_faces_removed": 204,
- "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+ "plant_shell_faces": 300,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
 }

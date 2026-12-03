@@ -8,9 +8,19 @@
 #     lowest free memory; if free memory falls below StopFreeMB, stop that Blender (only that process) and mark the
 #     job "stopped: memory";
 #   - check the outputs, write one line to review\render-ledger.csv, release everything before the next job.
-param([string]$Jobs, [string[]]$Only = @(), [int]$MinFreeMB = 1500, [int]$StopFreeMB = 650, [switch]$Force)
+# Portable (4 Dec): -Blender <exe> or $env:TIDEWRIGHT_BLENDER, else the newest Blender under Program Files (the
+# scripts are written for 5.3: other versions get a warning). -NewerThan "2026-12-04 10:00" re-renders every job whose
+# outputs are older than that time and skips the ones already redone, so a stopped batch resumes where it stopped.
+param([string]$Jobs, [string[]]$Only = @(), [int]$MinFreeMB = 1500, [int]$StopFreeMB = 650, [switch]$Force,
+      [string]$Blender = '', [string]$NewerThan = '')
 $ErrorActionPreference = 'Continue'
-$blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+$blender = if ($Blender) { $Blender } elseif ($env:TIDEWRIGHT_BLENDER) { $env:TIDEWRIGHT_BLENDER } else {
+  $found = Get-ChildItem 'C:\Program Files\Blender Foundation' -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName 'blender.exe') } |
+    Sort-Object { [version](($_.Name -replace '[^\d.]', '') + '.0') } -Descending | Select-Object -First 1
+  if ($found) { Join-Path $found.FullName 'blender.exe' } else { 'blender' } }
+if ($blender -notmatch '5\.3') { "WARNING: $blender is not Blender 5.3; the scripts were written and checked on 5.3" }
+$since = if ($NewerThan) { [datetime]::Parse($NewerThan) } else { $null }
 $root = Split-Path $PSScriptRoot -Parent
 $ledger = Join-Path $root 'review\render-ledger.csv'
 $logs = Join-Path $root 'review\joblogs'
@@ -22,6 +32,7 @@ function Test-Output([string]$p) {
   if (-not (Test-Path $p)) { return $false }
   $f = Get-Item $p
   if ($f.Length -le 0) { return $false }
+  if ($since -and $f.LastWriteTime -lt $since) { return $false }
   if ($p -match '\.(jpg|jpeg|png)$') {
     try { $im = [System.Drawing.Image]::FromFile($f.FullName); $ok = $im.Width -gt 0; $im.Dispose(); return $ok } catch { return $false }
   }

@@ -16,7 +16,8 @@ $packs = @(
   @('Q7', 'island-terrain', 'Package 7 - Corrected island terrain benchmarks and coastal pines'),
   @('Q8', 'strategy-board', 'Package 8 - Strategy board preview and performance budget'),
   @('Q9', 'baked-lantern-textures', 'Package 9 - Baked lantern game textures (provisional material review)'),
-  @('Q10', 'building-lods', 'Package 10 - Building LODs from the approved geometry, and the Roblox export helper')
+  @('Q10', 'building-lods', 'Package 10 - Building LODs from the approved geometry, and the Roblox export helper'),
+  @('Q11', 'harbor-layout-materials', 'Package 11 - The spawn harbor as one place: layout B with materials (look-dev)')
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }

@@ -21,5 +21,6 @@
  },
  "tagged_faces": 114,
  "hidden_faces_removed": 0,
- "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+ "plant_shell_faces": 0,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
 }

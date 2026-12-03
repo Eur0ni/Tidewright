@@ -20,20 +20,39 @@ simple massing model, not a cut-down house.</li>
 
 <h3>Triangles</h3>
 <table border="1" cellpadding="4" cellspacing="0">
-<tr><th>Building</th><th>LOD0</th><th>LOD1</th><th>of which flower-box plants</th><th>LOD1 without plants</th></tr>
-<tr><td>Benchmark house</td><td>5,432</td><td>3,431</td><td>360</td><td>3,071</td></tr>
-<tr><td>Narrow townhouse</td><td>5,756</td><td>3,902</td><td>720</td><td>3,182</td></tr>
-<tr><td>Wide townhouse</td><td>6,922</td><td>4,461</td><td>900</td><td>3,561</td></tr>
-<tr><td>Fisherman's cottage</td><td>4,604</td><td>2,723</td><td>360</td><td>2,363</td></tr>
-<tr><td>Lighthouse</td><td>3,780</td><td>3,552</td><td>0</td><td>3,552</td></tr>
+<tr><th>Building</th><th>LOD0</th><th>LOD1 now</th><th>plants in LOD0</th><th>plant shells in LOD1</th><th>LOD1 before the shells</th></tr>
+<tr><td>Benchmark house</td><td>5,432</td><td><b>3,191</b></td><td>360</td><td>120</td><td>3,431</td></tr>
+<tr><td>Narrow townhouse</td><td>5,756</td><td><b>3,422</b></td><td>720</td><td>240</td><td>3,902</td></tr>
+<tr><td>Wide townhouse</td><td>6,922</td><td><b>3,861</b></td><td>900</td><td>300</td><td>4,461</td></tr>
+<tr><td>Fisherman's cottage</td><td>4,604</td><td><b>2,483</b></td><td>360</td><td>120</td><td>2,723</td></tr>
+<tr><td>Lighthouse</td><td>3,780</td><td><b>3,552</b></td><td>0</td><td>0</td><td>3,552</td></tr>
 </table>
-<p><b>A decision for review.</b> The plan aims at about 3,500 triangles per building at harbor distance and says LOD1
-drops the glazing bars. I kept three things that still read across the street: the <b>glazing bars</b> (white crosses
-on dark glass are the strongest detail a facade has at 18 m), the <b>shutter ledges</b> and the <b>flower-box plants</b>
-(the only green on the facades). With them, the narrow and wide townhouses go over (3,902 and 4,461). Dropping only the
-plants brings every building to 3,561 or less. Moving the glazing bars into the glass texture instead would need the
-glass and the frames baked into one texture set. Your call; my preference is to keep them while the harbor stays
-inside its overall budget.</p>
+<p><b>Decided on 3 December:</b> the window bars, shutter ledges and flower boxes stay in LOD1; the plants are simplified;
+the 3,500 target is flexible. Each plant (a 6-sided lathe, 36 triangles) becomes one small shell of 12 triangles: the
+outline of its widest ring with its top and foot. A first try with one shell per box turned the row of plants into a
+flat bar at 18 m, so it was dropped; with one shell per plant the row of bumps above each box still reads the same as
+LOD0 (sheet Q10-03, a 2x crop at 18 m). Only the wide townhouse stays over 3,500 (3,861), because of its five boxes.</p>
+
+<h3>The whole harbor: what it would cost (estimates, not measured in Roblox)</h3>
+<p>From the Blender sources (<code>tools/harbor_cost.js</code>, written to <code>harbor/composed/harbor-cost.json</code>). Nothing
+has been imported into Roblox or profiled, so none of this is verified performance. These are totals for everything
+loaded in the layout; the camera sees only part of it at once. The four landmarks are still in geometry review and
+have no LOD1 yet: theirs is estimated with the approved houses' ratio (LOD1 about 57 % of LOD0).</p>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Layout B (recommended)</th><th>Triangles</th></tr>
+<tr><td>Nine buildings, all LOD0</td><td>88,586</td></tr>
+<tr><td>Nine buildings, LOD0 within 20 m of the spawn (warehouse, tavern, house, Chandler), LOD1 beyond</td><td>73,189</td></tr>
+<tr><td>Nine buildings, all LOD1</td><td>51,887</td></tr>
+<tr><td>Quay, ground, props, places and players</td><td>50,512</td></tr>
+<tr><td>The ship at LOD0 (at LOD1: 9,448)</td><td>37,830</td></tr>
+<tr><td><b>Whole layout, buildings mixed as above</b></td><td><b>161,531</b> (133,149 with the ship at LOD1)</td></tr>
+</table>
+<p>Layout A: 179,794 all LOD0, 157,112 mixed. <b>MeshParts:</b> one per material, so 108 for the nine buildings today
+(11-14 each); with the planned shared atlases about 6 each, 54 in all (108 if LOD0 and LOD1 both stay loaded).
+<b>Textures</b> (upper bound: uncompressed, RGBA with mip maps, 4 maps per SurfaceAppearance; Roblox compresses, so
+the real figure is lower and must be measured in Studio): one unique 1024 set per material and building would be 108
+sets and up to about 2.3 GB, which rules it out; the planned 8 shared atlases (three masonry, roof, painted wood with
+the palettes as regions, metal, glass, plants) are about 171 MB, or 213 MB with 512 copies for LOD1.</p>
 
 <h3>Corrections to the approved geometry (technical, nothing visible moved)</h3>
 <p>The new export check found faces lying in the same plane where two pieces overlap. These flicker (z-fight) in
@@ -85,10 +104,11 @@ the limit for the assembled harbor (153,000 triangles with the ship), which wait
 <li><b>What I changed in the workflow, not the art:</b> jobs run one at a time, skip what is already rendered, and log
 time and memory. Test renders use 12 samples at 60 % size; finals stay at full quality. LOD checks use the fast clay
 renderer (seconds). Baked textures render 20-45 % faster than procedural ones.</li>
-<li><b>The main computer:</b> the scripts now pick a GPU by themselves (OptiX, CUDA, HIP or oneAPI) and fall back to
-the CPU. Jakub's main laptop, as the team notes record it (not measured today), has a GTX 1650 (4 GB, CUDA and OptiX
-in Cycles), a 6-core Ryzen 5 4600H and 16 GB. That is the right place for the final harbor bakes, the assembled-harbor
-renders and the full ship scenes at the same quality: pull the branch and run the same job file there. Run them with no
-game or Studio open, because a running game filled that card before. A single building also fits in 4 GB of graphics
-memory easily.</li>
+<li><b>The main computer:</b> the scripts pick a GPU by themselves (OptiX, CUDA, HIP or oneAPI) and fall back to the
+CPU. Jakub's main laptop, as the team notes record it (not measured), has a GTX 1650 (4 GB), a 6-core Ryzen 5 4600H and
+16 GB. Before relying on it, <code>tools/gpu_check.py</code> lists the Cycles devices Blender itself sees, the free graphics
+memory (nvidia-smi) and times one test scene on CPU and GPU. <code>MAIN-LAPTOP.md</code> is the runbook: a separate
+worktree (so Odyssey 9 and Rojo are never touched), the check, then the same job file; <code>blendrun.ps1</code> now finds
+Blender by itself and resumes a stopped batch (<code>-NewerThan</code>). Nothing was started on the main laptop. Worth
+sending there: the final material renders (the door close-up now takes 11 minutes here) and the layout with materials.</li>
 </ul>

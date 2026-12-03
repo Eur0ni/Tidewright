@@ -1,7 +1,7 @@
 {
  "name": "fisherman-cottage",
  "lod0": 4604,
- "lod1": 2723,
+ "lod1": 2483,
  "lod0_by_material": {
   "Stone": 142,
   "Dressed": 852,
@@ -28,10 +28,11 @@
   "Shutter": 136,
   "Door": 52,
   "WinFrame": 244,
-  "Plant": 360,
+  "Plant": 120,
   "Plaster": 27
  },
  "tagged_faces": 700,
  "hidden_faces_removed": 126,
- "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+ "plant_shell_faces": 120,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
 }

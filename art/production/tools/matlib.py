@@ -573,11 +573,26 @@ def _tri_rubble(g, across=2.8, tall=2.3, sharp=4.0):
         g.nt.links.new(vm.outputs[0], vs.inputs[0])
         vs.inputs["Scale"].default_value = 3.6
         se = g.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
-        se.inputs["Scale"].default_value = 1.0
-        se.inputs["Randomness"].default_value = 0.9
-        g.nt.links.new(vs.outputs[0], se.inputs["Vector"])
-        gap = g.ss(-0.02, -0.06, d)                      # only the widest gaps get pinned
-        spall = g.mul(gap, g.ss(0.07, 0.15, se.outputs["Distance"]))
+        sf = g.node("ShaderNodeTexVoronoi", feature="F1")
+        for v in (se, sf):
+            v.inputs["Scale"].default_value = 1.0
+            v.inputs["Randomness"].default_value = 0.9
+            g.nt.links.new(vs.outputs[0], v.inputs["Vector"])
+        # 3 Dec: a pinning stone is a whole small stone or nothing. Before, the gap's outline cut the small cells
+        # into thin sharp crescents and stars (Q3 window close-up). Now a cell is used only when its own centre lies
+        # deep in a wide gap (the big pattern sampled at the cell's centre), and its corners are rounded like the
+        # big stones'.
+        ctr = g.node("ShaderNodeVectorMath", operation="SCALE")
+        g.nt.links.new(sf.outputs["Position"], ctr.inputs[0])
+        ctr.inputs["Scale"].default_value = 1.0 / 3.6
+        vc = g.node("ShaderNodeTexVoronoi", feature="F1")
+        vc.inputs["Scale"].default_value = 1.0
+        vc.inputs["Randomness"].default_value = 0.8
+        g.nt.links.new(ctr.outputs[0], vc.inputs["Vector"])
+        deep = g.ss(-0.01, -0.05, g.mul(g.sub(0.74, vc.outputs["Distance"]), 0.5))
+        sround = g.m("MINIMUM", se.outputs["Distance"], g.mul(g.sub(0.6, sf.outputs["Distance"]), 0.5))
+        gap = g.mul(deep, g.ss(0.03, -0.02, d))          # inside the gap; may touch the big stones' edges
+        spall = g.mul(gap, g.ss(0.05, 0.12, sround))
         m = g.mul(g.ss(0.075, 0.02, d), g.sub(1.0, g.mul(spall, 0.8)))
         dm = g.m("MAXIMUM", g.ss(0.01, 0.12, d), g.mul(spall, 0.35))   # spalls sit back in the joint
         r = g.mix(r, g.add(0.35, g.mul(r, 0.3)), spall)  # spalls: mid colours, never the odd dark or brown one
@@ -587,7 +602,7 @@ def _tri_rubble(g, across=2.8, tall=2.3, sharp=4.0):
     return rnd, mor, dome
 
 
-def rubble_wall(name, wash=None):
+def rubble_wall(name, wash=None, tint=None):
     """v2 harbor wall (3 Dec): coastal random rubble, not coursed blocks. Q3 found the coursed recipe read as cut
     ashlar. Field stones of mixed geology (grey granite, warm sandstone, a few dark blue-grey), bedded wider than tall,
     in deep, recessed lime mortar that is lighter than the stone and dirty low down; rounded, split faces."""
@@ -602,6 +617,8 @@ def rubble_wall(name, wash=None):
     col = g.cmul(col, g.add(0.84, g.add(g.mul(speck, 0.26), g.mul(broad, 0.12))))
     pits = g.ss(0.62, 0.72, g.noise(p, 55.0, 2.0, 0.5))
     col = g.cmul(col, g.sub(1.0, g.mul(pits, 0.2)))
+    if tint:                                       # each house's own stone: a slight warm or cool cast
+        col = g.cmix(col, srgb(tint), 1.0, blend="MULTIPLY")
     # old lime mortar, set back from the faces: about the stone's value, darker in the recess, not a light outline
     mortar = g.cmix(srgb("#a29a8b"), srgb("#7e776b"), g.ss(0.3, 0.7, g.noise(p, 6.0, 3.0, 0.5)))
     mortar = g.cmul(mortar, g.add(0.5, g.mul(g.noise(p, 30.0, 3.0, 0.6), 0.32)))      # gritty and recessed: darker
@@ -643,8 +660,15 @@ def window_glass(name, interior="#25211d", curtain="#6e5c4a"):
     return g.mat
 
 
-def dressed_stone(name, colour="#a49c8e"):
-    """Dressed stone (quoins, lintels, sills, voussoirs, string courses): finer, lighter, chipped arrises."""
+def dressed_stone(name, colour="#a49c8e", style="v1", footing=None, damp=0.8):
+    """Dressed stone (quoins, lintels, sills, voussoirs, string courses): finer, lighter, chipped arrises.
+    style="v2" (3 Dec): real masonry instead of v1's regular tooling stripes (they read as wood grain): mineral colour
+    in three scales with sand grains and dark specks, a little iron staining, worn (slightly smoother, lighter)
+    arrises with a few small chips, restrained erosion on faces open to the sky and low down. footing=(top, cx, cy,
+    hx, hy) turns the plinth below `top` inside that footprint into big footing blocks: joints about every 1.15 m,
+    pitched (gently bulging) faces, darker and damp towards the ground."""
+    if style == "v2":
+        return _dressed_v2(name, colour, footing, damp)
     g = N(name)
     p = g.coords("Object")
     fine = g.noise(p, 30.0, 4.0, 0.6)
@@ -658,6 +682,48 @@ def dressed_stone(name, colour="#a49c8e"):
     tool = g.wave(g.coords("Object", (1, 1, 1)), 60.0, 2.0, 2.0, "Z", "SIN")   # fine tooling marks
     h = g.add(g.sub(g.mul(fine, 0.45), g.mul(chip, 0.5)), g.mul(tool, 0.08))
     g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.7, 0.01))
+    return g.mat
+
+
+def _dressed_v2(name, colour, footing, damp):
+    g = N(name)
+    p = g.coords("Object")
+    broad = g.noise(p, 1.6, 3.0, 0.5)
+    mid = g.noise(p, 7.0, 4.0, 0.55)
+    fine = g.noise(p, 38.0, 4.0, 0.6)
+    grain = g.noise(p, 150.0, 2.0, 0.5)                                         # sand grains, feldspar
+    col = g.cmix(srgb(colour), srgb("#958d80"), g.ss(0.35, 0.7, broad))        # same greys as the rubble
+    col = g.cmix(col, srgb("#a28d70"), g.mul(g.ss(0.56, 0.74, mid), 0.3))      # iron staining, restrained
+    col = g.cmul(col, g.add(0.9, g.add(g.mul(fine, 0.12), g.mul(grain, 0.1))))
+    col = g.cmul(col, g.add(0.92, g.mul(g.noise(p, 13.0, 3.0, 0.55), 0.16)))       # mottling you see at door distance
+    col = g.cmix(col, srgb("#5c5853"), g.mul(g.ss(0.7, 0.78, grain), 0.35))    # the odd dark mineral speck
+    edge = g.edge(0.015, 0.99, 0.9)
+    chip = g.mul(edge, g.ss(0.62, 0.72, g.noise(p, 14.0, 3.0, 0.6)))           # a few small chips, not a ragged rim
+    col = g.cmix(col, srgb("#c2bbae"), g.mul(edge, 0.16))                      # worn arrises catch the light
+    col = g.cmix(col, srgb("#cec7ba"), g.mul(chip, 0.3))
+    z = g.zpos()
+    up = g.ss(0.6, 0.95, g.up())
+    pits = g.ss(0.66, 0.74, g.noise(p, 60.0, 2.0, 0.5))
+    ero = g.clamp(g.add(g.mul(up, 0.6), g.mul(g.ss(0.8, 0.1, z), 0.4)))         # sills and the base weather most
+    col = g.cmul(col, g.sub(1.0, g.mul(g.mul(pits, g.add(0.35, ero)), 0.22)))
+    r = g.add(0.82, g.add(g.mul(fine, 0.08), g.sub(g.mul(pits, 0.06), g.mul(edge, 0.08))))
+    h = g.add(g.mul(fine, 0.3), g.add(g.mul(mid, 0.25), g.sub(g.mul(grain, 0.2), g.add(g.mul(pits, 0.3), g.mul(chip, 0.45)))))
+    if footing:
+        top, cx, cy, hx, hy = footing
+        s = g.node("ShaderNodeSeparateXYZ")
+        g.nt.links.new(g.tc().outputs["Object"], s.inputs[0])
+        ax = g.m("ABSOLUTE", g.sub(s.outputs[0], cx))
+        ay = g.m("ABSOLUTE", g.sub(s.outputs[1], cy))
+        foot = g.mul(g.mul(g.ss(hx + 0.12, hx + 0.08, ax), g.ss(hy + 0.12, hy + 0.08, ay)), g.ss(top - 0.004, top - 0.03, z))
+        brnd, bmor = _tri_bricks(g, 1.15, 0.95, 0.012, wobble=0.01)          # one course of long footing blocks
+        col_f = g.cmul(col, g.add(0.8, g.mul(brnd, 0.14)))                      # each block its own tone, darker
+        col_f = g.cmix(col_f, srgb("#6f6a60"), g.mul(bmor, 0.8))                # recessed joints
+        col = g.cmix(col, col_f, foot)
+        bulge = g.mul(g.sub(1.0, bmor), g.mul(g.noise(p, 2.5, 3.0, 0.5), 0.6))   # pitched faces, not sawn flat
+        h = g.add(h, g.mul(foot, g.sub(bulge, g.mul(bmor, 0.5))))
+        r = g.add(r, g.mul(foot, 0.04))
+    col, r = _weather(g, col, r, z, g.sub(1.0, g.ao(0.5, 6)), damp=damp, streaks=0.2, lichen=0.2)   # few streaks: they read as stripes
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.6, 0.01))
     return g.mat
 
 

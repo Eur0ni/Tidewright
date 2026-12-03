@@ -76,6 +76,7 @@ def place(objs, loc=(0, 0, 0), rot=0.0, group="misc"):
     M = Matrix.Translation(Vector(loc)) @ Matrix.Rotation(rot, 4, "Z")
     for o in objs:
         o.data.transform(M)
+        o["tw_group"] = group                          # dress_layout.py: which part of the harbor
     groups.setdefault(group, []).extend(objs)
     return objs
 
@@ -93,6 +94,9 @@ def building(name, loc, rot, **over):
         fn, kw = BB.BUILDINGS[name]
     parts, spec = fn("b", **dict(kw, **over))
     place(parts, loc, rot, "buildings")
+    for o in parts:                                   # dress_layout.py: which building, and where its foot is
+        o["tw_building"] = name
+        o["tw_base"] = list(loc)
     return spec
 
 
