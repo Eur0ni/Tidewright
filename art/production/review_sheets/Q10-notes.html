@@ -1,0 +1,94 @@
+<h2>Package 10: building LODs from the approved geometry, and the Roblox export helper (3 December, for review)</h2>
+<p>Five approved buildings: the benchmark harbor house, the narrow and wide townhouses, the fisherman's cottage and the
+lighthouse. Nothing here is final integration: no building went into the game.</p>
+
+<h3>How LOD1 is made</h3>
+<ul>
+<li><b>Tagged while building, never redrawn.</b> The builder marks close-up detail as it makes it, the same way the
+lanterns do: strap hinges and pins on shutters and doors, the door's plank strips and ring, rafter tails and gutter
+brackets. LOD1 is LOD0 with those faces removed. It also loses the faces buried in the stone mass (the hidden backs
+of lintels, sills and quoins), found by testing the space just in front of each face. Nothing is decimated: every face
+LOD1 keeps is a LOD0 face with the same UVs, so it uses the same texture sets and costs no extra memory.</li>
+<li><b>Tagging changed nothing else.</b> A geometry fingerprint (every triangle, per material, to 0.1 mm) is identical
+before and after tagging on all five buildings.</li>
+<li><b>Checked through the game camera</b> (70 degree field of view) at 18 m (51 studs, across the spawn street) and at
+45 m (130 studs, across the harbor): LOD0 and LOD1 look the same in each pair (sheet Q10-02). Up close (Q10-01) you can
+see what goes: the plain door, no hinges, no rafter tails.</li>
+<li><b>No LOD2 for buildings,</b> as in the performance plan. A far version for the strategy board would be its own
+simple massing model, not a cut-down house.</li>
+</ul>
+
+<h3>Triangles</h3>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Building</th><th>LOD0</th><th>LOD1</th><th>of which flower-box plants</th><th>LOD1 without plants</th></tr>
+<tr><td>Benchmark house</td><td>5,432</td><td>3,431</td><td>360</td><td>3,071</td></tr>
+<tr><td>Narrow townhouse</td><td>5,756</td><td>3,902</td><td>720</td><td>3,182</td></tr>
+<tr><td>Wide townhouse</td><td>6,922</td><td>4,461</td><td>900</td><td>3,561</td></tr>
+<tr><td>Fisherman's cottage</td><td>4,604</td><td>2,723</td><td>360</td><td>2,363</td></tr>
+<tr><td>Lighthouse</td><td>3,780</td><td>3,552</td><td>0</td><td>3,552</td></tr>
+</table>
+<p><b>A decision for review.</b> The plan aims at about 3,500 triangles per building at harbor distance and says LOD1
+drops the glazing bars. I kept three things that still read across the street: the <b>glazing bars</b> (white crosses
+on dark glass are the strongest detail a facade has at 18 m), the <b>shutter ledges</b> and the <b>flower-box plants</b>
+(the only green on the facades). With them, the narrow and wide townhouses go over (3,902 and 4,461). Dropping only the
+plants brings every building to 3,561 or less. Moving the glazing bars into the glass texture instead would need the
+glass and the frames baked into one texture set. Your call; my preference is to keep them while the harbor stays
+inside its overall budget.</p>
+
+<h3>Corrections to the approved geometry (technical, nothing visible moved)</h3>
+<p>The new export check found faces lying in the same plane where two pieces overlap. These flicker (z-fight) in
+Roblox and turn black in Cycles renders and texture bakes. All are hidden construction faces; the visible shapes stay
+exactly as approved:</p>
+<ul>
+<li><b>Window joinery</b> (found earlier from the black squares in the renders): the frame stiles now run between the
+rails, and the glazing bars stop at the frame and sit 4 and 7 mm back.</li>
+<li><b>Window sills</b> started 5 cm inside the wall, so their top lay in the plane of the window reveal's floor (a 5 cm
+flickering strip in every window). They now start at the wall face; the part you see is unchanged.</li>
+<li><b>Door jamb stones</b> started 2 cm inside the wall, so their inner side lay in the plane of the door reveal. They
+now start at the wall face.</li>
+<li><b>Roof ridge, 45 degree roofs only</b> (narrow townhouse, cottage): each slab ended square at the ridge, and at
+exactly 45 degrees that end face lies in the other slab's top surface (a strip about 8 cm wide below the ridge cap).
+The slabs now meet in a vertical mitre at the ridge, the way a carpenter cuts them; the roof surfaces are unchanged.</li>
+</ul>
+<p>Proof: the fingerprint after each fix differs only in the material that was fixed (WinFrame, then Dressed, then
+Roof), with the same triangle counts and the same outer bounding box. After the fixes the export check finds
+<b>no visible same-plane overlaps</b> on any of the five buildings. Please confirm these corrections, since they
+touch approved geometry.</p>
+
+<h3>The Roblox export helper (tools/export_glb.py)</h3>
+<p>One command per asset: it joins the model, bakes in scale (1 m = 2.857 studs), pivot (bottom centre) and an optional
+turn, splits it into one MeshPart per material (Roblox Import 3D gives each MeshPart one SurfaceAppearance) and
+names each part after its material without Blender's ".001" endings. It writes a .glb and a manifest. Before writing it
+checks: over 20,000 triangles per part, texture maps over 1024 px, materials with no image maps (these import as one
+flat colour), and visible same-plane overlaps, with the position in studs. Then it reads the .glb back into an empty
+scene and compares parts and triangles.</p>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Building</th><th>Parts</th><th>Triangles</th><th>Size (studs, X x Y x Z)</th><th>Read back</th></tr>
+<tr><td>Benchmark house</td><td>13</td><td>5,432</td><td>22.5 x 31.5 x 26.7</td><td>matches</td></tr>
+<tr><td>Narrow townhouse</td><td>12</td><td>5,756</td><td>18.0 x 38.4 x 26.2</td><td>matches</td></tr>
+<tr><td>Wide townhouse</td><td>13</td><td>6,922</td><td>27.7 x 30.1 x 25.3</td><td>matches</td></tr>
+<tr><td>Fisherman's cottage</td><td>13</td><td>4,604</td><td>32.4 x 21.1 x 19.3</td><td>matches</td></tr>
+<tr><td>Lighthouse</td><td>7</td><td>3,780</td><td>19.4 x 48.6 x 19.4</td><td>matches</td></tr>
+</table>
+<p>These were test exports only. The harbor materials are still procedural, so in Roblox they would be flat colours;
+the next step is baking them into texture sets. The plan is a shared masonry, roof, painted-wood, metal and glass atlas,
+cutting the 11-13 parts per building to about 5.</p>
+
+<h3>What limits the laptop (measured, not guessed)</h3>
+<ul>
+<li><b>The processor does the work; the graphics chip cannot.</b> The Intel HD 520 has no Cycles GPU support, so every
+render runs on the 2-core CPU. The cost is the procedural shading: the v2 rubble wall evaluates layered Voronoi and
+noise several times per sample (the Bump node alone triples it). A full-quality three-quarter view (28 samples,
+1280 x 800, denoised) takes about 3 minutes; the wall and window close-ups 7.5-9 minutes.</li>
+<li><b>Memory is not the limit for single buildings:</b> peak about 1.1 GB per job, with 560-840 MB free at worst. It is
+the limit for the assembled harbor (153,000 triangles with the ship), which waits for the bakes.</li>
+<li><b>What I changed in the workflow, not the art:</b> jobs run one at a time, skip what is already rendered, and log
+time and memory. Test renders use 12 samples at 60 % size; finals stay at full quality. LOD checks use the fast clay
+renderer (seconds). Baked textures render 20-45 % faster than procedural ones.</li>
+<li><b>The main computer:</b> the scripts now pick a GPU by themselves (OptiX, CUDA, HIP or oneAPI) and fall back to
+the CPU. Jakub's main laptop, as the team notes record it (not measured today), has a GTX 1650 (4 GB, CUDA and OptiX
+in Cycles), a 6-core Ryzen 5 4600H and 16 GB. That is the right place for the final harbor bakes, the assembled-harbor
+renders and the full ship scenes at the same quality: pull the branch and run the same job file there. Run them with no
+game or Studio open, because a running game filled that card before. A single building also fits in 4 GB of graphics
+memory easily.</li>
+</ul>

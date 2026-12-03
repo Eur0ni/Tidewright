@@ -59,6 +59,21 @@ $jobs += @{ Name = 'banner-anchor-stills-v2'; Group = 'mast'; Dir = 'banners'; A
             Out = @('anchor\stills_textured_v2\s1-cloth-neutral.jpg', 'anchor\stills_textured_v2\s2-masthead-afternoon.jpg') }
 foreach ($s in 1, 2) { $jobs += @{ Name = "material-library-$s"; Group = 'matlib'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', "..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg", "set=$s")
             Out = @("..\harbor\harbor-house\renders_textured\m0-material-library-$s.jpg") } }
+# Harbor material library v2 (3 Dec): rubble walls, chalky paint with grain, windows with rooms. Quick tests first,
+# then the benchmark house at the v1 cameras, then the other approved buildings (geometry approved) with palettes.
+$hshot = @{ n34 = 'm1-neutral-three-quarter.jpg'; ndetail = 'm2-neutral-door-detail.jpg'; a34 = 'm3-afternoon-three-quarter.jpg'; astreet = 'm4-afternoon-street.jpg'; aroof = 'm5-afternoon-roof.jpg'; nwin = 'm6-neutral-window.jpg' }
+foreach ($sh in @('ndetail', 'a34', 'nwin')) {
+  $jobs += @{ Name = "hv2test-$sh"; Group = 'hv2test'; Dir = 'harbor'; Args = @('-b', 'harbor-house\harbor-house.blend', '--factory-startup', '--python', 'texture_harbor.py', '--', 'harbor-house\renders_v2_test', "shots=$sh", 'samples=12', 'pct=60', 'recipe=v2')
+              Out = @("harbor-house\renders_v2_test\$($hshot[$sh])") } }
+foreach ($sh in @('n34', 'ndetail', 'a34', 'astreet', 'nwin')) {
+  $jobs += @{ Name = "hv2-$sh"; Group = 'hv2'; Dir = 'harbor'; Args = @('-b', 'harbor-house\harbor-house.blend', '--factory-startup', '--python', 'texture_harbor.py', '--', 'harbor-house\renders_textured_v2', "shots=$sh", 'samples=28', 'recipe=v2')
+              Out = @("harbor-house\renders_textured_v2\$($hshot[$sh])") } }
+$jobs += @{ Name = 'material-library-3'; Group = 'matlib3'; Dir = 'tools'; Args = @('-b', '--factory-startup', '--python', 'render_matlib.py', '--', '..\harbor\harbor-house\renders_textured_v2\m0-material-library-3.jpg', 'set=3')
+            Out = @('..\harbor\harbor-house\renders_textured_v2\m0-material-library-3.jpg') }
+$bpal = [ordered]@{ 'townhouse-narrow' = 'green'; 'townhouse-wide' = 'red'; 'fisherman-cottage' = 'cream'; 'lighthouse' = 'blue' }
+foreach ($bd in $bpal.Keys) { foreach ($sh in @('n34', 'a34')) {
+  $jobs += @{ Name = "bv2-$bd-$sh"; Group = "bv2-$bd"; Dir = 'harbor'; Args = @('-b', "$bd\$bd.blend", '--factory-startup', '--python', 'texture_harbor.py', '--', "$bd\renders_textured", "shots=$sh", 'samples=28', 'recipe=v2', "palette=$($bpal[$bd])")
+              Out = @("$bd\renders_textured\$($hshot[$sh])") } } }
 # Lantern game texture sets: the five approved singles (the Twin stays at geometry review), then the same cameras and
 # light as the material pictures, on the baked lanterns (a fair before/after). Brass first, with a cheap test frame.
 foreach ($ln in @('brass', 'sea-green', 'harbor-red', 'moonlight', 'storm')) {

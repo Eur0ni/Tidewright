@@ -1,7 +1,7 @@
 """Stage B material pictures of one approved harbor building (Cycles). Read only: the building .blend is not saved.
 
   blender -b <name>/<name>.blend --factory-startup --python texture_harbor.py -- <out_dir> [palette=<name>]
-          [shots=n34,ndetail,a34,astreet,aroof] [samples=48]
+          [shots=n34,ndetail,a34,astreet,aroof] [samples=48] [recipe=v1|v2] [pct=100]
 
 Every slot gets its recipe from art/production/tools/matlib.py (one shared harbor library):
   Stone coastal stone in courses | Dressed dressed stone | Roof aged slate | Timber dark structural timber
@@ -10,9 +10,12 @@ Every slot gets its recipe from art/production/tools/matlib.py (one shared harbo
   Ground cobbles | Plant flower boxes
 Palettes vary the paint and a limewash so a row of houses is not one colour (the eye-level painting: blue, green,
 red and cream shutters on warm grey stone).
+recipe=v2 (3 Dec, after the Q3 review): random rubble walls instead of coursed blocks (v1 read as ashlar), chalky
+paint with grain, cracks and bare silvered wood showing through, and windows with a room and curtains behind the glass.
 Shots: n = neutral daylight (for judging colour), a = late afternoon (the intended harbor light).
 """
-import bpy, os, sys, math
+import bpy, os, sys, math, time
+T_START = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import matlib as ML
@@ -24,6 +27,8 @@ OPT = dict(a.split("=", 1) for a in A[1:] if "=" in a)
 SHOTS = OPT.get("shots", "n34,ndetail,a34,astreet").split(",")
 SAMPLES = int(OPT.get("samples", 48))
 PAL = OPT.get("palette", "blue")
+RECIPE = OPT.get("recipe", "v1")
+PCT = int(OPT.get("pct", 100))
 os.makedirs(OUT, exist_ok=True)
 PALETTES = {
     "blue": dict(shutter="#3d5e7a", door="#2f4a3a", frame="#d9d3c4", wash=None),
@@ -55,17 +60,18 @@ def plants(name):
     return g.mat
 
 
+V2 = RECIPE == "v2"
 MATS = {
-    "Stone": lambda: ML.stone_wall("H_Stone", "coastal", wash=P["wash"]),
+    "Stone": lambda: ML.rubble_wall("H_Stone", wash=P["wash"]) if V2 else ML.stone_wall("H_Stone", "coastal", wash=P["wash"]),
     "Dressed": lambda: ML.dressed_stone("H_Dressed"),
     "Roof": lambda: ML.slate("H_Roof"),
     "Timber": lambda: ML.timber("H_Timber", "dark_structural", coords="UV", weather=0.3),
-    "Shutter": lambda: ML.painted_wood("H_Shutter", P["shutter"], "door_oak", wear=0.3),
-    "Door": lambda: ML.painted_wood("H_Door", P["door"], "door_oak", wear=0.4),
-    "WinFrame": lambda: ML.painted_wood("H_WinFrame", P["frame"], "door_oak", wear=0.22),
+    "Shutter": lambda: ML.painted_wood("H_Shutter", P["shutter"], "door_oak", wear=0.3, style=RECIPE),
+    "Door": lambda: ML.painted_wood("H_Door", P["door"], "door_oak", wear=0.4, style=RECIPE),
+    "WinFrame": lambda: ML.painted_wood("H_WinFrame", P["frame"], "door_oak", wear=0.22, style=RECIPE),
     "Iron": lambda: ML.metal("H_Iron", "worn_iron"),
     "Brass": lambda: ML.metal("H_Brass", "aged_brass"),
-    "Glass": lambda: glass("H_Glass"),
+    "Glass": lambda: ML.window_glass("H_Glass") if V2 else glass("H_Glass"),
     "Clay": lambda: ML.plaster("H_Clay", "#9a5a3c"),
     "Plaster": lambda: ML.plaster("H_Plaster"),
     "Cloth": lambda: ML.canvas("H_Cloth"),
@@ -108,13 +114,15 @@ sc.camera = cam
 
 def shoot(name, eye, target, lens, light, res=(1280, 800), exposure=0.0):
     ML.cycles(sc, SAMPLES, res, exposure)
+    sc.render.resolution_percentage = PCT
     light()
     cd.lens = lens
     cam.location = Vector(eye)
     cam.rotation_euler = (Vector(target) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = os.path.join(OUT, name)
+    t0 = time.time()
     bpy.ops.render.render(write_still=True)
-    print("WROTE", name)
+    print("WROTE", name, "render %.1f s (%.1f s since Blender opened the script)" % (time.time() - t0, time.time() - T_START))
 
 
 d = size
@@ -131,3 +139,6 @@ if "astreet" in SHOTS:
     shoot("m4-afternoon-street.jpg", (c.x - 0.6 * d, lo.y - 1.0 * d, 1.6), (c.x, c.y, c.z * 0.7), 24, late)
 if "aroof" in SHOTS:
     shoot("m5-afternoon-roof.jpg", (c.x + 0.7 * d, lo.y - 0.6 * d, hi.z + 0.25 * d), (c.x, c.y + 0.2 * d, hi.z * 0.8), 35, late)
+if "nwin" in SHOTS:
+    # the ground-floor window right of the door, slightly from the side so the reveal and the glass depth show
+    shoot("m6-neutral-window.jpg", (c.x + 0.6, lo.y - 3.2, 1.75), (c.x + 1.7, lo.y + 0.6, 1.55), 40, neutral)

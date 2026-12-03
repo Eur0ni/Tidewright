@@ -64,6 +64,32 @@ $HT = 'harbor\harbor-house\renders_textured'
 New-Sheet 'Q3-01-benchmark-house' 'Benchmark harbor house with the harbor material library (Cycles preview)' @("$HT\m1-neutral-three-quarter.jpg", "$HT\m3-afternoon-three-quarter.jpg", "$HT\m4-afternoon-street.jpg", "$HT\m2-neutral-door-detail.jpg") @('Neutral daylight', 'Late afternoon (the intended harbor light)', 'Late afternoon, street level', 'Door and wall close-up') 2 760
 New-Sheet 'Q3-02-before-after' 'Benchmark house: approved clay geometry and the same geometry with materials' @("harbor\harbor-house\renders\3-three-quarter.jpg", "$HT\m1-neutral-three-quarter.jpg") @('Approved geometry (clay)', 'With materials') 2 760
 New-Sheet 'Q3-03-material-library' 'The shared material library (one recipe per material, used by every asset)' @("$HT\m0-material-library-1.jpg", "$HT\m0-material-library-2.jpg") @('Masonry, paving, render, timber', 'Painted wood, canvas, rope, metals, glass') 1 1400
+# Q3 v2 (3 Dec): harbor material library v2 (rubble walls, chalky paint with grain, windows with rooms), window joinery fix
+$HT2 = 'harbor\harbor-house\renders_textured_v2'
+New-Sheet 'Q3-04-house-v2' 'Benchmark house, material library v2 (Cycles, same cameras as v1): rubble walls, paint with grain, windows with rooms' @("$HT2\m1-neutral-three-quarter.jpg", "$HT2\m3-afternoon-three-quarter.jpg", "$HT2\m4-afternoon-street.jpg", "$HT2\m2-neutral-door-detail.jpg") @('Neutral daylight', 'Late afternoon (the intended harbor light)', 'Late afternoon, street level', 'Door and wall close-up') 2 760
+New-Sheet 'Q3-05-v1-v2' 'Same camera and light, v1 (left) and v2 (right): coursed blocks that read as ashlar, now coastal random rubble' @("$HT\m2-neutral-door-detail.jpg", "$HT2\m2-neutral-door-detail.jpg", "$HT\m3-afternoon-three-quarter.jpg", "$HT2\m3-afternoon-three-quarter.jpg") @('v1 close-up', 'v2 close-up', 'v1 late afternoon', 'v2 late afternoon') 2 760
+New-Sheet 'Q3-06-window-v2' 'Ground-floor window, v2: a room and curtains behind old glass; glazing bars set back from the frame (no more black squares at the joints)' @("$HT2\m6-neutral-window.jpg") @('Neutral daylight, slightly from the side') 1 1280
+New-Sheet 'Q3-07-library-v2' 'Material library v2 beside v1 (each pair: v1 left, v2 right), neutral light' @("$HT2\m0-material-library-3.jpg") @('Stone, shutter paint, door paint; window glass and aged pewter (new)') 1 1400
+$b4 = @('townhouse-narrow', 'townhouse-wide', 'fisherman-cottage', 'lighthouse')
+$b4L = @('Narrow townhouse (green palette)', 'Wide townhouse (red palette, limewash)', 'Fisherman cottage (cream palette, limewash)', 'Lighthouse (blue palette)')
+New-Sheet 'Q3-08-approved-buildings-neutral' 'The other approved buildings with material library v2, neutral daylight (geometry unchanged)' @($b4 | ForEach-Object { "harbor\$_\renders_textured\m1-neutral-three-quarter.jpg" }) $b4L 2 760
+New-Sheet 'Q3-09-approved-buildings-afternoon' 'The other approved buildings with material library v2, late afternoon' @($b4 | ForEach-Object { "harbor\$_\renders_textured\m3-afternoon-three-quarter.jpg" }) $b4L 2 760
+# Q3-10 (3 Dec): limewash corrected (over stone and mortar, worn in patches); the full-quality re-render was stopped by low memory, so the fix is shown at preview quality
+New-Sheet 'Q3-10-limewash-fix' 'Limewash fix, wide townhouse: before (full quality) and after (PREVIEW quality: 12 samples, 60 %)' @('harbor\townhouse-wide\renders_textured\m3-afternoon-three-quarter.jpg', 'harbor\townhouse-wide\renders_wash_preview\m3-afternoon-three-quarter.jpg', 'harbor\townhouse-wide\renders_wash_preview\m2-neutral-door-detail.jpg') @('Before: white stones in dark joints (spotty)', 'After, preview: the wash covers stone and mortar', 'After, preview close-up') 3 620
+# Q10 building LODs (3 Dec): made from the approved LOD0 by dropping tagged close-up detail (harbor\build_lods.py)
+$b5 = @('harbor-house', 'townhouse-narrow', 'townhouse-wide', 'fisherman-cottage', 'lighthouse')
+$b5L = @('Benchmark house', 'Narrow townhouse', 'Wide townhouse', 'Fisherman cottage', 'Lighthouse')
+$lodT = @{}; foreach ($b in $b5) { $j = "harbor\$b\$b-lods.json"; $lodT[$b] = if (Test-Path $j) { Get-Content $j | ConvertFrom-Json } else { [pscustomobject]@{ lod0 = '?'; lod1 = '?' } } }
+$im = @(); $lb = @()
+foreach ($i in 0..4) { $b = $b5[$i]; $t = $lodT[$b]
+  $im += "harbor\$b\renders_lods\l0-close.jpg", "harbor\$b\renders_lods\l1-close.jpg"
+  $lb += "$($b5L[$i]) LOD0 ($($t.lod0) tris)", "LOD1 ($($t.lod1) tris)" }
+New-Sheet 'Q10-01-lods-close' 'Building LODs, clay, the same close camera' $im $lb 2 640
+$im = @(); $lb = @()
+foreach ($i in 0..4) { $b = $b5[$i]
+  $im += "harbor\$b\renders_lods\d1-lod0-18m.jpg", "harbor\$b\renders_lods\d1-lod1-18m.jpg", "harbor\$b\renders_lods\d2-lod0-45m.jpg", "harbor\$b\renders_lods\d2-lod1-45m.jpg"
+  $lb += "$($b5L[$i]): LOD0 at 18 m", 'LOD1 at 18 m (across the street)', 'LOD0 at 45 m', 'LOD1 at 45 m (across the harbor)' }
+New-Sheet 'Q10-02-lods-at-distance' 'LOD0 vs LOD1, game camera, 18 m and 45 m: each pair should match' $im $lb 4 420
 # Q2 v2 (3 Dec): per-banner wind, less stretch, canvas without mirror seams; v1 kept in <name>\anim_v1
 $six = @('anchor', 'compass-rose', 'crossed-oars', 'gull-and-wave', 'lighthouse', 'plain-pennant')
 $sixL = @('Anchor', 'Compass Rose', 'Crossed Oars', 'Gull and Wave', 'Lighthouse', 'Plain Pennant')

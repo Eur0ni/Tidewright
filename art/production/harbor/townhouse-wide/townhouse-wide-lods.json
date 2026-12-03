@@ -1,0 +1,37 @@
+{
+ "name": "townhouse-wide",
+ "lod0": 6922,
+ "lod1": 4461,
+ "lod0_by_material": {
+  "Stone": 240,
+  "Dressed": 1464,
+  "Roof": 100,
+  "Timber": 1228,
+  "Glass": 152,
+  "Iron": 974,
+  "Clay": 200,
+  "Shutter": 360,
+  "Door": 172,
+  "WinFrame": 780,
+  "Brass": 288,
+  "Plant": 900,
+  "Plaster": 64
+ },
+ "lod1_by_material": {
+  "Stone": 240,
+  "Dressed": 1226,
+  "Roof": 92,
+  "Timber": 326,
+  "Glass": 148,
+  "Iron": 224,
+  "Clay": 200,
+  "Shutter": 340,
+  "Door": 52,
+  "WinFrame": 654,
+  "Plant": 900,
+  "Plaster": 59
+ },
+ "tagged_faces": 896,
+ "hidden_faces_removed": 204,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+}

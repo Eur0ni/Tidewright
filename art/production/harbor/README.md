@@ -25,6 +25,23 @@ References: `art/TIDEWRIGHT_Art_Pack/02_Spawn_Harbor` (eye level, overhead plan,
 | Warehouse | 11.0 x 12-14, eave 7.6 | 4,938 | gable to the quay, big plank doors, loading door + ledge, hoist beam with pulley, rope, hook, buttresses, slit vents, oculus |
 | Lighthouse | 6.8 base, 17 m | 3,780 | tapered tower, arched door, windows, corbelled gallery, railing, glazed lantern room, lens, vane |
 
+## 3 Dec: materials v2, window joinery, LODs, export
+- `texture_harbor.py ... recipe=v2`: rubble walls (`matlib.rubble_wall`), chalky paint with grain (`painted_wood(style="v2")`),
+  windows with rooms (`matlib.window_glass`); new close-up shot `nwin`. v1 stays the default. Renders in
+  `harbor-house/renders_textured_v2/` and `<building>/renders_textured/` (the other approved buildings, palettes).
+- `harborkit.window`: frame, uprights and cross bars no longer share a face plane where they overlap (black squares at
+  every joint in Cycles, z-fighting in Roblox). Stiles run between the rails; bars stop at the frame and sit 4 mm and
+  7 mm back. The five approved buildings were rebuilt; `tools/geomprint.py` proved only WinFrame triangles moved.
+- `harborkit.detail()`: close-up pieces are tagged while building (face attribute "lod" = 1, as on the lanterns):
+  window-box plants, shutter ledges, straps and pins, door strips, straps and ring, rafter tails, gutter brackets.
+  Tagging adds no geometry. `build_lods.py` makes LOD1 (tagged detail and faces buried in the stone dropped, same UVs,
+  no decimation) from the approved LOD0, with clay comparisons through the game camera in `<building>/renders_lods/`.
+  No LOD2 for buildings. LOD1: house 3,431, narrow 3,902, wide 4,461, cottage 2,723, lighthouse 3,552 (Q10 notes).
+- Hidden construction faces that lay in a visible plane (z-fighting, black in Cycles) were corrected: sills and door
+  jamb stones now start at the wall face; the roof slabs meet in a vertical mitre at the ridge (45 degree roofs).
+  Fingerprints: only Dressed and Roof triangles moved, same counts, same bounding box.
+- `../tools/export_glb.py`: the reusable Roblox export (one mesh per material, names, scale, pivot, checks, read-back).
+
 ## Kit (triangles)
 quay wall 6 m 600, corner 372, landing steps 488, slipway 36, pier bay 1,184, pier head 1,236, barrel 752, half
 barrel 336, crate cluster 1,616, rope coil ~1,100, timber bollard ~1,200, lamp post 342, bench 340, captain chair 332,

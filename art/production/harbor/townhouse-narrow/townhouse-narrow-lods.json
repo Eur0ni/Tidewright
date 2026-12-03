@@ -1,0 +1,35 @@
+{
+ "name": "townhouse-narrow",
+ "lod0": 5756,
+ "lod1": 3902,
+ "lod0_by_material": {
+  "Stone": 226,
+  "Dressed": 1764,
+  "Roof": 52,
+  "Timber": 756,
+  "Glass": 116,
+  "Iron": 710,
+  "Clay": 100,
+  "Shutter": 216,
+  "Door": 172,
+  "WinFrame": 636,
+  "Brass": 288,
+  "Plant": 720
+ },
+ "lod1_by_material": {
+  "Stone": 226,
+  "Dressed": 1478,
+  "Roof": 52,
+  "Timber": 194,
+  "Glass": 114,
+  "Iron": 224,
+  "Clay": 100,
+  "Shutter": 204,
+  "Door": 52,
+  "WinFrame": 538,
+  "Plant": 720
+ },
+ "tagged_faces": 644,
+ "hidden_faces_removed": 201,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation)."
+}

@@ -4,7 +4,7 @@
 import bpy, bmesh, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matlib as ML
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 A = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(A[0])
@@ -19,10 +19,18 @@ SW = [("Coastal stone", lambda: ML.stone_wall("s1", "coastal")), ("Dressed stone
       ("Canvas", lambda: ML.canvas("s11")), ("Rope", lambda: ML.rope("s12")),
       ("Aged brass", lambda: ML.metal("s13", "aged_brass")), ("Worn iron", lambda: ML.metal("s14", "worn_iron")),
       ("Tarnished copper", lambda: ML.metal("s15", "tarnished_copper")), ("Glass", lambda: ML.glass("s16", "#dfe8dc"))]
-HALF = int(OPT.get("set", 1))                  # two boards of eight keep Cycles inside this laptop's memory
-SW = SW[:8] if HALF == 1 else SW[8:]
+# set 3 (3 Dec): the v2 recipes beside the v1 ones they replace (left v1, right v2 in each pair). The third value is the
+# height (m) the block's bottom stands for: the recipes wear and dirty things "low down" by object height, so a paint
+# swatch sitting on the floor would show the foot of a door everywhere. Shutters hang 1.4-2.4 m up, the lower door is
+# 0.4-1.4 m up; walls meet the ground (0).
+SW3 = [("Coastal stone v1 (coursed)", lambda: ML.stone_wall("t1", "coastal"), 0.0), ("Rubble wall v2", lambda: ML.rubble_wall("t2"), 0.0),
+       ("Shutter paint v1 (1.4 m up)", lambda: ML.painted_wood("t3", "#3d5e7a", wear=0.35), 1.4), ("Shutter paint v2 (1.4 m up)", lambda: ML.painted_wood("t4", "#3d5e7a", wear=0.35, style="v2"), 1.4),
+       ("Door paint v1 (0.4 m up)", lambda: ML.painted_wood("t5", "#2f4a3a", wear=0.45), 0.4), ("Door paint v2 (0.4 m up)", lambda: ML.painted_wood("t6", "#2f4a3a", wear=0.45, style="v2"), 0.4),
+       ("Window glass v2", lambda: ML.window_glass("t7"), 1.4), ("Pewter v2 (Moonlight)", lambda: ML.metal("t8", "aged_pewter", weathering="v2"), 0.0)]
+HALF = int(OPT.get("set", 1))                  # boards of eight keep Cycles inside this laptop's memory
+SW = SW[:8] if HALF == 1 else SW[8:] if HALF == 2 else SW3
 cols = 4
-for i, (label, fn) in enumerate(SW):
+for i, (label, fn, *rest) in enumerate(SW):
     x, y = (i % cols) * 1.7, -(i // cols) * 2.6
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, 0.5))
     ob = bpy.context.active_object
@@ -32,6 +40,10 @@ for i, (label, fn) in enumerate(SW):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.uv.cube_project(cube_size=1.0)
     bpy.ops.object.mode_set(mode="OBJECT")
+    z0 = rest[0] if rest else 0.0
+    if z0:                                      # same place in the picture, object height z0 .. z0 + 1 for the recipe
+        ob.data.transform(Matrix.Translation((0, 0, z0 + 0.5)))
+        ob.location.z = -z0
     ob.data.materials.append(fn())
     bpy.ops.object.text_add(location=(x - 0.6, y - 0.72, 0.0))
     t = bpy.context.active_object

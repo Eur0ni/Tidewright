@@ -66,6 +66,19 @@ def block(bm, lo, hi):
     return K.box(bm, c, X, Y, Z, h.x, h.y, h.z)
 
 
+class detail:
+    """`with detail():` tags every face made inside as close-up detail (face attribute "lod" = 1, the lanterns'
+    system): LOD1 drops those faces and keeps every other face exactly, so LOD0 and LOD1 share UVs and textures.
+    Tagging adds no geometry: LOD0 stays as approved."""
+
+    def __enter__(self):
+        self.prev = K.TAG
+        K.TAG = 1
+
+    def __exit__(self, *exc):
+        K.TAG = self.prev
+
+
 def arch_outline(w, h, n=8):
     """Doorway outline in (x, z): straight jambs to h - w/2, then a round arch."""
     r = w / 2
@@ -104,24 +117,29 @@ def window(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.22, panes=(2, 3), sh
     ft = 0.07                                     # frame
     yf = inner + face * 0.04
     bmw = G["WinFrame"]
+    # 3 Dec: no two pieces share a face plane where they overlap (coplanar overlaps rendered as black squares at every
+    # joint in Cycles and bake, and z-fight in Roblox). The stiles run between the rails; the glazing bars stop at the
+    # frame and sit back from its face (uprights 4 mm, cross bars 7 mm) like real joinery. Same outline as approved.
     for a, b in (((x - w / 2, z), (x + w / 2, z + ft)), ((x - w / 2, z + h - ft), (x + w / 2, z + h)),
-                 ((x - w / 2, z), (x - w / 2 + ft, z + h)), ((x + w / 2 - ft, z), (x + w / 2, z + h))):
+                 ((x - w / 2, z + ft), (x - w / 2 + ft, z + h - ft)), ((x + w / 2 - ft, z + ft), (x + w / 2, z + h - ft))):
         block(bmw, (a[0], min(inner, yf), a[1]), (b[0], max(inner, yf), b[1]))
     cols, rows = panes
+    yv, yh = yf - face * 0.004, yf - face * 0.007  # outer faces of the uprights and the cross bars, set back
     for i in range(1, cols):                      # glazing bars
         xx = x - w / 2 + w * i / cols
-        block(bmw, (xx - 0.018, min(inner, yf), z), (xx + 0.018, max(inner, yf) - 0.005, z + h))
+        block(bmw, (xx - 0.018, min(inner, yv), z + ft), (xx + 0.018, max(inner, yv), z + h - ft))
     for j in range(1, rows):
         zz = z + h * j / rows
-        block(bmw, (x - w / 2, min(inner, yf), zz - 0.018), (x + w / 2, max(inner, yf) - 0.005, zz + 0.018))
+        block(bmw, (x - w / 2 + ft, min(inner, yh), zz - 0.018), (x + w / 2 - ft, max(inner, yh), zz + 0.018))
     block(G["Glass"], (x - w / 2 + ft, inner - 0.01 if face < 0 else inner, z + ft), (x + w / 2 - ft, inner + 0.01 if face < 0 else inner + 0.02, z + h - ft))
     if lintel:
         block(G["Dressed"], (x - w / 2 - 0.12, min(y0, y0 + face * 0.04), z + h), (x + w / 2 + 0.12, max(y0, y0 + face * 0.04), z + h + 0.24))
-    if sill:
-        block(G["Dressed"], (x - w / 2 - 0.08, min(y0 + face * 0.09, y0 - face * 0.05), z - 0.09), (x + w / 2 + 0.08, max(y0 + face * 0.09, y0 - face * 0.05), z))
+    if sill:                                      # 3 Dec: starts at the wall face (its hidden 5 cm tail into the wall
+        # lay in the plane of the reveal floor and z-fought there); the part you see is unchanged
+        block(G["Dressed"], (x - w / 2 - 0.08, min(y0 + face * 0.09, y0), z - 0.09), (x + w / 2 + 0.08, max(y0 + face * 0.09, y0), z))
     if box:                                       # a flower box on the sill
         block(G["Timber"], (x - w / 2 + 0.02, min(y0 + face * 0.32, y0 + face * 0.09), z), (x + w / 2 - 0.02, max(y0 + face * 0.32, y0 + face * 0.09), z + 0.2))
-        for k in range(5):
+        for k in range(5):                        # the plants stay in LOD1: colour that reads across the harbor
             K.lathe(G["Plant"], [(0, 0), (0.09, 0.02), (0.1, 0.1), (0.05, 0.16), (0, 0.17)], 6,
                     (x - w / 2 + 0.12 + k * (w - 0.24) / 4, y0 + face * 0.2, z + 0.18), flat=False)
     if shutters:
@@ -134,12 +152,13 @@ def window(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.22, panes=(2, 3), sh
             block(G["Shutter"], (xa, ya, z + 0.02), (xb, yb, z + h - 0.02))
             for zz in (z + 0.2, z + h - 0.2):    # ledges (battens) and strap hinges back to the hinge pins
                 ya, yb = yr(0.045, 0.075)
-                block(G["Shutter"], (xa + 0.04, ya, zz - 0.05), (xb - 0.04, yb, zz + 0.05))
-                ya, yb = yr(0.075, 0.085)
-                hx = x + s * (w / 2 + 0.03)
-                block(G["Iron"], (min(hx, hx + s * 0.34), ya, zz - 0.02), (max(hx, hx + s * 0.34), yb, zz + 0.02))
-                ya, yb = yr(-0.01, 0.06)
-                block(G["Iron"], (hx - 0.025, ya, zz - 0.035), (hx + 0.025, yb, zz + 0.035))
+                block(G["Shutter"], (xa + 0.04, ya, zz - 0.05), (xb - 0.04, yb, zz + 0.05))   # ledges stay in LOD1
+                with detail():                    # LOD1: straps and pins go
+                    ya, yb = yr(0.075, 0.085)
+                    hx = x + s * (w / 2 + 0.03)
+                    block(G["Iron"], (min(hx, hx + s * 0.34), ya, zz - 0.02), (max(hx, hx + s * 0.34), yb, zz + 0.02))
+                    ya, yb = yr(-0.01, 0.06)
+                    block(G["Iron"], (hx - 0.025, ya, zz - 0.035), (hx + 0.025, yb, zz + 0.035))
 
 
 def door(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.34, face=-1, arch=True, voussoirs=9, steps=2, step_h=0.16):
@@ -153,12 +172,13 @@ def door(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.34, face=-1, arch=True
     leaf = [(x + p * 0.98, z + q * 0.99) for p, q in outline]
     prism(G["Door"], leaf, X, Z, Y, min(inner, inner + face * 0.07), max(inner, inner + face * 0.07))
     yl = inner + face * 0.07
-    for k in range(5):                            # planks: shallow vertical grooves read as separate boards
-        xx = x - w / 2 + w * (k + 0.5) / 5
-        block(G["Door"], (xx - 0.004, min(yl, yl + face * 0.01), z + 0.05), (xx + 0.004, max(yl, yl + face * 0.01), z + h - w / 2 - 0.02))
-    for zz in (z + 0.35, z + h - w / 2 - 0.15):  # strap hinges
-        block(G["Iron"], (x - w / 2 + 0.02, min(yl, yl + face * 0.015), zz - 0.03), (x + w * 0.25, max(yl, yl + face * 0.015), zz + 0.03))
-    K.torus(G["Brass"], Vector((x + w * 0.3, yl + face * 0.03, z + 1.0)), (0, 1, 0), 0.06, 0.012, 12, 6)
+    with detail():                                # LOD1: the leaf stays; plank strips, straps and the ring go
+        for k in range(5):                        # planks: shallow vertical grooves read as separate boards
+            xx = x - w / 2 + w * (k + 0.5) / 5
+            block(G["Door"], (xx - 0.004, min(yl, yl + face * 0.01), z + 0.05), (xx + 0.004, max(yl, yl + face * 0.01), z + h - w / 2 - 0.02))
+        for zz in (z + 0.35, z + h - w / 2 - 0.15):  # strap hinges
+            block(G["Iron"], (x - w / 2 + 0.02, min(yl, yl + face * 0.015), zz - 0.03), (x + w * 0.25, max(yl, yl + face * 0.015), zz + 0.03))
+        K.torus(G["Brass"], Vector((x + w * 0.3, yl + face * 0.03, z + 1.0)), (0, 1, 0), 0.06, 0.012, 12, 6)
     if arch:                                      # voussoirs round the arch, keystone proud
         r = w / 2
         zc = z + h - r
@@ -174,10 +194,10 @@ def door(G, cutters, x, z, w, h, wall_face_y=0.0, depth=0.34, face=-1, arch=True
         while jz < zc - 0.05:                     # jamb stones, alternating long and short
             hh = min(0.3, zc - jz)
             ln = 0.34 if k % 2 == 0 else 0.22
-            for s in (-1, 1):
-                xa = x + s * w / 2
-                block(G["Dressed"], (min(xa, xa + s * ln), min(y0 + face * 0.03, y0 - face * 0.02), jz + 0.01),
-                      (max(xa, xa + s * ln), max(y0 + face * 0.03, y0 - face * 0.02), jz + hh - 0.01))
+            for s in (-1, 1):                     # 3 Dec: from the wall face out (the hidden 2 cm tail into the wall
+                xa = x + s * w / 2                # shared the reveal's side plane and z-fought); the visible stone is unchanged
+                block(G["Dressed"], (min(xa, xa + s * ln), min(y0 + face * 0.03, y0), jz + 0.01),
+                      (max(xa, xa + s * ln), max(y0 + face * 0.03, y0), jz + hh - 0.01))
             jz += hh
             k += 1
     else:
@@ -232,7 +252,9 @@ def gable_roof(G, W, D, EH, RH, ov=0.4, verge=0.25, t=0.16, rafter_step=0.55, x0
         n = Vector((0, s * rise / L, run / L))    # outward normal of the slope
         top = [(ye, ze + 0.02), (yr, zr + 0.02)]
         pts = [Vector((0, yy, zz)) for yy, zz in top]
-        quad = [pts[0], pts[1], pts[1] - n * t, pts[0] - n * t]
+        # 3 Dec: the two slabs meet in a vertical mitre at the ridge. A square-cut end lay in the other slab's top
+        # plane on a 45 degree roof and z-fought along the ridge; the top surfaces are unchanged
+        quad = [pts[0], pts[1], pts[1] - Z * (t * L / run), pts[0] - n * t]
         prism(G["Roof"], [(q.y, q.z) for q in quad], Y, Z, X, xa, xb)
         # fascia along the eave
         f0 = Vector((0, ye, ze)) - n * t
@@ -240,17 +262,19 @@ def gable_roof(G, W, D, EH, RH, ov=0.4, verge=0.25, t=0.16, rafter_step=0.55, x0
         # rafter tails under the overhang, from the wall line out to the fascia
         nx = int((xb - xa) / rafter_step)
         yw = y0 + (D / 2) + s * run               # wall line
-        for i in range(1, nx):
-            xx = xa + (xb - xa) * i / nx
-            p0 = Vector((xx, yw - s * 0.05, EH - 0.02))
-            p1 = Vector((xx, ye - s * 0.05, ze - t))
-            K.beam(G["Timber"], p0 - Z * 0.07, p1 - Z * 0.07, 0.07, 0.12, up=X)
+        with detail():                            # LOD1: rafter tails go (the fascia and the slab's edge stay)
+            for i in range(1, nx):
+                xx = xa + (xb - xa) * i / nx
+                p0 = Vector((xx, yw - s * 0.05, EH - 0.02))
+                p1 = Vector((xx, ye - s * 0.05, ze - t))
+                K.beam(G["Timber"], p0 - Z * 0.07, p1 - Z * 0.07, 0.07, 0.12, up=X)
         if gutters:
             gy = ye + s * 0.08
             K.tube(G["Iron"], [Vector((xa + 0.05, gy, ze - t - 0.05)), Vector((xb - 0.05, gy, ze - t - 0.05))], 0.065, n=8)
-            for i in range(0, nx + 1, 2):
-                xx = xa + 0.1 + (xb - xa - 0.2) * i / nx
-                block(G["Iron"], (xx - 0.015, min(ye, gy + s * 0.07), ze - t - 0.12), (xx + 0.015, max(ye, gy + s * 0.07), ze - t - 0.1))
+            with detail():                        # LOD1: the gutter stays, its brackets go
+                for i in range(0, nx + 1, 2):
+                    xx = xa + 0.1 + (xb - xa - 0.2) * i / nx
+                    block(G["Iron"], (xx - 0.015, min(ye, gy + s * 0.07), ze - t - 0.12), (xx + 0.015, max(ye, gy + s * 0.07), ze - t - 0.1))
             if downpipe_x is not None and s < 0:
                 px = downpipe_x
                 K.tube(G["Iron"], [Vector((px, gy, ze - t - 0.08)), Vector((px, y0 - 0.12, ze - t - 0.45)),

@@ -13,7 +13,7 @@ tab) before anything is called final.
 | Single lantern | 3,844-5,428 | LOD1 1,400 | LOD2 ~240 | LOD1 drops rivets, hinges, latch, lamp, then decimates |
 | Twin Lanterns (v2) | 11,344 | LOD1 3,000 | LOD2 ~400 | the bracket ironwork is the cost |
 | Banner | 1,568 (cloth 896) | same mesh, 7 bones | not shown (2 px) | skinned, one looping clip |
-| Harbor building | 3,780-7,986 | (LOD1 to do) | - | before landmark revisions |
+| Harbor building | 3,780-7,986 | LOD1 2,723-4,461 (5 approved) | - | LOD1 keeps glazing bars, shutter ledges, plants (Q10; without plants all <= 3,561) |
 | Assembled harbor (overnight) | ~153,000 in view incl. the ship | - | - | buildings 52k, quay 20k, props 30k |
 | Board islands (overnight) | ~3,100 avg, 65,600 total | - | target < 1,000 each | see islands/README.md for the new terrain |
 

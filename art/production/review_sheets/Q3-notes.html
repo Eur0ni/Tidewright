@@ -1,3 +1,58 @@
+<h2>Update 3 December: material library v2 (provisional)</h2>
+<p>The Q3 weaknesses, one by one, on the same approved house with the same cameras and light (sheets Q3-04 to Q3-07).
+Rendered at the same quality as v1 (Cycles, 28 samples, 1280 x 800, denoised).</p>
+<ul>
+<li><b>Walls read as cut ashlar -> coastal random rubble.</b> New recipe <code>rubble_wall</code>: split field stones
+bedded wider than tall, grey and warm stones close in value with the odd darker or browner one, rounded corners (not
+sharp crazy-paving points), a few small pinning stones wedged in the widest gaps, and old lime mortar set back from the
+faces (darker in the recess, gritty, never a light outline). The damp, salt, streaks, grime and lichen of v1 are kept.
+Five self-review passes on close-ups: crazy-paving look (pass 1), outlines and puffy stones (2), polygon corners (3),
+beach-cobble look and too many bright spalls (4), balanced (5).</li>
+<li><b>Paint plastic, grain and wear faint -> chalky paint over wood.</b> <code>painted_wood(..., style="v2")</code>: an uneven
+chalky sheen (roughness 0.8-0.9, never glossy), the grain showing through where the paint is thin, faint brush
+strokes along the grain, hairline cracks, chips of 3-15 cm on edges and low down that bare silver-grey old wood.</li>
+<li><b>Glazing flat -> a room behind the glass.</b> <code>window_glass</code>: a dim interior, a little lighter low down,
+curtains with soft folds in some windows, rooms of different brightness, glass that is not quite flat. It bakes to a
+small colour map for Roblox (no real interior geometry).</li>
+<li><b>A geometry fault found on the way: black squares at every window joint.</b> The window builder put the frame,
+the upright bars and the cross bars with their outer faces in one plane where they overlap (the 5 mm set-back meant for
+the bars only worked on +Y facades). A path tracer's rays leave one face and hit the coincident other face at once, so
+every joint rendered black, in v1 too; in Roblox the same faces would z-fight. Fixed in <code>harborkit.window</code>: the
+stiles run between the rails, the bars stop at the frame and sit 4 mm (uprights) and 7 mm (cross bars) back from its
+face, as real joinery does. Same outline. Proof that nothing else moved: the old builder reproduces the stored approved
+files exactly (geometry fingerprint per material), and after the rebuild only the WinFrame triangles differ, with the
+same triangle counts and the same bounding box, on all five approved buildings. The export check then found three
+more hidden faces of the same kind (sill and jamb-stone tails inside the wall, the ridge of the 45 degree roofs); they
+are corrected the same way, with nothing visible moved (package Q10).</li>
+<li><b>The other approved buildings</b> (both townhouses, the cottage, the lighthouse) now have materials for the first
+time, library v2 with different palettes (sheets Q3-08 and Q3-09). Provisional: they follow the benchmark's review.</li>
+<li><b>Limewash corrected after self-review</b> (sheet Q3-10). On the wide townhouse and the cottage the wash lightened
+only the stones, so the walls read as white stones in dark joints: busy and spotty. Real limewash is brushed over stone
+and mortar alike, fills the joints and wears back in patches on the stone faces. The recipe now does that and is dead
+matte. <b>The full-quality re-render of these two buildings was stopped</b> (the laptop ran low on memory while the
+session was idle), so Q3-08 and Q3-09 still show their OLD wash; Q3-10 shows the fix on the wide townhouse at preview
+quality only (12 samples, 60 % size). The cottage has no picture of the fix yet. Four renders, about 11 minutes, to
+run when allowed. The three buildings without a wash are not affected.</li>
+</ul>
+<h2>Scores v2 (self-review, not approval)</h2>
+<p>Stone 4 (reads as coastal rubble at every distance; stones fairly even in size), paint 4 (no longer plastic; grain and
+chips show at door distance), glazing 3.5 (depth and life; curtains are simple), slate 4, timber 3, cobbles 3,
+weathering restraint 4, overall against the approved ship 3.5.</p>
+<h2>Remaining weaknesses v2</h2>
+<p>No bigger footing or corner stones in the rubble (real walls use larger stones low down); a few sharp chip marks in
+the mortar read as scattered shards in the window close-up; the dressed stone (quoins, jambs, sills, plinth: still the
+v1 recipe) is smooth beside the new rubble, and its fine tooling lines read a little like wood grain close up; the door's paint wear is subtle at
+door distance and the shutter grain a little regular; the cobbles and structural timber are still v1; nothing baked to
+game textures yet (the bake for Roblox
+comes with the building LODs: one tiling set per material, see PERFORMANCE.md).</p>
+<h2>Render cost (measured)</h2>
+<p>This laptop renders Cycles on its 2-core CPU only (Intel HD 520: no GPU rendering). A sampler beside the test renders
+showed the CPU fully busy, Blender at about 0.6 GB, 1.2-1.7 GB free, no paging and an idle disk; the full-quality renders
+peaked at 1.1 GB with at least 560 MB free. Shading cost is the limit, not memory or disk. v2 walls cost more to shade:
+three-quarter view 180 s (v1 123 s), wall close-up 551 s (v1 273-286 s), window close-up 461 s. Baked versions of an
+asset render 20-45% faster in close-ups (measured on the lanterns). The scripts now use a GPU by themselves when the
+machine has one, so the final bakes and milestone renders can run unchanged on Jakub's main laptop (GTX 1650).</p>
+<hr>
 <h2>The harbor material benchmark (provisional)</h2>
 <p>The approved benchmark harbor house (5,432 triangles, shape unchanged) with the shared material library (<code>art/production/tools/matlib.py</code>), the same recipes the lanterns and banners use:</p>
 <ul><li><b>Weathered coastal stone</b> in courses (long and short stones, wobbling joints, rounded edges, rough pitted faces), rough lime mortar; <b>dressed stone</b> with tooling marks and chipped edges for quoins, sills, lintels, steps.</li>

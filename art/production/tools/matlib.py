@@ -10,7 +10,12 @@ Colours follow the art pack and the approved ship (prototypes/blender-ship/make_
 dark #5e4620 and patina #3e5a44, iron #2a2826 with rust #5a3418. Nothing glossy or new-looking: these are working
 fittings on a sailing ship and a lived-in harbor.
 """
-import bpy, math
+import bpy, math, os
+
+# Ray budget of the AO and Bevel masks (crevices, worn edges). None = each recipe's own count (game bakes, final
+# material renders). An integer caps every mask node at that many rays: for previews only, set through the environment
+# variable TIDEWRIGHT_MASK_SAMPLES (blendrun jobs can pass it); measured on the harbor house before use.
+MASK_SAMPLES = int(os.environ["TIDEWRIGHT_MASK_SAMPLES"]) if os.environ.get("TIDEWRIGHT_MASK_SAMPLES") else None
 
 
 def srgb(h, a=1.0):
@@ -148,13 +153,15 @@ class N:
 
     def ao(self, distance, samples=8, inside=False):
         """1 = open, 0 = deep crevice (Cycles)."""
+        if MASK_SAMPLES:
+            samples = min(samples, MASK_SAMPLES)
         n = self.node("ShaderNodeAmbientOcclusion", samples=samples, only_local=True, inside=inside)
         n.inputs["Distance"].default_value = distance
         return n.outputs["AO"]
 
     def edge(self, radius, lo=0.985, hi=0.9):
         """0 on flat surfaces, 1 on worn convex edges and corners (Bevel normal against the true normal)."""
-        b = self.node("ShaderNodeBevel", samples=4)
+        b = self.node("ShaderNodeBevel", samples=min(4, MASK_SAMPLES) if MASK_SAMPLES else 4)
         b.inputs["Radius"].default_value = radius
         d = self.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
         self.nt.links.new(b.outputs[0], d.inputs[0])
@@ -350,10 +357,13 @@ TIMBERS = {
 }
 
 
-def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=None, paint_wear=0.35):
+def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=None, paint_wear=0.35, paint_style="v1"):
     """Sawn timber at real size. coords='UV' expects UVs in metres with the grain along U (the harbor kit and the
     ship do this); coords='Object' uses object space with the grain along `grain`. Weathering greys the wood where it
-    faces the sky and at the ends; paint (hex) is worn back to the wood on edges and low down."""
+    faces the sky and at the ends; paint (hex) is worn back to the wood on edges and low down.
+    paint_style="v2" (3 Dec; Q3 found v1 paint plastic, with the grain and wear too faint): chalky, uneven sheen;
+    the grain shows through the paint (thinner over the ridges, brush strokes along the grain); hairline cracks along
+    the grain; larger chips that bare silver-grey wood on the edges and low down."""
     light, dark, grey_, rough = TIMBERS[kind]
     g = N(name)
     st = {"X": (0.6, 9.0, 9.0), "Y": (9.0, 0.6, 9.0), "Z": (9.0, 9.0, 0.6)}[grain]
@@ -376,7 +386,23 @@ def timber(name, kind, coords="UV", grain="X", scale=1.0, weather=0.35, paint=No
     col = g.cmix(col, srgb(grey_), wmask)
     r = g.add(rough, g.mul(g.sub(streak, 0.5), 0.1))
     h = g.add(g.mul(rings, 0.25), g.mul(streak, 0.5))
-    if paint is not None:
+    if paint is not None and paint_style == "v2":
+        gdir = {"X": "Y", "Y": "X", "Z": "X"}[grain] if coords != "UV" else "Y"
+        crack = g.mul(g.ss(0.9, 0.97, g.wave(p, 2.3, 9.0, 3.0, gdir, "SAW")), g.ss(0.45, 0.6, g.noise(praw, 3.0, 3.0, 0.5)))
+        brush = g.wave(p, 14.0, 4.0, 2.0, gdir, "SIN")
+        low = g.ss(0.6, 0.0, g.zpos())
+        # chips 3-15 cm: mostly on edges and low down where boots, ropes and spray reach, a few in the field
+        chip = g.ss(0.47, 0.55, g.add(g.mul(g.noise(praw, 3.5, 5.0, 0.65), 0.75), g.add(g.mul(edge, 0.6), g.mul(low, 0.3))))
+        chip = g.clamp(g.add(g.mul(chip, paint_wear * 2.2), g.mul(edge, paint_wear)))
+        pc = g.cmix(srgb(paint), g.cmul(srgb(paint), 0.72), g.mul(g.noise(praw, 2.0, 3.0, 0.5), 0.6))
+        pc = g.cmul(pc, g.add(0.84, g.add(g.mul(g.add(g.mul(rings, 0.6), g.mul(streak, 0.5)), 0.2), g.mul(brush, 0.05))))   # grain through thin paint
+        pc = g.cmix(pc, g.cmix(srgb(paint), srgb("#d8d2c4"), 0.3), g.mul(upf, 0.45))  # sun-faded on top
+        pc = g.cmix(pc, srgb("#cfcac0"), g.mul(g.ss(0.5, 0.8, g.noise(praw, 1.2, 3.0, 0.5)), 0.1))   # chalking
+        bare = g.cmix(col, srgb(grey_), 0.45)                                       # wood under old paint: silvered
+        col = g.cmul(g.cmix(pc, bare, chip), g.sub(1.0, g.mul(crack, 0.45)))
+        r = g.mix(g.add(0.8, g.mul(g.noise(praw, 9.0, 3.0, 0.5), 0.1)), r, chip)     # chalky, never plastic
+        h = g.add(h, g.sub(g.mul(g.sub(1.0, chip), 0.22), g.add(g.mul(crack, 0.3), g.mul(brush, -0.04))))
+    elif paint is not None:
         chip = g.ss(0.55, 0.62, g.add(g.mul(g.noise(praw, 7.0, 4.0, 0.6), 0.7), g.mul(edge, 0.6)))
         chip = g.clamp(g.add(g.mul(chip, paint_wear * 2.0), g.mul(edge, paint_wear)))
         pc = g.cmix(srgb(paint), g.cmul(srgb(paint), 0.72), g.mul(g.noise(praw, 2.0, 3.0, 0.5), 0.6))
@@ -509,6 +535,114 @@ def stone_wall(name, kind="coastal", wash=None):
     return g.mat
 
 
+def _tri_rubble(g, across=2.8, tall=2.3, sharp=4.0):
+    """Random rubble, box-projected: a Voronoi pattern per projection plane, stretched so stones lie wider than tall
+    (bedded) with outlines bent by noise (no straight crazy-paving edges). Returns (per-stone random 0..1, joint mask
+    1 in the joints, stone face 0..1: 0 at the joint, 1 a little way in, so faces are flat with rounded arrises)."""
+    w = _tri_weights(g, sharp)
+    rnd = mor = dome = None
+    for wi, p in zip(w, _planes(g)):
+        nz = g.node("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 5.0
+        nz.inputs["Detail"].default_value = 2.0
+        g.put(nz.inputs["Vector"], p)
+        mp = g.node("ShaderNodeMapping")
+        g.put(mp.inputs["Vector"], p)
+        mp.inputs["Scale"].default_value = (across, across * tall, 1.0)
+        vm = g.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+        g.nt.links.new(nz.outputs["Color"], vm.inputs[0])
+        vm.inputs[1].default_value = (0.45, 0.45, 0.0)
+        g.nt.links.new(mp.outputs[0], vm.inputs[2])
+        ve = g.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
+        vf = g.node("ShaderNodeTexVoronoi", feature="F1")
+        for v in (ve, vf):
+            v.inputs["Scale"].default_value = 1.0
+            v.inputs["Randomness"].default_value = 0.8
+            g.nt.links.new(vm.outputs[0], v.inputs["Vector"])
+        sep = g.node("ShaderNodeSeparateColor")
+        g.nt.links.new(vf.outputs["Color"], sep.inputs[0])
+        r = sep.outputs[0]
+        # field stones have rounded corners: far from the stone's centre the face gives way to mortar (F1 distance),
+        # so corners round off instead of meeting in sharp crazy-paving points
+        rounded = g.mul(g.sub(0.74, vf.outputs["Distance"]), 0.5)  # split field stone, not beach cobbles
+        d = g.m("MINIMUM", ve.outputs["Distance"], rounded)
+        # joint width wanders: tight where stones were fitted, wide where they meet badly
+        d = g.add(d, g.mul(g.sub(g.noise(p, 7.0, 2.0, 0.5), 0.5), 0.07))
+        # spalls: small pinning stones wedged into the wide gaps between big stones (a smaller Voronoi)
+        vs = g.node("ShaderNodeVectorMath", operation="SCALE")
+        g.nt.links.new(vm.outputs[0], vs.inputs[0])
+        vs.inputs["Scale"].default_value = 3.6
+        se = g.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
+        se.inputs["Scale"].default_value = 1.0
+        se.inputs["Randomness"].default_value = 0.9
+        g.nt.links.new(vs.outputs[0], se.inputs["Vector"])
+        gap = g.ss(-0.02, -0.06, d)                      # only the widest gaps get pinned
+        spall = g.mul(gap, g.ss(0.07, 0.15, se.outputs["Distance"]))
+        m = g.mul(g.ss(0.075, 0.02, d), g.sub(1.0, g.mul(spall, 0.8)))
+        dm = g.m("MAXIMUM", g.ss(0.01, 0.12, d), g.mul(spall, 0.35))   # spalls sit back in the joint
+        r = g.mix(r, g.add(0.35, g.mul(r, 0.3)), spall)  # spalls: mid colours, never the odd dark or brown one
+        rnd = g.mul(r, wi) if rnd is None else g.add(rnd, g.mul(r, wi))
+        mor = g.mul(m, wi) if mor is None else g.add(mor, g.mul(m, wi))
+        dome = g.mul(dm, wi) if dome is None else g.add(dome, g.mul(dm, wi))
+    return rnd, mor, dome
+
+
+def rubble_wall(name, wash=None):
+    """v2 harbor wall (3 Dec): coastal random rubble, not coursed blocks. Q3 found the coursed recipe read as cut
+    ashlar. Field stones of mixed geology (grey granite, warm sandstone, a few dark blue-grey), bedded wider than tall,
+    in deep, recessed lime mortar that is lighter than the stone and dirty low down; rounded, split faces."""
+    g = N(name)
+    rnd, mor, dome = _tri_rubble(g)
+    p = g.coords("Object")
+    speck = g.noise(p, 45.0, 3.0, 0.6)
+    broad = g.noise(p, 1.1, 4.0, 0.55)
+    col = g.cmix(srgb("#8e8981"), srgb("#9c9080"), g.ss(0.3, 0.7, rnd))            # grey and warm stones, close in value
+    col = g.cmix(col, srgb("#6c6e6e"), g.mul(g.ss(0.9, 0.96, rnd), 0.7))            # the odd darker grey one
+    col = g.cmix(col, srgb("#857a69"), g.mul(g.ss(0.08, 0.0, rnd), 0.6))            # and a dull brown one
+    col = g.cmul(col, g.add(0.84, g.add(g.mul(speck, 0.26), g.mul(broad, 0.12))))
+    pits = g.ss(0.62, 0.72, g.noise(p, 55.0, 2.0, 0.5))
+    col = g.cmul(col, g.sub(1.0, g.mul(pits, 0.2)))
+    # old lime mortar, set back from the faces: about the stone's value, darker in the recess, not a light outline
+    mortar = g.cmix(srgb("#a29a8b"), srgb("#7e776b"), g.ss(0.3, 0.7, g.noise(p, 6.0, 3.0, 0.5)))
+    mortar = g.cmul(mortar, g.add(0.5, g.mul(g.noise(p, 30.0, 3.0, 0.6), 0.32)))      # gritty and recessed: darker
+    col = g.cmix(col, mortar, g.ss(0.15, 0.85, mor))
+    cover = None
+    if wash:
+        # 3 Dec: a lime wash brushed over stone AND mortar (it fills the joints), worn back in patches on the stone
+        # faces where weather reaches. (Washing only the stones, as before, left white stones in dark joints: spotty.)
+        patch = g.noise(p, 2.2, 4.0, 0.6)
+        fine = g.noise(p, 14.0, 4.0, 0.6)
+        cover = g.clamp(g.add(g.add(0.62, g.mul(mor, 0.4)), g.add(g.mul(dome, -0.12), g.add(g.mul(g.sub(patch, 0.5), 0.8), g.mul(g.sub(fine, 0.5), 0.25)))))
+        col = g.cmix(col, g.cmul(srgb(wash), g.add(0.9, g.mul(speck, 0.15))), cover)
+    col = g.cmul(col, g.add(0.9, g.mul(g.noise(p, 9.0, 4.0, 0.6), 0.2)))              # tone drifts within each stone
+    r = g.add(0.86, g.add(g.mul(g.sub(speck, 0.5), 0.1), g.mul(mor, 0.06)))
+    if cover is not None:
+        r = g.add(r, g.mul(cover, 0.05))                                              # lime is dead matte
+    col, r = _weather(g, col, r, g.zpos(), g.sub(1.0, g.ao(0.7, 6)))
+    face = g.noise(p, 16.0, 8.0, 0.7)
+    h = g.add(g.mul(dome, 0.55), g.add(g.mul(face, 0.4), g.sub(g.mul(g.noise(p, 4.0, 5.0, 0.6), 0.25), g.mul(pits, 0.15))))
+    h = g.sub(h, g.mul(mor, 0.2))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.5, 0.02))
+    return g.mat
+
+
+def window_glass(name, interior="#25211d", curtain="#6e5c4a"):
+    """v2 harbor windows (3 Dec): old crown glass with a room behind it. Q3 found the glazing flat and empty. A dark
+    interior that is a little lighter low down, a curtain or inner shutter in some windows (soft folds), and wavy
+    reflections from glass that is not quite flat. Bakes to a small colour map for Roblox."""
+    g = N(name)
+    p = g.coords("Object")
+    wob = g.noise(p, 4.0, 2.0, 0.5)
+    folds = g.wave(g.coords("Object", (1.0, 1.0, 0.2)), 9.0, 1.5, 1.0, "X", "SIN")
+    folds2 = g.wave(g.coords("Object", (1.0, 1.0, 0.2)), 9.0, 1.5, 1.0, "Y", "SIN")
+    which = g.ss(0.48, 0.6, g.noise(p, 1.4, 2.0, 0.5))                   # some windows have a curtain
+    cur = g.cmul(srgb(curtain), g.add(0.55, g.mul(g.add(folds, folds2), 0.25)))
+    col = g.cmix(srgb(interior), cur, g.mul(which, 0.8))
+    col = g.cmul(col, g.add(0.7, g.mul(g.noise(p, 0.9, 2.0, 0.5), 0.6)))  # rooms differ in brightness
+    g.set(color=col, rough=g.add(0.03, g.mul(wob, 0.05)), metal=0.0, spec=0.55, normal=g.bump(wob, 0.12, 0.01))
+    return g.mat
+
+
 def dressed_stone(name, colour="#a49c8e"):
     """Dressed stone (quoins, lintels, sills, voussoirs, string courses): finer, lighter, chipped arrises."""
     g = N(name)
@@ -624,15 +758,48 @@ def rope(name, colour="#a08a62"):
     return g.mat
 
 
-def painted_wood(name, colour, kind="door_oak", wear=0.35):
-    return timber(name, kind, coords="UV", paint=colour, paint_wear=wear, weather=0.2)
+def painted_wood(name, colour, kind="door_oak", wear=0.35, style="v1"):
+    return timber(name, kind, coords="UV", paint=colour, paint_wear=wear, weather=0.2, paint_style=style)
 
 
 # ------------------------------------------------------------------ render setup and lighting
+_DEVICE = None
+
+
+def render_device():
+    """'GPU' when this machine has a Cycles GPU (OptiX, CUDA, HIP or oneAPI), else 'CPU'. Checked once per Blender
+    run. The same jobs then render on a desktop with a graphics card without edits; this laptop (Intel HD 520) has
+    none, so it stays on the CPU. TIDEWRIGHT_DEVICE=CPU forces the CPU (e.g. to compare)."""
+    global _DEVICE
+    if _DEVICE:
+        return _DEVICE
+    _DEVICE = "CPU"
+    if os.environ.get("TIDEWRIGHT_DEVICE", "").upper() == "CPU":
+        return _DEVICE
+    try:
+        pr = bpy.context.preferences.addons["cycles"].preferences
+        for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
+            try:
+                pr.compute_device_type = kind
+                pr.refresh_devices()
+            except Exception:
+                continue
+            gpus = [d for d in pr.devices if d.type == kind]
+            if gpus:
+                for d in pr.devices:
+                    d.use = d.type == kind
+                _DEVICE = "GPU"
+                print("RENDER DEVICE", kind, [d.name for d in gpus])
+                break
+    except Exception as e:
+        print("RENDER DEVICE check failed, using CPU:", e)
+    return _DEVICE
+
+
 def cycles(scene, samples=64, res=(1200, 1200), exposure=0.0):
     scene.render.engine = "CYCLES"
     c = scene.cycles
-    c.device = "CPU"
+    c.device = render_device()
     c.samples = samples
     c.use_adaptive_sampling = True
     c.adaptive_threshold = 0.03
