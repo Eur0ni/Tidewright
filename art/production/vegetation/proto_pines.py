@@ -13,7 +13,7 @@ shot:
                          at <dist> studs, 35 degrees down; which = old (islands/flora.pine, the board v2 pine) |
                          lod2 | lod1 (the new family's distance versions)
 style: bench (islands/flora.pine_hq, the detailed benchmark) | cards | geometry | hybrid | lod1 | lod2
-set:   bench (every tree the benchmark) | opt (hybrid within 35 m of the camera, lod1 beyond; far: lod1/lod2)
+set:   bench (every tree the benchmark) | opt (hybrid within 35 m of the camera, lod1 beyond; far: lod1)
 Writes <outdir>/<shot>.jpg and <outdir>/facts/<shot>.json (triangles per material, overdraw numbers).
 """
 import bpy
@@ -56,10 +56,13 @@ FACTS = dict(shot=SHOT, trees=[], tris={})
 
 # ------------------------------------------------------------------ ground
 HILL = SHOT.split("-")[0] in ("group", "far")
+BOARD = SHOT.startswith("board")
 
 
 def hgt(x, y):
     """Single trees: flat ground, a low rise far behind (sky behind the crown). Hillside shots: a slope from y = 8."""
+    if BOARD:                                       # board scale: a wide flat island top, no rise behind
+        return 0.15 * noise.noise(Vector((x * 0.08, y * 0.08, 1.0)))
     if HILL:
         rise = max(0.0, y - 8.0)
         return 0.32 * rise + 0.004 * rise * rise + 0.35 * noise.noise(Vector((x * 0.08, y * 0.08, 1.0)))
@@ -67,10 +70,10 @@ def hgt(x, y):
     return 0.12 * rise + 0.002 * rise * rise + 0.25 * noise.noise(Vector((x * 0.08, y * 0.08, 1.0)))
 
 
-def ground(trees, path=None, size=(110, 120), step=1.0):
+def ground(trees, path=None, size=(110, 120), step=1.0, y0=-40.0):
     """A grid with two attributes the material reads: litter (needle litter under the crowns) and path (bare soil)."""
     nx, ny = int(size[0] / step), int(size[1] / step)
-    x0, y0 = -size[0] / 2, -40.0
+    x0 = -size[0] / 2
     bm = bmesh.new()
     vs = []
     for j in range(ny + 1):
@@ -385,7 +388,10 @@ elif parts[0] in ("group", "far"):
         elif parts[0] == "group":
             style = "hybrid" if d < 35 else "lod1"
         else:
-            style = "lod1" if d < 125 else "lod2"
+            # far: LOD1 at every harbor distance. The first try put LOD2 beyond 125 m (kept as
+            # renders/far-opt-lod2-q13first.jpg): its masses read as flat grey slabs, and an 11 m tree at 125 m is
+            # still ~45 px tall in the game camera. LOD2 is for the board (Q13-19) only
+            style = "lod1"
         tree(style, kind, h, seed, (x, y, hgt(x, y) - 0.1), heading=seed * 0.7)
     gt = 0
     rng = random.Random(5)
@@ -430,13 +436,17 @@ elif parts[0] == "board":
             FACTS["trees"].append(dict(style="old", kind=kd, h=ht, tris=tris, total=sum(tris.values())))
         else:
             tree(which, kd, ht, 900 + i, (x, y, -0.2), heading=i * 0.8)
-    ground([])
+    ground([], size=(700.0, 700.0), step=7.0, y0=-350.0)   # wider than the view, so no edge shows
     a = math.radians(35)
+    eye, target = (0.0, 3.5 - dist * math.cos(a), dist * math.sin(a)), (0.0, 3.5, 1.5)
     cd.sensor_fit = "VERTICAL"
-    look((0.0, 3.5 - dist * math.cos(a), dist * math.sin(a)), (0.0, 3.5, 1.5), 35)
+    look(eye, target, 35)
     cd.angle_y = math.radians(70)
     beauty((1280, 720))
-    render(SHOT + ".jpg")
+    render(SHOT + ".jpg")                           # what the player sees: the whole game view
+    cd.sensor_fit = "HORIZONTAL"                    # the same camera zoomed onto the group (about 36 studs wide)
+    cd.angle_x = 2.0 * math.atan(18.0 / dist)
+    render(SHOT + "-zoom.jpg")
 
 FACTS["seconds"] = round(time.time() - T0, 1)
 with open(os.path.join(OUT, "facts", SHOT + ".json"), "w") as fh:

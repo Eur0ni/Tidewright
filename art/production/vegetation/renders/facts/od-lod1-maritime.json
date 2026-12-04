@@ -1,0 +1,35 @@
+{
+ "shot": "od-lod1-maritime",
+ "trees": [
+  {
+   "style": "lod1",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 74,
+    "cards": 208,
+    "core": 216
+   },
+   "total": 498
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.0768,
+  "all_mean": 2.15,
+  "all_p95": 5.88,
+  "cards_mean": 1.49,
+  "opaque_mean": 0.66,
+  "depth_tested_mean": 1.68,
+  "depth_tested_p95": 4.0,
+  "fragments_per_screen_px_all": 0.166,
+  "fragments_per_screen_px_depth_tested": 0.13
+ },
+ "seconds": 1.3
+}

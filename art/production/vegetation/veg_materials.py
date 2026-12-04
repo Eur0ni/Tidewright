@@ -51,12 +51,15 @@ def image_material(name, prefix, alpha, normal_strength=0.8, spec=0.4):
     return mat
 
 
-def needle_cards():
-    return image_material("NeedleCards", "needle_cards", True)
+# A composed .blend already holds plain placeholder materials called NeedleCards / NeedleCore (the slot names the
+# meshes are built with), and image_material() returns an existing material of that name: the harbor's first Q13
+# render came out with white, untextured cards. dress_layout.py therefore asks for its own names (L_...)
+def needle_cards(name="NeedleCards"):
+    return image_material(name, "needle_cards", True)
 
 
-def needle_core():
-    return image_material("NeedleCore", "needle_mass", False, normal_strength=0.6, spec=0.3)
+def needle_core(name="NeedleCore"):
+    return image_material(name, "needle_mass", False, normal_strength=0.6, spec=0.3)
 
 
 def overdraw(name, colour, see_through):

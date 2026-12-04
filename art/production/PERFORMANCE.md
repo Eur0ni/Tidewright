@@ -73,3 +73,17 @@ MicroProfiler and the Developer Console; check a mid-range phone; adjust these b
   ground group lands near 20k.
 - Water and sky in the renders are Blender look-dev: in Roblox, Terrain water (or a textured mesh with a foam strip
   along the quay) and Sky/Atmosphere settings matched to the renders.
+
+## Pine optimisation prototype and the harbor v3 (4 Dec, Q13) - Blender measurements, not Studio
+- **Per pine (stone / maritime):** benchmark 1,680 / 2,033; cards 1,214 / 1,208; geometry 1,448 / 1,676; hybrid 1,318 / 1,408;
+  LOD1 about 470-500; LOD2 about 100-140 (board). Facts: `vegetation/renders/facts/`.
+- **Overdraw (shaded layers per covered pixel after the depth test):** cards 4.6 / 4.2, hybrid 2.5 / 2.5, geometry 0.99,
+  benchmark 0.99. Alpha cards are the most expensive per pixel even with the fewest triangles. Default proposal: geometry;
+  hybrid only for the few trees nearest the street; LOD1 for the hill from the sea; LOD2 only on the board.
+- **Harbor B ground group:** 64.4k -> 32.5k (streets, plaza, shore and lanes unchanged). Nature only: 61.4k -> 30.5k
+  (pines 40.5k -> 20.3k: hybrid 11.7k near the street + LOD1 8.6k; hill grid 11.5k -> 4.6k; gorse 9.3k -> 5.6k).
+  Harbor total 239.6k -> 205.4k. To reach ~20k: LOD1 for the upper-hill trees seen only from far, the geometry
+  style instead of the hybrid, fewer and larger gorse clumps, the hill as Terrain.
+- **Textures added:** one 1024 RGBA needle atlas (+ normal, roughness) and one 512 core tile set, shared by every pine.
+- To measure in Studio: alpha sorting and shadows of the cards, the GPU cost on a phone (MicroProfiler), custom
+  normals after import, how mip levels thin the cards.

@@ -1,0 +1,25 @@
+{
+ "shot": "tree-lod2-maritime",
+ "trees": [
+  {
+   "style": "lod2",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 22,
+    "cards": 0,
+    "core": 100
+   },
+   "total": 122
+  }
+ ],
+ "tris": {},
+ "render_s": 40.5,
+ "seconds": 41.0
+}

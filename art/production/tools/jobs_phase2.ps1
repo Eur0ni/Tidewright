@@ -212,8 +212,8 @@ foreach ($sh in @(@('street', 'l1-afternoon-street'), @('sea', 'l2-afternoon-fro
 
 
 # Q13: board-scale vegetation (studs): the board v2 pine against the new family's LOD2 / LOD1 through the game camera
-foreach ($sh in @('board-old-140', 'board-lod2-140', 'board-old-60', 'board-lod2-60', 'board-lod1-60')) {
+foreach ($sh in @('board-old-140', 'board-lod2-140', 'board-lod1-140')) {
   $jobs += @{ Name = "veg-$sh"; Group = 'veg-board'; Dir = 'vegetation'; Args = @('-b', '--factory-startup', '--python', 'proto_pines.py', '--', 'renders', "shot=$sh", 'samples=24')
-              Out = @("renders\$sh.jpg") } }
+              Out = @("renders\$sh.jpg", "renders\$sh-zoom.jpg") } }
 
 $jobs

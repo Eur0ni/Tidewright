@@ -39,9 +39,16 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs.ps1` -> `revie
 ## Phase 2 review package (2 Dec)
 PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` -> `review\Tidewright-Q1..Q8-*.pdf`; sheets `review_sheets\Q*.jpg` (`tools\make_sheets_phase2.ps1`); notes `review_sheets\Q*-notes.html`. Blender jobs run through `tools\blendrun.ps1 -Jobs tools\jobs_phase2.ps1` (one at a time, memory-guarded, resumable; ledger in `review\render-ledger.csv`).
 
-## Package 13: in progress (stopped 4 Dec 2026, 00:00)
-- Done: the wall-tile checker fixed (DRESSED, LIMEWASH, RUBBLE, PLASTER; colour maps only, Fourier flatten in `bake_sets.py`), sheets Q13-01..03; the four landmarks, one final-geometry sheet each (Q13-04..07); needle textures (Q13-08).
-- Vegetation prototype (`vegetation/`, README there): pine styles cards / geometry / hybrid / LOD1 / LOD2. Stone pine set rendered with overdraw numbers (vegetation/renders/facts); maritime mostly rendered.
-- Not done yet: `veg-tree-lod1-maritime`, `veg-tree-lod2-maritime`, `veg-od-lod1-maritime`, `veg-group-*`, `veg-far-*`, `veg-board-*`; then `compose-B-vegopt`, `layoutv3-B-street`, `layoutv3-B-sea`; sheets Q13-09..20; `review_sheets/Q13-notes.html`; the Q13 PDF; hub publish (build_hub.ps1 already lists Q13, needs the missing renders first).
-- Figureheads and the ambient whale: still waiting for a geometry approval before Stage B (sheet Q13-20 shows them for that decision).
-- The full-quality aerial render stays deferred (memory).
+## Package 13 (4 Dec 2026): review ready
+- Wall-tile checker fixed (DRESSED, LIMEWASH, RUBBLE, PLASTER colour maps; Fourier flatten in `bake_sets.py`; drift 0.026-0.041
+  down to 0.002-0.006, mean brightness unchanged). Sheets Q13-01..03.
+- Landmarks: one final-geometry sheet each (Q13-04..07), no redesign. Waiting for final geometry approval.
+- **Pine optimisation prototype** (`vegetation/`, README there): **Prototype review ready.** Cards / geometry / hybrid /
+  LOD1 / LOD2 with overdraw measured (Q13-08..16, 19). Geometry style recommended (alpha cards 4.6x the fill cost);
+  LOD2 only on the board. Benchmark `flora.pine_hq` unchanged.
+- Harbor B v3 (`composed/B/harbor_B_vegopt.blend`, `renders_v3`): ground group 64.4k -> 32.5k, not yet 20k (next steps
+  in PERFORMANCE.md). Sheets Q13-17, 18.
+- Figureheads and the ambient whale: still waiting for a geometry approval before Stage B (Q13-20).
+- Package: `review/Tidewright-Q13-tiles-landmarks-vegetation.pdf`, notes `review_sheets/Q13-notes.html`; hub seq 10.
+- Still deferred: the full-quality aerial harbor render (memory). Not started this pass: board island kit / island
+  terrain pass, ship cosmetics, banner animation changes (banners v2 is waiting for review anyway).

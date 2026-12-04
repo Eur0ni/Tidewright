@@ -186,9 +186,9 @@ for o in meshes:
         elif b == "Shrub":
             o.data.materials[i] = mat_for("shrub", lambda: shrub_v2("L_Gorse"))
         elif b == "NeedleCards":
-            o.data.materials[i] = mat_for("cards", VM.needle_cards)
+            o.data.materials[i] = mat_for("cards", lambda: VM.needle_cards("L_NeedleCards"))
         elif b == "NeedleCore":
-            o.data.materials[i] = mat_for("core", VM.needle_core)
+            o.data.materials[i] = mat_for("core", lambda: VM.needle_core("L_NeedleCore"))
         elif b in town:
             o.data.materials[i] = mat_for(b + "_town", town[b])
 print("MATERIALS", len(made), "made, %.1f s" % (time.time() - T0))

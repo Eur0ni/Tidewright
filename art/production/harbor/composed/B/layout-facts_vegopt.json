@@ -1,0 +1,59 @@
+{
+ "variant": "B",
+ "quay_extent_m": [
+  49.5,
+  19.7
+ ],
+ "quay_extent_studs": [
+  141,
+  56
+ ],
+ "proposed_gameplay_m": {
+  "spawn_17": [
+   8.5,
+   2.45
+  ],
+  "spawn_20": [
+   8.5,
+   1.4
+  ],
+  "table": [
+   4.6,
+   -5.6
+  ],
+  "chandler_stall": [
+   15.2,
+   2.2
+  ],
+  "fish_stall": [
+   -5.4,
+   -5.2
+  ],
+  "ship_centre": [
+   -28.2,
+   0.0
+  ],
+  "gangway_on_quay": [
+   -21.0,
+   1.0
+  ]
+ },
+ "walks_from_spawn20_studs": {
+  "spawn_to_table": 22.9,
+  "spawn_to_chandler_stall": 19.3,
+  "spawn_to_fish_stall": 44.0,
+  "spawn_to_gangway": 87.4,
+  "spawn_to_tavern_door": 31.8,
+  "spawn_to_lighthouse_pier": 35.0
+ },
+ "triangles_by_group": {
+  "ground": 32531,
+  "quay": 12404,
+  "props": 11246,
+  "buildings": 88958,
+  "places": 21852,
+  "ship": 37830,
+  "players": 624
+ },
+ "triangles_total": 205445
+}
