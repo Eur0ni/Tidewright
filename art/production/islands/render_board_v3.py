@@ -56,6 +56,14 @@ def free(name, eye, target, lens=35, res=(1600, 900)):
     render(name, res)
 
 
+def ship_shot():
+    """From the island side, three-quarter, onto the H4 ship at its berth (Berth_H4 from build_board_v3)."""
+    b = bpy.data.objects["Berth_H4"]
+    h = b.rotation_euler.z
+    out, along = Vector((math.cos(h), math.sin(h), 0)), Vector((-math.sin(h), math.cos(h), 0))
+    free("09-ship-scale.jpg", b.location - out * 8 + along * 27 + Vector((0, 0, 11)), b.location + Vector((0, 0, 5.0)), lens=35)
+
+
 H4, C3, G2, R5, G1 = isl("H4"), isl("C3"), isl("G2"), isl("R5"), isl("G1")
 if SHOT == "overhead":
     cd.type, cd.ortho_scale = "ORTHO", 760
@@ -69,7 +77,7 @@ shots = {
     "cove": lambda: free("06-neutral-cove.jpg", C3 + Vector((-30, -34, 22)), C3 + Vector((0, 0, 2)), lens=40),
     "great": lambda: free("07-great-port.jpg", G1 + Vector((32, -40, 28)), G1 + Vector((0, 0, 3)), lens=40),
     "fort": lambda: free("08-fortified.jpg", G2 + Vector((30, -36, 26)), G2 + Vector((0, 0, 3)), lens=40),
-    "ship": lambda: free("09-ship-scale.jpg", H4 + Vector((22, 8, 9)), H4 + Vector((0, 34, 2)), lens=35),
+    "ship": lambda: ship_shot(),
     "phone-600": lambda: game("10-phone-600.jpg", (0, -40, 0), 600, res=(1950, 900)),
     "phone-140": lambda: game("11-phone-140.jpg", H4 + Vector((0, 30, 0)), 140, res=(1950, 900)),
     "reef": lambda: free("12-reef.jpg", R5 + Vector((24, -28, 18)), R5 + Vector((0, 0, 1)), lens=40),

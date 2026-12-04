@@ -124,11 +124,11 @@ lane_bm.free()
 lane_me.materials.append(BM.colour("LaneMat", "#9FB2BB", 0.7))
 lanes = bpy.data.objects.new("Lanes", lane_me)
 coll.objects.link(lanes)
-bpy.ops.mesh.primitive_plane_add(size=1400, location=(0, 0, 0))
+bpy.ops.mesh.primitive_plane_add(size=3200, location=(0, 0, 0))   # 1400 showed its edge in the phone view
 sea = bpy.context.active_object
 sea.name = "Sea"
 bpy.ops.object.mode_set(mode="EDIT")                 # enough vertices for the swell's bump to stay smooth
-bpy.ops.mesh.subdivide(number_cuts=40)
+bpy.ops.mesh.subdivide(number_cuts=80)
 bpy.ops.object.mode_set(mode="OBJECT")
 sea.data.materials.append(BM.sea("B_Sea"))
 with bpy.data.libraries.load(SHIP, link=False) as (src, dst):   # ships: the approved board LOD at each home
@@ -142,12 +142,24 @@ for im in bpy.data.images:                         # the ship file keeps one tex
             im.filepath = hit[0]
             im.reload()
         print("IMAGE", im.name, "->", hit[:1] or "MISSING")
+berth = {}
 ship_mats = sorted({sl.material.name for o in proto for sl in o.material_slots if sl.material})
 for k in range(1, 7):
     c = POS["H%d" % k]
-    d = (-c).normalized()
-    p = c + d * (SIZE["home"] * 1.12 + 7.0)
-    heading = math.atan2(d.y, d.x) - math.pi / 2 + math.pi
+    # berthed alongside, outside the ring and between lanes (Q14: placed straight toward the centre, the ship lay
+    # across its ring and on the lane to the reef). Angle: the most room from every lane, near the side facing the centre.
+    iid = "H%d" % k
+    a0 = math.atan2(-c.y, -c.x)
+    lanes = [math.atan2((POS[b if a == iid else a] - c).y, (POS[b if a == iid else a] - c).x) for a, b in LANES if iid in (a, b)]
+    gap = lambda t: min(abs((t - l + math.pi) % (2 * math.pi) - math.pi) for l in lanes)
+    best = max((a0 + math.radians(o) for o in range(-80, 81, 2)), key=lambda t: (round(gap(t), 2), -abs(t - a0)))
+    d = Vector((math.cos(best), math.sin(best), 0))
+    p = c + d * (SIZE["home"] * 1.12 + 3.0 + 4.6)
+    heading = math.atan2(d.y, d.x)                  # the hull along the ring (the old heading + 90 degrees)
+    berth[iid] = round(math.degrees(gap(best)), 1)
+    mark = bpy.data.objects.new("Berth_" + iid, None)   # for the render script's ship camera
+    mark.location, mark.rotation_euler = p, (0.0, 0.0, heading)
+    coll.objects.link(mark)
     for o in proto:
         n = o.copy()
         coll.objects.link(n)
@@ -163,7 +175,7 @@ houses = [0]
 facts = {"islands": len(ISL), "lanes": len(LANES), "triangles_per_island": tri, "triangles_islands_total": sum(tri.values()),
          "pines_per_island": n_pines, "pine_triangles_per_island": tri_pines, "pine_triangles_total": sum(tri_pines.values()),
          "board_lod_per_island": tri_lod, "board_lod_total": sum(tri_lod.values()), "forts_demo": sorted(FORTS),
-         "house_type_fallbacks": KV.FALLBACKS[0], "pines_moved_from_forts": cleared, "ship_materials": ship_mats,
+         "house_type_fallbacks": KV.FALLBACKS[0], "ship_berth_lane_gap_deg": berth, "pines_moved_from_forts": cleared, "ship_materials": ship_mats,
          "ship_triangles_each": sum(len(p.vertices) - 2 for o in proto for p in o.data.polygons), "materials": sorted(made)}
 with open(os.path.join(OUT, "board-v3-facts.json"), "w") as f:
     json.dump(facts, f, indent=1)

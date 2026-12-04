@@ -1,0 +1,124 @@
+<h2>Package 14: the three vegetation corrections, banner wind animation v3, the strategy board in colour (4 December)</h2>
+<p>Answers the Q13 review: the technical corrections and the recommended foliage approach are approved (geometry
+dressing as the default, the hybrid for the nearest trees, LOD1 and LOD2 as shown), and about 30.5k nature triangles
+are accepted if going lower would cost quality. Layout B is unchanged. Blender renders (Cycles, or Workbench for the
+animation strips), not Roblox screenshots. Nothing went into the game, nothing is merged, and nothing here has been
+measured inside Studio. Harbor materials were not touched (as asked).</p>
+
+<h3>1. The three vegetation weaknesses (Q14-01 to Q14-03)</h3>
+<ul>
+<li><b>Crowns that read as broadleaf: fixed.</b> The bank trees within 17 m of the street are now the approved
+geometry dressing (flat needle pads on a visible branch frame), and the far trees' LOD1 has flat plates instead of
+round clumps. From the sea the hill reads as umbrella and maritime pines; behind the roofs the crowns are flat dark
+pads, no longer leafy balls.</li>
+<li><b>Rock faces above the lighthouse: back.</b> A correction to the Q13 notes first: Q13 said the coarser hill mesh
+lost the rock. That was wrong. Measured on both meshes, the steep share is the same (12.9% of the hill steeper than
+the rock threshold on the Q13 mesh, 13.1% on the Q12 mesh; ray picks give the same slopes). The real cause was the
+hill material: after the Q12 sea render, its rock threshold had been moved to only the very steepest ground (slope
+normal below 0.42-0.62 instead of 0.62-0.86), so almost nothing was steep enough. Q14 goes back to the Q12
+threshold and breaks it up: large patches move it a lot (rock sheets with grass tongues between them) and a weak,
+wide, distorted banding a little. A first try with strong level bands about 1.8 m apart read as contour lines and
+was rejected. The hill mesh is the Q13 one (4,608 triangles).</li>
+<li><b>The planter pine in the street camera's corner: smaller, no longer a frond, still in the corner.</b> The
+nearest trees (the planters by the spawn) are the approved hybrid, now with many short needle tufts over the top of
+each pad instead of a few long sprays on a twig. In the top-right corner it now reads as a dark pine-needle tuft,
+about half the size it was (Q14-03, enlarged 2.2x). It still enters the corner, because the camera stands under
+that tree; removing it fully would mean moving or trimming the planter tree, a layout change I did not make
+without asking.</li>
+<li><b>Triangles</b> (the Q13 definition: hill pines, hill mesh, gorse): 31.9k, 1.4k above the accepted 30.5k. The
+whole cost is the approved geometry dressing on the bank trees within 17 m of the street (13.1k, against 11.7k for the
+hybrid there); LOD1 8.6k, hill 4.6k and gorse 5.6k are unchanged. Geometry has no alpha cards, so it is the cheaper
+of the two on the GPU (Q13 overdraw model). The planter pines (counted with the places) went from 3.8k to 4.6k for
+the tufts. Whole harbor 207.7k (Q13 205.4k). If the 1.4k matters more than the crown shape: LOD1 for the near bank trees
+furthest from the street would give it back (simpler plate crowns on them, as on the far trees); I recommend keeping it.</li>
+</ul>
+
+<h3>2. Banner wind animation v3 (Q14-04 to Q14-07)</h3>
+<p>On the approved banner geometry, cloth, baked material and 7-bone rig; the mesh is unchanged. Folder
+<code>art/production/banners/&lt;name&gt;/</code> (anim_v3 previews, export).</p>
+<ul>
+<li><b>Three wind states, each one seamless loop at 30 fps</b> (last frame = first on every channel, checked with
+animkit.loop_errors: 0 errors on all 18 loops):
+Calm, in harbor (3 s, fly end swings about 11% of the cloth length, long slow waves);
+Breeze, the v2 loop as reviewed (2 s, 20-24%);
+Fresh, under way at sea (1.5 s, 28%, a little more flutter and twist).
+Each banner keeps its own wave (phase, wave length, ripple timing from its design numbers), so ships side by side
+never move in step.</li>
+<li><b>Checks on every loop:</b> cloth edge stretch and squash at most 3% (worst: the lighthouse banner, Breeze, squash 3.0%: on the line), the
+hoist edge never moves (0.0 mm: the cloth stays on the staff). The first Fresh try (30% with short waves) stretched
+the cloth 4.8%; with longer waves it is 2.0%. The compass rose's Breeze squashed 3.02%; the script now lowers the
+flutter by steps until a loop passes, which fixed it with the same swing.</li>
+<li><b>Seen from above</b> (Q14-05): the cloth edge-on, so the travelling wave and the fly end's swing show as a
+curve: smooth, no kinks, no folding back.</li>
+<li><b>Exported, two routes</b> (a decision for review):
+(a) Animation assets: <code>&lt;name&gt;_model.fbx</code> (mesh, bones, embedded texture; about 1.1 MB) and one clip
+FBX per state (bones only, 80-100 KB). Uploading them is a Studio step under the game's owner, so it was not done.
+(b) Code-driven, recommended: <code>&lt;name&gt;_wind.json</code> holds each state's numbers, and a small client
+script would turn the bones by the same formula every frame, so the wind can change smoothly from Calm to Fresh when
+a ship sets sail, with nothing to upload. Writing that script is gameplay-side work and waits for your yes.</li>
+<li>MP4 previews (two loops of each state) for the anchor and the plain pennant are in the anim_v3 folders.</li>
+</ul>
+
+<h3>3. The strategy board in colour (Q14-08 to Q14-11)</h3>
+<p>Board v3: the same 21 islands, seeds and layout as board v2 (the topology is unchanged), 45 lanes, rings, ships.
+Look-dev materials for the board camera, the island kit v3 and the approved board pine. Folder
+<code>art/production/islands/</code>.</p>
+<ul>
+<li><b>Island kit v3:</b> houses in five types (cottage, two plain house sizes, townhouse, a house with a side wing),
+four wall finishes (white plaster, cream, stone) and two roofs (slate, terracotta), with door, windows and an upper
+window row on the side facing the street. Every footprint is checked against the ones already placed; a cottage or
+wing that would overlap falls back to a plain house (11 times on the whole board). Warehouses: timber with a cart
+door.</li>
+<li><b>Pines:</b> the approved board pine (LOD2), about 100 triangles each, 28.7k for the whole board. Trees inside a
+fort's walls now move to just outside them, onto the ground there (16 on the three fort islands; one stood in the C3
+fort courtyard in the first preview). Deleting them instead left the reef R5 almost bare, so they are moved.</li>
+<li><b>Materials:</b> grass, cliff rock with rain streaks running down the faces and a few weak broken ledges (the
+first try had even bands every two studs: contour lines again, rejected), sand with a wet band, pale stone for paths,
+quays and forts, sea with lighter shallows and foam around the islands. Ships keep their own approved board
+materials, with the pennant in the seat colour. (The ship first rendered pink: its hull texture path pointed at a
+folder on the main laptop. The build now finds the file in the ship folder.)</li>
+<li><b>Ships berth alongside their ring:</b> on board v2 and the first v3 preview each ship lay straight toward the
+centre, across its own ownership ring and on the lane to the reef. Now it lies along the ring, just outside it, at
+the angle with the most room from every lane (37 degrees from the nearest lane at every home). The sea plane is
+bigger, because its edge showed at the top of the phone view.</li>
+<li><b>Views</b> (1280 x 720, the overhead 1120 x 1120: at full HD Cycles needed nearly all free memory on this laptop,
+so the shots were rendered smaller; the scene is unchanged): the game's strategy camera (52 degrees down, at 600, 300 and 140 studs), the phone shape at 600 and
+140, overhead, and close views of a home harbor, a neutral cove, a great port, a fortified island, a reef and the
+ship's scale.</li>
+<li><b>Triangles:</b> islands 168.8k in full detail, 20.8k as the board LOD (the level the strategy camera uses), pines
+28.7k, ships 2.2k each. Not measured in Roblox.</li>
+</ul>
+
+<h3>4. Files for ChatGPT</h3>
+<p>Sent as downloadable files: this PDF and its sheets, the Q13 and Q12 PDFs, and (earlier on 4 December) the
+figurehead and whale geometry sheets G1-G9 with their PDF.</p>
+
+<h3>Self-review (not approval)</h3>
+<ul>
+<li>The hill now looks like the Q12 rock bank from the sea, broken up rather than banded. Close up it is still a
+material on a smooth mesh (no real ledges).</li>
+<li>The corner pine is improved but not gone (see 1).</li>
+<li>Banners: Calm can look almost still at board distance; it is meant for the harbor close up. The clip FBXs were
+not imported anywhere: whether Studio's Animation importer accepts them as they are is unverified.</li>
+<li>Board: readable at 600 studs (rings, lanes, islands, ships). The whites (lighthouses, cottage walls) are the
+brightest things on the board and pull the eye a little more than the rings do. Island tops are still smooth low-poly
+grass with a few pale rock outcrops that look a little like crumpled paper from close. Forts remain a demo on three
+islands; on the cove C3 the moved pines crowd round the fort and hide part of its walls from the close view (fewer
+trees on fort islands would be the next step). A few shoreline rocks still sit on the ownership rings (as on board
+v2).</li>
+</ul>
+
+<h3>Not verified (needs Roblox Studio)</h3>
+<ul>
+<li>Bone axes after Roblox's FBX import (needed for the code-driven banner route), and that the clip FBXs import.</li>
+<li>Any frame rate, memory or phone cost: the triangle counts are Blender counts.</li>
+<li>Board materials are Blender look-dev: in Roblox they become baked maps or flat colours, still to be decided.</li>
+</ul>
+
+<h3>Decisions for review</h3>
+<ol>
+<li>Vegetation: the three corrections accepted, at 31.9k (or LOD1 for a few more trees to get back to 30.5k)?</li>
+<li>Banners: the three states as the set, and the code-driven route (a small client script, later, with your yes)?</li>
+<li>Board v3: the colour direction and the island kit v3 houses, as the base for final board work?</li>
+<li>Still open from Q13: figurehead and whale geometry for Stage B (the geometry sheets G1-G9 were sent as files on 4 December).</li>
+</ol>

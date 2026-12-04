@@ -39,6 +39,22 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs.ps1` -> `revie
 ## Phase 2 review package (2 Dec)
 PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` -> `review\Tidewright-Q1..Q8-*.pdf`; sheets `review_sheets\Q*.jpg` (`tools\make_sheets_phase2.ps1`); notes `review_sheets\Q*-notes.html`. Blender jobs run through `tools\blendrun.ps1 -Jobs tools\jobs_phase2.ps1` (one at a time, memory-guarded, resumable; ledger in `review\render-ledger.csv`).
 
+## Package 14 (4 Dec 2026): review ready
+- Q13 corrections and the foliage approach approved (geometry default, hybrid nearest, LOD1/LOD2), ~30.5k accepted.
+- **Vegetation, three weaknesses:** broadleaf-looking crowns fixed (geometry pines on the near bank, LOD1 plate crowns);
+  rock faces above the lighthouse back (the cause was the hill material's threshold, not the mesh: Q13 notes
+  corrected; `nature_materials.hillside_v2(strata=True)`); the planter pine in the street camera's corner is a
+  smaller needle tuft (`pines2` brush pads), still in the corner (moving the tree is a layout change, not made).
+  `composed/B/harbor_B_vegopt2.blend`, `renders_v4`. Nature 31.9k (+1.4k for the approved geometry dressing).
+- **Banner wind v3** (`banners/banner_anim_v3.py`, `render_banner_v3.py`): **Prototype review ready.** Calm / Breeze /
+  Fresh loops for all six banners, loop errors 0, stretch <= 3%, hoist still; FBX model + clips and `_wind.json`
+  (code route recommended) in `banners/<name>/export/`. Not imported into Studio.
+- **Board v3 in colour** (`islands/build_board_v3.py`, `kit_v3.py`, `board_materials.py`, `render_board_v3.py`):
+  **Look-dev review ready.** Island kit v3 houses, approved board pine (28.7k), cliff rock, sea shallows, ships berthed clear of rings and lanes; topology
+  unchanged. Renders `islands/board/renders_v3`.
+- Waiting: figurehead and whale geometry approval (G1-G9 sheets sent as files). Aerial harbor render still deferred.
+- Package: `review/Tidewright-Q14-vegetation-banners-board.pdf`, notes `review_sheets/Q14-notes.html`; hub seq 11.
+
 ## Package 13 (4 Dec 2026): review ready
 - Wall-tile checker fixed (DRESSED, LIMEWASH, RUBBLE, PLASTER colour maps; Fourier flatten in `bake_sets.py`; drift 0.026-0.041
   down to 0.002-0.006, mean brightness unchanged). Sheets Q13-01..03.

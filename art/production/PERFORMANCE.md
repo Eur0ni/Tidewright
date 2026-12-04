@@ -74,6 +74,16 @@ MicroProfiler and the Developer Console; check a mid-range phone; adjust these b
 - Water and sky in the renders are Blender look-dev: in Roblox, Terrain water (or a textured mesh with a foam strip
   along the quay) and Sky/Atmosphere settings matched to the renders.
 
+## Vegetation corrections, banner wind v3, board v3 (4 Dec, Q14) - Blender counts, not Studio
+- **Harbor nature** (Q13 definition): 31.9k = pines 21.7k (geometry 13.1k within 17 m of the street + LOD1 8.6k), hill
+  4.6k, gorse 5.6k. +1.4k over the accepted 30.5k, all from the approved geometry dressing (no alpha cards: overdraw
+  0.99 against the hybrid's 2.5). Planter pines 3.8k -> 4.6k (brush tufts). Harbor total 205.4k -> 207.7k.
+- **Hill slope check:** the Q13 hill grid (4,608 tris) and the Q12 grid (11,520) have the same steep share (12.9% /
+  13.1% below normal-z 0.62), so the coarser mesh did not lose the rock; the material threshold did.
+- **Banners:** 1,568 tris each (unchanged); bones 7; clips 30 fps, 45-90 frames. Model FBX ~1.1 MB (embedded
+  texture), clips 80-100 KB. Code route: per frame, 6 bones x 3 sines per banner on the client.
+- **Board v3:** islands 168.8k full / 20.8k board LOD; pines 28.7k (LOD2, ~100 each); ships 2.2k each.
+
 ## Pine optimisation prototype and the harbor v3 (4 Dec, Q13) - Blender measurements, not Studio
 - **Per pine (stone / maritime):** benchmark 1,680 / 2,033; cards 1,214 / 1,208; geometry 1,448 / 1,676; hybrid 1,318 / 1,408;
   LOD1 about 470-500; LOD2 about 100-140 (board). Facts: `vegetation/renders/facts/`.
