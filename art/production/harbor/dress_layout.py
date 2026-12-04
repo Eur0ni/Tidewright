@@ -41,6 +41,8 @@ SHOTS = OPT.get("shots", "street,sea,elevated").split(",")
 SAMPLES = int(OPT.get("samples", 32))
 LOOK = OPT.get("look", "v2")
 PCT = int(OPT.get("pct", 100))
+BORDER = OPT.get("border")                                  # x0,y0,x1,y1 (0-1, y up): render only that part (checks)
+HILL = OPT.get("hill", "q13")                               # q14: the hill material with rock strata (Q14)
 os.makedirs(OUT, exist_ok=True)
 sc = bpy.context.scene
 facts = json.load(open(os.path.join(os.path.dirname(bpy.data.filepath), "layout-facts.json")))
@@ -158,7 +160,8 @@ for o in meshes:
     if o.name.startswith("Hill"):                           # the hillside (built outside place(), so untagged); every
         for i, m in enumerate(o.data.materials):            # piece carries the whole shared slot list: match by name
             if m and m.name.split(".")[0] == "Ground":
-                o.data.materials[i] = (mat_for("hill2", lambda: hillside_v2("L_HillsideV2")) if LOOK == "v2" else
+                o.data.materials[i] = ((mat_for("hill3", lambda: hillside_v2("L_HillsideV3", strata=True)) if HILL == "q14" else
+                                        mat_for("hill2", lambda: hillside_v2("L_HillsideV2"))) if LOOK == "v2" else
                                        mat_for("hill", lambda: hillside("L_Hillside")))
         continue
     if grp == "players":
@@ -210,6 +213,9 @@ def shoot(fname, eye, target, lens=35, fov=None, res=(1280, 720)):
         sc.cycles.transparent_max_bounces = 32
         sc.cycles.texture_limit_render = "1024"
     sc.render.resolution_percentage = PCT
+    if BORDER:
+        sc.render.use_border, sc.render.use_crop_to_border = True, True
+        sc.render.border_min_x, sc.render.border_min_y, sc.render.border_max_x, sc.render.border_max_y = map(float, BORDER.split(","))
     ML.late_afternoon(sc, 235.0, 16.0)
     if LOOK == "v2":
         sky_v2(sc, 235.0, 16.0)

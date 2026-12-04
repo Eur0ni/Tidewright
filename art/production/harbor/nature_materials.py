@@ -73,11 +73,23 @@ def shrub_v2(name):
     return g.mat
 
 
-def hillside_v2(name):
-    """The hill: dry and green grass in drifts, heather patches, bare earth, rock in bands on the steep parts."""
+def hillside_v2(name, strata=False):
+    """The hill: dry and green grass in drifts, heather patches, bare earth, rock in bands on the steep parts.
+    strata=True (Q14): the Q12 sea view (rock from 0.62 to 0.86) showed rock faces on the bank, but up close the bank
+    was all rock; the fix (0.42 to 0.62) left the bank all grass from the sea (the Q13 'lost rock faces', not the
+    coarser mesh: both meshes have the same steep area). Now Q12's threshold, broken up: big patches move it a lot
+    (rock sheets with grass tongues between them) and a weak, wide, distorted level banding a little (ledges; the
+    first try's strong 1.8 m bands read as contour lines), so the bank is rock again from the sea and broken up
+    close."""
     g = ML.N(name)
     p = g.coords("Object")
-    flat = g.ss(0.42, 0.62, g.up())                   # rock only past about 55 degrees (the bank was all "rock")
+    if strata:
+        patch = g.noise(p, 0.09, 3.0, 0.55)
+        level = g.wave(p, 0.2, 9.0, 2.0, "Z", "SIN")
+        upx = g.add(g.up(), g.add(g.mul(g.sub(patch, 0.5), 0.42), g.mul(g.sub(level, 0.5), 0.07)))
+        flat = g.ss(0.62, 0.86, upx)
+    else:
+        flat = g.ss(0.42, 0.62, g.up())               # rock only past about 55 degrees (the bank was all "rock")
     grass = g.cmix(ML.srgb("#4f5b2c"), ML.srgb("#7a7346"), g.ss(0.4, 0.66, g.noise(p, 0.18, 3.0, 0.55)))
     grass = g.cmix(grass, ML.srgb("#56463f"), g.mul(g.ss(0.58, 0.7, g.noise(p, 0.33, 3.0, 0.6)), 0.75))
     grass = g.cmix(grass, ML.srgb("#6d5b44"), g.mul(g.ss(0.66, 0.74, g.noise(p, 0.9, 4.0, 0.6)), 0.55))

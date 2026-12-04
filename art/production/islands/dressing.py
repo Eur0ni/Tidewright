@@ -14,6 +14,10 @@ from mathutils import Vector, Matrix
 
 SIZE = {"home": 22, "great": 19, "cove": 14, "reef": 13}
 HEIGHT = {"home": 9, "great": 8, "cove": 6, "reef": 4}
+# Q14 hooks (build_board_v3.py sets them; None = the v2 pieces): HOUSE(G, at, yaw, w, d, wall) and STORE(G, at, yaw)
+# from kit_v3; PINES, an object with add(at, height, kind, seed, wind) that collects the island's pines instead of
+# building them into the island mesh. The random draws stay the same, so the layouts do too.
+HOUSE = STORE = PINES = None
 
 def foot_z(tr, p, yaw, w, d):
     c, s = math.cos(yaw), math.sin(yaw)
@@ -116,9 +120,9 @@ def island(kind, centre, side, seed, fort=False, name=None):
             K.box(G["Stone"], Vector((p.x, p.y, (lo - 0.25 + hi) / 2)), I._rot3(yaw) @ X, I._rot3(yaw) @ Y, Z,
                   w / 2 + 0.25, d / 2 + 0.25, (hi - lo + 0.25) / 2)
         if kind == "great" and len(placed) < 2 or kind == "home" and len(placed) == 0:
-            I.store(G, (p.x, p.y, hi), yaw)
+            (STORE or I.store)(G, (p.x, p.y, hi), yaw)
         else:
-            I.house(G, (p.x, p.y, hi), yaw, w=w, d=d, wall=rng.uniform(1.9, 2.6))
+            (HOUSE or I.house)(G, (p.x, p.y, hi), yaw, w=w, d=d, wall=rng.uniform(1.9, 2.6))
         taken.append(p)
         placed.append(p)
     info["houses"] = len(placed)
@@ -163,7 +167,10 @@ def island(kind, centre, side, seed, fort=False, name=None):
         kd = "windswept" if (kind == "reef" or (u > 0.6 and expo > 0.6)) else rng.choice(["umbrella", "maritime", "maritime", "young"])
         ht = {"umbrella": rng.uniform(5.5, 7.0), "maritime": rng.uniform(6.0, 7.5), "windswept": rng.uniform(3.5, 4.8),
               "young": rng.uniform(2.8, 3.8)}[kd]
-        F.pine(G["Pine"], G["Trunk"], (p.x, p.y, z - 0.2), ht, kd, seed * 100 + k, wind=(wind.x, wind.y))
+        if PINES is not None:
+            PINES.add((p.x, p.y, z - 0.2), ht, kd, seed * 100 + k, (wind.x, wind.y))
+        else:
+            F.pine(G["Pine"], G["Trunk"], (p.x, p.y, z - 0.2), ht, kd, seed * 100 + k, wind=(wind.x, wind.y))
         taken.append(p)
         n_t += 1
     info["trees"] = n_t

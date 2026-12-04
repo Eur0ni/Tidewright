@@ -216,4 +216,36 @@ foreach ($sh in @('board-old-140', 'board-lod2-140', 'board-lod1-140')) {
   $jobs += @{ Name = "veg-$sh"; Group = 'veg-board'; Dir = 'vegetation'; Args = @('-b', '--factory-startup', '--python', 'proto_pines.py', '--', 'renders', "shot=$sh", 'samples=24')
               Out = @("renders\$sh.jpg", "renders\$sh-zoom.jpg") } }
 
+
+# Q14: the three vegetation corrections (compose veg=opt2 -> harbor_B_vegopt2.blend: geometry pines on the bank,
+# flat needle plates, the hill decimated from the full grid), a small preview first, then the Q13 cameras at full quality
+$jobs += @{ Name = 'compose-B-vegopt2'; Group = 'vegopt2'; Dir = 'harbor'; Args = @('-b', '--factory-startup', '--python', 'compose_harbor.py', '--', 'B', 'veg=opt2')
+            Out = @('composed\B\harbor_B_vegopt2.blend', 'composed\B\layout-facts_vegopt2.json') }
+foreach ($sh in @(@('street', 'l1-afternoon-street'), @('sea', 'l2-afternoon-from-the-sea'))) {
+  $jobs += @{ Name = "layoutv4p-B-$($sh[0])"; Group = 'layoutv4p'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B_vegopt2.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v4_preview', "shots=$($sh[0])", 'samples=8', 'pct=40', 'hill=q14')
+              Out = @("composed\B\renders_v4_preview\$($sh[1]).jpg") }
+  $jobs += @{ Name = "layoutv4-B-$($sh[0])"; Group = 'layoutv4'; Dir = 'harbor'; Args = @('-b', 'composed\B\harbor_B_vegopt2.blend', '--factory-startup', '--python', 'dress_layout.py', '--', 'composed\B\renders_v4', "shots=$($sh[0])", 'samples=32', 'hill=q14')
+              Out = @("composed\B\renders_v4\$($sh[1]).jpg") } }
+
+
+# Q14: banner wind animation v3 (three wind states on the approved rig, checks, FBX + wind numbers), then previews
+foreach ($bn in @('anchor', 'compass-rose', 'crossed-oars', 'gull-and-wave', 'lighthouse', 'plain-pennant')) {
+  $jobs += @{ Name = "banner-$bn-v3"; Group = 'banner-v3'; Dir = 'banners'; Args = @('-b', "$bn\${bn}_banner_stageb.blend", '--factory-startup', '--python', 'banner_anim_v3.py', '--', $bn)
+              Out = @("$bn\${bn}_banner_anim_v3.blend", "$bn\anim-v3-facts.json", "$bn\export\${bn}_wind.json", "$bn\export\${bn}_model.fbx") }
+  $vid = if ($bn -in @('anchor', 'plain-pennant')) { 'video=1' } else { 'video=0' }
+  $jobs += @{ Name = "banner-$bn-v3-preview"; Group = 'banner-v3'; Dir = 'banners'; Args = @('-b', "$bn\${bn}_banner_anim_v3.blend", '--factory-startup', '--python', 'render_banner_v3.py', '--', $bn, $vid)
+              Out = @("$bn\anim_v3\calm-sheet.png", "$bn\anim_v3\breeze-sheet.png", "$bn\anim_v3\fresh-sheet.png") }
+}
+
+# Q14: the board in colour (board v3: the v3 island kit, the approved board pine, look-dev materials), one shot per job
+$jobs += @{ Name = 'board-v3'; Group = 'board-v3'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_board_v3.py')
+            Out = @('board\board_v3.blend', 'board\board-v3-facts.json') }
+foreach ($sh in @(@('overhead', '01-overhead'), @('start-600', '02-start-600'), @('mid-300', '03-mid-300'), @('closest-140', '04-closest-140'),
+                  @('home', '05-home-harbor'), @('cove', '06-neutral-cove'), @('great', '07-great-port'), @('fort', '08-fortified'),
+                  @('ship', '09-ship-scale'), @('phone-600', '10-phone-600'), @('phone-140', '11-phone-140'), @('reef', '12-reef'))) {
+  $jobs += @{ Name = "board-v3-$($sh[0])"; Group = 'board-v3-shots'; Dir = 'islands'; Args = @('-b', 'board\board_v3.blend', '--factory-startup', '--python', 'render_board_v3.py', '--', 'board\renders_v3', "shot=$($sh[0])", 'samples=24', 'pct=80')
+              Out = @("board\renders_v3\$($sh[1]).jpg") }
+  $jobs += @{ Name = "board-v3p-$($sh[0])"; Group = 'board-v3-preview'; Dir = 'islands'; Args = @('-b', 'board\board_v3.blend', '--factory-startup', '--python', 'render_board_v3.py', '--', 'board\renders_v3_preview', "shot=$($sh[0])", 'samples=8', 'pct=40')
+              Out = @("board\renders_v3_preview\$($sh[1]).jpg") }
+}
 $jobs

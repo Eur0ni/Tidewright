@@ -26,6 +26,11 @@ from mathutils import Matrix, Vector, noise
 BARK, CARD, CORE = 0, 1, 2
 CELLS = {"clump": (0, 0), "branchlet": (1, 0), "tuft": (0, 1), "sparse": (1, 1)}
 Z = Vector((0, 0, 1))
+# 4 Dec (Q14, after the Q13 harbor review): "q14" lays the sprays of the hybrid and LOD1 pads out flat round the rim,
+# as needle plates, instead of in a ball all round the pad (balls of sprays read as a broadleaf crown, and a single
+# big branchlet spray seen from below read as a frond); smaller tufts on the nearest trees. "q13" keeps the prototype
+# exactly as reviewed (its renders stay reproducible). The harbor's compose sets it.
+LOOK = "q13"
 
 
 class Mesh:
@@ -334,27 +339,44 @@ def skeleton(kind, h, seed, wind=(1.0, 0.3)):
 
 
 # ------------------------------------------------------------------ clothing
-def pad_cloud(M, P, rng, centre, n, inset, len_k):
+def pad_cloud(M, P, rng, centre, n, inset, len_k, plate=False, brush=False):
     """Needle sprays spread over the pad's whole rounded surface (top, sides and a little underneath), each starting
     inside (its bare twig end hidden in the core) and pointing outward and up, as pine shoots turn up; a little random
     tilt and roll. From any side the pad reads as a fuzzy clump and the core's outline disappears behind needles.
-    The 4 Dec first try (flat fronds round the rim only) read as palm leaves sticking out of dark lumps."""
+    The 4 Dec first try (flat fronds round the rim only) read as palm leaves sticking out of dark lumps.
+    plate=True (Q14): the sprays sit on the top and the rim only and fan out nearly level with a slight upturn, so the
+    pad reads as a flat needle plate with a dark underside; mostly tufts and clumps (the branchlet spray is the one
+    that reads as a frond), none hanging under the pad.
+    brush=True (Q14, the hybrid of the nearest trees): many short tufts over the pad's upper half, pointing out and
+    up, so from below the pad is a dense dark mass with a needly edge instead of a few long sprays on a twig (which
+    read as a frond against the sky)."""
     c, rx, ry, rz = P["c"], P["rx"], P["ry"], P["rz"]
     golden = math.pi * (3 - 5 ** 0.5)
     a_off = rng.uniform(0, 6.28)
     for i in range(n):
-        z = 1.0 - 1.55 * (i + 0.5) / n
+        z = (0.85 - 1.05 * (i + 0.5) / n) if plate else ((0.95 - 1.05 * (i + 0.5) / n) if brush else (1.0 - 1.55 * (i + 0.5) / n))
         rad = math.sqrt(max(0.0, 1.0 - z * z))
         a = a_off + i * golden + rng.uniform(-0.3, 0.3)
         d = Vector((math.cos(a) * rad, math.sin(a) * rad, z))
-        base = c + Vector((d.x * rx * inset, d.y * ry * inset, d.z * rz * inset))
-        out = Vector((d.x, d.y, d.z * 0.6 + 0.35))
+        if plate:                                        # base near the rim, just above the core's middle
+            base = c + Vector((d.x * rx * (inset + 0.25), d.y * ry * (inset + 0.25), max(d.z, 0.0) * rz * 0.6))
+            out = Vector((d.x, d.y, 0.12 + 0.3 * max(d.z, 0.0) ** 2))
+        else:
+            base = c + Vector((d.x * rx * inset, d.y * ry * inset, d.z * rz * inset))
+            out = Vector((d.x, d.y, d.z * 0.6 + 0.35))
         if P.get("stretch"):
             out = out.normalized() + P["out"] * 0.7
-        out = (out.normalized() + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * 0.22).normalized()
-        side = Matrix.Rotation(rng.uniform(0, 6.28), 3, out) @ out.orthogonal().normalized()
+        out = (out.normalized() + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * (0.22 if not plate else 0.14)).normalized()
+        if plate:                                        # the spray's face turned towards the sky, rolled a little
+            side = Matrix.Rotation(rng.uniform(-0.5, 0.5), 3, out) @ out.cross(Z).normalized() if abs(out.z) < 0.95 else out.orthogonal().normalized()
+        else:
+            side = Matrix.Rotation(rng.uniform(0, 6.28), 3, out) @ out.orthogonal().normalized()
         ln = rx * len_k * rng.uniform(0.8, 1.15)
-        if z > 0.45:
+        if brush:
+            cell = rng.choices(("tuft", "clump"), (0.6, 0.4))[0]
+        elif plate:
+            cell = rng.choices(("tuft", "clump", "branchlet"), (0.5, 0.4, 0.1))[0]
+        elif z > 0.45:
             cell = rng.choices(("tuft", "clump", "branchlet"), (0.4, 0.4, 0.2))[0]
         elif z < -0.05:
             cell = rng.choices(("sparse", "clump"), (0.5, 0.5))[0]
@@ -405,6 +427,12 @@ def pine(kind, h, seed, style="hybrid", wind=(1.0, 0.3), at=(0, 0, 0), heading=0
                 d = (o * 0.6 + Z).normalized()
                 b = P["c"] + Vector((o.x * P["rx"] * 0.4, o.y * P["ry"] * 0.4, P["rz"] * 0.75))
                 spike(M, b, d, min(P["rx"] * rng.uniform(0.25, 0.4), 0.5), min(h * 0.005, 0.05), centre, rng)
+    elif style == "hybrid" and LOOK == "q14":
+        # a wider, flatter core and many short tufts over its upper half (brush): about 20 more triangles a pad
+        # than q13 (it is only the few trees nearest the spawn)
+        for P in pads:
+            lump(M, P["c"], P["rx"] * 0.74, P["ry"] * 0.72, P["rz"] * 0.66, rng, centre, segs=7, rings=2, flat=0.3, jag=0.2)
+            pad_cloud(M, P, rng, centre, 18 if P["rx"] > 1.3 else 15, 0.55, 0.48, brush=True)
     elif style == "hybrid":
         for P in pads:
             lump(M, P["c"], P["rx"] * 0.55, P["ry"] * 0.55, P["rz"] * 0.75, rng, centre, segs=7, rings=2, flat=0.6, jag=0.22)
@@ -427,8 +455,12 @@ def pine(kind, h, seed, style="hybrid", wind=(1.0, 0.3), at=(0, 0, 0), heading=0
             spread = max((g["c"] - c).length for g in grp)
             rx = max(g["rx"] for g in grp) + spread * 0.5
             Q = dict(c=c, rx=rx, ry=rx * 0.85, rz=max(g["rz"] for g in grp), out=P["out"], stretch=P.get("stretch"))
-            lump(M, c, rx * 0.6, rx * 0.5, Q["rz"] * 0.75, rng, centre, segs=6, rings=2, flat=0.6, jag=0.22)
-            pad_cloud(M, Q, rng, centre, 6 if len(grp) > 1 else 5, 0.4, 0.95)
+            if LOOK == "q14":                            # a flat plate: wide low core, sprays level round its rim
+                lump(M, c, rx * 0.72, rx * 0.62, Q["rz"] * 0.58, rng, centre, segs=6, rings=2, flat=0.35, jag=0.2)
+                pad_cloud(M, Q, rng, centre, 6 if len(grp) > 1 else 5, 0.45, 0.8, plate=True)
+            else:
+                lump(M, c, rx * 0.6, rx * 0.5, Q["rz"] * 0.75, rng, centre, segs=6, rings=2, flat=0.6, jag=0.22)
+                pad_cloud(M, Q, rng, centre, 6 if len(grp) > 1 else 5, 0.4, 0.95)
     elif style == "lod2":
         n = 3 if kind in ("young", "windswept") else 4
         groups = [[] for _ in range(n + 1)]              # n round the crown and one in its middle

@@ -41,7 +41,13 @@ SUF = "" if VEG == "bench" else "_veg" + VEG
 if VEG != "bench":
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vegetation"))
     import pines2 as P2
-OUT = os.path.join(H.HERE, "composed", VAR)
+    # 4 Dec (Q14, veg=opt2): the approved dressing (geometry as the default, the hybrid only for the planter pines by
+    # the spawn, LOD1 for the upper hill seen from the sea) and the pads laid out as flat needle plates (P2.LOOK q14).
+    # The hill mesh stays the Q13 one: measured here, the coarse grid has the same steep area as the full one (facts
+    # "hill"); the rock faces Q13 lost came from the hill material (dress_layout hill=q14)
+    if VEG == "opt2":
+        P2.LOOK = "q14"
+OUT =os.path.join(H.HERE, "composed", VAR)
 os.makedirs(OUT, exist_ok=True)
 SHIP = os.path.normpath(os.path.join(H.HERE, "..", "..", "..", "prototypes", "blender-ship", "tidewright_ship.blend"))
 WATER = BK.WATER
@@ -181,20 +187,50 @@ def hill_detail(x, y, d):
 
 for _ in range((n + 1) * (n + 1)):                    # the old per-vertex jitter's draws: everything placed after the
     rng.uniform(-0.25, 0.25)                          # hill (rocks, pines, props) keeps exactly its place
-NX, NY = (96, 60) if VEG == "bench" else (64, 36)    # finer grid: the hill's relief is now in the shape itself
+FULL = VEG == "bench"
+NX, NY = (96, 60) if FULL else (64, 36)              # finer grid: the hill's relief is now in the shape itself
 #                                                       (opt: coarser, the rows packed towards the lane, where it is seen)
-grid = []
-for i in range(NX + 1):
-    row_ = []
-    for j in range(NY + 1):
-        x = Q[0].x - 30 + (SH[-1].x - Q[0].x + 60) * i / NX
-        y = y0 + 6.0 + 70 * ((j / NY) if VEG == "bench" else (j / NY) ** 1.35)
-        row_.append(bm.verts.new((x, y, hill(x, y))))
-    grid.append(row_)
-for i in range(NX):
-    for j in range(NY):
-        bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+
+
+def hill_grid(bm, NX, NY, packed):
+    grid = []
+    for i in range(NX + 1):
+        row_ = []
+        for j in range(NY + 1):
+            x = Q[0].x - 30 + (SH[-1].x - Q[0].x + 60) * i / NX
+            y = y0 + 6.0 + 70 * ((j / NY) if not packed else (j / NY) ** 1.35)
+            row_.append(bm.verts.new((x, y, hill(x, y))))
+        grid.append(row_)
+    for i in range(NX):
+        for j in range(NY):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+
+
+def slope_stats(me):
+    """Share of the hill's area steep enough for the rock in hillside_v2 (normal z under 0.62 starts the rock,
+    under 0.42 it is all rock), and the triangles."""
+    tot = r62 = r42 = 0.0
+    for p in me.polygons:
+        tot += p.area
+        r62 += p.area if p.normal.z < 0.62 else 0.0
+        r42 += p.area if p.normal.z < 0.42 else 0.0
+    return {"rock_from_pct": round(100 * r62 / tot, 2), "all_rock_pct": round(100 * r42 / tot, 2),
+            "tris": sum(len(p.vertices) - 2 for p in me.polygons)}
+
+
+hill_grid(bm, NX, NY, packed=not FULL)
 land = K.obj_from_bm("Hill", bm, "Ground")
+HILL_FACTS = {}
+if VEG == "opt2":                                     # the check behind the Q14 rock correction
+    HILL_FACTS["q13_coarse_grid"] = slope_stats(land.data)
+    tmp = bmesh.new()                                 # the Q12 full grid, measured only (not kept)
+    hill_grid(tmp, 96, 60, packed=False)
+    tme = bpy.data.meshes.new("HillQ12Check")
+    tmp.to_mesh(tme)
+    tmp.free()
+    HILL_FACTS["q12_full_grid"] = slope_stats(tme)
+    bpy.data.meshes.remove(tme)
+    print("HILL", json.dumps(HILL_FACTS))
 groups.setdefault("ground", []).append(land)
 G = K.Geo()                                          # back lane: a raised strip with a retaining wall
 block(G["Stone"], (Q[0].x + 4, y0 - 0.6, -0.2), (SH[-1].x - 6, y0 + 6.0, 1.2))
@@ -233,7 +269,7 @@ for lk in range(9):                                   # bedding ledges along the
     sd = 2 if VEG == "bench" else 1                   # opt: the long low ledges at 80 triangles (were 320)
     outcrop(G["Stone"], (lx, ly, hill(lx, ly) - 0.5 * ls), ls, 0.45, 0.42, 90 + lk, sd)
     outcrop(G["Stone"], (lx + ls * 2.2, ly + rk.uniform(-0.6, 0.6), hill(lx + ls * 2.2, ly) - 0.5 * ls), ls * 0.8, 0.45, 0.4, 120 + lk, sd)
-OPT_PINES = {"hybrid": P2.Mesh(), "lod1": P2.Mesh()} if VEG != "bench" else None
+OPT_PINES = {"hybrid": P2.Mesh(), "geometry": P2.Mesh(), "lod1": P2.Mesh()} if VEG != "bench" else None
 for k in range(22):
     x = Q[0].x - 8 + rng.uniform(0, SH[-1].x - Q[0].x + 16)
     y = y0 + 8 + rng.uniform(0, 30)
@@ -243,7 +279,7 @@ for k in range(22):
     if VEG == "bench":
         FL.pine_hq(G["Plant"], G["Timber"], (x, y, z - 0.3), hk, kd, 70 + k, wind=(1.0, 0.3))
     else:                                             # the same tree's place, kind and height; built the Q13 way
-        st = "hybrid" if y - y0 < 17.0 else "lod1"
+        st = ("hybrid" if VEG == "opt" else "geometry") if y - y0 < 17.0 else "lod1"
         OPT_PINES[st].extend(P2.pine(kd, hk, 70 + k, st, wind=(1.0, 0.3), at=(x, y, z - 0.3), heading=(70 + k) * 0.9))
 Gs = K.Geo()                                          # gorse on the bank and the gentler ground, in drifts
 OPT_GORSE = P2.Mesh() if VEG != "bench" else None
@@ -276,6 +312,8 @@ else:
     def named(*ns):
         return [bpy.data.materials.get(n) or bpy.data.materials.new(n) for n in ns]
     for st, M_ in OPT_PINES.items():                  # one mesh per LOD for the whole hill (3 materials each)
+        if not M_.faces:
+            continue
         place([M_.build("pines_" + st, named("Bark", "NeedleCards", "NeedleCore"), bpy.context.scene.collection)], group="ground")
     place([OPT_GORSE.build("gorse_opt", named("Shrub", "Shrub", "Shrub"), bpy.context.scene.collection)], group="ground")
 
@@ -430,6 +468,12 @@ facts = {"variant": VAR, "quay_extent_m": [round(max(qx) - min(qx), 1), round(L[
                                  "table": [tx, ty], "chandler_stall": [cx_, cy_], "fish_stall": [fx_, fy_],
                                  "ship_centre": list(L["ship"]), "gangway_on_quay": [bx, sy + 1.0]},
          "walks_from_spawn20_studs": walks, "triangles_by_group": tris, "triangles_total": sum(tris.values())}
+if HILL_FACTS:
+    facts["hill"] = HILL_FACTS
+if VEG != "bench":                                    # the nature in the ground group, piece by piece
+    facts["nature_tris"] = {o.name: K.triangles(o) for o in groups["ground"] + groups.get("places", [])
+                            if o.type == "MESH" and o.name.split(".")[0] in ("Hill", "pines_hybrid", "pines_geometry",
+                                                                           "pines_lod1", "gorse_opt", "planter_pines", "pines")}
 with open(os.path.join(OUT, "layout-facts%s.json" % SUF), "w") as f:
     json.dump(facts, f, indent=1)
 print("FACT", json.dumps(facts))
