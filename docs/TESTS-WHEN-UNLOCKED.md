@@ -6,8 +6,10 @@ the "Result" line, then commit this file.
 ## Before any test
 - **Free memory:** Task Manager > Performance > Memory: at least 2.5 GB free before Studio, 1.5 GB before Play.
   Close games (Kingdom Come) and big browser tabs first. Only one heavy Studio at a time (Odyssey 9 waits).
-- **Branch:** in `Tidewright`, run `git branch --show-current`: it must say `ui/art-pack-29nov` (tests 5 and 6 say
-  when to use another one). `git status` should be clean.
+  The second laptop (8 GB) only has that much with the browsers, Discord and OBS closed; two-client tests (4, 5)
+  need three Studio processes and are safer on the main laptop.
+- **Branch:** since 1 Dec everything is on `main` (PRs #7-#11 merged: art pack, rejoin, Silver core). Run
+  `git switch main` and `git pull` with Rojo stopped; `git status` should be clean.
 - **Rojo:** in the Tidewright folder, `rojo serve` (port 34880). In Studio: Plugins tab > Rojo > the port box says
   34880 > Connect (Accept if it asks).
 - **Switches:** every switch is a Workspace attribute, set during Play in the command bar (View > Command Bar), and
@@ -56,12 +58,16 @@ the "Result" line, then commit this file.
 9. No device (PC size) with `DevPhoneFirst = "on"`: the PC HUD is unchanged. Result: **PASS** (1782x812: PC HUD,
    phone HUD off).
 10. `runTests`: everything passes. Output window: no red errors. Result: **PASS**: 65/65; Output only the usual
-    notes (no DataStores in Studio, pass ids not set, one old avatar asset warning).
+    notes (no DataStores in Studio, pass ids not set, one old avatar asset warning). Again 1 Dec on the second
+    laptop (a fresh place from `rojo build` + BuildWorld, `main` with PRs #7-#11): **94/94** in Studio.
 
 ## The private test copy (for tests 2, 3, 6.3 and 7)
 Jakub said yes (30 Nov). The code side is done (`67ea1d3`): the Dev* switches also work in a place whose Workspace
 has the attribute `TestBuild = true`, and that place shows a small "TEST BUILD · not the real game" tag. The real
 game's place never gets that attribute.
+**1 Dec: not published yet.** The Creator Dashboard (Eur0ni and the ZAZR group) has no Tidewright experience at all.
+`Tidewright-PhoneTest.rbxl` is only on the main laptop; on the second laptop it can be made from a fresh
+`Tidewright.rbxl` (step 2).
 1. **The file:** `Tidewright-PhoneTest.rbxl` in the Tidewright folder (a copy of `Tidewright.rbxl`; git-ignored).
    Never publish `Tidewright.rbxl` itself for this.
 2. **Make it (Claude, needs Studio):** open the copy, connect Rojo 34880 and Accept (so it has the latest code). In
@@ -95,16 +101,14 @@ Run in the private test copy (above): Layout B, the coach and Ship V2 are on the
 4. Repeat with `DevPhoneFirst = "on"` set from the server window. Result:
 
 ## 5. Rejoin with two clients (PR #7 + review PR #9)
-The rejoin code is not on `ui/art-pack-29nov`. **Stop Rojo first** (never switch branches while it runs). Then:
-1. Run `git switch -c test/rejoin ui/art-pack-29nov`, then `git merge origin/review/rejoin-cases` (this local test
-   branch holds PR #7 and #9; never push it to main). Restart `rojo serve`, reconnect in Studio.
+PR #7 and #9 are merged into `main` (1 Dec), so this runs on `main`; no test branch is needed any more.
+1. On `main` with Rojo serving (port 34880) and connected in Studio.
 2. Clients and Servers, 2 players, one match. Close Player 2's window during the orders phase: their seat says
    "(AI)", and the AI plays it. Result:
 3. In the server window, add a player again. If it comes back as Player 2 (the same UserId), their seat, ships,
    islands, coin and pacts come back and they are "not ready". If Studio gives a new UserId, this step needs the
    private test copy and a real account. Result:
 4. Close Player 2 during a Tide, rejoin during the next orders phase. Result:
-5. Afterwards: stop Rojo, run `git switch ui/art-pack-29nov`, restart Rojo, reconnect.
 
 ## 6. Tutorial: first match only
 Studio can't save (no DataStores for an unpublished place), so only one session can be tested here:
