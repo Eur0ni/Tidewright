@@ -27,6 +27,16 @@ Pass 3 (6 Dec, sculpture pass before final geometry approval; pose, mount and la
 - gown: deeper folds, six from the waist to the hem and four pulled to the left hand;
 - cloak: bigger, softer folds that deepen to the hem, a flare out on her left side as on the sheet, a curved hem
   (longest at the back) and rolled front edges.
+Pass 4 (6 Dec, Q22 conditional approval: a small local correction, no redesign; pose, mount, lantern, cloak, gown kept):
+- the face read as a mask: the face block stood 9 mm proud of the skull like a plate, with a tall flat forehead.
+  Now the face sits back into the skull, a domed forehead runs into the brow, temples, the apples of the cheeks and
+  the jaw line round the sides into the head, and the hairline comes down a little;
+- the lantern hand: the back of the hand was one thick dome. Now it is flatter and tapers from the knuckles to the
+  wrist, with four knuckles where the fingers start;
+- the eye line sat 62% down the head (under a tall skull and a blank forehead): the eyes, lids, brows and the top of
+  the nose are 8 mm higher and the skull and hair mass 1.5 cm lower, so the eyes sit near the middle as on the sheet;
+- the head with its hair was big for the shoulders (shoulders 2.2 head widths): head, lids and hair scaled 94% about
+  the neck's base and lifted 10 mm, so the neck reads longer, as on the sheet.
 Big masses are fused per piece (voxel remesh); lids, lapels, sash, brooch and the lantern are crisp parts placed on
 the fused surfaces (ray cast). Rigging cut per piece.
 
@@ -234,14 +244,19 @@ parts.append(ring("BrassBroochRing", bp + bn * 0.004, bn, 0.022, 0.004))
 # them and the face came out a blank egg. Now the head mass is built first, its real surface is measured, and the
 # features are placed on it as their own pieces, united by the remesh.)
 mass_els = [
-    B(F, -0.005, 1.385, 0, (0.066, 0.082, 0.086)),               # cranium
-    B(F, 0.03, 1.336, 0, (0.051, 0.056, 0.054), pitch=-8),       # face, narrowing to the chin (pass 3: shorter, fuller)
+    B(F, 0.0, 1.378, 0, (0.068, 0.082, 0.078)),                  # cranium (pass 4: 1.5 cm lower at the top, fuller in front)
+    B(F, 0.019, 1.336, 0, (0.046, 0.054, 0.054), pitch=-8),      # face, narrowing to the chin (pass 4: set back, not a plate)
+    B(F, 0.036, 1.41, 0, (0.050, 0.040, 0.032)),                 # pass 4: a domed forehead running into the brow
     B(F, 0.022, 1.31, 0, (0.045, 0.047, 0.027)),                 # jaw (pass 3: higher; the chin sat too low)
     B(F, -0.005, 1.215, 0, (0.038, 0.04, 0.075)),                # neck
     B(F, 0.018, 1.235, 0, (0.028, 0.028, 0.04)),                 # throat
 ]
 for s in (1, -1):
-    mass_els.append(B(F, 0.05, 1.34, s * 0.037, (0.024, 0.022, 0.019)))            # cheekbone
+    mass_els.append(B(F, 0.05, 1.346, s * 0.037, (0.024, 0.022, 0.019)))           # cheekbone (pass 4: with the eyes)
+    mass_els.append(B(F, 0.028, 1.39, s * 0.047, (0.022, 0.032, 0.03)))            # pass 4: temple (rounds the face's side)
+    mass_els.append(B(F, 0.046, 1.322, s * 0.03, (0.024, 0.024, 0.024)))           # pass 4: the apple of the cheek
+    mass_els.append(B(F, 0.008, 1.312, s * 0.038, (0.020, 0.036, 0.030)))          # pass 4: the jaw line towards the ear
+    mass_els.append(B(F, 0.026, 1.346, s * 0.05, (0.018, 0.034, 0.028)))           # pass 4: the cheek arch (no crease at the side)
 
 
 def bvh_of(ob):
@@ -254,12 +269,13 @@ def front_hit(tree, b, c):
     return loc, nrm
 
 
+EYE_B = 1.366                                            # pass 4: the eye line (pass 3: 1.358)
 probe = K.sculpt("SkinProbe", mass_els, resolution=0.004)
 PT = bvh_of(probe)
 for s in (1, -1):                                        # eye sockets pressed into the measured face
-    loc, _ = front_hit(PT, 1.358, s * 0.028)
+    loc, _ = front_hit(PT, EYE_B, s * 0.028)
     a_eye = (loc - F.o).dot(F.fwd)
-    mass_els.append(B(F, a_eye + 0.004, 1.358, s * 0.028, (0.017, 0.014, 0.012), neg=True))   # (pass 3: deeper)
+    mass_els.append(B(F, a_eye + 0.004, EYE_B, s * 0.028, (0.017, 0.014, 0.012), neg=True))   # (pass 3: deeper)
 drop(probe)
 mass = K.sculpt("SkinHead", mass_els, resolution=0.004)
 MT = bvh_of(mass)
@@ -272,13 +288,13 @@ def on_face(b, c, out=0.0):
 
 feats = [mass]
 for s in (1, -1):
-    feats.append(K.tube("SkinBrow", [on_face(b, s * c, -0.003) for b, c in ((1.373, 0.008), (1.381, 0.026), (1.377, 0.044))],
+    feats.append(K.tube("SkinBrow", [on_face(b, s * c, -0.003) for b, c in ((1.381, 0.008), (1.389, 0.026), (1.385, 0.044))],
                         [0.0065, 0.0095, 0.006], resolution=3, bevel_res=2))                # brow ridge (pass 3: shades the eye)
-    feats.append(K.tube("SkinEye", [on_face(1.358, s * c, 0.001) for c in (0.017, 0.022, 0.028, 0.034, 0.039)],
+    feats.append(K.tube("SkinEye", [on_face(EYE_B, s * c, 0.001) for c in (0.017, 0.022, 0.028, 0.034, 0.039)],
                         [0.003, 0.0075, 0.0088, 0.0075, 0.003], resolution=3, bevel_res=2))   # the eyeball (pass 3: round)
     feats.append(K.tube("SkinNostril", [on_face(1.321, s * 0.0105, -0.004), on_face(1.321, s * 0.0105, 0.004)],
                         [0.0064, 0.006], resolution=2, bevel_res=2))                         # the nostril wings
-feats.append(K.tube("SkinNose", [on_face(1.372, 0, -0.007), on_face(1.35, 0, 0.002), on_face(1.332, 0, 0.0105),
+feats.append(K.tube("SkinNose", [on_face(1.379, 0, -0.007), on_face(1.354, 0, 0.002), on_face(1.332, 0, 0.0105),
                                  on_face(1.323, 0, 0.0125)],
                     [0.005, 0.0062, 0.0082, 0.0092], resolution=3, bevel_res=2))             # bridge to a round tip
 feats.append(K.tube("SkinLip", [on_face(b, c, -0.004) for b, c in ((1.3045, -0.017), (1.307, -0.006), (1.3055, 0.0),
@@ -291,22 +307,24 @@ feats.append(K.tube("SkinChin", [on_face(1.277, c, -0.008) for c in (-0.01, 0.0,
 high, head = K.finish(K.join("SkinHeadRaw", feats), voxel=0.003, smooth_iters=2, target_tris=1700)
 drop(high)
 parts.append(head)
+HEAD_GROUP = [head]                                       # pass 4: scaled together after the hair
 HEAD = bvh_of(head)
 for s in (1, -1):                                         # carved lids over each eye (ray cast onto the face)
     for nm, amp, lift, r0 in (("SkinLidUp", 0.0078, 0.0028, 0.0026), ("SkinLidLow", -0.005, -0.0016, 0.0008)):
         arc = []
         for k in range(8):
             tt = math.pi * k / 7
-            o = F.P(0.4, 1.358 + amp * math.sin(tt) + lift, s * 0.028 + 0.0165 * math.cos(tt))
+            o = F.P(0.4, EYE_B + amp * math.sin(tt) + lift, s * 0.028 + 0.0165 * math.cos(tt))
             loc, nrm, _, _ = HEAD.ray_cast(o, -F.fwd, 1.0)
             if loc:
                 arc.append(loc + nrm * 0.0015)
         if len(arc) > 3:
             parts.append(K.tube(nm, arc, [r0 + r0 * 0.8 * math.sin(math.pi * k / (len(arc) - 1)) for k in range(len(arc))],
                                 resolution=1, bevel_res=1))
+            HEAD_GROUP.append(parts[-1])
 
 # ---------------------------------------------------------------- Hair: mass + waves + coiled bun (fused)
-HC = F.P(-0.005, 1.385, 0)
+HC = F.P(-0.005, 1.378, 0)
 
 
 def hdir(az, el):
@@ -319,13 +337,13 @@ def on_head(az, el, lift):
     return (loc + nrm * lift) if loc else HC + hdir(az, el) * 0.09
 
 
-hair = [K.sculpt("HairMass", [B(F, -0.026, 1.402, 0, (0.074, 0.084, 0.086)),
+hair = [K.sculpt("HairMass", [B(F, -0.026, 1.393, 0, (0.074, 0.084, 0.078)),     # (pass 4: lower with the skull)
                               B(F, -0.02, 1.362, 0.058, (0.026, 0.055, 0.042)),     # pass 3: volume over the ears
                               B(F, -0.02, 1.362, -0.058, (0.026, 0.055, 0.042)),
                               B(F, -0.105, 1.356, 0, (0.056, 0.038, 0.046))], resolution=0.005)]   # + a bigger, lower bun
 for s in (1, -1):                       # (front strand starts higher than the first try: it hid the forehead)
-    for path, r in ((((5, 52), (45, 30), (95, 4), (150, -12), (172, -14)), 0.015),
-                    (((8, 60), (55, 38), (105, 12), (152, -8)), 0.014),
+    for path, r in ((((5, 47), (45, 28), (95, 4), (150, -12), (172, -14)), 0.015),   # (pass 4: from 52 and 60)
+                    (((8, 56), (55, 36), (105, 12), (152, -8)), 0.014),
                     (((10, 67), (62, 46), (112, 20), (157, -2)), 0.015),
                     (((15, 73), (72, 53), (122, 27), (160, 4)), 0.014),
                     (((22, 79), (85, 58), (135, 33), (165, 9)), 0.015),
@@ -350,6 +368,12 @@ hair.append(K.tube("HairCoil", coil, [0.0135 - 0.0055 * k / 30 for k in range(31
 high, hair_ob = K.finish(K.join("HairRaw", hair), voxel=0.005, smooth_iters=1, target_tris=1400)
 drop(high)
 parts.append(hair_ob)
+HEAD_GROUP.append(hair_ob)
+HEAD_PIVOT = F.P(0.0, 1.19, 0.0)                          # pass 4: the head 94% about the neck's base, lifted 10 mm
+HEAD_M = Matrix.Translation(HEAD_PIVOT + F.up * 0.010) @ Matrix.Scale(0.94, 4) @ Matrix.Translation(-HEAD_PIVOT)
+for hob in HEAD_GROUP:
+    hob.data.transform(hob.matrix_world.inverted() @ HEAD_M @ hob.matrix_world)
+    hob.data.update()
 
 
 # ---------------------------------------------------------------- Skin: the hands (fused per hand)
@@ -367,9 +391,12 @@ def fist(name, wrist, elbow, knuckles, back_hint, thumb_hint):
 
     def el(u, v, w, hu, hv, hw):
         return (wrist + X * u + Y * v + Z * w, 1.0, (hu / MB, hv / MB, hw / MB), q, False)
-    els = [el(0, -0.01, 0, 0.02, 0.025, 0.016),                  # wrist
-           el(0, 0.03, 0.002, 0.026, 0.03, 0.016),               # palm and back of the hand
-           el(0, 0.045, 0.006, 0.025, 0.012, 0.012)]             # the knuckle row (pass 3: the fingers are their own)
+    els = [el(0, -0.01, 0, 0.016, 0.025, 0.012),                 # wrist (pass 4: narrower)
+           el(0, 0.016, -0.001, 0.021, 0.018, 0.0115),           # pass 4: the back of the hand, narrow at the wrist...
+           el(0, 0.035, -0.001, 0.025, 0.016, 0.010),            # ...wide and flat at the knuckles (pass 3: one dome)
+           el(0, 0.045, 0.0, 0.024, 0.011, 0.009)]               # the knuckle row (pass 3: the fingers are their own)
+    for u in (-0.0195, -0.0065, 0.0065, 0.0195):                 # pass 4: a knuckle where each finger starts
+        els.append(el(u, 0.046, 0.011, 0.0074, 0.008, 0.0065))
     els.append(el(ts * 0.024, 0.024, -0.006, 0.012, 0.02, 0.012))                  # the ball of the thumb
     return K.blobs(name, els, resolution=0.004), wrist + Y * 0.045 - Z * 0.012, (X, Y, Z, ts)
 
@@ -383,7 +410,7 @@ def fingers(prefix, wrist, grip, axes, held_r, br=2):
     for u, reach in ((-0.0195, -125), (-0.0065, -150), (0.0065, -145), (0.0195, -115)):
         c = grip + X * u
         rr = held_r + 0.0066
-        pts = [c + Z * (rr + 0.011) - Y * 0.016, c + Z * (rr + 0.004) - Y * 0.004]
+        pts = [c + Z * (rr + 0.009) - Y * 0.016, c + Z * (rr + 0.004) - Y * 0.004]      # (pass 4: from the knuckle)
         for th in (70, 30, -15, -60, reach):
             t = math.radians(th)
             pts.append(c + (Y * math.cos(t) + Z * math.sin(t)) * rr)
@@ -472,7 +499,7 @@ tris = K.triangles(ob)
 lo = Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])
 hi = Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
 K.to_mount_space(ob)
-facts = {"name": "Lady of the Lantern", "pass": 3, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
+facts = {"name": "Lady of the Lantern", "pass": 4, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
          "world_bbox_min": [round(v, 3) for v in lo], "world_bbox_max": [round(v, 3) for v in hi],
          "origin": "ATT_Figurehead (25 deg about X)", "slots": SLOTS,
          "build": "robe (gown loft, folds, sleeves; fused) + lapels, collar, cuffs + sash + cloak shell (fused) + brooch + "

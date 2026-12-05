@@ -128,6 +128,21 @@ SCHEMES = {
                                       "Sucker": PC("FK_Sucker", "#6e5a49", light="#957254", dark="#5a4130", wear=0.55, grain="Z", facets=0.3),
                                       "Eye": PC("FK_Eye", "#1e1915", wear=0.1, rough=0.35, facets=0.0)},
                    lod1=1800, lod2=360, lod2_min_part=0.1),
+    # the sheet's Lady of the Lantern (6 Dec, Q22): an unpainted figure in pale limed oak (gown, face, hands, hair a
+    # little warmer and darker), the cloak in old slate blue-grey paint worn back to the wood along the folds, the
+    # corbel in the same pale oak, the lantern in aged brass with sooty glass. Grain runs up the figure (Z).
+    # (first bake: the cloak read as a clean saturated blue against the sheet's dusty grey-blue, the oak flat)
+    "lady-of-the-lantern": dict(file="lady-of-the-lantern/lady_figurehead.blend", prefix="Figurehead_LadyOfTheLantern",
+                                classify=by_slot(["Wood", "Robe", "Cloak", "Skin", "Hair", "Sash", "Brass", "Glass"]),
+                                materials=lambda: {"Wood": ML.carved_wood("FL_Wood", light="#c6ad86", dark="#8e7050", grey_="#a39a8a", weather=0.3),
+                                                   "Robe": ML.carved_wood("FL_Robe", light="#c5aa83", dark="#86684a", grey_="#a39a89", weather=0.28),
+                                                   "Cloak": PC("FL_Cloak", "#69737b", light="#b39b77", dark="#7a654d", wear=0.52, grain="Z", patch=(3.0, 0.7)),
+                                                   "Skin": ML.carved_wood("FL_Skin", light="#ceb58f", dark="#987a58", grey_="#aaa190", weather=0.18, rough=0.64),
+                                                   "Hair": ML.carved_wood("FL_Hair", light="#b39571", dark="#7c6046", grey_="#9a9182", weather=0.25),
+                                                   "Sash": ML.carved_wood("FL_Sash", light="#bea37d", dark="#8a6c4e", grey_="#9e9585", grain="X", weather=0.25),
+                                                   "Brass": ML.metal("FL_Brass", "aged_brass", patina=0.25, weathering="v2"),
+                                                   "Glass": ML.glass("FL_Glass", "#e6d9b4", 0.25, 0.3)},
+                                lod1=2000, lod2=400),
     # the living whale in the bay (not a figurehead; the same Stage B pipeline). README: LODs ~4.8k / 1.5k / 600.
     "ambient-whale": dict(file="../ambient-whale/ambient_whale.blend", prefix="AmbientWhale",
                           classify=by_group("AmbientWhale_LOD0", {"Jaw": "Jaw", "Eye": "Eye"}, ["Skin", "Jaw", "Eye"]),
