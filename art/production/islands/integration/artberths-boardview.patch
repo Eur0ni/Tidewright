@@ -1,5 +1,5 @@
 diff --git a/src/client/Match/BoardView.luau b/src/client/Match/BoardView.luau
-index 60524af..de73c45 100644
+index 60524af..b5467a5 100644
 --- a/src/client/Match/BoardView.luau
 +++ b/src/client/Match/BoardView.luau
 @@ -15,9 +15,19 @@ local Seats = require(ReplicatedStorage.Shared.Config.Seats)
@@ -7,16 +7,16 @@ index 60524af..de73c45 100644
  local TideSailing = require(script.Parent.TideSailing)
  local ShipArt = require(script.Parent.ShipArt)
 +local ArtBerths = require(script.Parent.ArtBerths)
-+local RunService = game:GetService("RunService")
++local TestBuild = require(script.Parent.Parent.TestBuild)
  
  local BoardView = {}
  
-+-- Q22 (development switch, Studio only until the owners approve it): ships rest at the island art's harbor mouths and
++-- Q22 (development switch: Studio or the private test copy, like DevShipArt, until the owners approve it): ships rest at the island art's harbor mouths and
 +-- order arrows run along the lanes from ring edge to ring edge (ArtBerths). Workspace attribute DevArtBerths = true
 +-- turns it on; removing it brings back today's berths at once (the next sync redraws). Visual only: the rules and
 +-- the board never see it.
 +local function artBerths(): boolean
-+	return RunService:IsStudio() and Workspace:GetAttribute("DevArtBerths") == true
++	return TestBuild.devSwitches() and Workspace:GetAttribute("DevArtBerths") == true
 +end
 +
  local SIZE = { home = 22, great = 19, cove = 14, reef = 13 } -- same as tools/BuildWorld

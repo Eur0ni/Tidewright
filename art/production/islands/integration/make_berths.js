@@ -120,6 +120,8 @@ L.push('}');
 L.push('');
 L.push('return { islands = ISLANDS, lanes = LANES }');
 fs.writeFileSync(path.join(HERE, 'ArtBerthData.luau'), L.join('\n') + '\n');
+// the same data as JSON, for draw_berths.ps1 (the review diagram); berth_game_now from the manifest for comparison
+fs.writeFileSync(path.join(HERE, 'artberths.json'), JSON.stringify({ islands: out.map((r) => ({ ...r, game: (manifest[r.id].berth_game_now || {}).roblox || null })), lanes: LANES }, null, 1));
 console.log(`ArtBerthData.luau: ${out.length} islands, ${LANES.length} lanes; the 14 manifest berths match within ${worst.toFixed(3)} studs`);
 console.log('lane gaps (deg):', out.map((r) => r.id + ' ' + r.gap).join(', '));
 console.log('turned out to sea:', out.filter((r) => r.tilt).map((r) => r.id).join(', ') || 'none');
