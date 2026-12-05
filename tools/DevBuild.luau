@@ -17,6 +17,7 @@ DevBuild.SWITCHES = {
 	DevArtBerths = true, -- ships at the harbor mouths, order arrows along the lanes (Stage B)
 	DevIslandArt = true, -- the Blender board islands, LOD1/LOD2, ownership rings, art forts (Stage B, assets/BoardArt)
 	DevHarborV2 = true, -- the approved spawn harbor, layout B (Stage A, tools/HarborV2Art; built by BuildWorld)
+	DevCosmeticArt = true, -- figureheads, stern lanterns, banners on the v2 ship (Stage C, assets/CosmeticsV2)
 } :: { [string]: any }
 
 function DevBuild.report(): string

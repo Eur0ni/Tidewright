@@ -9,6 +9,8 @@
 --   DevShipLooks = "mix"            every captain gets a different sail and hull (to test that cosmetics never hide
 --                                   whose ship it is), or "crimson,copper" = that sail and hull for everyone
 --   DevShipRing  = "base" | "thin"  force the small-screen or the PC captain ring
+--   DevCosmeticArt = true           the approved figureheads, stern lanterns and banners on the ship (Match/CosmeticArt;
+--                                   with DevShipLooks = "mix" every seat wears different ones)
 -- Undo: clear DevShipArt (or delete this file's call in BoardView.makeShip). The v1 models are not touched.
 --
 -- A v2 board ship is: Root (invisible, the pivot: waterline, bow at -Z), the captain ring, and ONE of two detail
@@ -23,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local Layout = require(script.Parent.Parent.Ui.Layout)
 local TestBuild = require(script.Parent.Parent.TestBuild)
+local CosmeticArt = require(script.Parent.CosmeticArt)
 
 local ShipArt = {}
 
@@ -33,7 +36,7 @@ local NEAR, FAR = 225, 265 -- camera distance (studs): closer than NEAR shows LO
 local PITCH_SIN = math.sin(math.rad(52)) -- the strategy camera looks 52 degrees down (StrategyCamera.luau)
 local SEA = Color3.fromRGB(46, 66, 80) -- tools/BuildWorld WATER
 
-type Look = { sail: string, hull: string }
+type Look = { sail: string, hull: string, parts: CosmeticArt.Wear }
 type Entry = { model: Model, root: BasePart, lods: { [number]: Model }, shown: number }
 local entries: { Entry } = {}
 local level = 2
@@ -70,7 +73,7 @@ end
 -- Runs fn whenever the switch (or the test's look/ring settings) changes.
 function ShipArt.onChanged(fn: () -> ()): RBXScriptConnection
 	return Workspace.AttributeChanged:Connect(function(name)
-		if name == "DevShipArt" or name == "DevShipLooks" or name == "DevShipRing" then
+		if name == "DevShipArt" or name == "DevShipLooks" or name == "DevShipRing" or name == CosmeticArt.SWITCH then
 			fn()
 		end
 	end)
@@ -80,14 +83,14 @@ local function look(seat: number): Look
 	local dev = Workspace:GetAttribute("DevShipLooks")
 	if dev == "mix" then
 		local k = (math.max(seat, 1) - 1) % 6 + 1
-		return { sail = SAILS[k], hull = HULLS[k] }
+		return { sail = SAILS[k], hull = HULLS[k], parts = CosmeticArt.wearFor(seat, true) }
 	elseif type(dev) == "string" then
 		local sail, hull = string.match(dev, "^(%w+),(%w+)$")
 		if sail and hull then
-			return { sail = sail, hull = hull }
+			return { sail = sail, hull = hull, parts = {} }
 		end
 	end
-	return { sail = "plain", hull = "tarred" }
+	return { sail = "plain", hull = "tarred", parts = {} }
 end
 
 -- LOD0 and LOD1: a look is a ready-made SurfaceAppearance (from Looks_LOD0 / Looks_LOD1), cloned onto the part.
@@ -231,6 +234,7 @@ function ShipArt.make(seat: number): Model?
 			dress2(copy, wear)
 		end
 		captain(copy, colour)
+		CosmeticArt.dress(copy, lod, wear.parts)
 		lods[lod] = copy
 	end
 	ring(root, colour, model)
@@ -253,8 +257,9 @@ end
 
 -- The close-up ship (LOD0, 37,830 triangles) for the harbor and the shop preview: upright, its Root at the
 -- waterline, bow at -Z, 17 studs long (scale it with Model:ScaleTo). sail / hull are look ids ("crimson",
--- "copper"); nil = the free ones every ship has. The captain cloth takes `colour`. nil when v2 is off.
-function ShipArt.closeUp(sail: string?, hull: string?, colour: Color3): Model?
+-- "copper"); nil = the free ones every ship has. The captain cloth takes `colour`. parts: the figurehead, lantern and
+-- banner (Match/CosmeticArt, only with DevCosmeticArt; nil = the free ones). nil when v2 is off.
+function ShipArt.closeUp(sail: string?, hull: string?, colour: Color3, parts: CosmeticArt.Wear?): Model?
 	if not ShipArt.enabled() then
 		return nil
 	end
@@ -267,14 +272,15 @@ function ShipArt.closeUp(sail: string?, hull: string?, colour: Color3): Model?
 	if inner and inner:IsA("BasePart") then
 		inner:SetAttribute(HIDDEN, true)
 	end
-	dress1(model, { sail = sail or "plain", hull = hull or "tarred" }, "Looks_LOD0")
+	dress1(model, { sail = sail or "plain", hull = hull or "tarred", parts = {} }, "Looks_LOD0")
 	captain(model, colour)
+	CosmeticArt.dress(model, 0, parts)
 	return model
 end
 
 -- The light ship (LOD2, 2,187 triangles, 3 parts) with the same look, for anything seen from far away (the harbor
 -- ship while a match camera looks across the bay). Same frame and size as closeUp. nil when v2 is off.
-function ShipArt.farPiece(sail: string?, hull: string?, colour: Color3): Model?
+function ShipArt.farPiece(sail: string?, hull: string?, colour: Color3, parts: CosmeticArt.Wear?): Model?
 	if not ShipArt.enabled() then
 		return nil
 	end
@@ -283,8 +289,9 @@ function ShipArt.farPiece(sail: string?, hull: string?, colour: Color3): Model?
 	if inner and inner:IsA("BasePart") then
 		inner:SetAttribute(HIDDEN, true)
 	end
-	dress2(model, { sail = sail or "plain", hull = hull or "tarred" })
+	dress2(model, { sail = sail or "plain", hull = hull or "tarred", parts = {} })
 	captain(model, colour)
+	CosmeticArt.dress(model, 2, parts)
 	return model
 end
 

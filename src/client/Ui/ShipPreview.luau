@@ -1,13 +1,16 @@
 --!strict
 -- The Chandler's big preview with the real ship (part of the v2 ship test, Match/ShipArt): for a sail or hull item
 -- it draws the close-up v2 ship (LOD0) in a ViewportFrame over the painting, upright (no heel), wearing that item
--- with the free look in the other slot. Everything else, and everything while the switch is v1, keeps the painting.
+-- with the free look in the other slot. With DevCosmeticArt on (Match/CosmeticArt), a figurehead, lantern or banner is
+-- drawn on the ship too, the camera close on its mount. Everything else, and everything while the switch is v1, keeps
+-- the painting.
 -- Only the picture changes: the item list, prices, owned / buy / locked states and Buy are the shop's own.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local ShipArt = require(script.Parent.Parent.Match.ShipArt)
+local CosmeticArt = require(script.Parent.Parent.Match.CosmeticArt)
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 
 local ShipPreview = {}
@@ -16,6 +19,13 @@ local NAME = "ShipPreview"
 local SKY_TOP = Color3.fromRGB(214, 168, 112) -- late-afternoon sky over the grey-blue sea (BuildWorld's light)
 local SKY_LOW = Color3.fromRGB(96, 112, 120)
 local SEA = Color3.fromRGB(46, 66, 80)
+-- where the camera looks for a part on the ship (scale 1): from the mount, which way and how far it stands
+local CLOSE = {
+	figurehead = { mount = "Figurehead", offset = Vector3.new(0, -0.05, -0.25), from = Vector3.new(0.85, 0.15, -0.5), distance = 3.2 },
+	lantern = { mount = "LanternStern", offset = Vector3.new(0, 0.15, 0.25), from = Vector3.new(0.75, 0.25, 0.6), distance = 2.8 },
+	banner = { mount = "Banner", offset = Vector3.new(0, 0.42, -0.75), from = Vector3.new(1, 0.08, -0.15), distance = 3.6 },
+} :: { [string]: { mount: string, offset: Vector3, from: Vector3, distance: number } }
+local WIDE = { ["lantern-twin"] = 1.35 } -- parts wider than the others: the camera steps back
 
 -- "sails-crimson" -> sail "crimson"; "hull-copper" -> hull "copper"; anything else -> nil
 local function lookOf(id: string): (string?, string?)
@@ -65,7 +75,14 @@ end
 -- Draws the item in the preview. Returns true when it drew the ship (the shop then hides the painting).
 function ShipPreview.draw(holder: ImageLabel, item: { id: string }): boolean
 	local sail, hull = lookOf(item.id)
-	local ship = if sail or hull then ShipArt.closeUp(sail, hull, Seats.color(math.max(MatchState.mySeat, 1))) else nil
+	local slot = CosmeticArt.slotOf(item.id)
+	local colour = Seats.color(math.max(MatchState.mySeat, 1))
+	local ship = nil
+	if sail or hull then
+		ship = ShipArt.closeUp(sail, hull, colour)
+	elseif slot and CosmeticArt.enabled() then
+		ship = ShipArt.closeUp(nil, nil, colour, { [slot] = item.id } :: any)
+	end
 	if not ship then
 		for _, name in { NAME, NAME .. "Sky" } do
 			local old = holder:FindFirstChild(name)
@@ -95,6 +112,15 @@ function ShipPreview.draw(holder: ImageLabel, item: { id: string }): boolean
 	-- a broadside three-quarter view from starboard (the bow is -Z, to the left of the picture): the ship fills the
 	-- wide frame from keel to pennant, upright
 	local camera = v.CurrentCamera :: Camera
+	local close = slot and CLOSE[slot]
+	local root = ship:FindFirstChild("Root")
+	local mount = close and root and root:FindFirstChild(close.mount)
+	if close and mount and mount:IsA("Attachment") then
+		-- close on the part: the bow, the stern rail or the masthead
+		local target = mount.WorldPosition + close.offset
+		camera.CFrame = CFrame.lookAt(target + close.from.Unit * close.distance * (WIDE[item.id] or 1), target)
+		return true
+	end
 	local target = Vector3.new(0, 6.4, -0.6)
 	camera.CFrame = CFrame.lookAt(target + Vector3.new(0.92, 0.12, -0.37).Unit * 24, target)
 	return true
