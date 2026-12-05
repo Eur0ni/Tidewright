@@ -5,7 +5,8 @@
 --
 -- Art: ReplicatedStorage.Assets.CosmeticsV2/<id> (tools/CosmeticImport.luau): one model per Config/Cosmetics id, in its
 -- mount's frame, the ship's studs at scale 1. Which detail goes where:
---   ship LOD0 (the harbor ship, the shop preview)  figurehead LOD0, lantern LOD0 with its light, the banner (skinned)
+--   ship LOD0 (the harbor ship, the shop preview)  figurehead LOD0, lantern LOD0 with its light, the banner (skinned;
+--                                                 it moves in the wind with DevBannerWind, Match/BannerWindLive)
 --   ship LOD1 (the board, zoomed in)              figurehead LOD1, lantern LOD1; the ship keeps its own small banner
 --   ship LOD2 (the whole board, far pieces)        figurehead LOD2 only
 -- A cosmetic only changes how the ship looks: never its captain colour (pennant and ring), size or anything in the rules.
@@ -14,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local TestBuild = require(script.Parent.Parent.TestBuild)
+local BannerWindLive = require(script.Parent.BannerWindLive)
 
 local CosmeticArt = {}
 
@@ -156,6 +158,9 @@ function CosmeticArt.dress(ship: Model, lod: number, wear: Wear?)
 			end
 		end
 		copy.Parent = ship
+		if slot == "banner" and lod == 0 then
+			BannerWindLive.add(copy, id)
+		end
 	end
 end
 
