@@ -25,11 +25,14 @@ $packs = @(
   @('Q16', 'figurehead-geometry', 'Package 16 - Sea Serpent and Kraken geometry revisions, Lady of the Lantern full sculpture (geometry)'),
   @('Q17', 'living-whale', 'Package 17 - The living whale: skin materials, gameplay LODs, rig and motion prototype'),
   @('Q18', 'island-kit', 'Package 18 - Island environment kit v4: four benchmark islands (geometry and look-dev)'),
-  @('Q19', 'great-port-lods-board', 'Package 19 - The stronger great port, three island LODs, the 21-island board assembly (previews)')
+  @('Q19', 'great-port-lods-board', 'Package 19 - The stronger great port, three island LODs, the 21-island board assembly (previews)'),
+  @('Q20', 'consolidated-forts-orientation-board', 'Package 20 - Consolidated review: Q18 completed, Q19, forts only when built, islands turned for the gameplay camera, the assembled board', @('Q18', 'Q19'))
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }
-  $imgs = Get-ChildItem review_sheets -Filter "$($pk[0])-*.jpg" | Sort-Object Name
+  $imgs = @()
+  if ($pk.Count -gt 3) { foreach ($x in $pk[3]) { $imgs += @(Get-ChildItem review_sheets -Filter "$x-*.jpg" | Sort-Object Name) } }   # a consolidated package: earlier sheets first
+  $imgs += @(Get-ChildItem review_sheets -Filter "$($pk[0])-*.jpg" | Sort-Object Name)
   if ($imgs.Count -eq 0) { "skip $($pk[0]) (no sheets)"; continue }
   $notes = Join-Path $root "review_sheets\$($pk[0])-notes.html"
   $body = if (Test-Path $notes) { [IO.File]::ReadAllText($notes) } else { '' }

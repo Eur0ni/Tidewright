@@ -87,7 +87,29 @@ After the Q17/Q18 production direction of 6 Dec.
 - Decisions needed: the fort split and fort sites on the other kinds; LOD targets and switch distance; harbors facing
   the board centre.
 
-## Package 18 (6 Dec 2026): island environment kit v4, built; renders 6 of 10
+## Package 20 (6 Dec 2026): consolidated review after the owner's Q19 decisions (A, B, A, A)
+- **Q18 completed:** the four missing renders (`kit4-reef`, `kit4-fort`, `kit4-overhead`, `kit4-board-600`), one at a time,
+  each started at 2.4 GB+ free (commit 7.8 GB), watchdog 600 MB; nothing completed was rendered again. `k12` was
+  re-rendered once: its test sea (1,200 studs) showed its edges at 600 studs, now 4,800. Sheets `Q18-*`, PDF.
+- **Forts only when built (A):** kit v6 (`islands/settle_v6.py` built_fort, `build_kit_v6.py`, `render_kit_v6.py`,
+  jobs `kit6-*`): no permanent fort or keep; a fort site on every kind (home north hill, great NE hilltop, cove west
+  arm tip, reef main rock), natural ground until built; one architecture, sized to the island, foundation that
+  follows the ground (sea forts get a water gate and a landing); owner's flag material "FortFlag". The great port's gun
+  battery became a watchtower; the home watchtower moved to the east headland. Fort 1.2k / 1.1k / 0.25k triangles.
+  `islands/fort_sites.py` measures candidate sites.
+- **Islands turned for the gameplay camera (B):** board v5 (`islands/build_board_v5.py`, `render_board_v5.py`, jobs
+  `board-v5*`): harbors toward the cameras of the nearest seats plus a per-island offset; camera score 0.27 -> 0.73;
+  ships at the harbor mouths (25 degrees+ off lanes); fort points and art berths in `board/board-v5-manifest.json`.
+  Centres, sizes, 45 lanes, rings, camera unchanged; all 21 pass the checks first try.
+- **LODs (C):** counts approved; LOD1 within 300 studs, LOD2 beyond, hysteresis 275/325:
+  `islands/integration/IslandLod.luau` + spec, 6 offline tests (`node art/production/islands/integration/test_offline.js`).
+  Integration plan (berths, arrows, fort models, sun from all seats, whale controller): `islands/integration/README.md`.
+- Package `review/Tidewright-Q20-consolidated-forts-orientation-board.pdf` (Q18 + Q19 + Q20, 15 sheets), notes
+  `review_sheets/Q20-notes.html`; hub v16 (P1-P6 now PDF only, for the 512-file limit). All Q20 renders full quality.
+- **Next (priority 6 list):** landmark materials and LODs, remaining figurehead corrections and materials, lantern and
+  banner cosmetics, the script-driven banner wind prototype, the whale animation controller, integration planning.
+
+## Package 18 (6 Dec 2026): island environment kit v4; renders 10 of 10 (the last four on 6 Dec, in Package 20)
 - Priority 5 of the consolidated review. Four benchmark islands rebuilt as real landforms (`islands/landform_v4.py`:
   hills cut by the coast, uneven cliffs, tilted ledges, inlets, beaches, stacks, quays, breakwater), towns on terraces with
   retaining walls and a waterfront row (`settle_v4.py`, `build_kit_v4.py`), a bastioned fort in coursed rubble, watchtower,

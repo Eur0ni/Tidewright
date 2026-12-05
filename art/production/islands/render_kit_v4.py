@@ -26,7 +26,7 @@ OFF = {"home": Vector((-110, 0, 0)), "great": Vector((-40, 0, 0)), "cove": Vecto
 PITCH = math.radians(52)
 
 me = bpy.data.meshes.new("Sea")
-me.from_pydata([(-600, -600, 0), (600, -600, 0), (600, 600, 0), (-600, 600, 0)], [], [(0, 1, 2, 3)])
+me.from_pydata([(-2400, -2400, 0), (2400, -2400, 0), (2400, 2400, 0), (-2400, 2400, 0)], [], [(0, 1, 2, 3)])   # past the 600-stud view
 me.materials.append(BM4.sea("Sea_v4"))
 sea = bpy.data.objects.new("Sea", me)
 sc.collection.objects.link(sea)

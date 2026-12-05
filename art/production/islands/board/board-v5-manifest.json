@@ -1,0 +1,1934 @@
+{
+ "summary": {
+  "islands": 21,
+  "lanes": 45,
+  "lod1_total": 63388,
+  "lod2_total": 20535,
+  "lod1_max": 4490,
+  "lod2_max": 1380,
+  "buildings": 91,
+  "mirrored": 10,
+  "forts_built_demo": [
+   "C3",
+   "G2",
+   "H4",
+   "R5"
+  ],
+  "demo_owner": {
+   "C3": 4,
+   "G2": 5
+  },
+  "ship_berth_lane_gap_deg": {
+   "H1": 75.0,
+   "R1": 26.0,
+   "H2": 80.0,
+   "R2": 29.1,
+   "H3": 65.0,
+   "C3": 95.0,
+   "R3": 26.0,
+   "H4": 75.0,
+   "R4": 26.0,
+   "H5": 80.0,
+   "R5": 29.1,
+   "H6": 65.0,
+   "R6": 25.0,
+   "G2": 26.3
+  },
+  "islands_failing_checks": {},
+  "camera_score_mean": 0.726,
+  "camera_score_mean_v4": 0.267,
+  "fort_triangles_lod1": 1121,
+  "fort_triangles_lod2": 269
+ },
+ "islands": {
+  "H1": {
+   "kind": "home",
+   "map_x": 0.0,
+   "map_z": -300.0,
+   "blender": [
+    0.0,
+    300.0
+   ],
+   "rotation_deg": 210.0,
+   "harbor_faces_deg": 120.0,
+   "camera_best_deg": 90.0,
+   "variety_deg": 30,
+   "camera_score": 0.86,
+   "camera_score_v4": 0.084,
+   "fort": {
+    "site_local": [
+     4.0,
+     8.8
+    ],
+    "radius": 5.0,
+    "point_blender": [
+     0.94,
+     290.38,
+     8.26
+    ],
+    "point_roblox": [
+     0.94,
+     8.26,
+     -290.38
+    ],
+    "foundation": 1.16,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 419,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 1,
+   "ring_radius": 27.6,
+   "buildings": 10,
+   "kinds": {
+    "cottage": 6,
+    "house": 1,
+    "town": 2,
+    "warehouse": 1
+   },
+   "trees": 30,
+   "retaining_walls": 27,
+   "lod1": {
+    "empty": "H1_LOD1",
+    "fort": "H1_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "H1_Terrain_lod1",
+     "H1_Built_lod1",
+     "H1_Pines_lod1"
+    ],
+    "triangles": 4261
+   },
+   "lod2": {
+    "empty": "H1_LOD2",
+    "fort": "H1_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "H1_Terrain_lod2",
+     "H1_Built_lod2",
+     "H1_Pines_lod2"
+    ],
+    "triangles": 1328
+   },
+   "town_rejections": {
+    "overlap": 177,
+    "height/coast": 14,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 7
+   },
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -16.12,
+     327.92
+    ],
+    "roblox": [
+     -16.12,
+     -327.92
+    ],
+    "deg": 120.0,
+    "lane_gap_deg": 75.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     0.0,
+     -270.0
+    ]
+   }
+  },
+  "C1": {
+   "kind": "cove",
+   "map_x": 150.0,
+   "map_z": -259.8,
+   "blender": [
+    150.0,
+    259.8
+   ],
+   "rotation_deg": 130.0,
+   "harbor_faces_deg": 40.0,
+   "camera_best_deg": 60.0,
+   "variety_deg": -20,
+   "camera_score": 0.729,
+   "camera_score_v4": 0.256,
+   "fort": {
+    "site_local": [
+     -8.4,
+     -4.6
+    ],
+    "radius": 3.6,
+    "point_blender": [
+     158.92,
+     256.32,
+     1.55
+    ],
+    "point_roblox": [
+     158.92,
+     1.55,
+     -256.32
+    ],
+    "foundation": 1.7,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 404,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 3,
+   "kinds": {
+    "cottage": 1,
+    "hut": 2
+   },
+   "trees": 9,
+   "retaining_walls": 8,
+   "lod1": {
+    "empty": "C1_LOD1",
+    "fort": "C1_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "C1_Terrain_lod1",
+     "C1_Built_lod1",
+     "C1_Pines_lod1"
+    ],
+    "triangles": 2451
+   },
+   "lod2": {
+    "empty": "C1_LOD2",
+    "fort": "C1_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "C1_Terrain_lod2",
+     "C1_Built_lod2",
+     "C1_Pines_lod2"
+    ],
+    "triangles": 837
+   },
+   "town_rejections": {
+    "height/coast": 9,
+    "slope": 4,
+    "overlap": 18
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R1": {
+   "kind": "reef",
+   "map_x": 0.0,
+   "map_z": -170.0,
+   "blender": [
+    0.0,
+    170.0
+   ],
+   "rotation_deg": 200.0,
+   "harbor_faces_deg": 110.0,
+   "camera_best_deg": 90.0,
+   "variety_deg": 20,
+   "camera_score": 0.679,
+   "camera_score_v4": 0.31,
+   "fort": {
+    "site_local": [
+     3.4,
+     -1.2
+    ],
+    "radius": 3.8,
+    "point_blender": [
+     -3.61,
+     169.96,
+     3.51
+    ],
+    "point_roblox": [
+     -3.61,
+     3.51,
+     -169.96
+    ],
+    "foundation": 3.07,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 449,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 1,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R1_LOD1",
+    "fort": "R1_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "R1_Terrain_lod1",
+     "R1_Built_lod1",
+     "R1_Pines_lod1"
+    ],
+    "triangles": 1934
+   },
+   "lod2": {
+    "empty": "R1_LOD2",
+    "fort": "R1_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "R1_Terrain_lod2",
+     "R1_Built_lod2",
+     "R1_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -9.71,
+     189.92
+    ],
+    "roblox": [
+     -9.71,
+     -189.92
+    ],
+    "deg": 116.0,
+    "lane_gap_deg": 26.0,
+    "off_harbor_deg": 6.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     0.0,
+     -149.0
+    ]
+   }
+  },
+  "H2": {
+   "kind": "home",
+   "map_x": 259.8,
+   "map_z": -150.0,
+   "blender": [
+    259.8,
+    150.0
+   ],
+   "rotation_deg": 95.0,
+   "harbor_faces_deg": 5.0,
+   "camera_best_deg": 30.0,
+   "variety_deg": -25,
+   "camera_score": 0.877,
+   "camera_score_v4": 0.084,
+   "fort": {
+    "site_local": [
+     -4.0,
+     8.8
+    ],
+    "radius": 5.0,
+    "point_blender": [
+     251.38,
+     145.25,
+     8.29
+    ],
+    "point_roblox": [
+     251.38,
+     8.29,
+     -145.25
+    ],
+    "foundation": 1.32,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 423,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 2,
+   "ring_radius": 27.6,
+   "buildings": 9,
+   "kinds": {
+    "cottage": 4,
+    "town": 5
+   },
+   "trees": 41,
+   "retaining_walls": 26,
+   "lod1": {
+    "empty": "H2_LOD1",
+    "fort": "H2_Fort_lod1",
+    "fort_triangles": 1119,
+    "objects": [
+     "H2_Terrain_lod1",
+     "H2_Built_lod1",
+     "H2_Pines_lod1"
+    ],
+    "triangles": 4490
+   },
+   "lod2": {
+    "empty": "H2_LOD2",
+    "fort": "H2_Fort_lod2",
+    "fort_triangles": 259,
+    "objects": [
+     "H2_Terrain_lod2",
+     "H2_Built_lod2",
+     "H2_Pines_lod2"
+    ],
+    "triangles": 1370
+   },
+   "town_rejections": {
+    "overlap": 174,
+    "height/coast": 13,
+    "corner at coast": 6,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 9
+   },
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     291.92,
+     152.81
+    ],
+    "roblox": [
+     291.92,
+     -152.81
+    ],
+    "deg": 5.0,
+    "lane_gap_deg": 80.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     233.82,
+     -135.0
+    ]
+   }
+  },
+  "C2": {
+   "kind": "cove",
+   "map_x": 300.0,
+   "map_z": 0.0,
+   "blender": [
+    300.0,
+    -0.0
+   ],
+   "rotation_deg": 105.0,
+   "harbor_faces_deg": 15.0,
+   "camera_best_deg": 0.0,
+   "variety_deg": 15,
+   "camera_score": 0.735,
+   "camera_score_v4": 0.256,
+   "fort": {
+    "site_local": [
+     8.4,
+     -4.6
+    ],
+    "radius": 3.6,
+    "point_blender": [
+     302.27,
+     9.3,
+     1.55
+    ],
+    "point_roblox": [
+     302.27,
+     1.55,
+     -9.3
+    ],
+    "foundation": 1.7,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 408,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 4,
+   "kinds": {
+    "cottage": 2,
+    "hut": 2
+   },
+   "trees": 8,
+   "retaining_walls": 8,
+   "lod1": {
+    "empty": "C2_LOD1",
+    "fort": "C2_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "C2_Terrain_lod1",
+     "C2_Built_lod1",
+     "C2_Pines_lod1"
+    ],
+    "triangles": 2443
+   },
+   "lod2": {
+    "empty": "C2_LOD2",
+    "fort": "C2_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "C2_Terrain_lod2",
+     "C2_Built_lod2",
+     "C2_Pines_lod2"
+    ],
+    "triangles": 852
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "slope": 2,
+    "overlap": 17
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R2": {
+   "kind": "reef",
+   "map_x": 147.2,
+   "map_z": -85.0,
+   "blender": [
+    147.2,
+    85.0
+   ],
+   "rotation_deg": 90.0,
+   "harbor_faces_deg": 0.0,
+   "camera_best_deg": 30.0,
+   "variety_deg": -30,
+   "camera_score": 0.665,
+   "camera_score_v4": 0.31,
+   "fort": {
+    "site_local": [
+     -3.4,
+     -1.2
+    ],
+    "radius": 3.8,
+    "point_blender": [
+     148.4,
+     81.6,
+     3.63
+    ],
+    "point_roblox": [
+     148.4,
+     3.63,
+     -81.6
+    ],
+    "foundation": 3.13,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 453,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 2,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R2_LOD1",
+    "fort": "R2_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "R2_Terrain_lod1",
+     "R2_Built_lod1",
+     "R2_Pines_lod1"
+    ],
+    "triangles": 1934
+   },
+   "lod2": {
+    "empty": "R2_LOD2",
+    "fort": "R2_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "R2_Terrain_lod2",
+     "R2_Built_lod2",
+     "R2_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     169.36,
+     85.0
+    ],
+    "roblox": [
+     169.36,
+     -85.0
+    ],
+    "deg": 0.0,
+    "lane_gap_deg": 29.1,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     129.01,
+     -74.5
+    ]
+   }
+  },
+  "H3": {
+   "kind": "home",
+   "map_x": 259.8,
+   "map_z": 150.0,
+   "blender": [
+    259.8,
+    -150.0
+   ],
+   "rotation_deg": 460.0,
+   "harbor_faces_deg": 10.0,
+   "camera_best_deg": 330.0,
+   "variety_deg": 40,
+   "camera_score": 0.818,
+   "camera_score_v4": 0.084,
+   "fort": {
+    "site_local": [
+     4.0,
+     8.8
+    ],
+    "radius": 5.0,
+    "point_blender": [
+     250.44,
+     -147.59,
+     8.2
+    ],
+    "point_roblox": [
+     250.44,
+     8.2,
+     147.59
+    ],
+    "foundation": 1.25,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 427,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 3,
+   "ring_radius": 27.6,
+   "buildings": 9,
+   "kinds": {
+    "cottage": 2,
+    "house": 3,
+    "town": 3,
+    "warehouse": 1
+   },
+   "trees": 34,
+   "retaining_walls": 24,
+   "lod1": {
+    "empty": "H3_LOD1",
+    "fort": "H3_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "H3_Terrain_lod1",
+     "H3_Built_lod1",
+     "H3_Pines_lod1"
+    ],
+    "triangles": 4304
+   },
+   "lod2": {
+    "empty": "H3_LOD2",
+    "fort": "H3_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "H3_Terrain_lod2",
+     "H3_Built_lod2",
+     "H3_Pines_lod2"
+    ],
+    "triangles": 1309
+   },
+   "town_rejections": {
+    "height/coast": 11,
+    "overlap": 187,
+    "corner at coast": 1,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 7
+   },
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     291.55,
+     -144.4
+    ],
+    "roblox": [
+     291.55,
+     144.4
+    ],
+    "deg": 10.0,
+    "lane_gap_deg": 65.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     233.82,
+     135.0
+    ]
+   }
+  },
+  "C3": {
+   "kind": "cove",
+   "map_x": 150.0,
+   "map_z": 259.8,
+   "blender": [
+    150.0,
+    -259.8
+   ],
+   "rotation_deg": 380.0,
+   "harbor_faces_deg": 290.0,
+   "camera_best_deg": 300.0,
+   "variety_deg": -10,
+   "camera_score": 0.74,
+   "camera_score_v4": 0.256,
+   "fort": {
+    "site_local": [
+     -8.4,
+     -4.6
+    ],
+    "radius": 3.6,
+    "point_blender": [
+     143.68,
+     -267.0,
+     1.55
+    ],
+    "point_roblox": [
+     143.68,
+     1.55,
+     267.0
+    ],
+    "foundation": 1.7,
+    "landing": true,
+    "built_in_demo": true
+   },
+   "mirrored": false,
+   "seed": 412,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 2,
+   "kinds": {
+    "cottage": 1,
+    "hut": 1
+   },
+   "trees": 11,
+   "retaining_walls": 5,
+   "lod1": {
+    "empty": "C3_LOD1",
+    "fort": "C3_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "C3_Terrain_lod1",
+     "C3_Built_lod1",
+     "C3_Pines_lod1"
+    ],
+    "triangles": 2441
+   },
+   "lod2": {
+    "empty": "C3_LOD2",
+    "fort": "C3_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "C3_Terrain_lod2",
+     "C3_Built_lod2",
+     "C3_Pines_lod2"
+    ],
+    "triangles": 801
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "slope": 2,
+    "overlap": 21
+   },
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     157.96,
+     -281.68
+    ],
+    "roblox": [
+     157.96,
+     281.68
+    ],
+    "deg": 290.0,
+    "lane_gap_deg": 95.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     139.0,
+     240.75
+    ]
+   }
+  },
+  "R3": {
+   "kind": "reef",
+   "map_x": 147.2,
+   "map_z": 85.0,
+   "blender": [
+    147.2,
+    -85.0
+   ],
+   "rotation_deg": 430.0,
+   "harbor_faces_deg": 340.0,
+   "camera_best_deg": 330.0,
+   "variety_deg": 10,
+   "camera_score": 0.688,
+   "camera_score_v4": 0.31,
+   "fort": {
+    "site_local": [
+     3.4,
+     -1.2
+    ],
+    "radius": 3.8,
+    "point_blender": [
+     149.49,
+     -82.22,
+     3.66
+    ],
+    "point_roblox": [
+     149.49,
+     3.66,
+     82.22
+    ],
+    "foundation": 3.35,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 457,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 3,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R3_LOD1",
+    "fort": "R3_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "R3_Terrain_lod1",
+     "R3_Built_lod1",
+     "R3_Pines_lod1"
+    ],
+    "triangles": 1935
+   },
+   "lod2": {
+    "empty": "R3_LOD2",
+    "fort": "R3_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "R3_Terrain_lod2",
+     "R3_Built_lod2",
+     "R3_Pines_lod2"
+    ],
+    "triangles": 640
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     169.31,
+     -86.55
+    ],
+    "roblox": [
+     169.31,
+     86.55
+    ],
+    "deg": 356.0,
+    "lane_gap_deg": 26.0,
+    "off_harbor_deg": 16.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     129.01,
+     74.5
+    ]
+   }
+  },
+  "H4": {
+   "kind": "home",
+   "map_x": 0.0,
+   "map_z": 300.0,
+   "blender": [
+    0.0,
+    -300.0
+   ],
+   "rotation_deg": 330.0,
+   "harbor_faces_deg": 240.0,
+   "camera_best_deg": 270.0,
+   "variety_deg": -30,
+   "camera_score": 0.86,
+   "camera_score_v4": 0.084,
+   "fort": {
+    "site_local": [
+     -4.0,
+     8.8
+    ],
+    "radius": 5.0,
+    "point_blender": [
+     0.94,
+     -290.38,
+     7.98
+    ],
+    "point_roblox": [
+     0.94,
+     7.98,
+     290.38
+    ],
+    "foundation": 1.15,
+    "landing": false,
+    "built_in_demo": true
+   },
+   "mirrored": true,
+   "seed": 431,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 4,
+   "ring_radius": 27.6,
+   "buildings": 9,
+   "kinds": {
+    "cottage": 5,
+    "ell": 2,
+    "house": 1,
+    "town": 1
+   },
+   "trees": 40,
+   "retaining_walls": 24,
+   "lod1": {
+    "empty": "H4_LOD1",
+    "fort": "H4_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "H4_Terrain_lod1",
+     "H4_Built_lod1",
+     "H4_Pines_lod1"
+    ],
+    "triangles": 4472
+   },
+   "lod2": {
+    "empty": "H4_LOD2",
+    "fort": "H4_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "H4_Terrain_lod2",
+     "H4_Built_lod2",
+     "H4_Pines_lod2"
+    ],
+    "triangles": 1380
+   },
+   "town_rejections": {
+    "overlap": 175,
+    "height/coast": 16,
+    "corner at coast": 2,
+    "slope": 3
+   },
+   "waterfront_rejections": {
+    "overlap": 9
+   },
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -16.12,
+     -327.92
+    ],
+    "roblox": [
+     -16.12,
+     327.92
+    ],
+    "deg": 240.0,
+    "lane_gap_deg": 75.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     0.0,
+     270.0
+    ]
+   }
+  },
+  "C4": {
+   "kind": "cove",
+   "map_x": -150.0,
+   "map_z": 259.8,
+   "blender": [
+    -150.0,
+    -259.8
+   ],
+   "rotation_deg": 355.0,
+   "harbor_faces_deg": 265.0,
+   "camera_best_deg": 240.0,
+   "variety_deg": 25,
+   "camera_score": 0.721,
+   "camera_score_v4": 0.256,
+   "fort": {
+    "site_local": [
+     8.4,
+     -4.6
+    ],
+    "radius": 3.6,
+    "point_blender": [
+     -142.03,
+     -265.11,
+     1.55
+    ],
+    "point_roblox": [
+     -142.03,
+     1.55,
+     265.11
+    ],
+    "foundation": 1.7,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 416,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 2,
+   "kinds": {
+    "cottage": 1,
+    "hut": 1
+   },
+   "trees": 11,
+   "retaining_walls": 4,
+   "lod1": {
+    "empty": "C4_LOD1",
+    "fort": "C4_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "C4_Terrain_lod1",
+     "C4_Built_lod1",
+     "C4_Pines_lod1"
+    ],
+    "triangles": 2470
+   },
+   "lod2": {
+    "empty": "C4_LOD2",
+    "fort": "C4_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "C4_Terrain_lod2",
+     "C4_Built_lod2",
+     "C4_Pines_lod2"
+    ],
+    "triangles": 791
+   },
+   "town_rejections": {
+    "height/coast": 8,
+    "slope": 5,
+    "overlap": 18
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R4": {
+   "kind": "reef",
+   "map_x": 0.0,
+   "map_z": 170.0,
+   "blender": [
+    0.0,
+    -170.0
+   ],
+   "rotation_deg": 340.0,
+   "harbor_faces_deg": 250.0,
+   "camera_best_deg": 270.0,
+   "variety_deg": -20,
+   "camera_score": 0.679,
+   "camera_score_v4": 0.31,
+   "fort": {
+    "site_local": [
+     -3.4,
+     -1.2
+    ],
+    "radius": 3.8,
+    "point_blender": [
+     -3.61,
+     -169.96,
+     3.64
+    ],
+    "point_roblox": [
+     -3.61,
+     3.64,
+     169.96
+    ],
+    "foundation": 3.19,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 461,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 4,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R4_LOD1",
+    "fort": "R4_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "R4_Terrain_lod1",
+     "R4_Built_lod1",
+     "R4_Pines_lod1"
+    ],
+    "triangles": 1935
+   },
+   "lod2": {
+    "empty": "R4_LOD2",
+    "fort": "R4_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "R4_Terrain_lod2",
+     "R4_Built_lod2",
+     "R4_Pines_lod2"
+    ],
+    "triangles": 640
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -9.71,
+     -189.92
+    ],
+    "roblox": [
+     -9.71,
+     189.92
+    ],
+    "deg": 244.0,
+    "lane_gap_deg": 26.0,
+    "off_harbor_deg": -6.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     0.0,
+     149.0
+    ]
+   }
+  },
+  "H5": {
+   "kind": "home",
+   "map_x": -259.8,
+   "map_z": 150.0,
+   "blender": [
+    -259.8,
+    -150.0
+   ],
+   "rotation_deg": 325.0,
+   "harbor_faces_deg": 235.0,
+   "camera_best_deg": 210.0,
+   "variety_deg": 25,
+   "camera_score": 0.877,
+   "camera_score_v4": 0.084,
+   "fort": {
+    "site_local": [
+     4.0,
+     8.8
+    ],
+    "radius": 5.0,
+    "point_blender": [
+     -251.48,
+     -145.09,
+     7.85
+    ],
+    "point_roblox": [
+     -251.48,
+     7.85,
+     145.09
+    ],
+    "foundation": 0.88,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 435,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 5,
+   "ring_radius": 27.6,
+   "buildings": 10,
+   "kinds": {
+    "cottage": 6,
+    "house": 2,
+    "town": 1,
+    "warehouse": 1
+   },
+   "trees": 30,
+   "retaining_walls": 26,
+   "lod1": {
+    "empty": "H5_LOD1",
+    "fort": "H5_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "H5_Terrain_lod1",
+     "H5_Built_lod1",
+     "H5_Pines_lod1"
+    ],
+    "triangles": 4237
+   },
+   "lod2": {
+    "empty": "H5_LOD2",
+    "fort": "H5_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "H5_Terrain_lod2",
+     "H5_Built_lod2",
+     "H5_Pines_lod2"
+    ],
+    "triangles": 1318
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "overlap": 184,
+    "corner at coast": 3,
+    "slope": 5
+   },
+   "waterfront_rejections": {
+    "overlap": 7
+   },
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -278.29,
+     -176.41
+    ],
+    "roblox": [
+     -278.29,
+     176.41
+    ],
+    "deg": 235.0,
+    "lane_gap_deg": 80.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     -233.82,
+     135.0
+    ]
+   }
+  },
+  "C5": {
+   "kind": "cove",
+   "map_x": -300.0,
+   "map_z": 0.0,
+   "blender": [
+    -300.0,
+    -0.0
+   ],
+   "rotation_deg": 255.0,
+   "harbor_faces_deg": 165.0,
+   "camera_best_deg": 180.0,
+   "variety_deg": -15,
+   "camera_score": 0.735,
+   "camera_score_v4": 0.256,
+   "fort": {
+    "site_local": [
+     -8.4,
+     -4.6
+    ],
+    "radius": 3.6,
+    "point_blender": [
+     -302.27,
+     9.3,
+     1.55
+    ],
+    "point_roblox": [
+     -302.27,
+     1.55,
+     -9.3
+    ],
+    "foundation": 1.7,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 420,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 3,
+   "kinds": {
+    "cottage": 1,
+    "hut": 2
+   },
+   "trees": 6,
+   "retaining_walls": 9,
+   "lod1": {
+    "empty": "C5_LOD1",
+    "fort": "C5_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "C5_Terrain_lod1",
+     "C5_Built_lod1",
+     "C5_Pines_lod1"
+    ],
+    "triangles": 2416
+   },
+   "lod2": {
+    "empty": "C5_LOD2",
+    "fort": "C5_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "C5_Terrain_lod2",
+     "C5_Built_lod2",
+     "C5_Pines_lod2"
+    ],
+    "triangles": 836
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "slope": 2,
+    "overlap": 20
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R5": {
+   "kind": "reef",
+   "map_x": -147.2,
+   "map_z": 85.0,
+   "blender": [
+    -147.2,
+    -85.0
+   ],
+   "rotation_deg": 330.0,
+   "harbor_faces_deg": 240.0,
+   "camera_best_deg": 210.0,
+   "variety_deg": 30,
+   "camera_score": 0.665,
+   "camera_score_v4": 0.31,
+   "fort": {
+    "site_local": [
+     3.4,
+     -1.2
+    ],
+    "radius": 3.8,
+    "point_blender": [
+     -144.86,
+     -87.74,
+     3.64
+    ],
+    "point_roblox": [
+     -144.86,
+     3.64,
+     87.74
+    ],
+    "foundation": 3.24,
+    "landing": true,
+    "built_in_demo": true
+   },
+   "mirrored": false,
+   "seed": 465,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 5,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R5_LOD1",
+    "fort": "R5_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "R5_Terrain_lod1",
+     "R5_Built_lod1",
+     "R5_Pines_lod1"
+    ],
+    "triangles": 1934
+   },
+   "lod2": {
+    "empty": "R5_LOD2",
+    "fort": "R5_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "R5_Terrain_lod2",
+     "R5_Built_lod2",
+     "R5_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -158.28,
+     -104.19
+    ],
+    "roblox": [
+     -158.28,
+     104.19
+    ],
+    "deg": 240.0,
+    "lane_gap_deg": 29.1,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     -129.01,
+     74.5
+    ]
+   }
+  },
+  "H6": {
+   "kind": "home",
+   "map_x": -259.8,
+   "map_z": -150.0,
+   "blender": [
+    -259.8,
+    150.0
+   ],
+   "rotation_deg": 200.0,
+   "harbor_faces_deg": 110.0,
+   "camera_best_deg": 150.0,
+   "variety_deg": -40,
+   "camera_score": 0.818,
+   "camera_score_v4": 0.084,
+   "fort": {
+    "site_local": [
+     -4.0,
+     8.8
+    ],
+    "radius": 5.0,
+    "point_blender": [
+     -253.03,
+     143.1,
+     8.0
+    ],
+    "point_roblox": [
+     -253.03,
+     8.0,
+     -143.1
+    ],
+    "foundation": 1.19,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 439,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 6,
+   "ring_radius": 27.6,
+   "buildings": 10,
+   "kinds": {
+    "cottage": 6,
+    "ell": 1,
+    "house": 2,
+    "town": 1
+   },
+   "trees": 36,
+   "retaining_walls": 24,
+   "lod1": {
+    "empty": "H6_LOD1",
+    "fort": "H6_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "H6_Terrain_lod1",
+     "H6_Built_lod1",
+     "H6_Pines_lod1"
+    ],
+    "triangles": 4354
+   },
+   "lod2": {
+    "empty": "H6_LOD2",
+    "fort": "H6_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "H6_Terrain_lod2",
+     "H6_Built_lod2",
+     "H6_Pines_lod2"
+    ],
+    "triangles": 1328
+   },
+   "town_rejections": {
+    "overlap": 189,
+    "height/coast": 10,
+    "corner at coast": 1,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 9
+   },
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -270.83,
+     180.3
+    ],
+    "roblox": [
+     -270.83,
+     -180.3
+    ],
+    "deg": 110.0,
+    "lane_gap_deg": 65.0,
+    "off_harbor_deg": 0.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     -233.82,
+     -135.0
+    ]
+   }
+  },
+  "C6": {
+   "kind": "cove",
+   "map_x": -150.0,
+   "map_z": -259.8,
+   "blender": [
+    -150.0,
+    259.8
+   ],
+   "rotation_deg": 230.0,
+   "harbor_faces_deg": 140.0,
+   "camera_best_deg": 120.0,
+   "variety_deg": 20,
+   "camera_score": 0.729,
+   "camera_score_v4": 0.256,
+   "fort": {
+    "site_local": [
+     8.4,
+     -4.6
+    ],
+    "radius": 3.6,
+    "point_blender": [
+     -158.92,
+     256.32,
+     1.55
+    ],
+    "point_roblox": [
+     -158.92,
+     1.55,
+     -256.32
+    ],
+    "foundation": 1.7,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 424,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 3,
+   "kinds": {
+    "cottage": 2,
+    "hut": 1
+   },
+   "trees": 7,
+   "retaining_walls": 9,
+   "lod1": {
+    "empty": "C6_LOD1",
+    "fort": "C6_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "C6_Terrain_lod1",
+     "C6_Built_lod1",
+     "C6_Pines_lod1"
+    ],
+    "triangles": 2423
+   },
+   "lod2": {
+    "empty": "C6_LOD2",
+    "fort": "C6_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "C6_Terrain_lod2",
+     "C6_Built_lod2",
+     "C6_Pines_lod2"
+    ],
+    "triangles": 844
+   },
+   "town_rejections": {
+    "height/coast": 8,
+    "slope": 5,
+    "overlap": 17
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R6": {
+   "kind": "reef",
+   "map_x": -147.2,
+   "map_z": -85.0,
+   "blender": [
+    -147.2,
+    85.0
+   ],
+   "rotation_deg": 225.0,
+   "harbor_faces_deg": 135.0,
+   "camera_best_deg": 150.0,
+   "variety_deg": -15,
+   "camera_score": 0.684,
+   "camera_score_v4": 0.31,
+   "fort": {
+    "site_local": [
+     -3.4,
+     -1.2
+    ],
+    "radius": 3.8,
+    "point_blender": [
+     -145.64,
+     88.25,
+     3.41
+    ],
+    "point_roblox": [
+     -145.64,
+     3.41,
+     -88.25
+    ],
+    "foundation": 2.94,
+    "landing": true,
+    "built_in_demo": false
+   },
+   "mirrored": true,
+   "seed": 469,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 6,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R6_LOD1",
+    "fort": "R6_Fort_lod1",
+    "fort_triangles": 1121,
+    "objects": [
+     "R6_Terrain_lod1",
+     "R6_Built_lod1",
+     "R6_Pines_lod1"
+    ],
+    "triangles": 1935
+   },
+   "lod2": {
+    "empty": "R6_LOD2",
+    "fort": "R6_Fort_lod2",
+    "fort_triangles": 269,
+    "objects": [
+     "R6_Terrain_lod2",
+     "R6_Built_lod2",
+     "R6_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {},
+   "berth_art": {
+    "blender": [
+     -159.91,
+     103.15
+    ],
+    "roblox": [
+     -159.91,
+     -103.15
+    ],
+    "deg": 125.0,
+    "lane_gap_deg": 25.0,
+    "off_harbor_deg": -10.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     -129.01,
+     -74.5
+    ]
+   }
+  },
+  "G1": {
+   "kind": "great",
+   "map_x": 30.0,
+   "map_z": -52.0,
+   "blender": [
+    30.0,
+    52.0
+   ],
+   "rotation_deg": 175.0,
+   "harbor_faces_deg": 85.0,
+   "camera_best_deg": 60.0,
+   "variety_deg": 25,
+   "camera_score": 0.564,
+   "camera_score_v4": 0.57,
+   "fort": {
+    "site_local": [
+     8.5,
+     7.0
+    ],
+    "radius": 5.6,
+    "point_blender": [
+     20.92,
+     45.77,
+     7.5
+    ],
+    "point_roblox": [
+     20.92,
+     7.5,
+     -45.77
+    ],
+    "foundation": 1.75,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 416,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 24.3,
+   "buildings": 6,
+   "kinds": {
+    "custom": 1,
+    "gwh": 2,
+    "row": 2,
+    "town": 1
+   },
+   "trees": 8,
+   "retaining_walls": 16,
+   "lod1": {
+    "empty": "G1_LOD1",
+    "fort": "G1_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "G1_Terrain_lod1",
+     "G1_Built_lod1",
+     "G1_Pines_lod1"
+    ],
+    "triangles": 3725
+   },
+   "lod2": {
+    "empty": "G1_LOD2",
+    "fort": "G1_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "G1_Terrain_lod2",
+     "G1_Built_lod2",
+     "G1_Pines_lod2"
+    ],
+    "triangles": 1248
+   },
+   "town_rejections": {
+    "overlap": 129,
+    "slope": 4,
+    "height/coast": 13
+   },
+   "waterfront_rejections": {
+    "overlap": 2
+   },
+   "blocks": {
+    "spread 3.0": 1,
+    "spread 1.8": 1
+   }
+  },
+  "G2": {
+   "kind": "great",
+   "map_x": 30.0,
+   "map_z": 52.0,
+   "blender": [
+    30.0,
+    -52.0
+   ],
+   "rotation_deg": 370.0,
+   "harbor_faces_deg": 280.0,
+   "camera_best_deg": 300.0,
+   "variety_deg": -20,
+   "camera_score": 0.566,
+   "camera_score_v4": 0.57,
+   "fort": {
+    "site_local": [
+     -8.5,
+     7.0
+    ],
+    "radius": 5.6,
+    "point_blender": [
+     20.41,
+     -46.58,
+     7.38
+    ],
+    "point_roblox": [
+     20.41,
+     7.38,
+     46.58
+    ],
+    "foundation": 4.43,
+    "landing": false,
+    "built_in_demo": true
+   },
+   "mirrored": true,
+   "seed": 420,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 24.3,
+   "buildings": 6,
+   "kinds": {
+    "custom": 1,
+    "gwh": 2,
+    "row": 2,
+    "town": 1
+   },
+   "trees": 7,
+   "retaining_walls": 15,
+   "lod1": {
+    "empty": "G2_LOD1",
+    "fort": "G2_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "G2_Terrain_lod1",
+     "G2_Built_lod1",
+     "G2_Pines_lod1"
+    ],
+    "triangles": 3661
+   },
+   "lod2": {
+    "empty": "G2_LOD2",
+    "fort": "G2_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "G2_Terrain_lod2",
+     "G2_Built_lod2",
+     "G2_Pines_lod2"
+    ],
+    "triangles": 1237
+   },
+   "town_rejections": {
+    "overlap": 145,
+    "height/coast": 10,
+    "slope": 2,
+    "corner at coast": 1
+   },
+   "waterfront_rejections": {
+    "overlap": 4
+   },
+   "blocks": {
+    "spread 2.8": 1,
+    "spread 3.4": 1
+   },
+   "berth_art": {
+    "blender": [
+     36.0,
+     -80.25
+    ],
+    "roblox": [
+     36.0,
+     80.25
+    ],
+    "deg": 282.0,
+    "lane_gap_deg": 26.3,
+    "off_harbor_deg": 2.0
+   },
+   "berth_game_now": {
+    "roblox": [
+     43.49,
+     75.39
+    ]
+   }
+  },
+  "G3": {
+   "kind": "great",
+   "map_x": -60.0,
+   "map_z": 0.0,
+   "blender": [
+    -60.0,
+    -0.0
+   ],
+   "rotation_deg": 305.0,
+   "harbor_faces_deg": 215.0,
+   "camera_best_deg": 180.0,
+   "variety_deg": 35,
+   "camera_score": 0.557,
+   "camera_score_v4": 0.57,
+   "fort": {
+    "site_local": [
+     8.5,
+     7.0
+    ],
+    "radius": 5.6,
+    "point_blender": [
+     -49.39,
+     -2.95,
+     7.49
+    ],
+    "point_roblox": [
+     -49.39,
+     7.49,
+     2.95
+    ],
+    "foundation": 2.75,
+    "landing": false,
+    "built_in_demo": false
+   },
+   "mirrored": false,
+   "seed": 424,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 24.3,
+   "buildings": 5,
+   "kinds": {
+    "custom": 1,
+    "gwh": 2,
+    "row": 2
+   },
+   "trees": 8,
+   "retaining_walls": 14,
+   "lod1": {
+    "empty": "G3_LOD1",
+    "fort": "G3_Fort_lod1",
+    "fort_triangles": 1109,
+    "objects": [
+     "G3_Terrain_lod1",
+     "G3_Built_lod1",
+     "G3_Pines_lod1"
+    ],
+    "triangles": 3633
+   },
+   "lod2": {
+    "empty": "G3_LOD2",
+    "fort": "G3_Fort_lod2",
+    "fort_triangles": 249,
+    "objects": [
+     "G3_Terrain_lod2",
+     "G3_Built_lod2",
+     "G3_Pines_lod2"
+    ],
+    "triangles": 1212
+   },
+   "town_rejections": {
+    "overlap": 137,
+    "height/coast": 14,
+    "corner at coast": 2
+   },
+   "waterfront_rejections": {
+    "overlap": 2
+   },
+   "blocks": {
+    "spread 2.8": 1,
+    "spread 2.6": 1
+   }
+  }
+ }
+}

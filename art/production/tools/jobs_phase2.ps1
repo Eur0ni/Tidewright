@@ -322,6 +322,34 @@ foreach ($sh in @(@('lineup-300','m01-lineup-300-lod1.jpg'), @('home-140','m02-h
   $jobs += @{ Name = "kit5p-$($sh[0])"; Group = 'kit5p'; Dir = 'islands'; Args = @('-b', 'kit_v5\kit_v5.blend', '--factory-startup', '--python', 'render_kit_v5.py', '--', 'kit_v5\preview', "shot=$($sh[0])", 'samples=8', 'pct=50')
               Out = @("kit_v5\preview\$($sh[1])") }
 }
+# kit v6 (Q19 decisions): forts only when built, a fort site on every kind, forts on foundations that follow the ground
+$jobs += @{ Name = 'kit6-build'; Group = 'kit6'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_kit_v6.py')
+            Out = @('kit_v6\kit-v6-facts.json') }
+foreach ($k in @('home', 'great', 'cove', 'reef')) {
+  $jobs += @{ Name = "kit6-ascii-$k"; Group = 'kit6d'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_kit_v6.py', '--', "ascii=$k")
+              Out = @('kit_v6\never-written.txt') }
+}
+foreach ($sh in @(@('home-without', 'n01-home-without-fort.jpg'), @('home-with', 'n02-home-with-fort.jpg'), @('great-without', 'n03-great-without-fort.jpg'),
+                  @('great-with', 'n04-great-with-fort.jpg'), @('cove-without', 'n05-cove-without-fort.jpg'), @('cove-with', 'n06-cove-with-fort.jpg'),
+                  @('reef-without', 'n07-reef-without-fort.jpg'), @('reef-with', 'n08-reef-with-fort.jpg'), @('fort-home', 'n09-fort-home.jpg'),
+                  @('fort-great', 'n10-fort-great.jpg'), @('fort-cove', 'n11-fort-cove.jpg'), @('fort-reef', 'n12-fort-reef.jpg'),
+                  @('lineup-300', 'n13-lineup-300-lod1.jpg'), @('great', 'n14-great-no-fort.jpg'))) {
+  $jobs += @{ Name = "kit6-$($sh[0])"; Group = 'kit6-shots'; Dir = 'islands'; Args = @('-b', 'kit_v6\kit_v6.blend', '--factory-startup', '--python', 'render_kit_v6.py', '--', 'kit_v6\renders', "shot=$($sh[0])", 'samples=24', 'pct=100')
+              Out = @("kit_v6\renders\$($sh[1])") }
+  $jobs += @{ Name = "kit6p-$($sh[0])"; Group = 'kit6p'; Dir = 'islands'; Args = @('-b', 'kit_v6\kit_v6.blend', '--factory-startup', '--python', 'render_kit_v6.py', '--', 'kit_v6\preview', "shot=$($sh[0])", 'samples=8', 'pct=50')
+              Out = @("kit_v6\preview\$($sh[1])") }
+}
+# board v5 (Q19 decisions): kit v6 islands composed for the gameplay camera, forts only when built, per-island LODs
+$jobs += @{ Name = 'board-v5'; Group = 'board-v5'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_board_v5.py')
+            Out = @('board\board_v5.blend', 'board\board-v5-manifest.json') }
+foreach ($sh in @(@('overhead', '01-overhead'), @('start-600', '02-start-600'), @('mid-300', '03-mid-300'), @('closest-140', '04-closest-140'),
+                  @('phone-600', '05-phone-600'), @('phone-140', '06-phone-140'), @('seat1-600', '07-seat1-start-600'), @('home', '08-home-H4'),
+                  @('cove', '09-cove-C3-fort'), @('great', '10-great-G2-fort'), @('reef', '11-reef-R5-fort'), @('ship', '12-ship-at-harbor'))) {
+  $jobs += @{ Name = "board-v5-$($sh[0])"; Group = 'board-v5-shots'; Dir = 'islands'; Args = @('-b', 'board\board_v5.blend', '--factory-startup', '--python', 'render_board_v5.py', '--', 'board\renders_v5', "shot=$($sh[0])", 'samples=24', 'pct=80')
+              Out = @("board\renders_v5\$($sh[1]).jpg") }
+  $jobs += @{ Name = "board-v5p-$($sh[0])"; Group = 'board-v5-preview'; Dir = 'islands'; Args = @('-b', 'board\board_v5.blend', '--factory-startup', '--python', 'render_board_v5.py', '--', 'board\renders_v5_preview', "shot=$($sh[0])", 'samples=8', 'pct=40')
+              Out = @("board\renders_v5_preview\$($sh[1]).jpg") }
+}
 # board v4 (priority 6 preparation): kit v5 islands on the 21-island board, board v3's cameras
 $jobs += @{ Name = 'board-v4'; Group = 'board-v4'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_board_v4.py')
             Out = @('board\board_v4.blend', 'board\board-v4-manifest.json') }

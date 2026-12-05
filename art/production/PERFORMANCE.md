@@ -89,6 +89,19 @@ MicroProfiler and the Developer Console; check a mid-range phone; adjust these b
 - To measure in Studio: texture memory with several figureheads loaded, how SurfaceAppearance.Color tints match
   Blender for the PAINTED set, and whether LOD1 holds up at the harbor camera.
 
+## Island kit v6 and board v5 (6 Dec, Q20) - Blender counts, not Studio
+Forts are separate objects now (shown only when built), so base islands are lighter than the approved Q19 counts:
+| Island | Base LOD0 / LOD1 / LOD2 | Fort LOD0 / LOD1 / LOD2 |
+|---|---|---|
+| Home harbor | 11,462 / 4,139 / 1,332 | 1,159 / 1,109 / 249 |
+| Great port | 9,697 / 3,724 / 1,246 | 1,159 / 1,109 / 249 |
+| Cove | 5,607 / 2,444 / 864 | 1,171 / 1,121 / 269 |
+| Reef | 4,627 / 1,935 / 640 | 1,171 / 1,121 / 269 |
+Board v5, 21 islands: LOD1 63,388 (max 4,490), LOD2 20,535 (max 1,380); each built fort adds up to 1,121 / 269.
+LOD switch (decision C): LOD1 within 300 studs of the camera, LOD2 beyond, hysteresis 275/325
+(`islands/integration/IslandLod.luau`). In the renders: start view 0 islands at LOD1, 300 view 1, closest view 4.
+Not measured in Roblox yet.
+
 ## Island kit v5 and board v4 (6 Dec, Q19) - Blender counts, not Studio
 | Island | LOD0 showcase | LOD1 closest zoom (target 3-5k) | LOD2 full board (target 600-1,500) |
 |---|---|---|---|

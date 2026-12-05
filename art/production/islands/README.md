@@ -53,3 +53,13 @@ sea and sea life stay in `prototypes/board-look`.
   read-only planner check.
 - Not on the board yet: the board pass (priority 6) places these kinds on the 21 islands with topology, lanes, rings
   and the camera unchanged.
+
+## Kit v5, kit v6, board v4 and board v5 (6 Dec 2026, Packages 19-20)
+- `settle_v5.py` + `build_kit_v5.py` + `render_kit_v5.py`: the great port as the commercial centre, three LODs (Q19).
+- `settle_v6.py` + `build_kit_v6.py` + `render_kit_v6.py`: forts only when built (a fort site on every kind, the fort
+  on a foundation that follows the ground, its own object per LOD); `fort_sites.py` measures candidate sites (Q20).
+- `build_board_v4.py` / `render_board_v4.py`: the kit on the 21-island board, harbors facing the middle (Q19).
+- `build_board_v5.py` / `render_board_v5.py`: islands turned for the gameplay camera, ships at their harbors, fort
+  points and art berths in `board/board-v5-manifest.json`, LOD picked per island by camera distance (Q20).
+- `integration/`: development-only preparation (not in `src/`): `IslandLod.luau` (300-stud switch with
+  hysteresis) with its spec and offline test, and the integration plan (`integration/README.md`).
