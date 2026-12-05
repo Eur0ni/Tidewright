@@ -25,7 +25,7 @@ Material review ready > Export ready.
 | Assembled spawn harbor | `harbor/assembled/` | Superseded by the two proposals below | ~153k in view | Sheets `P4-*` |
 | Harbor layouts A and B | `harbor/composed/A, B` | **B approved**; water and sky approved as the artistic target; harbor vegetation **closed at 31.9k** (Q14) | ~176k loaded | A 179 x 70 studs, B 141 x 56 (recommended); spawn 17/20 studs; walks in layout-facts.json. Sheets `Q6-*`. 3 Dec: B with the material library (look-dev, `dress_layout.py`), sheets `Q11-*`; whole-harbor cost estimate in `composed/harbor-cost.json` (Q10). 3 Dec evening (`dress_layout.py` look=v2, default): baked buildings, the ship's own materials, coastal water with foam, camera sky, close-up pines, gorse, bedded rock, roughened hill; ground group 7.6k -> 64.4k tris (LOD proposal in Q12 notes). Renders `composed/B/renders_v2/`, sheets `Q12-03..05` |
 
-| Island terrain benchmarks + pines | `islands/terrain.py`, `flora.py`, `dressing.py`, `benchmarks/` | **Geometry review ready** (4 passes) | 8-10k close / ~1k board LOD | Home, great port, cove, reef. Sheets `Q7-*`. 3 Dec evening: `flora.pine_hq` (close-up pine, 700-2,000 tris) and `flora.shrub`, used in the spawn harbor; the island benchmarks still use `pine` |
+| Island terrain benchmarks + pines | `islands/terrain.py`, `flora.py`, `dressing.py`, `benchmarks/`; **kit v4** `landform_v4.py`, `settle_v4.py`, `kit_v4/` | Q7 geometry review ready (4 passes); **kit v4 in review (Q18, 6 Dec)** | 8-10k close / ~1k board LOD | Home, great port, cove, reef. Sheets `Q7-*`. 3 Dec evening: `flora.pine_hq` (close-up pine, 700-2,000 tris) and `flora.shrub`, used in the spawn harbor; the island benchmarks still use `pine` |
 | 21-island board v2 | `islands/board/board_v2.blend` | Superseded by **board v3: colour direction approved as the foundation** (4 Dec), not final quality | 200k close / 20.9k board LODs | Same data and lanes, new terrain. Sheets `Q8-*`; performance plan in `PERFORMANCE.md`. Next pass: natural island shapes (four distinct benchmark types), settlements and forts, moodier blue-green water, restrained foam, rocks off the rings, ship berths checked against selection and lanes, phone framing with the HUD (camera changes only as a proposal). |
 
 ## Bow reference for the figureheads
@@ -68,6 +68,20 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` ->
 - Package: `review/Tidewright-Q13-tiles-landmarks-vegetation.pdf`, notes `review_sheets/Q13-notes.html`; hub seq 10.
 - Still deferred: the full-quality aerial harbor render (memory). Not started this pass: board island kit / island
   terrain pass, ship cosmetics, banner animation changes (banners v2 is waiting for review anyway).
+
+## Package 18 (6 Dec 2026): island environment kit v4, built; renders 6 of 10
+- Priority 5 of the consolidated review. Four benchmark islands rebuilt as real landforms (`islands/landform_v4.py`:
+  hills cut by the coast, uneven cliffs, tilted ledges, inlets, beaches, stacks, quays, breakwater), towns on terraces with
+  retaining walls and a waterfront row (`settle_v4.py`, `build_kit_v4.py`), a bastioned fort in coursed rubble, watchtower,
+  lighthouse, windmill, beacon, wreck, piers, boats; moodier sea (`board_materials_v4.py`). `kit_v4/kit_v4.blend`, facts
+  `kit_v4/kit-v4-facts.json`, renders `kit_v4/renders` (`render_kit_v4.py`, jobs `kit4-*`).
+- LOD0 13.6k / 10.2k / 5.5k / 4.6k (home, great, cove, reef); board LOD 2.0k / 1.8k / 1.2k / 0.9k. A middle LOD (~4k) and
+  cheaper board towns are needed before the board pass. Not on the board yet; not in Roblox.
+- Full renders done: k01 lineup 300, k02 home 140, k03 great 140, k06 home, k07 great, k08 cove. The run was stopped by
+  the system for low memory before k09 reef, k10 fort, k11 overhead, k12 board LOD 600; restart only when Jakub says
+  (`blendrun -Only kit4-reef, kit4-fort, kit4-overhead, kit4-board-600`). Then sheets, PDF and hub: the edits are ready in
+  the scratchpad (`edit_q18.js`); notes `review_sheets/Q18-notes.html` are written.
+- Next: (6) board pass with the four kinds, (7) cosmetics, (8) banner wind script, (9) integration plan.
 
 ## Package 17 (5 Dec 2026, late): the living whale, review ready
 - Priority 4 of the consolidated review. Skin: `tools/matlib.py` `whale_skin` (object-space mottling, paler belly,

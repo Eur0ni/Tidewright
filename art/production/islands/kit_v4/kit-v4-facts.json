@@ -1,0 +1,170 @@
+{
+ "home": {
+  "radius": 22,
+  "height": 9,
+  "ring_radius": 27.6,
+  "r_max": 22.0,
+  "limit": 24.6,
+  "coast_height_min": -0.4,
+  "coast_height_median": 2.9,
+  "coast_height_max": 7.0,
+  "max_height": 8.25,
+  "buildings": 11,
+  "kinds": {
+   "cottage": 6,
+   "house": 1,
+   "town": 3,
+   "warehouse": 1
+  },
+  "retaining_walls": 28,
+  "boulders": 18,
+  "trees": 44,
+  "trees_board": 22,
+  "fort": null,
+  "tris_lod0": {
+   "terrain": 7000,
+   "built": 1546,
+   "pines": 5006,
+   "total": 13552
+  },
+  "tris_board": {
+   "terrain": 899,
+   "built": 930,
+   "pines": 220,
+   "total": 2049
+  },
+  "terrain_raw_tris": 26346,
+  "town_rejections": {
+   "overlap": 193,
+   "height/coast": 10,
+   "slope": 4
+  },
+  "waterfront_rejections": {
+   "overlap": 7
+  }
+ },
+ "great": {
+  "radius": 19,
+  "height": 8,
+  "ring_radius": 24.3,
+  "r_max": 18.2,
+  "limit": 21.3,
+  "coast_height_min": -0.6,
+  "coast_height_median": 1.9,
+  "coast_height_max": 5.6,
+  "max_height": 6.21,
+  "buildings": 7,
+  "kinds": {
+   "cottage": 3,
+   "custom": 1,
+   "house": 1,
+   "town": 1,
+   "warehouse": 1
+  },
+  "retaining_walls": 18,
+  "boulders": 14,
+  "trees": 18,
+  "trees_board": 9,
+  "fort": {
+   "radius": 5.6,
+   "pad_z": 5.62,
+   "lowest_ground_round_it": 3.73
+  },
+  "tris_lod0": {
+   "terrain": 6500,
+   "built": 1873,
+   "pines": 1802,
+   "total": 10175
+  },
+  "tris_board": {
+   "terrain": 849,
+   "built": 875,
+   "pines": 90,
+   "total": 1814
+  },
+  "terrain_raw_tris": 20418,
+  "town_rejections": {
+   "overlap": 148,
+   "height/coast": 20,
+   "corner at coast": 7,
+   "slope": 3
+  },
+  "waterfront_rejections": {
+   "overlap": 3
+  }
+ },
+ "cove": {
+  "radius": 14,
+  "height": 6,
+  "ring_radius": 18.7,
+  "r_max": 15.0,
+  "limit": 15.7,
+  "coast_height_min": -0.1,
+  "coast_height_median": 2.2,
+  "coast_height_max": 5.4,
+  "max_height": 5.35,
+  "buildings": 4,
+  "kinds": {
+   "cottage": 1,
+   "hut": 3
+  },
+  "retaining_walls": 11,
+  "boulders": 12,
+  "trees": 5,
+  "trees_board": 3,
+  "fort": null,
+  "tris_lod0": {
+   "terrain": 4199,
+   "built": 704,
+   "pines": 608,
+   "total": 5511
+  },
+  "tris_board": {
+   "terrain": 649,
+   "built": 502,
+   "pines": 30,
+   "total": 1181
+  },
+  "terrain_raw_tris": 13096,
+  "town_rejections": {
+   "height/coast": 9,
+   "overlap": 19,
+   "slope": 2,
+   "corner at coast": 2
+  },
+  "waterfront_rejections": {}
+ },
+ "reef": {
+  "radius": 13,
+  "height": 4,
+  "ring_radius": 17.6,
+  "r_max": 12.5,
+  "limit": 14.6,
+  "coast_height_min": -0.1,
+  "coast_height_median": 1.2,
+  "coast_height_max": 3.6,
+  "max_height": 3.61,
+  "buildings": 0,
+  "kinds": {},
+  "retaining_walls": 0,
+  "boulders": 16,
+  "trees": 3,
+  "trees_board": 2,
+  "fort": null,
+  "tris_lod0": {
+   "terrain": 3800,
+   "built": 489,
+   "pines": 338,
+   "total": 4627
+  },
+  "tris_board": {
+   "terrain": 600,
+   "built": 291,
+   "pines": 20,
+   "total": 911
+  },
+  "terrain_raw_tris": 11556,
+  "town_rejections": {},
+  "waterfront_rejections": {}
+ }
+}

@@ -1,0 +1,87 @@
+<h2>Package 18: the island environment kit v4, four benchmark islands (5-6 December)</h2>
+<p>Answers priority 5 of the consolidated final review of 4 December ("advance the complete island environment kit"),
+and works on the board notes it gave: "some islands still look like circular elevated platforms; irregular cliff
+heights, eroded ledges, shoreline inlets, settlements integrated with the terrain; four distinct benchmark island
+types; do not simply apply different textures to identical shapes; convincing fort masonry; remove tree crowding
+around forts". These are Cycles look-dev renders in the approved board v3 colours, not Roblox screenshots. Nothing is
+on the 21-island board yet: that is priority 6, after this kit is approved. Game sizes are kept (BuildWorld radius 22 /
+19 / 14 / 13, height 9 / 8 / 6 / 4) and every island stays inside its ownership ring. This is Claude's self-review,
+not approval.</p>
+
+<h3>What changed and why</h3>
+<ul>
+<li><b>New landform generator</b> (<code>islands/landform_v4.py</code>). The v2/v3 terrain put a tilted plateau almost
+to the coast and dropped it in one wall, so every island read as a table. Now the land is a hill landscape first (an
+off-centre summit on the weather side, lesser hills, valleys running down to the harbor or a beach) and the coast cuts
+into it: the outline is ellipse lobes (body, headlands, arms) minus cuts (harbors, coves), roughened and notched by
+gullies. So the height of the land at the coast changes all the way round. Measured round each island: home 0 to 7.0
+studs (median 2.9), great port 0 to 5.6, cove 0 to 5.4, reef 0 to 3.6. Steep ground is cut into tilted ledges of
+varying height (eroded strata); low shores become beaches; sea stacks stand off the weather cliffs.</li>
+<li><b>Towns on terraces</b> (<code>settle_v4.py</code>, planned in <code>build_kit_v4.py</code>): each building gets a
+flat pad cut and filled into the slope, long side along the contour, door downhill; where the fill is high a coursed
+stone retaining wall holds it (home 28 walls, great port 18). Warehouses and the custom house stand in a row behind
+the quay, doors to the water. Paved paths run from the quay up to the tower or the fort.</li>
+<li><b>Building variety</b> without miniature detail: cottage, house, townhouse with its gable to the street, L-house,
+warehouse (cart and loft doors, hoist beam), custom house (hip roof, small lantern); gable, hip and half-hip roofs in
+slate, dark slate, red and brown tile; limewash, cream, ochre, stone or timber walls; every roof has an overhang and
+a visible edge.</li>
+<li><b>Fort</b> (great port): a bastioned trace with five arrow-headed bastions, battered walls with a cordon and a
+parapet with embrasures on the bastion faces, sentry boxes on the points, a gatehouse facing the town, a barracks and
+a keep with a pyramid roof and flag. Coursed rubble masonry (blocks with mortar joints in level courses). It is cut
+into the hilltop (not on a mound) and trees keep 9 studs away.</li>
+<li><b>Landmarks per kind</b>, so each reads from the game camera: home = lighthouse on the west headland and a round
+watchtower on the summit; great port = the fort and a harbor light on the breakwater; cove = a windmill on the ridge;
+reef = a beacon and the ribs of an old wreck in a channel.</li>
+<li><b>Water</b> (review: "a little too turquoise and bright"): deeper, greyer blue-green, muted green shallows, foam
+only as broken lace where water meets rock, not a second ring round each island.</li>
+</ul>
+
+<h3>The four kinds</h3>
+<ul>
+<li><b>Home harbor</b>: high; a deep harbor inlet between two headlands, a stone quay and a timber pier, 11 buildings up
+the valley, tall broken cliffs and sea stacks on the north (weather) side, a small beach cove on the west, 44 pines on
+the upper slopes.</li>
+<li><b>Great port</b>: broad and lower; a basin with a long quay and a curved breakwater, warehouse and custom house on
+the quay, 7 buildings, two piers, the fort on the north-east hill.</li>
+<li><b>Cove</b>: a crescent round a sandy bay; 4 small buildings at the beach head, three boats drawn up, a jetty, net
+racks, the windmill, a few pines on the arms.</li>
+<li><b>Reef</b>: five low rock slabs tilted the same way (strata reefs) with channels between them, ledges stepping down
+to the sea, the beacon, the wreck, three wind-bent pines.</li>
+</ul>
+
+<h3>Measurements (Blender)</h3>
+<table>
+<tr><th>Island</th><th>Land radius / limit / ring</th><th>LOD0 triangles (terrain + built + pines)</th><th>Board LOD triangles</th></tr>
+<tr><td>Home</td><td>22.0 / 24.6 / 27.6</td><td>13,552 (7,000 + 1,546 + 5,006)</td><td>2,049</td></tr>
+<tr><td>Great port</td><td>18.2 / 21.3 / 24.3</td><td>10,175 (6,500 + 1,873 + 1,802)</td><td>1,814</td></tr>
+<tr><td>Cove</td><td>15.0 / 15.7 / 18.7</td><td>5,511 (4,199 + 704 + 608)</td><td>1,181</td></tr>
+<tr><td>Reef</td><td>12.5 / 14.6 / 17.6</td><td>4,627 (3,800 + 489 + 338)</td><td>911</td></tr>
+</table>
+<p>Build time 21-23 s for all four. Board LOD: terrain decimated under 1k, buildings without windows, chimneys and
+eave edges, every second tree as a 10-triangle crown.</p>
+
+<h3>Weaknesses (self-review)</h3>
+<ul>
+<li>The great port should be the biggest town but has 7 buildings (home has 11): the fort's hill and the basin leave
+little gentle ground. A wider lower slope west of the basin would fix it.</li>
+<li>Board LODs for home and great port are about 2k triangles, over the 1k target: the buildings dominate. Next step:
+merge each town into a few simple blocks for the board LOD.</li>
+<li>LOD0 here is the close look (4.6k-13.6k triangles; home's 44 pines alone are 5k). PERFORMANCE.md allows about 4k per
+island at match zoom (140-300 studs), so the board pass needs a middle LOD (terrain about 2.5k, buildings about 1k,
+fewer and cheaper pines). Not measured in Roblox.</li>
+<li>The cove has few trees (5) and its windmill hill is bare rock; the reef's wreck is small and reads as sticks.</li>
+<li>The fort's glacis below the walls shows as a grey rock slope on the town side; it could be grass.</li>
+<li>Cliff ledges are visible close up but soft at 140 studs; at the board's start view (600) the islands are small, as
+today.</li>
+<li>Buildings are generous in size for the island (a house is about 3 studs); that helps reading at 140 studs.</li>
+</ul>
+
+<h3>Decisions needed</h3>
+<ol>
+<li>Approve the four landforms as the basis for the board pass, or name changes per kind.</li>
+<li>Approve the settlement approach (terraces with retaining walls, the waterfront row, the building and roof mix).</li>
+<li>Approve the fort (bastioned trace, coursed rubble masonry, sentry boxes, keep and flag).</li>
+<li>Approve the moodier water as the direction for the board.</li>
+</ol>
+<p><b>Next, in the review's order:</b> (6) the 21-island board pass with these four kinds (topology, lanes, rings and
+camera unchanged); (7) lantern and banner cosmetics; (8) the banner wind script prototype; (9) the integration plan.</p>

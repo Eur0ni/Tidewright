@@ -89,6 +89,13 @@ MicroProfiler and the Developer Console; check a mid-range phone; adjust these b
 - To measure in Studio: texture memory with several figureheads loaded, how SurfaceAppearance.Color tints match
   Blender for the PAINTED set, and whether LOD1 holds up at the harbor camera.
 
+## Island kit v4 (6 Dec, Q18) - Blender counts, not Studio
+- Four benchmark islands, LOD0 (close look): home 13,552 (terrain 7,000, built 1,546, pines 5,006), great port 10,175,
+  cove 5,511, reef 4,627. Board LOD: 2,049 / 1,814 / 1,181 / 911.
+- Against the plan above: LOD0 is over the ~4k match budget (a middle LOD is needed: terrain ~2.5k, buildings ~1k,
+  fewer pines) and the home and great port board LODs are over 1k (merge each town into a few blocks). To do in the
+  board pass; nothing measured in Roblox.
+
 ## Vegetation corrections, banner wind v3, board v3 (4 Dec, Q14) - Blender counts, not Studio
 - **Harbor nature** (Q13 definition): 31.9k = pines 21.7k (geometry 13.1k within 17 m of the street + LOD1 8.6k), hill
   4.6k, gorse 5.6k. +1.4k over the accepted 30.5k, all from the approved geometry dressing (no alpha cards: overdraw

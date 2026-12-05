@@ -300,6 +300,17 @@ $jobs += @{ Name = 'awa-rig'; Group = 'whale-anim'; Dir = 'ambient-whale'; Args 
             Out = @('anim\whale-motion.json') }
 $jobs += @{ Name = 'awa-preview'; Group = 'whale-anim'; Dir = 'ambient-whale'; Args = @('-b', 'ambient_whale_rigged.blend', '--factory-startup', '--python', 'render_whale_anim.py', '--', 'anim', 'step=2', 'res=640')
             Out = @('anim\sheet-dive.png') }
+# island environment kit v4 (priority 5): the four benchmark islands, then one render per job
+$jobs += @{ Name = 'kit4-build'; Group = 'kit4'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_kit_v4.py')
+            Out = @('kit_v4\kit-v4-facts.json') }
+foreach ($sh in @(@('lineup-300','k01-lineup-300.jpg'), @('home-140','k02-home-140.jpg'), @('great-140','k03-great-140.jpg'), @('cove-140','k04-cove-140.jpg'), @('reef-140','k05-reef-140.jpg'), @('home','k06-home.jpg'), @('great','k07-great.jpg'), @('cove','k08-cove.jpg'), @('reef','k09-reef.jpg'), @('fort','k10-fort.jpg'), @('overhead','k11-overhead.jpg'), @('board-600','k12-board-lod-600.jpg'))) {
+  $jobs += @{ Name = "kit4-$($sh[0])"; Group = 'kit4'; Dir = 'islands'; Args = @('-b', 'kit_v4\kit_v4.blend', '--factory-startup', '--python', 'render_kit_v4.py', '--', 'kit_v4\renders', "shot=$($sh[0])", 'samples=24', 'pct=100')
+              Out = @("kit_v4\renders\$($sh[1])") }
+  $jobs += @{ Name = "kit4p-$($sh[0])"; Group = 'kit4p'; Dir = 'islands'; Args = @('-b', 'kit_v4\kit_v4.blend', '--factory-startup', '--python', 'render_kit_v4.py', '--', 'kit_v4\preview', "shot=$($sh[0])", 'samples=8', 'pct=50')
+              Out = @("kit_v4\preview\$($sh[1])") }
+}
+$jobs += @{ Name = 'kit4-diag'; Group = 'kit4d'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'diag_kit_v4.py')
+            Out = @('kit_v4\never-written.txt') }
 $figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass2'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass2'), @('lady-of-the-lantern', 'build_lady_fig.py', 'lady-of-the-lantern\lady_figurehead.blend', 'renders_pass2', 'detail=-0.08,-15.93,4.33,0.64'))
 foreach ($fa in $figa) {
   $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])

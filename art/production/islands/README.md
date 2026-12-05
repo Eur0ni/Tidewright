@@ -35,3 +35,21 @@ high ground and the town gives way; more spacing).
 Decisions / notes: the forts here are a visual proposal for the Fort action (no rule changes); island dressing uses
 only height already in BuildWorld; a board LOD (islands < 1k tris at 600 studs) comes after approval; the painted
 sea and sea life stay in `prototypes/board-look`.
+
+## Kit v4 (5-6 Dec 2026, Package 18): four benchmark islands as real landforms
+
+- `landform_v4.py`: a hill landscape (summit on the weather side, valleys to the harbor or a beach) cut by the coast
+  (ellipse lobes minus cuts, noise, gullies), so cliff heights change all round; tilted ledges on steep ground; beaches;
+  sea stacks; quays (flat, vertical wall, dredged water) and breakwaters; building pads cut into the slope. A pad's sloping
+  edge never builds land over the sea.
+- `settle_v4.py`: buildings (seven kinds, gable / hip / half-hip roofs, roof and wall mix), retaining walls, the bastioned
+  fort, watchtower, lighthouse, harbor light, windmill, beacon, piers, boats, net racks, wreck, paths, boulders. Faces are
+  oriented from each piece's centre (Roblox culls back faces).
+- `build_kit_v4.py` -> `kit_v4/kit_v4.blend` (collections LOD0, LODB, Rings) and `kit_v4/kit-v4-facts.json` (radius vs
+  ring, coast heights, counts, triangles, the town planner's rejection counts). The planner: waterfront row first
+  (warehouses, custom house behind the quay), then plots up the slope, closest to the quay first.
+- `board_materials_v4.py`: the v3 materials plus the moodier sea, coursed rubble masonry, wet rock, paths, more roofs.
+- `render_kit_v4.py` (one shot per job, `kit4-*` in tools/jobs_phase2.ps1) -> `kit_v4/renders`; `diag_kit_v4.py` is a
+  read-only planner check.
+- Not on the board yet: the board pass (priority 6) places these kinds on the 21 islands with topology, lanes, rings
+  and the camera unchanged.
