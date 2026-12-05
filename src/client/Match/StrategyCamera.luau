@@ -28,6 +28,7 @@ local TAP_SLOP = 10 -- pixels a press may move and still count as a tap
 local STICK_DEADZONE = 0.2 -- a controller stick resting off-centre doesn't drift the camera
 
 local active = false
+local mySeat = 1 -- the seat the match gave us (DevCameraSeat may show another seat's view in Studio)
 local focus = Vector3.zero
 local distance = 560
 local yaw = 0
@@ -171,9 +172,20 @@ local function zoom(factor: number)
 	distance = math.clamp(distance * factor, MIN_DIST, MAX_DIST)
 end
 
+-- Studio only: the Workspace attribute DevCameraSeat (1-6) shows that seat's start view instead of ours, with our own
+-- HUD, so the light and the board can be judged from every seat in Play mode. Never in live servers.
+local function viewSeat(seat: number): number
+	local dev = Workspace:GetAttribute("DevCameraSeat")
+	if RunService:IsStudio() and typeof(dev) == "number" and dev >= 1 and dev <= 6 and dev % 1 == 0 then
+		return dev
+	end
+	return seat
+end
+
 -- Turn the camera so this seat's home harbor is at the bottom of the screen, and look at the whole bay.
 function StrategyCamera.start(seat: number)
-	local home = Map.get(Map.home(math.max(seat, 1))) :: Map.Island
+	mySeat = seat
+	local home = Map.get(Map.home(math.max(viewSeat(seat), 1))) :: Map.Island
 	yaw = math.atan2(home.x, home.z)
 	local homeAt = Vector3.new(home.x, 0, home.z)
 	focus = homeAt * 0.6
@@ -272,6 +284,13 @@ end
 function StrategyCamera.init(tap: (string?) -> ())
 	onTap = tap
 	RunService:BindToRenderStep("TidewrightCamera", Enum.RenderPriority.Camera.Value + 1, update)
+	if RunService:IsStudio() then
+		Workspace:GetAttributeChangedSignal("DevCameraSeat"):Connect(function()
+			if active then
+				StrategyCamera.start(mySeat) -- jump to the new seat's start view
+			end
+		end)
+	end
 
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not active or processed then

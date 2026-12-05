@@ -92,7 +92,10 @@ local water = part({
 	Size = Vector3.new(2048, 1, 2048),
 	CFrame = CFrame.new(0, WATER_Y - 0.5, 0),
 	Color = WATER,
-	Material = Enum.Material.SmoothPlastic,
+	-- Plastic, not SmoothPlastic (Q22 proposal D, approved for the development build): SmoothPlastic's sun highlight
+	-- was a white sheen across seat 2's start view. Same sun, camera and warm look (art/production/islands/
+	-- integration/lighting/README.md). To undo: SmoothPlastic again and rebuild the map.
+	Material = Enum.Material.Plastic,
 	Reflectance = 0.2, -- mirrors the sunset a little (Phase 1: 0.08)
 	CanCollide = true,
 })
