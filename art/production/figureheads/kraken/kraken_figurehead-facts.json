@@ -1,21 +1,27 @@
 {
  "name": "The Kraken",
- "triangles": 4620,
+ "pass": 2,
+ "triangles": 8560,
  "size_m (x, y, z)": [
-  1.18,
-  1.53,
-  1.88
+  1.14,
+  1.57,
+  1.99
  ],
  "world_bbox_min": [
-  -0.593,
-  -16.316,
+  -0.569,
+  -16.356,
   2.997
  ],
  "world_bbox_max": [
-  0.592,
+  0.569,
   -14.783,
-  4.88
+  4.984
  ],
  "origin": "ATT_Figurehead (25 deg about X)",
- "build": "mantle + eight curling arms (fused) + eyes and lids + corbel; rigging cut"
+ "slots": [
+  "Body",
+  "Sucker",
+  "Eye"
+ ],
+ "build": "fluted mantle + eight tapered arms in a symmetric arrangement (fused) + brows, face ridge, lidded eyes, suckers (ray cast) + corbel with wave scrolls; rigging cut per part"
 }

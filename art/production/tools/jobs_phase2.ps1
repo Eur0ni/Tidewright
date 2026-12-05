@@ -286,7 +286,7 @@ foreach ($fk in $figb.Keys) { $fd = Split-Path $figb[$fk]; $fu = $fk -replace '-
 }
 # 5 Dec: the minor geometry corrections the review asked for before Stage B (The Gull pass 5, The Whale pass 3):
 # build, then the clearance check and clay pictures on the approved ship (render_fig.py) into renders_pass<N>
-$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'))
+$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass2'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass2'))
 foreach ($fa in $figa) {
   $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])
               Out = @($fa[2]) }

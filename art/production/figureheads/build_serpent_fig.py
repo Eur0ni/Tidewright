@@ -1,17 +1,26 @@
 """Figurehead 3: Sea Serpent. After art/TIDEWRIGHT_Art_Pack/05_Figureheads/Model_Sheets/sea_serpent_four_views.png:
 a carved serpent whose body coils in a loop on its bracket and rises in an S to a crested, dragon-like head facing
-forward, with frill fins behind the jaw and small spines down the neck.
+forward.
 
-- The body is one tapering tube along a 3D path (the loop passes from one side to the other, so it reads as a coil).
-- The head is sculpted from blended volumes and fused with the neck.
-- The frills, spines and eyes are crisp parts; the corbel with a wave scroll carries it on the stem.
+Pass 2 (5 Dec, consolidated review: "geometry revision required"). Kept: the S pose, the coil and the attachment
+(the body path and the corbel are pass 1's). New:
+- a dragon head: skull, heavy brow ridges over carved almond eyes with lids, jaw hinges, a long muzzle with a
+  nostril ridge and nostrils, a lower jaw and chin, a carved mouth line;
+- a tall crest of blades fanning back from the brow over the skull, a serrated dorsal crest down the back of the
+  neck, and a webbed frill fan with carved ribs behind each jaw;
+- neck anatomy: carved belly plates (scutes) down the front of the S, the rest of the scales left to the normal map;
+- a more ornamental coil: the tail now ends in a tapering curl under the loop.
+The body and head are fused (voxel remesh); everything else is a crisp part placed on the fused surface (ray cast).
+Parts are tagged for Stage B (Body, Belly, Fin, Eye). Rigging cut per part near the ropes.
 
   blender -b --factory-startup --python build_serpent_fig.py        (writes sea-serpent/sea_serpent_figurehead.blend)
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figkit as K
+import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 K.clear_scene()
 OUT = os.path.join(K.HERE, "sea-serpent")
@@ -19,49 +28,142 @@ os.makedirs(OUT, exist_ok=True)
 F = K.Frame((0, -15.24, 3.92), 12)
 B = K.blob_el
 
-# ---- the body: tail tucked at the stem, one loop that crosses from side to side, then an S up to the head
+# ---- the body (pass 1, unchanged): one loop that crosses from side to side, then an S up to the head
 path, radii = [], []
-for i in range(15):                     # the loop (seen from the side), drifting across the centre line
+for i in range(15):
     t = i / 14
     ang = math.radians(-100 + 360 * t)
     path.append(F.P(0.40 + 0.27 * math.cos(ang), -0.45 + 0.25 * math.sin(ang), 0.12 * math.cos(math.pi * t)))
     radii.append(0.07 + 0.12 * t)
-s_curve = [(0.64, -0.10, -0.05), (0.50, 0.14, -0.02), (0.58, 0.38, 0.0), (0.74, 0.54, 0.0), (0.86, 0.60, 0.0)]
-for (a, b, c), r in zip(s_curve, (0.19, 0.175, 0.16, 0.145, 0.13)):
+S_CURVE = [(0.64, -0.10, -0.05, 0.19), (0.50, 0.14, -0.02, 0.175), (0.58, 0.38, 0.0, 0.16), (0.74, 0.54, 0.0, 0.145),
+           (0.86, 0.60, 0.0, 0.13)]
+for (a, b, c, r) in S_CURVE:
     path.append(F.P(a, b, c))
     radii.append(r)
 body = K.tube("Body", path, radii, resolution=4, bevel_res=4)
 
-# ---- the head: a dragon-like skull with a long snout and a closed mouth
+# ---- the head (pass 2): a dragon skull
 head_els = [
-    B(F, 0.98, 0.64, 0, (0.13, 0.19, 0.12), pitch=-6),       # skull
-    B(F, 1.22, 0.61, 0, (0.09, 0.16, 0.075), pitch=-8),      # snout
-    B(F, 1.12, 0.53, 0, (0.08, 0.17, 0.045), pitch=-10),     # lower jaw line
+    B(F, 0.97, 0.655, 0, (0.12, 0.17, 0.11), pitch=-4),            # skull
+    B(F, 0.94, 0.58, 0.07, (0.06, 0.09, 0.07)),                     # jaw hinges / cheeks
+    B(F, 0.94, 0.58, -0.07, (0.06, 0.09, 0.07)),
+    B(F, 1.06, 0.735, 0.072, (0.045, 0.085, 0.03), pitch=-14),      # brow ridges over the eyes
+    B(F, 1.06, 0.735, -0.072, (0.045, 0.085, 0.03), pitch=-14),
+    B(F, 1.22, 0.625, 0, (0.07, 0.17, 0.06), pitch=-9),             # muzzle
+    B(F, 1.37, 0.605, 0, (0.055, 0.055, 0.045), pitch=-9),          # muzzle tip
+    B(F, 1.34, 0.645, 0.028, (0.02, 0.03, 0.018)),                  # nostril ridge
+    B(F, 1.34, 0.645, -0.028, (0.02, 0.03, 0.018)),
+    B(F, 1.13, 0.525, 0, (0.065, 0.19, 0.04), pitch=-11),           # lower jaw
+    B(F, 1.29, 0.515, 0, (0.045, 0.06, 0.03), pitch=-11),           # chin
+    B(F, 1.21, 0.565, 0, (0.10, 0.20, 0.010), pitch=-10, neg=True), # the mouth line, closed
+    B(F, 1.04, 0.68, 0.095, (0.03, 0.04, 0.025), neg=True),         # eye sockets
+    B(F, 1.04, 0.68, -0.095, (0.03, 0.04, 0.025), neg=True),
+    B(F, 1.385, 0.64, 0.025, (0.012, 0.012, 0.012), neg=True),      # nostrils
+    B(F, 1.385, 0.64, -0.025, (0.012, 0.012, 0.012), neg=True),
 ]
 head = K.sculpt("Head", head_els, resolution=0.012)
 raw = K.join("SerpentRaw", [body, head])
-high, low = K.finish(raw, voxel=0.011, smooth_iters=2, target_tris=2600)
-__import__("bpy").data.objects.remove(high)
+high, low = K.finish(raw, voxel=0.010, smooth_iters=2, target_tris=3400)
+bpy.data.objects.remove(high)
 parts = [low]
+_mw = low.matrix_world
+BVH = BVHTree.FromPolygons([_mw @ v.co for v in low.data.vertices], [p.vertices[:] for p in low.data.polygons])
 
-# ---- crisp details: eyes, frill fins behind the jaw, spines down the neck
+
+def surface(origin, d):
+    """Where a ray from `origin` along `d` meets the fused body and head (two-sided)."""
+    loc, nrm, i, dist = BVH.ray_cast(origin, d.normalized(), 3.0)
+    return loc
+
+
+def V(a, b):
+    return F.fwd * a + F.up * b
+
+
+def neck(u):
+    """The S curve as a Catmull-Rom spline through its points: (point, tangent, front normal, radius); u in 0..4."""
+    pts = [S_CURVE[0]] + S_CURVE + [S_CURVE[-1]]
+    k = min(3, int(u))
+    t = u - k
+    p0, p1, p2, p3 = (Vector(x[:2]) for x in pts[k:k + 4])
+    r0, r1 = pts[k + 1][3], pts[k + 2][3]
+    pos = 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+    tan = 0.5 * ((-p0 + p2) + 2 * (2 * p0 - 5 * p1 + 4 * p2 - p3) * t + 3 * (-p0 + 3 * p1 - 3 * p2 + p3) * t * t)
+    tan.normalize()
+    front = Vector((tan.y, -tan.x))                     # the belly side: forward on the S, under the throat
+    return F.P(pos.x, pos.y), V(tan.x, tan.y), V(front.x, front.y), r0 + (r1 - r0) * t
+
+
+# ---- belly plates: carved ridges across the front of the S, from the coil up to the throat
+for k in range(13):
+    c, tan, front, r = neck(0.15 + 3.55 * k / 12)
+    arc = []
+    for j in range(9):
+        th = math.radians(-72 + 144 * j / 8)
+        d = front * math.cos(th) + F.side * math.sin(th)
+        h = surface(c, d)
+        arc.append((h if h else c + d * r) + d * 0.002)
+    parts.append(K.tube("Scute", arc, [0.006] + [0.0095] * 7 + [0.006], resolution=2, bevel_res=1))
+
+# ---- the dorsal crest down the back of the neck: blades leaning back towards the tail, growing towards the head
+for k in range(11):                     # (first try: thin spikes like a hedgehog; now broad leaf fins that overlap)
+    u = 0.45 + 3.25 * k / 10
+    c, tan, front, r = neck(u)
+    back = -front
+    base = surface(c, back) or c + back * r
+    h = 0.06 + 0.05 * k / 10
+    pth = [base - back * 0.012, base + back * h * 0.45 - tan * h * 0.25, base + back * h * 0.85 - tan * h * 0.55,
+           base + back * h - tan * h * 0.8]
+    parts.append(K.plate("Spine", pth, tan, F.side, [0.05, 0.05, 0.03, 0.004], 0.016, sides=6))
+
+# ---- the head crest: tall blades fanning back from the brow over the skull (the sheet's spiky crown of fins)
+for k, (a, lean, ln) in enumerate(((1.05, 32, 0.17), (0.98, 44, 0.25), (0.90, 54, 0.28), (0.82, 64, 0.22))):
+    base = surface(F.P(a, 1.3), -F.up) or F.P(a, 0.77)
+    d = F.up * math.cos(math.radians(lean)) - F.fwd * math.sin(math.radians(lean))
+    w = d.cross(F.side).normalized()
+    pth = [base - d * 0.015, base + d * ln * 0.35, base + d * ln * 0.75, base + d * ln]
+    parts.append(K.plate("Crest", pth, w, F.side, [0.06, 0.068, 0.045, 0.006], 0.018, sides=6))   # broad leaf blades
+    parts.append(K.tube("Rib", [base + d * 0.02 + F.side * 0.012, base + d * ln * 0.9 + F.side * 0.008], [0.009, 0.003],
+                        resolution=1, bevel_res=1))
+    parts.append(K.tube("Rib", [base + d * 0.02 - F.side * 0.012, base + d * ln * 0.9 - F.side * 0.008], [0.009, 0.003],
+                        resolution=1, bevel_res=1))
+
+# ---- the frill fans behind the jaws: four webbed blades each side, a carved rib along each
 for s in (1, -1):
-    parts.append(K.tube("Eye", [F.P(0.99, 0.69, s * 0.10), F.P(0.99, 0.69, s * 0.13)], [0.028, 0.022],
-                        resolution=1, bevel_res=2))
-    for k in range(3):                  # frills: three fin plates fanning back from behind the jaw
-        ang = math.radians(25 - 32 * k)
-        root = F.P(0.86, 0.64, s * 0.10)
-        tip = root + (F.fwd * (-math.cos(ang)) + F.up * math.sin(ang)) * (0.32 - 0.05 * k) + F.side * s * 0.06
-        mid = (root + tip) / 2 + F.side * s * 0.03
-        parts.append(K.plate("Frill", [root, mid, tip], (tip - root).cross(F.side).normalized(), F.side, [0.06, 0.05, 0.008],
-                             0.012, sides=6))
-for k in range(5):                      # spines along the top of the neck
-    a, b = (0.80 - 0.07 * k, 0.70 - 0.10 * k)
-    base = F.P(a, b, 0)
-    parts.append(K.plate("Spine", [base, base + F.up * 0.07 + F.fwd * -0.04], F.fwd, F.side,
-                         [0.03, 0.004], 0.012, sides=6))
+    root = surface(F.P(0.88, 0.63, s * 0.6), -F.side * s) or F.P(0.88, 0.63, s * 0.11)
+    for k, (ang, ln) in enumerate(((52, 0.27), (24, 0.33), (-4, 0.32), (-32, 0.25))):   # (bigger: the sheet's fans)
+        d = (-F.fwd * math.cos(math.radians(ang)) + F.up * math.sin(math.radians(ang)) + F.side * s * 0.38).normalized()
+        nrm = (F.side * s - d * d.dot(F.side * s)).normalized()       # the fan's face, turned outwards
+        w = nrm.cross(d).normalized()
+        pth = [root - d * 0.01, root + d * ln * 0.5, root + d * ln]
+        parts.append(K.plate("Frill", pth, w, nrm, [0.06, 0.058, 0.007], 0.012, sides=6))
+        parts.append(K.tube("Rib", [root + nrm * 0.012, root + d * ln * 0.55 + nrm * 0.011, root + d * ln * 0.96 + nrm * 0.006],
+                            [0.011, 0.008, 0.003], resolution=2, bevel_res=1))
 
-# ---- the corbel on the stem, with a wave scroll on each side
+# ---- carved eyes: an almond eyeball set in the socket, an upper and a lower lid
+for s in (1, -1):
+    h = surface(F.P(1.04, 0.68, s * 0.6), -F.side * s) or F.P(1.04, 0.68, s * 0.09)
+    c = h - F.side * s * 0.006
+    parts.append(K.tube("Eye", [c + F.fwd * (0.032 * t) for t in (-1.0, -0.6, 0.0, 0.6, 1.0)],
+                        [0.004, 0.015, 0.019, 0.015, 0.004], resolution=2, bevel_res=2))
+    for lid, (amp, lift, rad) in (("LidUp", (0.022, 0.003, 0.008)), ("LidLow", (-0.017, -0.002, 0.006))):
+        arc = [c + F.side * s * 0.008 + F.fwd * (0.04 * math.cos(t)) + F.up * (amp * math.sin(t) + lift)
+               for t in (math.pi * k / 7 for k in range(8))]
+        parts.append(K.tube(lid, arc, [rad * (0.45 + 0.55 * math.sin(math.pi * k / 7)) for k in range(8)],
+                            resolution=2, bevel_res=1))
+
+# ---- the tail: a tapering curl under the loop, running into the loop's first point
+TAIL_C, TAIL_R, TURNS = (0.353, -0.776), 0.08, 1.15
+tail, trad = [], []
+for i in range(15):
+    dl = TURNS * (1 - i / 14)                            # turns still to go to the loop (the tip is innermost)
+    ph = math.radians(90 + 360 * dl)
+    r = TAIL_R * (0.35 + 0.65 * (1 - dl / TURNS))
+    tail.append(F.P(TAIL_C[0] + r * math.cos(ph), TAIL_C[1] + r * math.sin(ph), 0.12))
+    trad.append(0.012 + 0.058 * (i / 14) ** 1.4)
+parts.append(K.cut_clear(K.tube("Tail", tail, trad, resolution=3, bevel_res=3)))
+
+# ---- the corbel on the stem, with a wave scroll on each side (pass 1, unchanged)
 E = 0.06
 
 
@@ -78,14 +180,16 @@ for s in (1, -1):
     sp = K.spiral_points((-15.48, 3.45), x, 0.13, 0.02, math.radians(70), 1.25, n=18, clockwise=(s > 0))
     parts.append(K.cut_clear(K.tube("Wave", sp, [0.034 - 0.02 * i / 18 for i in range(19)], resolution=1, bevel_res=1)))
 
+SLOTS = ["Body", "Belly", "Fin", "Eye"]                 # Stage B part slots (lids are carved with the body)
+K.tag_parts(parts, [("Scute", 1), ("Spine", 2), ("Crest", 2), ("Frill", 2), ("Rib", 2), ("Eye", 3)])
 ob = K.join("Figurehead_SeaSerpent_LOD0", parts)
 tris = K.triangles(ob)
 lo = Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])
 hi = Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
 K.to_mount_space(ob)
-facts = {"name": "Sea Serpent", "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
+facts = {"name": "Sea Serpent", "pass": 2, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
          "world_bbox_min": [round(v, 3) for v in lo], "world_bbox_max": [round(v, 3) for v in hi],
-         "origin": "ATT_Figurehead (25 deg about X)",
-         "build": "coiled tube body + sculpted head (fused) + frills, spines, eyes + corbel with wave scrolls"}
+         "origin": "ATT_Figurehead (25 deg about X)", "slots": SLOTS,
+         "build": "pass 1 coil and S + dragon head sculpt (fused) + belly scutes, dorsal and head crests, rib frills, lidded eyes (ray cast onto the surface) + tail curl + corbel with wave scrolls; rigging cut per part"}
 print("FACT", facts)
 K.save(os.path.join(OUT, "sea_serpent_figurehead.blend"), [ob], facts, "Figurehead_SeaSerpent")
