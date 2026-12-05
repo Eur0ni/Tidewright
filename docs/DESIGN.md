@@ -252,6 +252,18 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-06 (Claude, second laptop, branch `dev/integration`): **Q23 forensic review, half done; the rest needs the
+  screen** (it was busy with a full-screen stream, so no imports or screenshots were taken). Done and tested in Studio
+  Play: the fort defence badge (`DevFortDefence`, matched the rule every turn), island names only in a match (harbor
+  fix), the whale on the server clock (no server change), the PactService error traced to our own test calls. Written,
+  not yet seen in Studio: the textured islands (`DevIslandTex`), the blue-green sea with shallows and foam
+  (`DevSeaV2`), dashed lanes and torus rings (`DevLinesV2`), the selection prototype (`prototypes/selection-v2`),
+  the upright spout. **Next, in this order:** Import 3D `art/production/roblox_export/board_dress/board_dress.glb` and
+  `board_v6/board_islands_v6.glb` (Creator Eur0ni, one upload each); pack into `assets/BoardDress`,
+  `assets/BoardArtV6` (positions: the world vertex box, `roblox-brain/tools/glb-box`) and fill
+  `src/client/Match/BoardDressData.luau`; then the after shots at the angles of `Media/q23-audit/before`, six seats,
+  phone landscape (device emulator), harbor, Chandler, whale, performance on / off (`ProbePerf`), a short recording.
+  Everything in `art/production/INTEGRATION-AUDIT.md`.
 - 2026-12-05 (Claude, second laptop, branch `dev/integration`): **Q22 integration stages A-D are in the development
   build behind switches; Stage E done in Studio** (a whole AI match, runTests 94/94, Studio frame-time baseline, whale
   and banner cleanup, phone-sized Studio preview). Status, results and the **owner checklist** (who publishes: all
