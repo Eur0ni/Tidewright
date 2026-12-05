@@ -311,6 +311,28 @@ foreach ($sh in @(@('lineup-300','k01-lineup-300.jpg'), @('home-140','k02-home-1
 }
 $jobs += @{ Name = 'kit4-diag'; Group = 'kit4d'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'diag_kit_v4.py')
             Out = @('kit_v4\never-written.txt') }
+# island kit v5 (Q18 direction): the stronger great port and three LODs per island
+$jobs += @{ Name = 'kit5-build'; Group = 'kit5'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_kit_v5.py')
+            Out = @('kit_v5\kit-v5-facts.json') }
+$jobs += @{ Name = 'kit5-ascii'; Group = 'kit5d'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_kit_v5.py', '--', 'ascii=great')
+            Out = @('kit_v5\never-written.txt') }
+foreach ($sh in @(@('lineup-300','m01-lineup-300-lod1.jpg'), @('home-140','m02-home-140-lod1.jpg'), @('great-140','m03-great-140-lod1.jpg'), @('cove-140','m04-cove-140-lod1.jpg'), @('reef-140','m05-reef-140-lod1.jpg'), @('home','m06-home.jpg'), @('great','m07-great.jpg'), @('cove','m08-cove.jpg'), @('reef','m09-reef.jpg'), @('fort','m10-fort.jpg'), @('overhead','m11-overhead.jpg'), @('board-600','m12-board-600-lod2.jpg'), @('great-lod1','m13-great-lod1.jpg'), @('great-lod2','m14-great-lod2.jpg'), @('harbor','m15-great-harbor.jpg'))) {
+  $jobs += @{ Name = "kit5-$($sh[0])"; Group = 'kit5'; Dir = 'islands'; Args = @('-b', 'kit_v5\kit_v5.blend', '--factory-startup', '--python', 'render_kit_v5.py', '--', 'kit_v5\renders', "shot=$($sh[0])", 'samples=24', 'pct=100')
+              Out = @("kit_v5\renders\$($sh[1])") }
+  $jobs += @{ Name = "kit5p-$($sh[0])"; Group = 'kit5p'; Dir = 'islands'; Args = @('-b', 'kit_v5\kit_v5.blend', '--factory-startup', '--python', 'render_kit_v5.py', '--', 'kit_v5\preview', "shot=$($sh[0])", 'samples=8', 'pct=50')
+              Out = @("kit_v5\preview\$($sh[1])") }
+}
+# board v4 (priority 6 preparation): kit v5 islands on the 21-island board, board v3's cameras
+$jobs += @{ Name = 'board-v4'; Group = 'board-v4'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_board_v4.py')
+            Out = @('board\board_v4.blend', 'board\board-v4-manifest.json') }
+foreach ($sh in @(@('overhead', '01-overhead'), @('start-600', '02-start-600'), @('mid-300', '03-mid-300'), @('closest-140', '04-closest-140'),
+                  @('home', '05-home-harbor'), @('cove', '06-neutral-cove'), @('great', '07-great-port'), @('fort', '08-fortified'),
+                  @('ship', '09-ship-scale'), @('phone-600', '10-phone-600'), @('phone-140', '11-phone-140'), @('reef', '12-reef'))) {
+  $jobs += @{ Name = "board-v4-$($sh[0])"; Group = 'board-v4-shots'; Dir = 'islands'; Args = @('-b', 'board\board_v4.blend', '--factory-startup', '--python', 'render_board_v4.py', '--', 'board\renders_v4', "shot=$($sh[0])", 'samples=24', 'pct=80')
+              Out = @("board\renders_v4\$($sh[1]).jpg") }
+  $jobs += @{ Name = "board-v4p-$($sh[0])"; Group = 'board-v4-preview'; Dir = 'islands'; Args = @('-b', 'board\board_v4.blend', '--factory-startup', '--python', 'render_board_v4.py', '--', 'board\renders_v4_preview', "shot=$($sh[0])", 'samples=8', 'pct=40')
+              Out = @("board\renders_v4_preview\$($sh[1]).jpg") }
+}
 $figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass2'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass2'), @('lady-of-the-lantern', 'build_lady_fig.py', 'lady-of-the-lantern\lady_figurehead.blend', 'renders_pass2', 'detail=-0.08,-15.93,4.33,0.64'))
 foreach ($fa in $figa) {
   $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])
