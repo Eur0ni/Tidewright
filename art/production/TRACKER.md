@@ -102,6 +102,11 @@ After the Q17/Q18 production direction of 6 Dec.
 - Next: (6) board pass with the four kinds, (7) cosmetics, (8) banner wind script, (9) integration plan.
 
 ## Package 17 (5 Dec 2026, late): the living whale, review ready
+- **Direction (6 Dec):** technical approach, three LODs and the 10-bone skeleton provisionally accepted. For the game:
+  the uploaded skeletal clips (swim, surface, dive) played by a light client-side controller (movement, transitions,
+  random surfacing intervals, spout particles in sync); no script-driven bones unless it shows a real advantage. The
+  whale stays decorative: never in the way of ship selection, movement, ownership rings or readability; keep the 1.5x
+  board scale. (For the integration plan, priority 9.)
 - Priority 4 of the consolidated review. Skin: `tools/matlib.py` `whale_skin` (object-space mottling, paler belly,
   prune wrinkles behind the head, sparse straight scars and sucker rings on the head, cream lips, wet roughness),
   classified by the model's part groups (`fig_schemes.py` `by_group`), baked by `figureheads/stage_b.py` (which now
