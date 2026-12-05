@@ -236,17 +236,18 @@
    "radius": 3.8,
    "wall_h": 2.4,
    "conflicts": [],
-   "z": 2.57,
+   "z": 1.72,
    "ground_high": 3.62,
    "ground_low": -0.69,
    "land": 0.56,
-   "foundation": 3.36,
-   "ramp": 3.75,
+   "foundation": 2.51,
+   "rock_wedges": 1,
+   "ramp": 2.0,
    "landing": true,
    "tris": [
-    1171,
-    1121,
-    269
+    1341,
+    1191,
+    279
    ]
   },
   "tris_lod0": {

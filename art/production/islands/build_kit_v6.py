@@ -151,7 +151,7 @@ def reef():
         weather=V(-0.5, 1), anchor=None, town_n=0,
         landmarks=[("beacon", V(7.3, 5.8), 1.2, None)],     # the east rise
         wreck=(V(-2.0, 1.9), a), trees_at=[(V(-5.2, 3.4), 2.6), (V(-3.6, 2.6), 2.2), (V(-6.2, -5.6), 2.0)],
-        fort=(V(3.4, -1.2), 3.8, 2.4),                                 # the main rock: a sea fort
+        fort=(V(3.4, -1.2), 3.8, 2.4, dict(sink=0.85, rocks=True)),     # the main rock: a sea fort; Q21 review: less bulk, on the rocks
         trees=0, boulders=16)
     return L, plan
 
@@ -450,9 +450,10 @@ def fort_gate(plan):
 
 def fort_geo(L, plan, level):
     """The constructed fort of this island at a detail level (its own object: shown only when the game has a fort)."""
-    fc, Rf, wh = plan["fort"]
+    fc, Rf, wh = plan["fort"][:3]
+    opts = plan["fort"][3] if len(plan["fort"]) > 3 else {}            # a sea fort's options (the reef)
     G = S.make_geo(level)
-    info = S.built_fort(G, L, fc, Rf, fort_gate(plan), 5, wh)
+    info = S.built_fort(G, L, fc, Rf, fort_gate(plan), 5, wh, **opts)
     return G, info
 
 

@@ -187,12 +187,42 @@ def game_material(label, maps):
     return g.mat
 
 
-def decimated(src, suffix, target):
-    """An edge-collapse copy of LOD0 that keeps UV seams (so the same maps fit), on the same mount."""
+def drop_small_parts(me, min_area):
+    """Delete the loose parts smaller than min_area (m2): thin carved pieces (crest blades, belly plates, eyes) that a
+    hard decimation would tear into shards. The main body, the tail and the bracket stay. Returns the faces removed."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    seen, kill = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        seen.add(f.index)
+        stack, comp = [f], []
+        while stack:
+            x = stack.pop()
+            comp.append(x)
+            for e in x.edges:
+                for g in e.link_faces:
+                    if g.index not in seen:
+                        seen.add(g.index)
+                        stack.append(g)
+        if sum(c.calc_area() for c in comp) < min_area:
+            kill.extend(comp)
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    return len(kill)
+
+
+def decimated(src, suffix, target, min_part=0.0):
+    """An edge-collapse copy of LOD0 that keeps UV seams (so the same maps fit), on the same mount. min_part: first drop
+    the loose parts smaller than that (m2; the Sea Serpent's LOD2, 6 Dec: its thin crests broke into shards)."""
     o = bpy.data.objects.new(src.name.replace("_LOD0", suffix), src.data.copy())
     for c in src.users_collection:
         c.objects.link(o)
     o.matrix_world = src.matrix_world.copy()
+    if min_part > 0:
+        facts["%s_dropped_faces" % suffix.strip("_").lower()] = drop_small_parts(o.data, min_part)
     tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if tris > target:
         md = o.modifiers.new("D", "DECIMATE")
@@ -215,12 +245,15 @@ def decimated(src, suffix, target):
 big = game_material(str(SIZE), imgs)
 lite = game_material(str(SMALL), small)
 l1 = decimated(ob, "_LOD1", S["lod1"])
-l2 = decimated(ob, "_LOD2", S["lod2"])
+l2 = decimated(ob, "_LOD2", S["lod2"], S.get("lod2_min_part", 0.0))
 for o, m in ((ob, big), (l1, lite), (l2, lite)):
     o.data.materials.clear()
     o.data.materials.append(m)
     for p in o.data.polygons:                        # the gilt faces pointed at slot 1, which is gone
         p.material_index = 0
+for o in (ob, l1, l2):                               # bake-only helper data (the serpent's belly weight) never ships
+    for a in [a.name for a in o.data.attributes if a.name.startswith("bake_")]:
+        o.data.attributes.remove(o.data.attributes[a])
 facts["lod1_triangles"] = sum(len(p.vertices) - 2 for p in l1.data.polygons)
 facts["lod2_triangles"] = sum(len(p.vertices) - 2 for p in l2.data.polygons)
 facts["roblox"] = "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"

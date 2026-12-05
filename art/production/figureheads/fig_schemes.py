@@ -111,6 +111,23 @@ SCHEMES = {
                                      "Teeth": PC("FW_Teeth", "#d6cab0", wear=0.2, facets=0.2),
                                      "Eye": PC("FW_Eye", "#241c17", wear=0.1, rough=0.35, facets=0.0)},
                   lod1=1600, lod2=320),
+    # the sheet's serpent (6 Dec): sea-green paint worn to pale grey oak along the grain, small carved scales on the
+    # body (normal only), the belly, its plates and the bracket pale weathered wood, the crests and frills a deeper green, a dark eye
+    "sea-serpent": dict(file="sea-serpent/sea_serpent_figurehead.blend", prefix="Figurehead_SeaSerpent",
+                        classify=by_slot(["Body", "Belly", "Fin", "Eye"]),
+                        materials=lambda: {"Body": PC("FS_Body", "#66795f", light="#a99a80", dark="#75664f", wear=0.56, grain="Y",
+                                                      patch=(3.0, 0.6), scales=0.6, scale_size=0.028, alt="#b4aa92"),
+                                           "Belly": PC("FS_Belly", "#b4aa92", light="#a99a80", dark="#75664f", wear=0.3, grain="X", facets=0.4),
+                                           "Fin": PC("FS_Fin", "#4b6a52", light="#a99a80", dark="#75664f", wear=0.5, grain="Y", patch=(4.0, 0.6)),
+                                           "Eye": PC("FS_Eye", "#221b16", wear=0.1, rough=0.35, facets=0.0)},
+                        lod1=1800, lod2=360, lod2_min_part=0.1),    # LOD2: body, tail and bracket only (under a stud)
+    # the sheet's kraken (6 Dec): dark weathered oak under an old dark stain, worn through to warm brown wood on the
+    # curls' edges and the high points; the suckers a little warmer and more worn, a dark eye
+    "kraken": dict(file="kraken/kraken_figurehead.blend", prefix="Figurehead_Kraken", classify=by_slot(["Body", "Sucker", "Eye"]),
+                   materials=lambda: {"Body": PC("FK_Body", "#5f564e", light="#8c6a4b", dark="#5a4130", wear=0.5, grain="Z", patch=(3.0, 0.45)),
+                                      "Sucker": PC("FK_Sucker", "#6e5a49", light="#957254", dark="#5a4130", wear=0.55, grain="Z", facets=0.3),
+                                      "Eye": PC("FK_Eye", "#1e1915", wear=0.1, rough=0.35, facets=0.0)},
+                   lod1=1800, lod2=360, lod2_min_part=0.1),
     # the living whale in the bay (not a figurehead; the same Stage B pipeline). README: LODs ~4.8k / 1.5k / 600.
     "ambient-whale": dict(file="../ambient-whale/ambient_whale.blend", prefix="AmbientWhale",
                           classify=by_group("AmbientWhale_LOD0", {"Jaw": "Jaw", "Eye": "Eye"}, ["Skin", "Jaw", "Eye"]),

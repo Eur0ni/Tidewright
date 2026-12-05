@@ -987,11 +987,14 @@ def gilt(name, gold="#b08a3e", bole="#8a5a2c", wood="#3a2818"):
 
 
 def painted_carving(name, paint, light="#7a5c40", dark="#46321f", wear=0.35, grain="Z", rough=0.6, facets=0.6,
-                    patch=(2.5, 0.8)):
+                    patch=(2.5, 0.8), scales=0.0, scale_size=0.03, alt=None, alt_attr="bake_belly"):
     """Painted figurehead carving (5 Dec, Stage B for The Whale's blue-grey and The Gull's white, grey wings and
     yellow beak): old oil paint on carved oak, faded unevenly, the grain telegraphing through it, worn to the wood on
     the rubbed high points and edges and in streaks along the grain, dirty in the carved hollows. The paint stands a
-    hair proud of the bare wood (a small step in the normal). wear 0 = sound paint, 1 = mostly bare."""
+    hair proud of the bare wood (a small step in the normal). wear 0 = sound paint, 1 = mostly bare.
+    scales > 0 (6 Dec, the Sea Serpent: "small scales as baked normals"): small carved scales, cells about scale_size
+    across with cut grooves between them, in the normal and a little dirt in the grooves; no geometry.
+    alt: a second paint, blended in by the mesh's float attribute alt_attr (0..1; the serpent's pale belly band)."""
     g = N(name)
     st = {"X": (0.6, 9.0, 9.0), "Y": (9.0, 0.6, 9.0), "Z": (9.0, 9.0, 0.6)}[grain]
     p = g.coords("Object", st)
@@ -1012,12 +1015,19 @@ def painted_carving(name, paint, light="#7a5c40", dark="#46321f", wear=0.35, gra
     lo = 0.66 - 0.3 * wear
     bare = g.ss(lo, lo + 0.05, g.add(g.mul(g.noise(pw, 4.0, 5.0, 0.62), 0.9), g.mul(edge, 0.5)))
     coat = g.cmix(srgb(paint), g.cmul(srgb(paint), 0.82), g.mul(g.noise(praw, 4.0, 3.0, 0.5), 0.6))   # faded unevenly
+    if alt:
+        at = g.node("ShaderNodeAttribute", attribute_name=alt_attr)
+        coat = g.cmix(coat, srgb(alt), g.clamp(at.outputs["Fac"]))
     coat = g.cmul(coat, g.add(0.95, g.mul(g.sub(fibre, 0.5), 0.14)))                                # grain showing
     col = g.cmix(coat, wood, bare)
     col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))
     r = g.add(g.mix(rough, 0.78, bare), g.mul(cav, 0.08))
     h = g.add(g.mul(g.sub(1.0, bare), 0.25), g.add(g.mul(streak, 0.2), g.mul(fibre, 0.1)))
     h = g.add(h, g.mul(g.voronoi(praw, 22.0, "F1"), facets))   # tool marks under the paint: it is carved, not cast
+    if scales > 0:
+        cell = g.ss(0.015, 0.16, g.voronoi(praw, 1.0 / scale_size, "DISTANCE_TO_EDGE"))   # 0 in the groove, 1 on a scale
+        h = g.add(h, g.mul(cell, scales))
+        col = g.cmul(col, g.sub(1.0, g.mul(g.sub(1.0, cell), 0.36 * scales)))
     g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.3, 0.002))
     return g.mat
 

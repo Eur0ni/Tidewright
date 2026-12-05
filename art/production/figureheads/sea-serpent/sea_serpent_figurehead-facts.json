@@ -1,14 +1,14 @@
 {
  "name": "Sea Serpent",
- "pass": 2,
- "triangles": 9582,
+ "pass": 3,
+ "triangles": 11168,
  "size_m (x, y, z)": [
-  0.6,
+  0.59,
   1.78,
   2.07
  ],
  "world_bbox_min": [
-  -0.307,
+  -0.293,
   -16.562,
   2.998
  ],

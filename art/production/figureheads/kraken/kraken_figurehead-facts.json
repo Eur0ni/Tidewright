@@ -1,21 +1,21 @@
 {
  "name": "The Kraken",
- "pass": 2,
- "triangles": 8560,
+ "pass": 3,
+ "triangles": 9800,
  "size_m (x, y, z)": [
-  1.14,
-  1.57,
+  1.19,
+  1.58,
   1.99
  ],
  "world_bbox_min": [
-  -0.569,
-  -16.356,
+  -0.592,
+  -16.361,
   2.997
  ],
  "world_bbox_max": [
-  0.569,
+  0.593,
   -14.783,
-  4.984
+  4.985
  ],
  "origin": "ATT_Figurehead (25 deg about X)",
  "slots": [

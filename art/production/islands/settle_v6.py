@@ -20,6 +20,7 @@ import settle_v5 as S5
 from settle_v5 import *  # noqa: F401,F403  (callers use settle_v6 in place of settle_v5)
 from settle_v5 import bastion_trace, scale_from, frame, roof, windows, tube, v2
 import settle_v4 as S4
+import random
 
 if "FortFlag" not in S4.SLOTS:                                       # the owner's flag: its own material slot
     S4.SLOTS.append("FortFlag")
@@ -29,24 +30,68 @@ def _g(L, p):
     return L.height(p.x, p.y)
 
 
-def fort_level(L, c, Rf, gate_dir, n=5):
-    """The fort's reference height z (yard at z + 1.2) and the ground facts used by the checks and the facts file."""
+def fort_level(L, c, Rf, gate_dir, n=5, sink=0.0):
+    """The fort's reference height z (yard at z + 1.2) and the ground facts used by the checks and the facts file.
+    sink: lower the yard by this much (a sea fort on a rock: a shorter foundation; the rock's top may show in the yard)."""
     gd = gate_dir.normalized()
     yaw = math.atan2(gd.y, gd.x) + math.pi / n
     tr = bastion_trace(c, Rf, n, yaw)
     inner = scale_from(c, tr, -1.05)
     samp = [c] + inner + [c + (p - c) * 0.5 for p in tr] + [c + (p - c) * 0.8 for p in inner]
     hi = max(_g(L, p) for p in samp)
-    z = max(hi - 1.05, 0.35)                                         # the yard clears every rock; never at the waterline
+    z = max(hi - 1.05 - sink, 0.35)                                  # the yard clears every rock; never at the waterline
     base = [_g(L, p) for p in scale_from(c, tr, 0.5)]
     return dict(z=z, ground_high=hi, ground_low=min(base), land=sum(1 for h in base if h > 0.05) / len(base),
                 foundation=max(0.0, (z - 0.5) - (min(base) - 0.6)))
 
 
-def built_fort(G, L, c, Rf, gate_dir, n=5, wall_h=2.6):
-    """The constructed fort (see the module notes). Returns the fort_level facts."""
+def rock_skirt(G, L, c, tr, z, z1, out_of, gd, seed=7):
+    """Natural rock against the foot of the foundation wherever it stands high (a sea fort on a reef: Q21 review, the
+    reef foundation was too bulky). Each wall segment gets a leaning wedge of rock: its inner edge on the battered face
+    at 48-70% of the exposed height, sloping down and out into the shallows; neighbours overlap, heights vary. The
+    gate side stays clear for the ramp. Fewer, wider wedges at the lower detail levels."""
+    rng = random.Random(seed + int(c.x * 7 + c.y * 13))
+    lv = S5.lod(G)
+    step = 1 if lv == 0 else (2 if lv == 1 else 5)
+    n = len(tr)
+    made = 0
+    for i in range(0, n, step):
+        j = (i + step) % n
+        a, b = tr[i], tr[j]
+        mid = (a + b) / 2
+        nrm = (mid - c).normalized()
+        if nrm.dot(gd.normalized()) > 0.93:                            # the gate and its ramp
+            continue
+        g = _g(L, mid + nrm * 0.9)
+        h = (z - 0.5) - g                                              # exposed foundation height at this segment
+        if h < 0.7:
+            continue
+        zt = g + h * rng.uniform(0.48, 0.7)
+        zb = min(g, 0.0) - 0.45
+        depth = rng.uniform(0.9, 1.5) * min(1.0, 0.45 + 0.25 * h)
+        span = (b - a)
+        a2, b2 = a - span * 0.14, b + span * 0.14                      # overlap the neighbours: no gaps
+        def face_off(zz):                                              # the battered face's offset at height zz
+            z0 = min(z - 0.5, g - 0.6)
+            out = out_of(z0)
+            t = max(0.0, min(1.0, (z1 - zz) / max(z1 - z0, 0.1)))
+            return out * t - 0.12
+        oi_t, oi_b = face_off(zt), face_off(zb)
+        ztop_out = zt - rng.uniform(0.45, 0.8) * min(h, 2.5) * 0.5
+        bot = [Vector((p.x, p.y, zb)) for p in (a2 + nrm * oi_b, b2 + nrm * oi_b, b2 + nrm * (oi_b + depth), a2 + nrm * (oi_b + depth))]
+        jt = rng.uniform(-0.12, 0.12)
+        top = [Vector((p.x, p.y, hz)) for p, hz in ((a2 + nrm * oi_t, zt + jt), (b2 + nrm * oi_t, zt - jt),
+                                                    (b2 + nrm * (oi_t + depth * 0.62), ztop_out), (a2 + nrm * (oi_t + depth * 0.62), ztop_out + jt))]
+        G.prism(bot, top, "Rock", "Rock")
+        made += 1
+    return made
+
+
+def built_fort(G, L, c, Rf, gate_dir, n=5, wall_h=2.6, sink=0.0, rocks=False):
+    """The constructed fort (see the module notes). Returns the fort_level facts.
+    sink and rocks: a sea fort's options (a lower yard, natural rock against the foot of the foundation)."""
     s = Rf / 6.0                                                     # the v5 fort was drawn at Rf 6
-    info = fort_level(L, c, Rf, gate_dir, n)
+    info = fort_level(L, c, Rf, gate_dir, n, sink)
     z = info["z"]
     gd = gate_dir.normalized()
     yaw = math.atan2(gd.y, gd.x) + math.pi / n
@@ -64,6 +109,8 @@ def built_fort(G, L, c, Rf, gate_dir, n=5, wall_h=2.6):
         bot.append(Vector((q.x, q.y, z0)))
         top.append(Vector((p.x, p.y, z1)))
     G.prism(bot, top, "Masonry")
+    if rocks:
+        info["rock_wedges"] = rock_skirt(G, L, c, tr, z, z1, lambda z0: 0.5 + 0.12 * ((z - 0.5) - z0), gd)
     if S5.lod(G) == 0:                                               # a plinth course where the foundation shows
         pl = scale_from(c, tr, 0.56)
         pl2 = scale_from(c, tr, 0.5)
@@ -158,8 +205,14 @@ def built_fort(G, L, c, Rf, gate_dir, n=5, wall_h=2.6):
     rh = 1.7 * max(s, 0.8)
     roof(G, kc, gy, kw, kw, zc + kh, rh, "pyramid", "RoofDark", "Masonry", over=0.2)
     tp = zc + kh + rh
-    G.box(kc, 0.0, 0.06, 0.06, tp - 0.3, tp + 2.4, "Iron")
+    # the owner's flag; twice the size at LOD2 (beyond 300 studs), where the fort is a few pixels and the flag is what
+    # says "fort, owned by ..." (Q21 review: forts must stay recognisable at full-board zoom)
+    f = 2.0 if S5.lod(G) == 2 else 1.0
+    G.box(kc, 0.0, 0.06 * f, 0.06 * f, tp - 0.3, tp + 2.4 * f, "Iron")
     P = frame(kc, gy)
-    G.face([P(0.06, 0, tp + 1.45), P(1.55, 0, tp + 1.62), P(1.5, 0, tp + 2.08), P(0.06, 0, tp + 2.38)], "FortFlag")
-    G.face([P(0.06, 0, tp + 2.38), P(1.5, 0, tp + 2.08), P(1.55, 0, tp + 1.62), P(0.06, 0, tp + 1.45)], "FortFlag")
+    G.face([P(0.06 * f, 0, tp + 1.45 * f), P(1.55 * f, 0, tp + 1.62 * f), P(1.5 * f, 0, tp + 2.08 * f), P(0.06 * f, 0, tp + 2.38 * f)], "FortFlag")
+    # the back face a hair behind the front one: two faces in the same place shadow each other (a black flag in
+    # Cycles from some sides) and flicker in Roblox
+    d = 0.015 * f
+    G.face([P(0.06 * f, d, tp + 2.38 * f), P(1.5 * f, d, tp + 2.08 * f), P(1.55 * f, d, tp + 1.62 * f), P(0.06 * f, d, tp + 1.45 * f)], "FortFlag")
     return info

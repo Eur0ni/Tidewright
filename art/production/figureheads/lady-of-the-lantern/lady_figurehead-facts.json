@@ -1,19 +1,19 @@
 {
  "name": "Lady of the Lantern",
- "pass": 2,
- "triangles": 12504,
+ "pass": 3,
+ "triangles": 13380,
  "size_m (x, y, z)": [
-  0.53,
+  0.65,
   1.51,
   1.83
  ],
  "world_bbox_min": [
-  -0.285,
+  -0.291,
   -16.19,
   2.843
  ],
  "world_bbox_max": [
-  0.249,
+  0.355,
   -14.68,
   4.671
  ],

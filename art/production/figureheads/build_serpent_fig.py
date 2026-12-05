@@ -10,6 +10,15 @@ Pass 2 (5 Dec, consolidated review: "geometry revision required"). Kept: the S p
   neck, and a webbed frill fan with carved ribs behind each jaw;
 - neck anatomy: carved belly plates (scutes) down the front of the S, the rest of the scales left to the normal map;
 - a more ornamental coil: the tail now ends in a tapering curl under the loop.
+Pass 3 (6 Dec, conditional approval, one focused correction): the neck tapers to the head (0.20 to 0.104; from the
+front it was an even column), the lower coil is about 13% tighter, and the tail now ends in a big spiral lying on the
+right flank of the bracket, as on the model sheet (1.75 turns, a thick outer turn to a fine tip). The old curl hung under
+the coil, below the bobstay clearance line, so the rigging cut took most of it. The tail's spiral takes the place of the
+bracket's right-hand wave scroll (same centre); the bracket itself and its left scroll are unchanged.
+Head, crests, fins, frills, belly plates and the mount are pass 2's.
+Stage B tags (6 Dec): the belly plates, the bracket and its scroll are the pale Belly slot (the sheet's bare weathered
+wood); the body, head and tail are green paint, and a soft-edged pale band runs down the front of the neck (a bake-only
+vertex weight, so its edge does not follow the triangles).
 The body and head are fused (voxel remesh); everything else is a crisp part placed on the fused surface (ray cast).
 Parts are tagged for Stage B (Body, Belly, Fin, Eye). Rigging cut per part near the ropes.
 
@@ -28,15 +37,17 @@ os.makedirs(OUT, exist_ok=True)
 F = K.Frame((0, -15.24, 3.92), 12)
 B = K.blob_el
 
-# ---- the body (pass 1, unchanged): one loop that crosses from side to side, then an S up to the head
+# ---- the body: one loop that crosses from side to side, then an S up to the head (pass 3: a tighter loop, a neck
+# that tapers to the head)
+LOOP_C, LOOP_R, LOOP_SIDE = (0.40, -0.45), (0.235, 0.215), 0.095
 path, radii = [], []
 for i in range(15):
     t = i / 14
     ang = math.radians(-100 + 360 * t)
-    path.append(F.P(0.40 + 0.27 * math.cos(ang), -0.45 + 0.25 * math.sin(ang), 0.12 * math.cos(math.pi * t)))
-    radii.append(0.07 + 0.12 * t)
-S_CURVE = [(0.64, -0.10, -0.05, 0.19), (0.50, 0.14, -0.02, 0.175), (0.58, 0.38, 0.0, 0.16), (0.74, 0.54, 0.0, 0.145),
-           (0.86, 0.60, 0.0, 0.13)]
+    path.append(F.P(LOOP_C[0] + LOOP_R[0] * math.cos(ang), LOOP_C[1] + LOOP_R[1] * math.sin(ang), LOOP_SIDE * math.cos(math.pi * t)))
+    radii.append(0.07 + 0.13 * t)
+S_CURVE = [(0.64, -0.10, -0.05, 0.20), (0.50, 0.14, -0.02, 0.165), (0.58, 0.38, 0.0, 0.132), (0.74, 0.54, 0.0, 0.106),
+           (0.86, 0.60, 0.0, 0.09)]
 for (a, b, c, r) in S_CURVE:
     path.append(F.P(a, b, c))
     radii.append(r)
@@ -152,15 +163,44 @@ for s in (1, -1):
         parts.append(K.tube(lid, arc, [rad * (0.45 + 0.55 * math.sin(math.pi * k / 7)) for k in range(8)],
                             resolution=2, bevel_res=1))
 
-# ---- the tail: a tapering curl under the loop, running into the loop's first point
-TAIL_C, TAIL_R, TURNS = (0.353, -0.776), 0.08, 1.15
+# ---- the tail (pass 3): a big spiral on the right flank of the bracket, centred where the right wave scroll was,
+# winding out to its lowest point and running forward along the coil's underside into the loop's first point (it runs
+# on a little past it, so neither tube end shows). All of it is well above the bobstay clearance line.
+TAIL_R, TURNS, NT, TAIL_THICK = 0.135, 1.75, 30, 0.052
+SCROLL_C = (-15.48, 3.45)                                # the bracket's wave scroll centre (world y, z)
+_a0 = math.radians(-100)
+_first = (LOOP_C[0] + LOOP_R[0] * math.cos(_a0), LOOP_C[1] + LOOP_R[1] * math.sin(_a0))
+_d = Vector((0.0, SCROLL_C[0], SCROLL_C[1])) - F.o
+TAIL_C = (_d.dot(F.fwd), _d.dot(F.up))
+_zc = SCROLL_C[1]
+_zcut = 2.5 + (-14.455 - (SCROLL_C[0] + TAIL_R * F.up.y)) / 1.9617 + 0.08 / 0.891
 tail, trad = [], []
-for i in range(15):
-    dl = TURNS * (1 - i / 14)                            # turns still to go to the loop (the tip is innermost)
-    ph = math.radians(90 + 360 * dl)
-    r = TAIL_R * (0.35 + 0.65 * (1 - dl / TURNS))
-    tail.append(F.P(TAIL_C[0] + r * math.cos(ph), TAIL_C[1] + r * math.sin(ph), 0.12))
-    trad.append(0.012 + 0.058 * (i / 14) ** 1.4)
+
+
+def tail_side(z_world):
+    """On the bracket's flank: its half-width at that height plus most of the tail's own thickness."""
+    return 0.09 + 0.08 * max(0.0, min(1.0, (z_world - 3.10) / 0.5)) + 0.032
+
+
+for i in range(NT):
+    dl = TURNS * (1 - i / (NT - 1))                      # turns still to go to the lowest point (the tip is innermost)
+    ph = math.radians(-90 - 360 * dl)
+    r = TAIL_R * (0.2 + 0.8 * (1 - dl / TURNS))
+    p = F.P(TAIL_C[0] + r * math.cos(ph), TAIL_C[1] + r * math.sin(ph))
+    tail.append(p + F.side * tail_side(p.z))
+    trad.append(0.012 + (TAIL_THICK - 0.012) * (i / (NT - 1)) ** 1.15)
+_s0 = tail_side(tail[-1].z)
+for k in (1, 2, 3):                                      # forward along the coil's underside to the loop's first point
+    t = k / 4
+    a = TAIL_C[0] + (_first[0] - TAIL_C[0]) * t
+    b = (TAIL_C[1] - TAIL_R) + (_first[1] - TAIL_C[1] + TAIL_R) * (3 * t * t - 2 * t ** 3)
+    tail.append(F.P(a, b, _s0 + (LOOP_SIDE - _s0) * (3 * t * t - 2 * t ** 3)))
+    trad.append(TAIL_THICK + (0.07 - TAIL_THICK) * t)
+tail.append(F.P(_first[0], _first[1], LOOP_SIDE))
+trad.append(0.07)
+tail.append(F.P(_first[0] + 0.05, _first[1] - 0.004, LOOP_SIDE))   # on into the body: hides both tube ends
+trad.append(0.068)
+print("TAIL centre (frame)", [round(v, 3) for v in TAIL_C], "world z", round(_zc, 3), "clear line", round(_zcut, 3))
 parts.append(K.cut_clear(K.tube("Tail", tail, trad, resolution=3, bevel_res=3)))
 
 # ---- the corbel on the stem, with a wave scroll on each side (pass 1, unchanged)
@@ -175,19 +215,44 @@ corbel = K.profile_solid("Corbel", [
     (K.stem_y(3.10) + E, 3.10), (K.stem_y(3.45) + E, 3.45), (K.stem_y(3.75) + E, 3.75), (-15.45, 3.72),
     (-15.70, 3.62), (-15.55, 3.38), (-15.35, 3.20), (-15.25, 3.10)], 1.0, bevel=0.02, resolution=3, width_fn=corbel_w)
 parts.append(K.cut_clear(corbel))
-for s in (1, -1):
+for s in (-1,):                                          # (the right side carries the tail's spiral)
     x = s * (corbel_w(3.45) + 0.012)
     sp = K.spiral_points((-15.48, 3.45), x, 0.13, 0.02, math.radians(70), 1.25, n=18, clockwise=(s > 0))
     parts.append(K.cut_clear(K.tube("Wave", sp, [0.034 - 0.02 * i / 18 for i in range(19)], resolution=1, bevel_res=1)))
 
 SLOTS = ["Body", "Belly", "Fin", "Eye"]                 # Stage B part slots (lids are carved with the body)
-K.tag_parts(parts, [("Scute", 1), ("Spine", 2), ("Crest", 2), ("Frill", 2), ("Rib", 2), ("Eye", 3)])
+K.tag_parts(parts, [("Scute", 1), ("Spine", 2), ("Crest", 2), ("Frill", 2), ("Rib", 2), ("Eye", 3), ("Corbel", 1), ("Wave", 1)])
+
 ob = K.join("Figurehead_SeaSerpent_LOD0", parts)
+
+
+def belly_weights(ob):
+    """The sheet's pale belly: a band down the front of the neck, soft-edged. A per-vertex weight ("bake_belly", 0..1)
+    from how squarely the surface faces the front of the S, fading in above the coil; the Body material blends its paint
+    to pale wood by it when Stage B bakes. Bake-only data: stage_b.py deletes it before the game meshes are saved."""
+    def ss(a, b, x):
+        t = max(0.0, min(1.0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    us = [0.02 + 3.76 * i / 149 for i in range(150)]
+    samples = [(u,) + neck(u) for u in us]
+    at = ob.data.attributes.new("bake_belly", "FLOAT", "POINT")
+    n = 0
+    for v in ob.data.vertices:
+        u, pt, tan, front, r = min(samples, key=lambda sm: (sm[1] - v.co).length_squared)
+        w = 0.0
+        if (pt - v.co).length < r * 1.45 + 0.03:
+            w = ss(0.52, 0.74, v.normal.dot(front)) * ss(0.05, 0.35, u)
+        at.data[v.index].value = w
+        n += w > 0.5
+    return n
+
+
+print("BELLY verts", belly_weights(ob))
 tris = K.triangles(ob)
 lo = Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])
 hi = Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
 K.to_mount_space(ob)
-facts = {"name": "Sea Serpent", "pass": 2, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
+facts = {"name": "Sea Serpent", "pass": 3, "triangles": tris, "size_m (x, y, z)": [round(v, 2) for v in hi - lo],
          "world_bbox_min": [round(v, 3) for v in lo], "world_bbox_max": [round(v, 3) for v in hi],
          "origin": "ATT_Figurehead (25 deg about X)", "slots": SLOTS,
          "build": "pass 1 coil and S + dragon head sculpt (fused) + belly scutes, dorsal and head crests, rib frills, lidded eyes (ray cast onto the surface) + tail curl + corbel with wave scrolls; rigging cut per part"}

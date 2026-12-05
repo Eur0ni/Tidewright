@@ -37,8 +37,8 @@
   "islands_failing_checks": {},
   "camera_score_mean": 0.726,
   "camera_score_mean_v4": 0.267,
-  "fort_triangles_lod1": 1121,
-  "fort_triangles_lod2": 269
+  "fort_triangles_lod1": 1211,
+  "fort_triangles_lod2": 289
  },
  "islands": {
   "H1": {
@@ -241,14 +241,14 @@
     "point_blender": [
      -3.61,
      169.96,
-     3.51
+     2.66
     ],
     "point_roblox": [
      -3.61,
-     3.51,
+     2.66,
      -169.96
     ],
-    "foundation": 3.07,
+    "foundation": 2.22,
     "landing": true,
     "built_in_demo": false
    },
@@ -265,7 +265,7 @@
    "lod1": {
     "empty": "R1_LOD1",
     "fort": "R1_Fort_lod1",
-    "fort_triangles": 1121,
+    "fort_triangles": 1181,
     "objects": [
      "R1_Terrain_lod1",
      "R1_Built_lod1",
@@ -276,7 +276,7 @@
    "lod2": {
     "empty": "R1_LOD2",
     "fort": "R1_Fort_lod2",
-    "fort_triangles": 269,
+    "fort_triangles": 279,
     "objects": [
      "R1_Terrain_lod2",
      "R1_Built_lod2",
@@ -506,14 +506,14 @@
     "point_blender": [
      148.4,
      81.6,
-     3.63
+     2.78
     ],
     "point_roblox": [
      148.4,
-     3.63,
+     2.78,
      -81.6
     ],
-    "foundation": 3.13,
+    "foundation": 2.28,
     "landing": true,
     "built_in_demo": false
    },
@@ -530,7 +530,7 @@
    "lod1": {
     "empty": "R2_LOD1",
     "fort": "R2_Fort_lod1",
-    "fort_triangles": 1121,
+    "fort_triangles": 1201,
     "objects": [
      "R2_Terrain_lod1",
      "R2_Built_lod1",
@@ -541,7 +541,7 @@
    "lod2": {
     "empty": "R2_LOD2",
     "fort": "R2_Fort_lod2",
-    "fort_triangles": 269,
+    "fort_triangles": 279,
     "objects": [
      "R2_Terrain_lod2",
      "R2_Built_lod2",
@@ -792,14 +792,14 @@
     "point_blender": [
      149.49,
      -82.22,
-     3.66
+     2.81
     ],
     "point_roblox": [
      149.49,
-     3.66,
+     2.81,
      82.22
     ],
-    "foundation": 3.35,
+    "foundation": 2.5,
     "landing": true,
     "built_in_demo": false
    },
@@ -816,7 +816,7 @@
    "lod1": {
     "empty": "R3_LOD1",
     "fort": "R3_Fort_lod1",
-    "fort_triangles": 1121,
+    "fort_triangles": 1201,
     "objects": [
      "R3_Terrain_lod1",
      "R3_Built_lod1",
@@ -827,7 +827,7 @@
    "lod2": {
     "empty": "R3_LOD2",
     "fort": "R3_Fort_lod2",
-    "fort_triangles": 269,
+    "fort_triangles": 279,
     "objects": [
      "R3_Terrain_lod2",
      "R3_Built_lod2",
@@ -1059,14 +1059,14 @@
     "point_blender": [
      -3.61,
      -169.96,
-     3.64
+     2.79
     ],
     "point_roblox": [
      -3.61,
-     3.64,
+     2.79,
      169.96
     ],
-    "foundation": 3.19,
+    "foundation": 2.34,
     "landing": true,
     "built_in_demo": false
    },
@@ -1083,7 +1083,7 @@
    "lod1": {
     "empty": "R4_LOD1",
     "fort": "R4_Fort_lod1",
-    "fort_triangles": 1121,
+    "fort_triangles": 1211,
     "objects": [
      "R4_Terrain_lod1",
      "R4_Built_lod1",
@@ -1094,7 +1094,7 @@
    "lod2": {
     "empty": "R4_LOD2",
     "fort": "R4_Fort_lod2",
-    "fort_triangles": 269,
+    "fort_triangles": 279,
     "objects": [
      "R4_Terrain_lod2",
      "R4_Built_lod2",
@@ -1326,14 +1326,14 @@
     "point_blender": [
      -144.86,
      -87.74,
-     3.64
+     2.79
     ],
     "point_roblox": [
      -144.86,
-     3.64,
+     2.79,
      87.74
     ],
-    "foundation": 3.24,
+    "foundation": 2.39,
     "landing": true,
     "built_in_demo": true
    },
@@ -1350,7 +1350,7 @@
    "lod1": {
     "empty": "R5_LOD1",
     "fort": "R5_Fort_lod1",
-    "fort_triangles": 1121,
+    "fort_triangles": 1191,
     "objects": [
      "R5_Terrain_lod1",
      "R5_Built_lod1",
@@ -1361,7 +1361,7 @@
    "lod2": {
     "empty": "R5_LOD2",
     "fort": "R5_Fort_lod2",
-    "fort_triangles": 269,
+    "fort_triangles": 279,
     "objects": [
      "R5_Terrain_lod2",
      "R5_Built_lod2",
@@ -1593,14 +1593,14 @@
     "point_blender": [
      -145.64,
      88.25,
-     3.41
+     2.56
     ],
     "point_roblox": [
      -145.64,
-     3.41,
+     2.56,
      -88.25
     ],
-    "foundation": 2.94,
+    "foundation": 2.09,
     "landing": true,
     "built_in_demo": false
    },
@@ -1617,7 +1617,7 @@
    "lod1": {
     "empty": "R6_LOD1",
     "fort": "R6_Fort_lod1",
-    "fort_triangles": 1121,
+    "fort_triangles": 1191,
     "objects": [
      "R6_Terrain_lod1",
      "R6_Built_lod1",
@@ -1628,7 +1628,7 @@
    "lod2": {
     "empty": "R6_LOD2",
     "fort": "R6_Fort_lod2",
-    "fort_triangles": 269,
+    "fort_triangles": 289,
     "objects": [
      "R6_Terrain_lod2",
      "R6_Built_lod2",
