@@ -16,6 +16,7 @@ local MatchState = require(script.Parent.MatchState)
 local TideSailing = require(script.Parent.TideSailing)
 local ShipArt = require(script.Parent.ShipArt)
 local ArtBerths = require(script.Parent.ArtBerths)
+local IslandArt = require(script.Parent.IslandArt)
 local TestBuild = require(script.Parent.Parent.TestBuild)
 
 local BoardView = {}
@@ -188,7 +189,13 @@ end
 local fortFolder: Folder
 local STONE = Color3.fromRGB(122, 116, 104)
 
+local lastPainted: Rules.Board? = nil -- the board the islands show now (IslandArt repaints with it when switched)
+
 local function syncForts(board: Rules.Board?)
+	if IslandArt.active() then
+		fortFolder:ClearAllChildren() -- the art islands bring their own forts (IslandArt.paint)
+		return
+	end
 	for _, island in Map.ISLANDS do
 		local has = board ~= nil and board.forts[island.id] == true
 		local tower = fortFolder:FindFirstChild(island.id)
@@ -218,7 +225,9 @@ local function syncForts(board: Rules.Board?)
 end
 
 function BoardView.paintIslands(board: Rules.Board?)
+	lastPainted = board
 	syncForts(board)
+	IslandArt.paint(board) -- Q22 board art (development switch): rings and forts in the owner's colour
 	for _, island in Map.ISLANDS do
 		local model = islandModel(island.id)
 		local flag = model and model:FindFirstChild("Flag") :: BasePart?
@@ -357,10 +366,11 @@ function BoardView.select(island: string?, targets: { string }?)
 	targetRings:ClearAllChildren()
 	for _, id in targets or {} do
 		local info = Map.get(id) :: Map.Island
+		local radius = IslandArt.ringRadius(id) or SIZE[info.kind] -- the board art is wider than today's islands
 		local r = part({
 			Name = id,
 			Shape = Enum.PartType.Cylinder,
-			Size = Vector3.new(0.3, SIZE[info.kind] * 2 + 4, SIZE[info.kind] * 2 + 4),
+			Size = Vector3.new(0.3, radius * 2 + 4, radius * 2 + 4),
 			CFrame = CFrame.new(info.x, 0.25, info.z) * CFrame.Angles(0, 0, math.rad(90)),
 			Color = Color3.fromRGB(236, 226, 200),
 			Material = Enum.Material.Neon,
@@ -371,7 +381,8 @@ function BoardView.select(island: string?, targets: { string }?)
 	end
 	if island then
 		local info = Map.get(island) :: Map.Island
-		selectionRing.Size = Vector3.new(0.4, SIZE[info.kind] * 2 + 6, SIZE[info.kind] * 2 + 6)
+		local radius = IslandArt.ringRadius(island) or SIZE[info.kind]
+		selectionRing.Size = Vector3.new(0.4, radius * 2 + 6, radius * 2 + 6)
 		selectionRing.CFrame = CFrame.new(info.x, 0.3, info.z) * CFrame.Angles(0, 0, math.rad(90))
 		selectionRing.Transparency = 0.35
 	else
@@ -550,6 +561,11 @@ function BoardView.init()
 			end
 		end
 		BoardView.drawOrders()
+	end)
+
+	-- Q22 board art (development switch DevIslandArt): repaint forts, rings and the selection with the islands shown
+	IslandArt.init(function()
+		BoardView.paintIslands(lastPainted)
 	end)
 end
 

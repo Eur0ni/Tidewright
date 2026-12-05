@@ -15,6 +15,7 @@ DevBuild.SWITCHES = {
 	DevShipArt = "v2", -- the approved Blender ship (already imported: assets/ShipsV2)
 	DevShipLooks = "mix", -- each seat its own approved sail and hull (Stage C)
 	DevArtBerths = true, -- ships at the harbor mouths, order arrows along the lanes (Stage B)
+	DevIslandArt = true, -- the Blender board islands, LOD1/LOD2, ownership rings, art forts (Stage B, assets/BoardArt)
 } :: { [string]: any }
 
 function DevBuild.report(): string
