@@ -1,0 +1,33 @@
+{
+ "figurehead": "Figurehead_LadyOfTheLantern_LOD0",
+ "triangles": 13382,
+ "clear": {
+  "Hull_LOD0": 0,
+  "Hull_Trim_LOD0": 47,
+  "Hull_Inner_LOD0": 0,
+  "Windows_LOD0": 0,
+  "Spars_LOD0": 0,
+  "Rigging_LOD0": 0,
+  "Ironwork_LOD0": 0,
+  "Fittings_LOD0": 0,
+  "Boat_LOD0": 0,
+  "Sails_LOD0": 0,
+  "Cosmetic_Lantern_LOD0": 0,
+  "Cosmetic_Banner_LOD0": 0,
+  "Captain_Pennant_LOD0": 0
+ },
+ "contacts": {},
+ "seated_in_stem_tris": 47,
+ "blocking": {},
+ "verdict": "CLEAR",
+ "size_m": [
+  0.65,
+  1.51,
+  1.8
+ ],
+ "size_studs": [
+  0.28,
+  0.64,
+  0.77
+ ]
+}

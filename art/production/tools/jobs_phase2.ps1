@@ -282,7 +282,7 @@ foreach ($bd in $lmpretty.Keys) {
 # pictures (render_fig_b.py), one shot per job
 $jobs += @{ Name = 'bow-scene'; Group = 'fig-b'; Dir = 'lanterns'; Args = @('-b', '..\..\..\prototypes\blender-ship\tidewright_ship.blend', '--factory-startup', '--python', 'make_stern_scene.py', '--', 'bow')
             Out = @('bow_scene.blend', 'bow-scene-facts.json') }
-$figb = [ordered]@{ 'plain-bow' = 'plain-bow\plain_bow.blend'; 'gull' = 'gull\gull_figurehead.blend'; 'whale' = 'whale\whale_figurehead.blend'; 'sea-serpent' = 'sea-serpent\sea_serpent_figurehead.blend'; 'kraken' = 'kraken\kraken_figurehead.blend' }
+$figb = [ordered]@{ 'plain-bow' = 'plain-bow\plain_bow.blend'; 'gull' = 'gull\gull_figurehead.blend'; 'whale' = 'whale\whale_figurehead.blend'; 'sea-serpent' = 'sea-serpent\sea_serpent_figurehead.blend'; 'kraken' = 'kraken\kraken_figurehead.blend'; 'lady-of-the-lantern' = 'lady-of-the-lantern\lady_figurehead.blend' }
 foreach ($fk in $figb.Keys) { $fd = Split-Path $figb[$fk]; $fu = $fk -replace '-', '_'
   $jobs += @{ Name = "figb-$fk"; Group = 'fig-b'; Dir = 'figureheads'; Args = @('-b', $figb[$fk], '--factory-startup', '--python', 'stage_b.py', '--', $fk, 'size=1024', 'samples=16')
               Out = @("$fd\${fu}_stageb.blend", "$fd\tex\$fk-stageb-facts.json", "$fd\tex\${fk}_albedo.png") }
@@ -374,7 +374,7 @@ foreach ($sh in @(@('overhead', '01-overhead'), @('start-600', '02-start-600'), 
   $jobs += @{ Name = "board-v4p-$($sh[0])"; Group = 'board-v4-preview'; Dir = 'islands'; Args = @('-b', 'board\board_v4.blend', '--factory-startup', '--python', 'render_board_v4.py', '--', 'board\renders_v4_preview', "shot=$($sh[0])", 'samples=8', 'pct=40')
               Out = @("board\renders_v4_preview\$($sh[1]).jpg") }
 }
-$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass3'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass3'), @('lady-of-the-lantern', 'build_lady_fig.py', 'lady-of-the-lantern\lady_figurehead.blend', 'renders_pass3', 'detail=-0.08,-15.93,4.33,0.64'))
+$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass3'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass3'), @('lady-of-the-lantern', 'build_lady_fig.py', 'lady-of-the-lantern\lady_figurehead.blend', 'renders_pass4', 'detail=-0.08,-15.93,4.33,0.64'))
 foreach ($fa in $figa) {
   $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])
               Out = @($fa[2]) }
