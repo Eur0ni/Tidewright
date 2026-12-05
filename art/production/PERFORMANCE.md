@@ -6,6 +6,22 @@ uncompressed upper bound (RGBA with mip maps), as in `prototypes/blender-ship/au
 textures, so real use is lower and must be measured in Studio (MicroProfiler, Stats, the Developer Console memory
 tab) before anything is called final.
 
+## Baseline of the integrated development build (5 Dec 2026, Studio Play) - the starting point for the roadmap
+Measured with `test/studio/StageEProbe.client.luau` (client frame times every 5 s, sent to the test's server script) on
+the second laptop, Studio Play, PC window, `Builds/Tidewright-dev.rbxl` on `dev/integration`. Full numbers and how:
+`INTEGRATION-PLAN.md`, "Stage E results".
+
+| Run | Median frame | 95th percentile | Spikes | Texture memory | Parts |
+|---|---|---|---|---|---|
+| Whole AI match, all Q22 switches on | 16.7 ms (the 60 fps cap) | 17.8-18.8 ms | 25-60 ms, one 410 ms | 69-71 MB | 1,900-2,200 |
+| Camera path, switches on | 16.7 ms | 17.9-18.6 ms | 25-59 ms | 71 MB | 1,900-2,200 |
+| Same camera path, switches off | 16.7 ms | 17.9-18.6 ms | 25-40 ms | 77 MB | 1,040-1,160 |
+
+**What it says:** at Studio's 60 fps cap this laptop shows no frame-time difference between the art on and off, and the
+art did not raise texture memory. **What it doesn't say:** headroom under the cap, GPU time, draw calls (the
+MicroProfiler needs a person: owner checklist), or anything about phones. The living-world roadmap's "about 5 %"
+budget needs an uncapped measure (the MicroProfiler, or a phone with the Developer Console) before the first new system.
+
 ## Where we are (measured in Blender)
 | Asset | Close-up | Gameplay | Board / far | Notes |
 |---|---:|---:|---:|---|

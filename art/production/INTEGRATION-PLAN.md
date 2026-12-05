@@ -10,6 +10,62 @@ Words used below:
 - **Validation levels:** Blender (renders, counts), offline code (Luau tests on this laptop), Studio (in Roblox Studio),
   physical device (a real phone, tablet or console). Each result below says which one it is.
 
+## Status (5 Dec 2026): integrated on branch `dev/integration`, worktree `Worktrees/dev-integration`
+The owner authorized isolated local integration (Q22 item 8). Not merged, not published, the production build and
+draft PR #14 (`art/blender-production`) untouched. The development place is `Builds/Tidewright-dev.rbxl` (built with
+`rojo build`, switches on with `require(game.ServerStorage.Tools.DevBuild:Clone()).on()`; `.off()` is the rollback).
+
+| Stage | Switch | In | Checked at which level |
+|---|---|---|---|
+| Glare fix (proposal D) | in `tools/BuildWorld` (dev build) | sea Plastic | Studio, all six seats |
+| A spawn harbor | `DevHarborV2` | Layout B, nine buildings, quay, piers, canopy, props, approved ship | Studio (Edit and Play) |
+| B strategy board | `DevIslandArt`, `DevArtBerths` | 21 islands, LOD1/LOD2, owner rings, built forts, harbor-mouth berths, lane arrows | Studio Play, 600 / 300 / 140 studs |
+| C cosmetics | `DevCosmeticArt`, `DevShipArt = v2`, `DevShipLooks = mix` | 6 figureheads, 6 lanterns, 6 banners, sails and hulls on the v2 ship | Studio Play (harbor, shop preview, board) |
+| D banner wind | `DevBannerWind` | the Q21 script wind on close-up ships' banners (harbor ship) | Studio Play: moves; cleanup checked (below) |
+| D living whale | `DevWhale` | one whale per match, three uploaded clips, spout / foam / wake / splash | Studio Play: surfaces, swims, dives; tests 13 / 13 |
+| Fort flag colour | (B) | follows every owner change | Studio Play (R1: seats 1, 4, 2, none) |
+| Defence indicator | none | **a prototype only**, `prototypes/defence-indicator/` | Studio Play pictures; waiting for the owner |
+
+### Stage E results (5 Dec, Studio on the second laptop, PC window unless said)
+- **A whole match:** `startMatch 6` (1 human seat played by the AI with `autoplay`, 5 AI captains), 12 turns to the end
+  (Old Brannoch won with 6 islands; forts built by five seats, fog turns, captures, pacts). No client error; the server
+  printed a PactService error (DESIGN.md, Notes for Claude). Recording: `Media/q22-play/stage-e-match/match-recording.mp4`
+  (and `.html` with captions).
+- **Rules:** `runTests` 94 / 94 pass (rules, 40 AI matches, fog audit, rejoin rules, economy).
+- **Frame time and memory (Studio Play, PC window, all switches on):** a steady 60 fps (Studio's cap) through the whole
+  match: median 16.7 ms, 95th percentile 17.8-18.8 ms, single spikes 25-60 ms (one 410 ms during a Tide, once).
+  Texture memory 69-71 MB, mesh memory 9 MB, particles 16 MB, animation 7-8 MB, about 1,900-2,200 parts.
+- **On / off, same camera path (whale spot, 600, 300, 140, 45 studs):** with the art on: median 16.7, p95 17.9-18.6 ms;
+  off: median 16.7, p95 17.9-18.6 ms. No difference visible at Studio's 60 fps cap on this laptop. The art adds about
+  900 parts; texture memory did not grow (71 MB on, 77 MB off). Studio numbers include the editor: they compare builds,
+  they are not phone numbers.
+- **Whale:** 1 whale with 4 emitters during a match, 0 after the match ends, rebuilt for the next match (`startMatch`
+  again). LOD by camera distance; quality 0.5 and never LOD0 on touch screens (code; no phone measured).
+- **Banner wind cleanup:** the harbor ship's banner is the only one moving in the lobby and during matches (board ships
+  use LOD1/LOD2, which have no wind: the Q21 distance limits). 18 banner swaps in the shop preview left 1 waiting (the
+  shown one) and 0 after closing it. The preview draws in a ViewportFrame, so its banner does not move.
+- **Phone-sized screen:** the Studio window shrunk to a phone-shaped game view (about 1000 x 430) with the game's phone
+  preview (`Device.setPreview`): the match HUD takes its phone arrangement, the board reads at 140 studs. This is a
+  **Studio preview, not Studio's device emulator and not a phone.** Seen: in the harbor the welcome line overlaps the
+  chart table's floating island names (also on PC).
+- **Not done (needs the owner or hardware):** a real phone, a controller, two players, a real rejoin, the
+  MicroProfiler's draw calls and GPU time (Ctrl+F6 needs a person at the screen).
+
+### Owner checklist (one list, nothing here blocks the integration work)
+1. **Who publishes the game.** All 1,078 assets the dev place uses (664 meshes, 411 images, 3 animations) belong to the
+   **Eur0ni account** (`ASSET-IDS.md`). If the game is published by Eur0ni: nothing to do. If by the ZAZR group: the
+   three whale animations must be uploaded again under the group (Studio > right-click the KeyframeSequence > Save to
+   Roblox > Creator: ZAZR), and the meshes and pictures tested in a group-owned private copy first.
+2. **A real phone (landscape) and a controller.** Publish the private test copy (`docs/TESTS-WHEN-UNLOCKED.md`), turn
+   the switches on (`DevBuild.on()` before publishing it), play one match on a mid-range phone and one with an Xbox pad;
+   note the frame rate (Ctrl+F7 / the Developer Console, F9 > Memory).
+3. **Two players and a rejoin.** Studio: Test > Clients and Servers > 2 players; one leaves mid-match and comes back.
+4. **The MicroProfiler numbers.** In the dev place: Play, Ctrl+F6, read frame time, draw calls and triangles in the start
+   view (the budgets are in `PERFORMANCE.md`).
+5. **Decide the defence indicator** (`prototypes/defence-indicator/README.md`): "put it in" or changes.
+6. **Zrzy69:** the whale's shared `whaleSeed` and `startedAt` in the match state, and the PactService error
+   (DESIGN.md, Notes for Claude).
+
 ## Before any stage: decisions for the owners (once)
 1. **Who owns the uploads.** Meshes, images and animations must belong to the account or group that will publish the
    game: the Eur0ni account or the ZAZR group. **Animations only play in a game owned by the same account or group**:
