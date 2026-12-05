@@ -23,7 +23,8 @@ $packs = @(
   @('Q14', 'vegetation-banners-board', 'Package 14 - Vegetation corrections, banner wind animation v3, the strategy board in colour'),
   @('Q15', 'landmarks-figureheads-stageb', 'Package 15 - Final landmark materials and LODs, Gull and Whale corrections, figurehead materials (Stage B)'),
   @('Q16', 'figurehead-geometry', 'Package 16 - Sea Serpent and Kraken geometry revisions, Lady of the Lantern full sculpture (geometry)'),
-  @('Q17', 'living-whale', 'Package 17 - The living whale: skin materials, gameplay LODs, rig and motion prototype')
+  @('Q17', 'living-whale', 'Package 17 - The living whale: skin materials, gameplay LODs, rig and motion prototype'),
+  @('Q18', 'island-kit', 'Package 18 - Island environment kit v4: four benchmark islands (geometry and look-dev)')
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }

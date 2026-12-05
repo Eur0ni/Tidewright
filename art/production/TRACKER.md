@@ -79,8 +79,8 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` ->
   cheaper board towns are needed before the board pass. Not on the board yet; not in Roblox.
 - Full renders done: k01 lineup 300, k02 home 140, k03 great 140, k06 home, k07 great, k08 cove. The run was stopped by
   the system for low memory before k09 reef, k10 fort, k11 overhead, k12 board LOD 600; restart only when Jakub says
-  (`blendrun -Only kit4-reef, kit4-fort, kit4-overhead, kit4-board-600`). Then sheets, PDF and hub: the edits are ready in
-  the scratchpad (`edit_q18.js`); notes `review_sheets/Q18-notes.html` are written.
+  (`blendrun -Only kit4-reef, kit4-fort, kit4-overhead, kit4-board-600`). Then run the Q18 sheets, PDF and hub (entries are
+  already in make_sheets_phase2.ps1, review_pdfs_phase2.ps1 and build_hub.ps1); notes `review_sheets/Q18-notes.html` are written.
 - Next: (6) board pass with the four kinds, (7) cosmetics, (8) banner wind script, (9) integration plan.
 
 ## Package 17 (5 Dec 2026, late): the living whale, review ready
