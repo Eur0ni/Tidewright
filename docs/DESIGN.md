@@ -439,6 +439,12 @@ each note into a to-do above at the start of a session.
   client first saw the match, so a player who joins late sees the whale at another point of its cycle. Decorative
   only: no remote, nothing is sent back, the rules never see it.
 
+- 2026-12-05 (Jakub's Claude, Q22 Stage E), for Zrzy69: Studio Play printed "Unable to cast value to Object" several
+  times (`startMatch 6` and `scenario helpfort`, 1 human + 5 AI). Stack: `PactService` line 110 `fire`
+  (`remote:FireClient(player, ...)`) <- line 117 `aiOffers` <- line 311. So `playerAt(to)` gave something that is
+  not a Player when an AI captain sent a private line. The match goes on (that one line is just not shown), but the
+  error repeats. Not changed (your file). runTests: 94 / 94 pass on `dev/integration`.
+
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:
 - **18+ Incubator:** both of us fit, so we **apply before 7 Dec 2026** (plan in 10.1).

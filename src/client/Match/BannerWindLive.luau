@@ -54,6 +54,18 @@ local function step()
 	end
 end
 
+-- for checks (Stage E): banners the wind moves now, and banners waiting to reach the Workspace. Ships destroy all
+-- their detail levels when they leave the board (ShipArt), and a banner leaves the wind when its part is destroyed.
+function BannerWindLive.counts(): (number, number)
+	local n = 0
+	if wind then
+		for _ in wind.rigs do
+			n += 1
+		end
+	end
+	return n, #pending
+end
+
 -- model: a worn banner (CosmeticArt's "Cosmetic_banner" copy); id: its Config/Cosmetics id. Nothing when off.
 function BannerWindLive.add(model: Model, id: string)
 	if not (BannerWindLive.enabled() and KEY[id]) then
