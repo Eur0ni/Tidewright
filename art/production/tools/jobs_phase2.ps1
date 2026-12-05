@@ -286,11 +286,11 @@ foreach ($fk in $figb.Keys) { $fd = Split-Path $figb[$fk]; $fu = $fk -replace '-
 }
 # 5 Dec: the minor geometry corrections the review asked for before Stage B (The Gull pass 5, The Whale pass 3):
 # build, then the clearance check and clay pictures on the approved ship (render_fig.py) into renders_pass<N>
-$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass2'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass2'))
+$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass2'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass2'), @('lady-of-the-lantern', 'build_lady_fig.py', 'lady-of-the-lantern\lady_figurehead.blend', 'renders_pass2', 'detail=-0.08,-15.93,4.33,0.64'))
 foreach ($fa in $figa) {
   $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])
               Out = @($fa[2]) }
-  $jobs += @{ Name = "figa-$($fa[0])-check"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '..\..\..\prototypes\blender-ship\tidewright_ship.blend', '--factory-startup', '--python', 'render_fig.py', '--', $fa[2], "$($fa[0])\$($fa[3])")
+  $jobs += @{ Name = "figa-$($fa[0])-check"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '..\..\..\prototypes\blender-ship\tidewright_ship.blend', '--factory-startup', '--python', 'render_fig.py', '--', $fa[2], "$($fa[0])\$($fa[3])") + @($fa | Select-Object -Skip 4)
               Out = @("$($fa[0])\$($fa[3])\check.json") }
 }
 $jobs

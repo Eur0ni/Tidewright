@@ -1,21 +1,32 @@
 {
  "name": "Lady of the Lantern",
- "triangles": 4460,
+ "pass": 2,
+ "triangles": 12504,
  "size_m (x, y, z)": [
-  0.51,
-  1.44,
-  1.81
+  0.53,
+  1.51,
+  1.83
  ],
  "world_bbox_min": [
-  -0.268,
-  -16.121,
+  -0.285,
+  -16.19,
   2.843
  ],
  "world_bbox_max": [
-  0.24,
+  0.249,
   -14.68,
-  4.655
+  4.671
  ],
  "origin": "ATT_Figurehead (25 deg about X)",
- "build": "robed figure sculpt with drapery folds and arms (fused) + modelled lantern + corbel with wave scrolls"
+ "slots": [
+  "Wood",
+  "Robe",
+  "Cloak",
+  "Skin",
+  "Hair",
+  "Sash",
+  "Brass",
+  "Glass"
+ ],
+ "build": "robe (gown loft, folds, sleeves; fused) + lapels, collar, cuffs + sash + cloak shell (fused) + brooch + head (fused) with lids + hair (fused) + two hands (fused) + modelled lantern + corbel; rigging cut per piece"
 }

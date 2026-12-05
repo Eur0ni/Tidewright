@@ -6,7 +6,8 @@
 - Places the figurehead on ATT_Figurehead (its origin and the approved 25 deg turn).
 - Clearance: exact triangle overlap (BVH) against every LOD0 part of the ship. Rigging, spars, sails, iron and
   fittings must be 0. The stem (Hull_Trim / Hull) is meant to hold it, so that overlap is reported as "seated".
-- Renders (Workbench clay): isolated front, side, three-quarter and wireframe; installed close-up; the full ship.
+- Renders (Workbench clay): isolated front, side, three-quarter and wireframe; installed close-up; the full ship;
+  optionally a close-up of one detail (detail=x,y,z,size after the two paths).
 """
 import bpy, bmesh, json, math, os, sys
 from mathutils import Vector, Matrix
@@ -129,3 +130,9 @@ shoot("3-three-quarter.jpg", (c.x + 2.6 * size, c.y - 2.4 * size, c.z + 1.2 * si
 shoot("4-wire.jpg", (c.x + 2.6 * size, c.y - 2.4 * size, c.z + 1.2 * size), c, lens=60, ship=False, wired=True)
 shoot("5-installed-close.jpg", (c.x + 3.4, c.y - 3.2, c.z + 0.9), (c.x, c.y + 0.5, c.z - 0.2), lens=45, res=(1600, 1000))
 shoot("6-full-ship.jpg", (24, -42, 14), (0, -6, 9), lens=45, res=(1600, 1000))
+for a in ARGS[2:]:                       # optional close-up of a detail: detail=x,y,z,ortho size (world metres)
+    if a.startswith("detail="):
+        x, y, z, s = (float(v) for v in a[7:].split(","))
+        d = Vector((x, y, z))
+        shoot("7-detail-front.jpg", (d.x, d.y - 20, d.z), d, ortho=s, ship=False)
+        shoot("8-detail-three-quarter.jpg", d + Vector((1.5 * s, -1.9 * s, 0.4 * s)), d, lens=60, ship=False)
