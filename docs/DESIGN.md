@@ -227,6 +227,11 @@ Each phase ends **playable and testable on its own**.
 **Art production (second laptop, branch `art/blender-production`, draft PR #14):** Blender greyboxes waiting for geometry review, none in the game: ambient whale, six figureheads (Lady = pose only), six lanterns, six banners, nine harbor buildings + quay/pier/props kit, the assembled spawn harbor (true-scale proposal), the island kit and the 21-island board. Status and open decisions: `art/production/TRACKER.md`. Next after approval: materials, gameplay LODs, Roblox import.
 **Phase 2 (2026-12-02): review package Q1-Q8 ready, waiting for review.** Lanterns textured (Cycles previews) with LODs; Twin bracket v2; banners baked and animated (7-bone loop); harbor material library on the benchmark house; landmark buildings, canopy v2, harbor layouts A/B (B recommended), island terrain benchmarks, pines, board v2 as geometry previews; performance plan in `art/production/PERFORMANCE.md`. Next after review: bake lantern sets, materials on the other approved buildings and props, Roblox import tests (Studio memory/draw-call measurements), LOD switching script.
 
+**Living world and extended camera (owner, 5 Dec 2026):** recorded in `docs/LIVING-WORLD-ROADMAP.md`. Phases A-H:
+finish the Q22 development integration and measure it first, then the closer strategy camera, one shared ambient
+system, dolphins / gulls / fish, settlement and ocean activity, more natural wildlife, and only after concept approval
+two very rare legends (Kraken, Sea Serpent). Each addition is measured on and off.
+
 | Phase | Name | Contents | Done when... |
 |---:|---|---|---|
 | 1 | Grey bay | Rules engine (move, hold, support, capture, fights, coin, build, win), 21 grey-block islands from `Config/Map`, strategy camera, tap-to-order, timer, Tide shown as ships sliding, 3 Normal AI captains. One human + AI, one server | **Done 2026-11-26** (branch `gameplay/rules-engine`): a full match plays in Studio, 22 tests pass in `runTests` |
@@ -426,6 +431,13 @@ each note into a to-do above at the start of a session.
   `Coach.replay()` restarts from lesson 1 for a session without erasing. Studio: `DevTutorial = "replay"` replays every
   match. **Not verified with real saving** (Studio has no DataStores): needs the published place, see
   `docs/TESTS-WHEN-UNLOCKED.md` test 6.
+
+- 2026-12-05 (Jakub's Claude, Q22 Stage D), for Zrzy69: the decorative whale (`src/client/Match/WhaleLive.luau`, only
+  with the developer switch `DevWhale`) looks the same on every screen only if the match state sends two numbers,
+  read from `MatchState.raw`: `whaleSeed` (any whole number, picked once per match) and `startedAt`
+  (`workspace:GetServerTimeNow()` when the match began). Until then it uses the match number and the moment this
+  client first saw the match, so a player who joins late sees the whale at another point of its cycle. Decorative
+  only: no remote, nothing is sent back, the rules never see it.
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:
