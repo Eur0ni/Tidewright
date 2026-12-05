@@ -1,0 +1,100 @@
+<h2>Package 19: the stronger great port, three island LODs, and the 21-island board assembly (6 December)</h2>
+<p>Answers the Q17/Q18 production direction of 6 December: "the great port must communicate greater commercial and
+strategic importance than the home harbor ... do not simply add houses"; "develop three island detail levels: LOD0
+showcase, LOD1 about 3-5k triangles for the closest gameplay zoom, LOD2 about 600-1,500 for full-board views";
+"continue independent work on island LODs and preparation for the complete 21-island board ... behind
+development-only boundaries". These are Cycles look-dev renders in the board v3 colours, not Roblox screenshots.
+<b>All pictures in this package are preview renders (8 samples, half size).</b> The full-quality renders wait for
+enough free memory (see "Rendering" below). Nothing in the game has changed. This is Claude's self-review, not
+approval.</p>
+
+<h3>The great port (kit v5)</h3>
+<p>Kit v4's great port had 7 buildings, mostly house-sized, one warehouse and a thin quay: at the game camera the
+home harbor looked busier. In v5 it reads as the region's commercial and strategic centre through the size and kind
+of its buildings and its harbor works, not a higher house count (it has 6 buildings, but they are big):</p>
+<ul>
+<li><b>Waterfront:</b> the stone quay is wider (a working apron) and lined with tall, gable-fronted warehouses, three
+storeys, stacked loading doors and a hoist beam with a hanging bale, and the custom house with its lantern. A street
+runs up from the quay between them.</li>
+<li><b>Harbor works:</b> a timber harbor crane with its tread wheel, its jib swinging out over a loaded cargo lighter;
+crate and barrel stacks on the apron; iron bollards along the edge; a covered building slip with a hull on the stocks
+and a timber stack (a shipyard, fitting a ship game); the breakwater with its harbor light; a half-moon coastal gun
+battery on the harbor mouth. Decorative boats stay small and mastless, so nothing reads as a player's ship.</li>
+<li><b>Town:</b> two terrace rows (joined town houses of different heights, colours and roofs, one along each
+contour) replace the detached cottages, so the slope reads as streets.</li>
+<li><b>Fort:</b> walls 2.75 high (were 2.2), a gun in every bastion face, a taller keep (5.0) with a bigger flag, a
+powder magazine. Fewer trees on the island (10, was 18), none near the fort.</li>
+</ul>
+
+<h3>Three LODs per island (Q18 direction)</h3>
+<table>
+<tr><th>Island</th><th>LOD0 showcase</th><th>LOD1 (3-5k)</th><th>LOD2 (600-1,500)</th></tr>
+<tr><td>Home harbor</td><td>13,552</td><td>4,732</td><td>1,424</td></tr>
+<tr><td>Great port</td><td>10,951</td><td>4,978</td><td>1,475</td></tr>
+<tr><td>Cove</td><td>5,511</td><td>2,398</td><td>864</td></tr>
+<tr><td>Reef</td><td>4,627</td><td>1,935</td><td>640</td></tr>
+</table>
+<ul>
+<li><b>LOD1</b> keeps every building, roof, window, the fort's guns, the crane and the piers as in LOD0; the terrain is
+decimated to 1,500-2,100 triangles; the pines become a bare trunk with rounded crown masses (18-30 triangles each,
+the same tree types and lean as the showcase pines); bollards, ropes, bales and half the boulders go. The cove and
+reef sit under 3k because they are small islands; I did not pad them.</li>
+<li><b>LOD2</b> keeps masses only: walls and roofs without windows, chimneys, fascias, parapets or guns; piers without
+posts; no paths or boulders; half the trees as single crowns; terrain 420-600 triangles.</li>
+<li>Sheet Q19-02 shows the great port at all three LODs from the same close camera (the worst case for the lighter
+LODs) and LOD1 from the game's closest camera. The LOD switch distance is a proposal to test in Roblox: LOD1 up to
+about the 300-stud view, LOD2 beyond.</li>
+</ul>
+
+<h3>The 21-island board (board v4, preparation only)</h3>
+<ul>
+<li>The kit v5 islands on the game's board: the Map.luau positions, the 45 lanes, the ownership rings (radius x 1.12 +
+3; home and reef in the seat colours), the ships at the homes and board v3's cameras (52 degrees down, vertical FOV
+50; 600 / 300 / 140 studs; phone framing) are unchanged. The harbor faces the board centre (home, cove, reef) or away
+from it (great port), as in board v3.</li>
+<li>No two islands are the same model, and each kind keeps its identity: every island has its own noise seed (coast
+and slopes differ) and its own town (the planner re-runs: other houses, roofs and colours), and every second island
+of a kind is mirrored. One wind for the whole board.</li>
+<li>Every island is checked before it goes on the board: buildings on land, the crane on its quay, boats, lighters
+and pier ends in water, the slip reaching the water, landmarks on land, and no land within 1.6 studs of its ring. All
+21 pass.</li>
+<li>Totals: LOD1 66.5k triangles for all 21 islands (at most 4,844 for one), LOD2 21.6k (at most 1,532).</li>
+<li>Integration data: <code>islands/board/board-v4-manifest.json</code> lists per island its id, kind, Map.luau
+position, rotation, mirror, seed, object names per LOD, triangles and the check results. One Empty per island and LOD
+holds the transform. Nothing is wired into the game.</li>
+</ul>
+
+<h3>Forts on the board: a decision needed</h3>
+<p>The design makes a fort a gameplay piece ("Fort: 6 coin, on an island you own: +1 defence. One per island"). A
+permanent bastioned fort on every great port would tell players those islands are defended when they are not. So on
+the board the fort is split: the great port's keep with its flag is always there (its landmark), and the fort's walls,
+gate, guns and barracks are separate objects for the game to show when a fort is built. The preview shows a fort on
+G2 only (sheet Q19-04: G1 without, G2 with). The kit's close-ups keep the full fort, as the direction asked.
+Decisions: is this split right, and where does a fort stand on a home harbor, cove or reef when one is built there?
+(Fort sites on those kinds are not designed yet.)</p>
+
+<h3>Rendering</h3>
+<p>The four missing Q18 renders (k09 reef, k10 fort, k11 overhead, k12 board LOD) are not rendered yet. A full render
+at 1600 x 900 peaks at about 1.46 GB, and free memory on this laptop stayed at 1.7-2.1 GB all session, below the 2.4 GB
+I set as the start condition (about 0.9 GB to spare at the peak). They will run one at a time with the watchdog when
+memory allows, followed by the full-quality Q19 set. The completed renders will not be repeated.</p>
+
+<h3>Weaknesses I can see</h3>
+<ul>
+<li>Preview quality only (noise, half size): judge shapes and layout, not materials.</li>
+<li>The great port's LOD1 is at the top of the range (4,978) because its buildings are big and keep their windows.</li>
+<li>At 600 studs (LOD2) the three great ports still read close to the homes: the rings and the island size carry
+most of the difference. A stronger board-scale signal (the keep, the quay's pale stone) may be needed.</li>
+<li>From the closest camera you see your own home island from its cliff side, because its harbor faces the board
+centre (board v3's rule). Worth checking whether that is wanted.</li>
+<li>The rock face below the great port's fort (the cut for its hilltop pad) is still a plain steep slope.</li>
+<li>Not yet checked in Roblox: performance, the LOD switch, the materials.</li>
+</ul>
+
+<h3>Decisions needed</h3>
+<ol>
+<li>The great port direction (sheet Q19-01): does it now read as more important than the home harbor?</li>
+<li>The fort split and fort sites on the other kinds (above).</li>
+<li>The LOD targets as delivered, and the proposed switch distance.</li>
+<li>Harbors facing the board centre: keep it?</li>
+</ol>

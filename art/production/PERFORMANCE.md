@@ -89,6 +89,17 @@ MicroProfiler and the Developer Console; check a mid-range phone; adjust these b
 - To measure in Studio: texture memory with several figureheads loaded, how SurfaceAppearance.Color tints match
   Blender for the PAINTED set, and whether LOD1 holds up at the harbor camera.
 
+## Island kit v5 and board v4 (6 Dec, Q19) - Blender counts, not Studio
+| Island | LOD0 showcase | LOD1 closest zoom (target 3-5k) | LOD2 full board (target 600-1,500) |
+|---|---|---|---|
+| Home harbor | 13,552 | 4,732 | 1,424 |
+| Great port | 10,951 | 4,978 | 1,475 |
+| Cove | 5,511 | 2,398 | 864 |
+| Reef | 4,627 | 1,935 | 640 |
+Board v4, all 21 islands: LOD1 66.5k (max 4,844 one island), LOD2 21.6k (max 1,532); great-port fort walls are
+separate objects on top. The LOD switch distance (LOD1 up to about the 300-stud view) is a proposal: not measured in
+Roblox. Nothing here has been tested in Studio.
+
 ## Island kit v4 (6 Dec, Q18) - Blender counts, not Studio
 - Four benchmark islands, LOD0 (close look): home 13,552 (terrain 7,000, built 1,546, pines 5,006), great port 10,175,
   cove 5,511, reef 4,627. Board LOD: 2,049 / 1,814 / 1,181 / 911.

@@ -2,9 +2,9 @@
  "summary": {
   "islands": 21,
   "lanes": 45,
-  "lod1_total": 65309,
+  "lod1_total": 66533,
   "lod2_total": 21551,
-  "lod1_max": 4688,
+  "lod1_max": 4844,
   "lod2_max": 1532,
   "buildings": 107,
   "mirrored": 10,
@@ -54,7 +54,7 @@
      "H1_Built_lod1",
      "H1_Pines_lod1"
     ],
-    "triangles": 4580
+    "triangles": 4728
    },
    "lod2": {
     "empty": "H1_LOD2",
@@ -105,7 +105,7 @@
      "C1_Built_lod1",
      "C1_Pines_lod1"
     ],
-    "triangles": 2445
+    "triangles": 2473
    },
    "lod2": {
     "empty": "C1_LOD2",
@@ -151,7 +151,7 @@
      "R1_Built_lod1",
      "R1_Pines_lod1"
     ],
-    "triangles": 1922
+    "triangles": 1934
    },
    "lod2": {
     "empty": "R1_LOD2",
@@ -198,7 +198,7 @@
      "H2_Built_lod1",
      "H2_Pines_lod1"
     ],
-    "triangles": 4688
+    "triangles": 4844
    },
    "lod2": {
     "empty": "H2_LOD2",
@@ -250,7 +250,7 @@
      "C2_Built_lod1",
      "C2_Pines_lod1"
     ],
-    "triangles": 2440
+    "triangles": 2460
    },
    "lod2": {
     "empty": "C2_LOD2",
@@ -296,7 +296,7 @@
      "R2_Built_lod1",
      "R2_Pines_lod1"
     ],
-    "triangles": 1922
+    "triangles": 1934
    },
    "lod2": {
     "empty": "R2_LOD2",
@@ -343,7 +343,7 @@
      "H3_Built_lod1",
      "H3_Pines_lod1"
     ],
-    "triangles": 4628
+    "triangles": 4776
    },
    "lod2": {
     "empty": "H3_LOD2",
@@ -395,7 +395,7 @@
      "C3_Built_lod1",
      "C3_Pines_lod1"
     ],
-    "triangles": 2434
+    "triangles": 2470
    },
    "lod2": {
     "empty": "C3_LOD2",
@@ -441,7 +441,7 @@
      "R3_Built_lod1",
      "R3_Pines_lod1"
     ],
-    "triangles": 1923
+    "triangles": 1935
    },
    "lod2": {
     "empty": "R3_LOD2",
@@ -488,7 +488,7 @@
      "H4_Built_lod1",
      "H4_Pines_lod1"
     ],
-    "triangles": 4595
+    "triangles": 4755
    },
    "lod2": {
     "empty": "H4_LOD2",
@@ -540,7 +540,7 @@
      "C4_Built_lod1",
      "C4_Pines_lod1"
     ],
-    "triangles": 2449
+    "triangles": 2489
    },
    "lod2": {
     "empty": "C4_LOD2",
@@ -586,7 +586,7 @@
      "R4_Built_lod1",
      "R4_Pines_lod1"
     ],
-    "triangles": 1923
+    "triangles": 1935
    },
    "lod2": {
     "empty": "R4_LOD2",
@@ -633,7 +633,7 @@
      "H5_Built_lod1",
      "H5_Pines_lod1"
     ],
-    "triangles": 4493
+    "triangles": 4645
    },
    "lod2": {
     "empty": "H5_LOD2",
@@ -685,7 +685,7 @@
      "C5_Built_lod1",
      "C5_Pines_lod1"
     ],
-    "triangles": 2430
+    "triangles": 2444
    },
    "lod2": {
     "empty": "C5_LOD2",
@@ -731,7 +731,7 @@
      "R5_Built_lod1",
      "R5_Pines_lod1"
     ],
-    "triangles": 1922
+    "triangles": 1934
    },
    "lod2": {
     "empty": "R5_LOD2",
@@ -777,7 +777,7 @@
      "H6_Built_lod1",
      "H6_Pines_lod1"
     ],
-    "triangles": 4628
+    "triangles": 4776
    },
    "lod2": {
     "empty": "H6_LOD2",
@@ -829,7 +829,7 @@
      "C6_Built_lod1",
      "C6_Pines_lod1"
     ],
-    "triangles": 2448
+    "triangles": 2472
    },
    "lod2": {
     "empty": "C6_LOD2",
@@ -875,7 +875,7 @@
      "R6_Built_lod1",
      "R6_Pines_lod1"
     ],
-    "triangles": 1923
+    "triangles": 1935
    },
    "lod2": {
     "empty": "R6_LOD2",
@@ -924,7 +924,7 @@
      "G1_Built_lod1",
      "G1_Pines_lod1"
     ],
-    "triangles": 3889
+    "triangles": 3919
    },
    "lod2": {
     "empty": "G1_LOD2",
@@ -984,7 +984,7 @@
      "G2_Built_lod1",
      "G2_Pines_lod1"
     ],
-    "triangles": 3827
+    "triangles": 3849
    },
    "lod2": {
     "empty": "G2_LOD2",
@@ -1044,7 +1044,7 @@
      "G3_Built_lod1",
      "G3_Pines_lod1"
     ],
-    "triangles": 3800
+    "triangles": 3826
    },
    "lod2": {
     "empty": "G3_LOD2",

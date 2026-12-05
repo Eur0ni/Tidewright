@@ -24,7 +24,8 @@ $packs = @(
   @('Q15', 'landmarks-figureheads-stageb', 'Package 15 - Final landmark materials and LODs, Gull and Whale corrections, figurehead materials (Stage B)'),
   @('Q16', 'figurehead-geometry', 'Package 16 - Sea Serpent and Kraken geometry revisions, Lady of the Lantern full sculpture (geometry)'),
   @('Q17', 'living-whale', 'Package 17 - The living whale: skin materials, gameplay LODs, rig and motion prototype'),
-  @('Q18', 'island-kit', 'Package 18 - Island environment kit v4: four benchmark islands (geometry and look-dev)')
+  @('Q18', 'island-kit', 'Package 18 - Island environment kit v4: four benchmark islands (geometry and look-dev)'),
+  @('Q19', 'great-port-lods-board', 'Package 19 - The stronger great port, three island LODs, the 21-island board assembly (previews)')
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }

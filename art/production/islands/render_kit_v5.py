@@ -81,7 +81,7 @@ shots = {
     "great": lambda: free("m07-great.jpg", GREAT_EYE, GREAT_AT),
     "cove": lambda: free("m08-cove.jpg", C + Vector((20, -30, 17)), C + Vector((0, 0, 1.5))),
     "reef": lambda: free("m09-reef.jpg", R + Vector((-22, -26, 14)), R + Vector((1, 0, 0.8))),
-    "fort": lambda: free("m10-fort.jpg", G + Vector((-7, -19, 18)), G + Vector((7.6, 6.0, 6.0)), lens=42),     # the taller keep and flag in frame
+    "fort": lambda: free("m10-fort.jpg", G + Vector((-7, -20, 19)), G + Vector((7.6, 6.0, 7.0)), lens=40),     # the taller keep and flag in frame
     "board-600": lambda: (lods(2), game("m12-board-600-lod2.jpg", (-15, 4, 0), 600)),
     "great-lod1": lambda: (lods(1), free("m13-great-lod1.jpg", GREAT_EYE, GREAT_AT)),
     "great-lod2": lambda: (lods(2), free("m14-great-lod2.jpg", GREAT_EYE, GREAT_AT)),

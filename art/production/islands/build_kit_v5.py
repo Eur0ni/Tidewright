@@ -442,23 +442,36 @@ def dress(L, plan, town, level, rng_seed, trees_list, fort_parts="all"):
     return G, walls, nb
 
 
+def blob(G, c, r, z0, z1, n=6, mat="Pine", phase=0.0):
+    """A rounded crown mass: a six-sided double cone, its widest ring 40% up (12 triangles)."""
+    zm = z0 + 0.4 * (z1 - z0)
+    ring = [Vector((c.x + r * math.cos(phase + 2 * math.pi * k / n), c.y + r * math.sin(phase + 2 * math.pi * k / n), zm)) for k in range(n)]
+    top, bot, mid = Vector((c.x, c.y, z1)), Vector((c.x, c.y, z0)), Vector((c.x, c.y, zm))
+    for k in range(n):
+        G.face([ring[k], ring[(k + 1) % n], top], mat, mid)
+        G.face([ring[(k + 1) % n], ring[k], bot], mat, mid)
+
+
 def mid_trees(L, trees_list, name, coll, wind=(0.0, -1.0)):
-    """LOD1 trees (closest gameplay zoom): a 3-sided trunk and one or two 6-sided crowns (about 16-26 triangles);
-    umbrella pines keep their flat crown, windswept ones lean downwind like the showcase pines."""
+    """LOD1 trees (closest gameplay zoom): a bare 3-sided trunk and rounded crown masses like the showcase pines'
+    (umbrella: one flat mass; maritime and windswept: a top mass and a smaller side mass, leaning downwind; young: one
+    tall mass), about 18-30 triangles."""
     G = S.Geo(detail=False)
     wv = V(*wind)
-    for p, ht, kind in trees_list:
+    side = V(-wv.y, wv.x)
+    for i, (p, ht, kind) in enumerate(trees_list):
         z = L.height(p.x, p.y) - 0.1
         lean = wv * (ht * 0.14 if kind == "windswept" else ht * 0.04)
         top = p + lean
-        G.cyl(p, 0.1, 0.07, z, z + ht * 0.72, 3, "Trunk")            # a bare trunk, the crown high (maritime pines)
+        ph = i * 0.7
+        G.cyl(p, 0.1, 0.07, z, z + ht * 0.72, 3, "Trunk")
         if kind == "umbrella":
-            G.cone(top, ht * 0.45, z + ht * 0.7, z + ht, 6, "Pine")
+            blob(G, top, ht * 0.45, z + ht * 0.66, z + ht, phase=ph)
         elif kind == "young":
-            G.cone(top, ht * 0.26, z + ht * 0.35, z + ht, 6, "Pine")
+            blob(G, top, ht * 0.26, z + ht * 0.3, z + ht, phase=ph)
         else:
-            G.cone(p + lean * 0.8, ht * 0.32, z + ht * 0.5, z + ht * 0.86, 6, "Pine")
-            G.cone(top, ht * 0.22, z + ht * 0.72, z + ht, 6, "Pine")
+            blob(G, top, ht * 0.3, z + ht * 0.56, z + ht, phase=ph)
+            blob(G, p + lean * 0.6 + side * (ht * 0.16 * (1 if i % 2 else -1)), ht * 0.2, z + ht * 0.48, z + ht * 0.78, phase=ph + 0.5)
     return (G.to_object(name, coll) if trees_list else None), len(trees_list)
 
 

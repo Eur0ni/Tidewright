@@ -69,6 +69,24 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` ->
 - Still deferred: the full-quality aerial harbor render (memory). Not started this pass: board island kit / island
   terrain pass, ship cosmetics, banner animation changes (banners v2 is waiting for review anyway).
 
+## Package 19 (6 Dec 2026): stronger great port, three island LODs, board v4 assembly (previews)
+After the Q17/Q18 production direction of 6 Dec.
+- Kit v5 (`islands/settle_v5.py`, `build_kit_v5.py`, `render_kit_v5.py`, jobs `kit5-*`): the great port as the
+  commercial and strategic centre (gable-fronted warehouses and the custom house on a wider quay, harbor crane, cargo,
+  bollards, lighters, covered building slip, terrace rows, coastal battery, stronger fort). Three LODs per island:
+  LOD1 4,732 / 4,978 / 2,398 / 1,935, LOD2 1,424 / 1,475 / 864 / 640 (home, great, cove, reef).
+- Board v4 (`islands/build_board_v4.py`, `render_board_v4.py`, jobs `board-v4*`): the kit on the 21-island board,
+  Map.luau positions, 45 lanes, rings, ships, board v3 cameras unchanged; own seed and town per island, every second
+  mirrored; checks per island (all 21 pass); fort walls separate from the keep (forts are a gameplay piece);
+  `board/board-v4-manifest.json` for a later integration. LOD1 66.5k, LOD2 21.6k triangles for all 21.
+- Package `review/Tidewright-Q19-great-port-lods-board.pdf`, sheets `review_sheets/Q19-*`, notes
+  `review_sheets/Q19-notes.html`; hub v15. Preview renders only (8 samples, half size).
+- Waiting for memory (free memory stayed 1.7-2.1 GB; start condition 2.4 GB free and 3.5 GB commit, one at a time,
+  watchdog StopFreeMB 600): the four missing Q18 renders (`kit4-reef`, `kit4-fort`, `kit4-overhead`,
+  `kit4-board-600`), then the Q18 sheets and PDF, then the full Q19 set (`kit5-*`, `board-v4-*`).
+- Decisions needed: the fort split and fort sites on the other kinds; LOD targets and switch distance; harbors facing
+  the board centre.
+
 ## Package 18 (6 Dec 2026): island environment kit v4, built; renders 6 of 10
 - Priority 5 of the consolidated review. Four benchmark islands rebuilt as real landforms (`islands/landform_v4.py`:
   hills cut by the coast, uneven cliffs, tilted ledges, inlets, beaches, stacks, quays, breakwater), towns on terraces with

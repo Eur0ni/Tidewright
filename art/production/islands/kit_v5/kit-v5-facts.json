@@ -30,8 +30,8 @@
   "tris_lod1": {
    "terrain": 2100,
    "built": 1384,
-   "pines": 1084,
-   "total": 4568
+   "pines": 1248,
+   "total": 4732
   },
   "tris_lod2": {
    "terrain": 540,
@@ -85,8 +85,8 @@
   "tris_lod1": {
    "terrain": 1600,
    "built": 3114,
-   "pines": 230,
-   "total": 4944
+   "pines": 264,
+   "total": 4978
   },
   "tris_lod2": {
    "terrain": 559,
@@ -138,8 +138,8 @@
   "tris_lod1": {
    "terrain": 1700,
    "built": 596,
-   "pines": 90,
-   "total": 2386
+   "pines": 102,
+   "total": 2398
   },
   "tris_lod2": {
    "terrain": 480,
@@ -183,8 +183,8 @@
   "tris_lod1": {
    "terrain": 1500,
    "built": 345,
-   "pines": 78,
-   "total": 1923
+   "pines": 90,
+   "total": 1935
   },
   "tris_lod2": {
    "terrain": 419,
