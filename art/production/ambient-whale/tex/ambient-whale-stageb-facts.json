@@ -1,0 +1,42 @@
+{
+ "figurehead": "ambient-whale",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 4820,
+ "parts": [
+  {
+   "part": "Skin",
+   "faces": 2232
+  },
+  {
+   "part": "Jaw",
+   "faces": 180
+  },
+  {
+   "part": "Eye",
+   "faces": 120
+  }
+ ],
+ "faces_per_material": {
+  "Skin": 2232,
+  "Jaw": 180,
+  "Eye": 120
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 47.8,
+  "texels_per_metre": 65,
+  "texels_per_metre_512": 32,
+  "surface_m2": 120.144
+ },
+ "bake_seconds": {
+  "albedo": 21.2,
+  "roughness": 16.1,
+  "metalness": 2.3,
+  "normal": 57.3
+ },
+ "lod1_triangles": 1500,
+ "lod2_triangles": 599,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

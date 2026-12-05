@@ -1,0 +1,37 @@
+{
+ "name": "fisherman-cottage",
+ "W": 8.2,
+ "D": 5.6,
+ "eave_m": 3.01,
+ "ridge_m": 5.81,
+ "storeys": 1,
+ "pitch_deg": 45,
+ "floor_level_m": 0.16,
+ "object": "Building_FishermanCottage",
+ "triangles": 4604,
+ "triangles_by_material": {
+  "Stone": 142,
+  "Dressed": 852,
+  "Roof": 88,
+  "Timber": 1260,
+  "Glass": 68,
+  "Iron": 686,
+  "Clay": 200,
+  "Shutter": 144,
+  "Door": 172,
+  "WinFrame": 312,
+  "Brass": 288,
+  "Plant": 360,
+  "Plaster": 32
+ },
+ "size_m": [
+  11.34,
+  6.74,
+  7.38
+ ],
+ "size_studs": [
+  32.4,
+  19.3,
+  21.1
+ ]
+}

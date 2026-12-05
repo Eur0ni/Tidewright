@@ -1,0 +1,41 @@
+{
+ "name": "chandler-shop-v2",
+ "lod0": 15436,
+ "lod1": 12798,
+ "lod0_by_material": {
+  "Stone": 244,
+  "Dressed": 1428,
+  "Roof": 100,
+  "Timber": 3144,
+  "Glass": 692,
+  "Iron": 2528,
+  "Clay": 200,
+  "Plaster": 44,
+  "Cloth": 3434,
+  "Shutter": 216,
+  "Door": 948,
+  "WinFrame": 816,
+  "Brass": 1102,
+  "Plant": 540
+ },
+ "lod1_by_material": {
+  "Stone": 244,
+  "Dressed": 1206,
+  "Roof": 92,
+  "Timber": 2199,
+  "Glass": 690,
+  "Iron": 1946,
+  "Clay": 200,
+  "Plaster": 39,
+  "Cloth": 3434,
+  "Shutter": 204,
+  "Door": 828,
+  "WinFrame": 722,
+  "Brass": 814,
+  "Plant": 180
+ },
+ "tagged_faces": 812,
+ "hidden_faces_removed": 196,
+ "plant_shell_faces": 180,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
+}

@@ -1,0 +1,32 @@
+<h2>Package 11: the spawn harbor as one place, layout B with materials (3 December, look-dev for review)</h2>
+<p>Until now every building was judged alone on a plain square. These pictures put the material library on the whole
+of layout B (the recommended composition, Q6), so the town can be judged as one place: do the houses belong together,
+does each keep its own character, do the stone, slate and paint hold up at harbor distance? Blender renders (Cycles,
+32 samples, 1280 x 720, late afternoon), not Roblox screenshots. Nothing went into the game, and the layout is still a
+proposal.</p>
+<h3>What is shown with what</h3>
+<ul>
+<li><b>The five approved buildings</b> (harbor house, both townhouses, cottage, lighthouse): exactly their reviewed
+materials (Q3), the same palettes, recipes and plinth footing. The materials now live in one shared module, so a house
+looks the same here as in its own renders.</li>
+<li><b>The four landmarks</b> (tavern, Chandler's shop, warehouse, merchant house) are still in <b>geometry</b> review (Q4).
+They wear library materials in their own palettes only so the street does not read half clay. This is not a material
+proposal for them, and it does not move their geometry towards production.</li>
+<li><b>Quay, paving, props, the canopy and stalls:</b> the same library (rubble, dressed stone, cobbles, timber, iron,
+canvas). <b>The ship</b> wears library timber and canvas, not its own approved texture set (that set is not in Git).
+<b>Hill, pine needles and sea</b> are simple stand-in recipes written for these pictures; the island terrain and pines
+(Q7) have no materials of their own yet.</li>
+</ul>
+<h3>Self-review (not approval)</h3>
+<ul>
+<li>The row reads as one harbor town: the same stone and slate everywhere, told apart by the shutter colours, the two
+limewashed houses, slightly different stone and roof shades, and the landmarks' awnings and signs.</li>
+<li>The plinths and quoins tie the houses to the raised street; nothing floats.</li>
+<li>Weak points: the lighthouse's white render is the brightest thing in every view (as approved; worth a look at
+dusk); the pines are still the low-poly geometry under review; the sea is very calm and mirror-like (a stand-in);
+the sky is a plain gradient. The landmarks' paint colours were picked so neighbours differ, nothing more.</li>
+</ul>
+<h3>Cost</h3>
+<p>Preview (640 x 360, 12 samples) 2 minutes for three views; full quality about 6 minutes per view on this laptop,
+Blender peak about 1.1 GB (155 procedural materials). The same job runs on the main laptop's GPU if wanted
+(<code>MAIN-LAPTOP.md</code>, group <code>layoutlook</code>).</p>

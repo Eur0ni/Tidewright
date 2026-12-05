@@ -1,0 +1,39 @@
+{
+ "name": "tavern-v2",
+ "lod0": 12984,
+ "lod1": 10133,
+ "lod0_by_material": {
+  "Stone": 238,
+  "Dressed": 1536,
+  "Roof": 128,
+  "Timber": 4160,
+  "Glass": 204,
+  "Iron": 3158,
+  "Clay": 300,
+  "Shutter": 288,
+  "Door": 172,
+  "WinFrame": 1248,
+  "Brass": 964,
+  "Plant": 540,
+  "Plaster": 48
+ },
+ "lod1_by_material": {
+  "Stone": 238,
+  "Dressed": 1292,
+  "Roof": 112,
+  "Timber": 3138,
+  "Glass": 204,
+  "Iron": 2474,
+  "Clay": 300,
+  "Shutter": 272,
+  "Door": 52,
+  "WinFrame": 1152,
+  "Brass": 676,
+  "Plant": 180,
+  "Plaster": 43
+ },
+ "tagged_faces": 900,
+ "hidden_faces_removed": 191,
+ "plant_shell_faces": 180,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
+}

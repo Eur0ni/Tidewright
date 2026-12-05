@@ -1,0 +1,170 @@
+<h2>Package 13: the wall-tile checker fix, landmark geometry for final approval, the pine optimisation prototype (4 December)</h2>
+<p>Answers the preliminary review of Q12. Layout B is unchanged: composition, building arrangement, waterfront, raised
+streets, ship berth and lighthouse. Blender renders (Cycles, late afternoon), not Roblox screenshots. Nothing went
+into the game, and nothing here has been measured inside Studio.</p>
+
+<h3>1. The faint checker in the wall tiles (Q13-01 to Q13-03)</h3>
+<ul>
+<li><b>Cause:</b> each baked wall tile was slightly brighter on one side than the other, over the size of the tile
+itself. Repeated across a wall, that drift lines up into a grid. The earlier evening-out (a blur-based gain) works on
+smaller patches and cannot see a drift as large as the tile.</li>
+<li><b>Fix:</b> the very broadest brightness waves of the tile (the three longest in each direction) are measured and
+divided out of the colour map, so the tile's average brightness is the same everywhere. Stones, joints, stains and
+their contrast stay. Brightness drift across the tile (0-1 scale), Q12 to Q13: dressed stone 0.041 to 0.002,
+limewash 0.041 to 0.006, rubble 0.031 to 0.006, plaster 0.026 to 0.002. The average brightness of every map is
+unchanged (for example dressed stone 0.574 and 0.573), so the approved appearance stays.</li>
+<li><b>Only the affected maps were rebaked:</b> the colour maps of the four wall sets (dressed stone, limewash,
+rubble, plaster) and the trim strip built from them. Normal and roughness maps, slate, timber, iron and the detail
+atlases are untouched. The procedural source materials are unchanged.</li>
+<li><b>Correction to an earlier remark:</b> the visible grid was in the <b>dressed stone</b>. Limewash had something
+different, bright blotches that repeated; the same fix removes both.</li>
+<li><b>Inspected at both distances</b> on the harbor house and the limewash townhouse (same cameras, light and samples
+as Q12): at street distance the repeat no longer shows as rows; at close range the stones look the same as before.
+On a single house the change is subtle; it is clear on the 5 x 5 repeats (Q13-01), which is about one long wall.</li>
+</ul>
+
+<h3>2. The four landmarks for final geometry approval (Q13-04 to Q13-07)</h3>
+<ul>
+<li>One sheet per building, seven views each (front elevation, street level, three-quarter, side, rear, roof level,
+wireframe), clay. No redesign: these are the Q12 corrections exactly as reviewed.</li>
+<li>LOD0 triangles: tavern 12,984; Chandler's shop 15,436; warehouse 17,508; merchant house 17,956.</li>
+<li>After approval: materials from the approved shared sets (no new texture sets), then LOD1 the same way as the
+houses.</li>
+</ul>
+
+<h3>3. Pine optimisation prototype (Q13-08 to Q13-16, Q13-19)</h3>
+<p>The detailed Q12 pine is kept unchanged as the visual benchmark (it is on every sheet beside the new ones).
+Folder <code>art/production/vegetation/</code>; nothing of it is in the harbor build that the game would use.</p>
+<ul>
+<li><b>One natural skeleton per tree</b> (trunk lean, forks, limbs reaching out), with irregular foliage pads and gaps
+between them, and a different shape for every seed. The stone pine has a broad flat crown; the maritime pine a tall
+trunk with clumps along its upper limbs.</li>
+<li><b>The needle textures</b> (Q13-08) are drawn by a script, no bake: a 1024 alpha atlas of four sprays and a 512
+opaque tile for crown cores. A finding that changed the design: at 18 m one pixel is about 1.6 cm, a needle is 7 mm.
+Sparse, realistic sprays dissolved into haze. The sprays now are dense brushes that are see-through only at their
+spiky edges; the same thing would happen in Roblox through the texture's smaller mip levels.</li>
+<li><b>Three ways to dress the same tree</b>, compared at 18 m, at arm's length and for overdraw:
+  <ul>
+  <li><b>Cards:</b> alpha sprays only (about 1,200 triangles). Softest outline.</li>
+  <li><b>Geometry:</b> opaque cores with needle-bundle spikes, no transparency (1,450-1,680).</li>
+  <li><b>Hybrid:</b> a smaller core with sprays round its rim (1,320-1,410).</li>
+  </ul>
+  Distance versions: <b>LOD1</b> (neighbouring clumps merged, a small core under a few sprays, about 470) and
+  <b>LOD2</b> (the trunk, main limbs and four or five masses, about 140). The benchmark is 1,680 (stone pine) and
+  2,030 (maritime).</li>
+<li><b>Overdraw, measured, not assumed</b> (Q13-11, Q13-14). Each surface a pixel must shade is counted in Cycles:
+first every front face, then what is left after the depth test (opaque surfaces hide what is behind them; alpha
+cards do not, they are all blended).
+  <table border="1" cellpadding="4" style="border-collapse: collapse; margin: 6px 0; font-size: 0.92em">
+  <tr><th>Stone pine, 11 m</th><th>Triangles</th><th>Layers per covered pixel (all)</th><th>After depth test</th><th>Share of the frame covered</th></tr>
+  <tr><td>Benchmark</td><td>1,680</td><td>1.62</td><td>0.99</td><td>5.1%</td></tr>
+  <tr><td>Cards</td><td>1,214</td><td>4.85 (5% of pixels 13.5+)</td><td>4.59</td><td>12.9%</td></tr>
+  <tr><td>Geometry</td><td>1,448</td><td>1.67</td><td>0.99</td><td>8.4%</td></tr>
+  <tr><td>Hybrid</td><td>1,318</td><td>3.68</td><td>2.52</td><td>13.0%</td></tr>
+  <tr><td>LOD1</td><td>466</td><td>2.07</td><td>1.53</td><td>10.3%</td></tr>
+  </table>
+  The maritime pine gives the same picture (cards 4.23, hybrid 2.50, geometry 0.99 after the depth test).
+  <b>Result:</b> the cards cost about four and a half times the shading work of the geometry version per pixel,
+  and the hybrid about two and a half times. On phones, whose GPUs are cheap at hiding opaque surfaces and expensive
+  at blending, that favours geometry. So fewer triangles does not mean cheaper here: the cards have the fewest
+  triangles and the highest GPU fill cost.</li>
+<li><b>Proposal (a decision for you):</b> the geometry version for most trees and as the default; the hybrid only
+for the few trees nearest the street and the spawn, where the softer outline is seen; cards only in very small
+numbers; LOD1 for the hill seen from the sea; LOD2 only on the board. To be confirmed by a real measurement in Studio
+on a phone.</li>
+<li><b>Hillside (Q13-15, Q13-16):</b> eight pines of all four kinds with gorse, rocks, needle litter under the crowns
+and a worn soil path, seen from 14 m below. Benchmark 18,686 triangles (trees 13,518, gorse 4,608, rock 560);
+optimised 9,010 (trees 6,080 with the hybrid within 35 m and LOD1 beyond, gorse 2,790, rock 140). The optimised
+grove reads fuller and softer than the benchmark's star tufts. From 95 m (Q13-16) every tree is LOD1. A first try
+used LOD2 beyond 125 m and is shown as rejected: its masses read as flat grey slabs, and an 11 m tree at 125 m is
+still about 45 pixels tall in the game camera, so LOD2 stays on the board.</li>
+<li><b>Board scale (Q13-19):</b> the closest game camera (140 studs), the whole view and the same camera zoomed onto
+eight trees. In the game view the trees are a few pixels wide. Zoomed, the new LOD2 has rounder, more natural masses
+than the faceted tiers of the board v2 pine, for 103 triangles a tree instead of 128. LOD1 (508) only if the board
+camera ever comes much closer.</li>
+</ul>
+
+<h3>4. The harbor with the optimised ground group (Q13-17, Q13-18)</h3>
+<ul>
+<li><b>The same layout B</b> (composition, buildings, waterfront, berth, lighthouse unchanged), now with the optimised
+ground group and the corrected wall tiles, rendered at full quality from the same cameras as Q12: the street from the
+spawn (Q13-17) and from the sea with the ship in its approved materials (Q13-18).</li>
+<li><b>Triangles:</b> the ground group from 64.4k to 32.5k (the streets, plaza, shore and lanes in it are unchanged).
+The nature in it from 61.4k to 30.5k: pines 40.5k to 20.3k (hybrid 11.7k for the trees near the street, LOD1 8.6k for
+the rest), the hill mesh 11.5k to 4.6k, gorse 9.3k to 5.6k. The whole harbor from 239.6k to 205.4k.</li>
+<li><b>Not yet at the 20k target.</b> The next steps, in order: LOD1 for the upper-hill trees that are only seen from
+far; the geometry style instead of the hybrid (cheaper on the GPU, see above); fewer, larger gorse clumps; the hill
+itself as Roblox Terrain. I did not push the trees further in this pass, because the target is not a quality
+limit.</li>
+<li><b>How it reads:</b> from the sea the hill is a fuller, more natural pine grove than in Q12; from the street the
+trees behind the roofs are a soft dark mass instead of separate star tufts. Weaknesses: some crowns read rounder
+than a pine (closer to a broadleaf tree) where Q12 had the sharper umbrella silhouettes; the coarser hill mesh lost
+some of the grey rock faces above the lighthouse; a planter pine close to the street camera reaches into the top
+corner like a frond.</li>
+<li><b>Coastline:</b> the foam is a thin line where water meets the quay and the rocks, as before; no white outline
+round the coast.</li>
+<li>A first full render of this harbor came out with white, untextured needle cards (a material-name clash in the
+composed file). It was found on the sheet, fixed, checked with a small preview and rendered again; the broken
+renders are kept aside in <code>composed/B/renders_v3/first-white-cards/</code>.</li>
+</ul>
+
+<h3>5. Water and sky: what carries into Roblox</h3>
+<ul>
+<li>Not changed in this package: the Q12 coastal look (ripples, the shallow colour change near the quay, a thin foam
+line at the steps and rocks, haze, warm late-afternoon light, restrained clouds) stays the target. There is no white
+outline round the coast; foam only where water meets stone.</li>
+<li>How it would be built in the game (a plan, unverified): Roblox Terrain water (water colour, transparency,
+reflectance, wave size and speed) or a water mesh; the shallow colour from the seabed showing through clear water;
+foam as a thin texture strip only along the quay steps and rocks; Atmosphere (density, haze, glare, colour) for the
+distance; Lighting at about 16:30 with warm sun; a Clouds object with low cover. Blender's procedural ripples and
+reflections will not all carry over: Roblox reflects the sky, not the buildings, on most devices.</li>
+</ul>
+
+<h3>6. Figureheads and the ambient whale (Q13-20)</h3>
+<ul>
+<li>Their next production stage (Stage B: UVs, textures, LODs) waits for a geometry approval, which has not been
+given yet. They are shown again here, latest passes, so that decision can be made: Plain Bow, The Whale (pass 2),
+The Gull (pass 4), Sea Serpent, The Kraken, the Lady of the Lantern pose checkpoint (face, hair and drapery come after
+the pose is approved), and the ambient sperm whale beside the board ship (1.5x preferred).</li>
+</ul>
+
+<h3>7. Deferred</h3>
+<ul>
+<li>The full-quality aerial render of the harbor (stopped by the memory guard in Q12) was not restarted on this
+laptop. The Q12 preview stands until optimisation and baking are done, or other hardware is arranged with you.</li>
+</ul>
+
+<h3>Self-review (not approval)</h3>
+<ul>
+<li><b>The new pines read as pines at 18 m</b> (crowns with clumps and sky between them, no stars, no stacked blocks,
+no cones), and fuller than the benchmark.</li>
+<li><b>At arm's length they are not at the buildings' quality yet:</b> the hybrid's cores show their facets, and the
+branchlet sprays read a little like fern fronds. The benchmark is no better close up (flat star tufts). Next step
+proposed: a few more segments on the cores of the nearest trees only, and a branchlet picture with the needles
+starting closer to the stem.</li>
+<li>The bark is still the Q12 procedural bark, a little orange and smooth; a baked bark tile is a later step.</li>
+<li>From 14 m the sprays read a little like leaves of a broadleaf tree rather than
+needles. On the board the young pine's LOD2 looks like stacked balls. The test ground is a plain rectangle (its
+far edge shows) and its rocks are pale and flat: the same in both versions, so the comparison stays fair, but it
+is not the island terrain.</li>
+</ul>
+
+<h3>Not verified (needs Roblox Studio)</h3>
+<ul>
+<li>How Roblox sorts alpha cards inside one MeshPart (SurfaceAppearance with AlphaMode Transparency), and whether
+they cast shadows.</li>
+<li>Phone cost: the overdraw numbers are a model of GPU work, not a measurement.</li>
+<li>How the alpha cards thin out with distance (mip levels).</li>
+<li>Whether the custom foliage normals survive the import.</li>
+<li>Roblox Terrain grass at each graphics level, if it is used for the hill. Not evaluated yet.</li>
+<li>That a SurfaceAppearance tint gives each house its own stone tone (from Q12).</li>
+</ul>
+
+<h3>Decisions for review</h3>
+<ol>
+<li>The tile fix: approved (dressed stone at street distance and close range)?</li>
+<li>The four landmarks: final geometry approved, so they can get materials from the shared sets?</li>
+<li>The pines: which dressing as the default (geometry recommended), the hybrid for the nearest trees, and LOD1/LOD2
+as shown?</li>
+<li>The figureheads and the whale: geometry approved for Stage B?</li>
+</ol>

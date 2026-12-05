@@ -1,0 +1,38 @@
+{
+ "name": "harbor-house",
+ "lod0": 5432,
+ "lod1": 3191,
+ "lod0_by_material": {
+  "Stone": 202,
+  "Dressed": 1428,
+  "Roof": 76,
+  "Timber": 956,
+  "Glass": 104,
+  "Iron": 758,
+  "Clay": 300,
+  "Shutter": 216,
+  "Door": 172,
+  "WinFrame": 540,
+  "Brass": 288,
+  "Plant": 360,
+  "Plaster": 32
+ },
+ "lod1_by_material": {
+  "Stone": 202,
+  "Dressed": 1194,
+  "Roof": 72,
+  "Timber": 226,
+  "Glass": 104,
+  "Iron": 224,
+  "Clay": 300,
+  "Shutter": 204,
+  "Door": 52,
+  "WinFrame": 466,
+  "Plant": 120,
+  "Plaster": 27
+ },
+ "tagged_faces": 728,
+ "hidden_faces_removed": 166,
+ "plant_shell_faces": 120,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
+}

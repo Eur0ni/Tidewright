@@ -1,0 +1,30 @@
+{
+ "set": "RUBBLE",
+ "tile_m": [
+  2.4,
+  2.4
+ ],
+ "px": [
+  1024,
+  1024
+ ],
+ "overlap_px": 128,
+ "samples": 8,
+ "maps": [
+  "color",
+  "normal",
+  "rough"
+ ],
+ "plane": "wall",
+ "foot": {
+  "rows": 294,
+  "metres": 0.6891,
+  "wall_base": 0.4,
+  "strip": "rubble_foot"
+ },
+ "seconds": 1,
+ "equalize": [
+  0.35,
+  0.6
+ ]
+}

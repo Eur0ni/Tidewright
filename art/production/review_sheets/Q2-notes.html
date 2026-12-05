@@ -1,0 +1,39 @@
+<h2>Update 3 December: banners v2 (provisional)</h2>
+<ul>
+<li><b>Each banner has its own wind.</b> v1 gave all six the same wave. v2 derives each banner's wave from its approved
+design numbers: a different start in the loop, wave length along the cloth, fly-end ripple and twist timing, and a
+fly-end swing of 20-25 % of the cloth. Still one seamless 2-second loop (60 frames at 30 fps), hoist fixed.</li>
+<li><b>Less stretch.</b> Most of v1's 4 % came from "lift": turning bones up and down bends the cloth inside its own
+plane, which real cloth cannot do without stretching. v2 lifts far less (the droop already gives the vertical shape)
+and twists a little less. Largest edge stretch now 2.1-2.5 % (v1 3.8-4.5 %); Plain Pennant 1.1 % (v1 1.4 %). The
+Anchor banner still clears the stays, sails and spars at every 4th frame of the loop.</li>
+<li><b>Canvas without mirror seams.</b> Round the placed emblems (Anchor, Compass Rose, Lighthouse) v1 mirrored one strip
+of the picture's empty canvas back and forth, leaving straight seams and repeated blotches. v2 blends three layers of
+that canvas with different periods and offsets, bent a little by noise. A faint trace of the canvas's own marks remains.</li>
+<li><b>A correction to v1's previews.</b> The v1 files kept the bake's source material on the cloth instead of the baked
+maps (a material-slot mix-up in the script), so the v1 Workbench previews showed the art-pack picture stretched over
+the cloth, not the baked texture. For the three placed emblems that drew the emblem too large and too far toward the
+fly. The baked maps themselves were right. v2 puts the baked game material on the cloth (the script now checks it),
+so every v2 preview shows exactly what Roblox would get. Sheet Q2-05 shows v1 and v2 side by side.</li>
+<li>v1 previews are kept in each banner's <code>anim_v1</code> folder.</li>
+</ul>
+<h2>Approved geometry, now textured and animated (provisional)</h2>
+<p>Same cloth outline, grid, staff and main-truck mounting as approved. New: a calm rest pose (droop and a slight belly); UVs that fill the whole texture; the original artwork kept pixel for pixel; sewn hems with a stitch line on every free edge; subtle wear (grime at the hoist, faded patches, darker fly ends); a weave and hem normal map. Baked game maps per banner: colour 1024 x 512, roughness and normal 512 x 256.</p>
+<h2>How the artwork sits on the tapered cloth</h2>
+<ul><li><b>Compact emblems</b> (Anchor, Compass Rose, Lighthouse): placed undistorted about 40% along the cloth at two thirds of its local height, the canvas round them continued from the picture's own empty canvas.</li>
+<li><b>Designs that span the flag</b> (Crossed Oars, Gull and Wave) and the <b>Plain Pennant</b>: the whole picture laid over the whole cloth, tapering with it like a real swallow-tailed flag, so nothing is cut or repeated.</li></ul>
+<h2>Wind animation (a real looping clip, not poses)</h2>
+<p>A skinned rig of 7 bones along the cloth: bone 0 holds the hoist, sleeve, staff and rings and never moves; bones 1-6 carry a wave travelling from the hoist to the fly (sideways, with a little twist and lift, a small second ripple near the tip). One loop is 60 frames at 30 fps (2 s); the MP4 previews play two loops. The banner streams forward (-Y, downwind), the same way the approved ship's sails fill.</p>
+<table><tr><th>Measured every frame</th><th>Anchor</th><th>Compass Rose</th><th>Crossed Oars</th><th>Gull and Wave</th><th>Lighthouse</th><th>Plain Pennant</th></tr>
+<tr><td>Largest stretch / squash of any cloth edge</td><td>4.1 / 3.8%</td><td>4.2 / 4.0%</td><td>3.8 / 3.6%</td><td>4.5 / 4.2%</td><td>3.9 / 3.7%</td><td>1.4 / 1.5%</td></tr>
+<tr><td>Hoist movement (stays on the staff)</td><td colspan="6">0.0 m for all six</td></tr>
+<tr><td>Fly-end swing</td><td>0.81 m</td><td>0.81 m</td><td>0.86 m</td><td>0.79 m</td><td>0.84 m</td><td>1.32 m</td></tr></table>
+<p>Anchor on the ship: the cloth never touches the stays, sails or spars at any frame of the loop (checked every 4th frame). Triangles: 1,568 per banner (unchanged).</p>
+<h2>Self-review and corrections</h2>
+<ul><li>The emblem finder first mistook the canvas's blotches and frayed edges for artwork and drew a visible rectangle round the emblem; then it read the picture upside down (Blender stores rows bottom-up), which cut the lighthouse. Both fixed; every emblem checked against the original.</li>
+<li>Gull and Wave was cut off and its fragments repeated in the canvas: wide designs now use the whole-picture mode.</li>
+<li>Stretch was 5.1%: the twist was lowered (now 3.8-4.5%).</li></ul>
+<h2>Rendering</h2>
+<p>Animation previews: Workbench, textured, 960 x 540, two loops (MP4 in each banner's anim folder) plus eight stills. The fabric close-up and the masthead view: Cycles, 28 samples, with the ship cut down to the rigging above 16 m. Compromise: Workbench shows the colour map without the fabric's sheen and normal detail.</p>
+<h2>Remaining weaknesses</h2>
+<p>v1 list (stretch, one wave for all, mirrored canvas) addressed in v2 above. Still open: the six waves differ in timing and shape but share one recipe (a gust or a slower second rhythm would need a longer loop); the v2 canvas is a little plainer than the picture's own canvas; not yet exported to Roblox (skinned mesh with its bones and the clip).</p>

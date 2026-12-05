@@ -1,0 +1,34 @@
+{
+ "shot": "od-bench-umbrella",
+ "trees": [
+  {
+   "style": "bench",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "needles": 1320,
+    "bark": 360
+   },
+   "total": 1680
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.0512,
+  "all_mean": 1.62,
+  "all_p95": 4.0,
+  "cards_mean": 0.0,
+  "opaque_mean": 1.62,
+  "depth_tested_mean": 0.99,
+  "depth_tested_p95": 1.0,
+  "fragments_per_screen_px_all": 0.083,
+  "fragments_per_screen_px_depth_tested": 0.051
+ },
+ "seconds": 1.0
+}

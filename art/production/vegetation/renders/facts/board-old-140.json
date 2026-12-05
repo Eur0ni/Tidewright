@@ -1,0 +1,88 @@
+{
+ "shot": "board-old-140",
+ "trees": [
+  {
+   "style": "old",
+   "kind": "umbrella",
+   "h": 6.2,
+   "tris": {
+    "needles": 96,
+    "bark": 50
+   },
+   "total": 146
+  },
+  {
+   "style": "old",
+   "kind": "maritime",
+   "h": 6.8,
+   "tris": {
+    "needles": 96,
+    "bark": 60
+   },
+   "total": 156
+  },
+  {
+   "style": "old",
+   "kind": "young",
+   "h": 3.3,
+   "tris": {
+    "needles": 80,
+    "bark": 10
+   },
+   "total": 90
+  },
+  {
+   "style": "old",
+   "kind": "windswept",
+   "h": 4.2,
+   "tris": {
+    "needles": 72,
+    "bark": 30
+   },
+   "total": 102
+  },
+  {
+   "style": "old",
+   "kind": "umbrella",
+   "h": 6.2,
+   "tris": {
+    "needles": 120,
+    "bark": 60
+   },
+   "total": 180
+  },
+  {
+   "style": "old",
+   "kind": "maritime",
+   "h": 6.8,
+   "tris": {
+    "needles": 96,
+    "bark": 60
+   },
+   "total": 156
+  },
+  {
+   "style": "old",
+   "kind": "young",
+   "h": 3.3,
+   "tris": {
+    "needles": 80,
+    "bark": 10
+   },
+   "total": 90
+  },
+  {
+   "style": "old",
+   "kind": "windswept",
+   "h": 4.2,
+   "tris": {
+    "needles": 72,
+    "bark": 30
+   },
+   "total": 102
+  }
+ ],
+ "tris": {},
+ "render_s": 119.4,
+ "seconds": 218.5
+}

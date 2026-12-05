@@ -1,0 +1,36 @@
+{
+ "name": "warehouse-v2",
+ "lod0": 17508,
+ "lod1": 12831,
+ "lod0_by_material": {
+  "Stone": 422,
+  "Dressed": 1536,
+  "Roof": 84,
+  "Timber": 6316,
+  "Glass": 192,
+  "Iron": 5812,
+  "Cloth": 502,
+  "Shutter": 720,
+  "Door": 428,
+  "WinFrame": 744,
+  "Brass": 720,
+  "Plaster": 32
+ },
+ "lod1_by_material": {
+  "Stone": 422,
+  "Dressed": 1298,
+  "Roof": 78,
+  "Timber": 4678,
+  "Glass": 192,
+  "Iron": 4188,
+  "Cloth": 502,
+  "Shutter": 680,
+  "Door": 128,
+  "WinFrame": 638,
+  "Plaster": 27
+ },
+ "tagged_faces": 1822,
+ "hidden_faces_removed": 282,
+ "plant_shell_faces": 0,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
+}

@@ -1,0 +1,167 @@
+{
+ "building": "tavern-v2",
+ "palette": "red",
+ "wall_set": "LIMEWASH",
+ "wall_base_m": 0.32,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.32,
+  5.199999809265137,
+  4.199999809265137,
+  5.260000228881836,
+  4.260000228881836
+ ],
+ "tint": {
+  "LIMEWASH": [
+   0.9768,
+   0.9664,
+   0.9544
+  ],
+  "TRIM": [
+   0.9768,
+   0.9664,
+   0.9544
+  ],
+  "SLATE": [
+   1.0,
+   1.0,
+   0.8876
+  ],
+  "PAINTED_SHUTTER": [
+   0.5105,
+   0.1957,
+   0.1674
+  ],
+  "PAINTED_DOOR": [
+   0.2134,
+   0.2979,
+   0.4141
+  ],
+  "PAINTED_FRAME": [
+   0.9372,
+   0.9277,
+   0.8943
+  ],
+  "GLASS": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "CANVAS": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "COBBLES": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_red": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "landmark": true,
+ "lods": {
+  "LOD0": {
+   "object": "Tavern_LOD0",
+   "parts": 12,
+   "tris": 13018,
+   "per_set": {
+    "TRIM": 55,
+    "LIMEWASH": 233,
+    "DRESSED": 1520,
+    "SLATE": 128,
+    "TIMBER": 4160,
+    "DETAIL_red": 3052,
+    "GLASS": 36,
+    "LANTERNGLASS": 60,
+    "METAL": 3158,
+    "PAINTED_DOOR": 40,
+    "PAINTED_FRAME": 528,
+    "PLASTER": 48
+   },
+   "wall_faces": 98,
+   "detail": {
+    "glass_a": 5,
+    "glass_b": 4,
+    "clay": 3,
+    "shutter": 8,
+    "ledge": 16,
+    "groove": 10,
+    "door": 1,
+    "frame": 60,
+    "brass": 20,
+    "plant": 15
+   },
+   "glass_panes_on_set": 3,
+   "painted_on_set": {
+    "door": 1,
+    "frame": 20
+   }
+  },
+  "LOD1": {
+   "object": "Tavern_LOD1",
+   "parts": 12,
+   "tris": 10167,
+   "per_set": {
+    "TRIM": 53,
+    "LIMEWASH": 233,
+    "DRESSED": 1278,
+    "SLATE": 112,
+    "TIMBER": 3138,
+    "DETAIL_red": 2186,
+    "GLASS": 36,
+    "LANTERNGLASS": 60,
+    "METAL": 2474,
+    "PAINTED_DOOR": 40,
+    "PAINTED_FRAME": 514,
+    "PLASTER": 43
+   },
+   "wall_faces": 98,
+   "detail": {
+    "glass_a": 5,
+    "glass_b": 4,
+    "clay": 3,
+    "shutter": 8,
+    "ledge": 16,
+    "door": 1,
+    "frame": 60,
+    "brass": 18,
+    "plant": 15
+   },
+   "glass_panes_on_set": 3,
+   "painted_on_set": {
+    "door": 1,
+    "frame": 20
+   }
+  }
+ }
+}

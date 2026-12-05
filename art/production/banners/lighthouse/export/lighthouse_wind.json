@@ -1,0 +1,44 @@
+{
+ "banner": "lighthouse",
+ "bones": [
+  "Hoist",
+  "Fly1",
+  "Fly2",
+  "Fly3",
+  "Fly4",
+  "Fly5",
+  "Fly6"
+ ],
+ "fps": 30,
+ "formula": "t = 2*pi*time/loop_s + offset; bone k>0: g = 0.45 + 0.55*k/6; side = A*g*sin(t - k*lag) + ripple*A*g*(k/6)^2*sin(2t - 2k*lag + ripple_phase); twist = T*g*sin(t - k*lag + twist_phase); lift = Lf*g*sin(2t - k*lag + lift_phase); Blender XYZ euler (lift, twist, side) in the bone's rest frame",
+ "offset": 4.0841,
+ "ripple_phase": 3.85,
+ "twist_phase": 3.15,
+ "lift_phase": 2.6,
+ "states": {
+  "Calm": {
+   "loop_s": 3.0,
+   "A": 0.0581,
+   "T": 0.035,
+   "Lf": 0.008,
+   "ripple": 0.182,
+   "lag": 0.799
+  },
+  "Breeze": {
+   "loop_s": 2.0,
+   "A": 0.186,
+   "T": 0.05,
+   "Lf": 0.012,
+   "ripple": 0.303,
+   "lag": 0.94
+  },
+  "Fresh": {
+   "loop_s": 1.5,
+   "A": 0.1318,
+   "T": 0.055,
+   "Lf": 0.01,
+   "ripple": 0.333,
+   "lag": 0.752
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "name": "Compass Rose",
+ "version": "v2",
+ "bones": 7,
+ "frames": 60,
+ "fps": 30,
+ "loop_s": 2.0,
+ "wind": {
+  "offset": 5.027,
+  "lag": 0.9,
+  "ripple": 0.336,
+  "ripple_phase": 4.6,
+  "twist_phase": 3.6,
+  "lift_phase": 3.2,
+  "swing": 0.24
+ },
+ "twist_rad": 0.05,
+ "lift_rad": 0.012,
+ "side_amplitude_rad": 0.166,
+ "emblem_box_in_art": [
+  0.358,
+  0.64,
+  0.171,
+  0.856
+ ],
+ "emblem_at_along_cloth": 0.4,
+ "artwork_mode": "decal",
+ "textures": {
+  "albedo": "compass-rose_cloth_albedo.png",
+  "rough": "compass-rose_cloth_rough.png",
+  "normal": "compass-rose_cloth_normal.png"
+ },
+ "texture_sizes": {
+  "albedo": [
+   1024,
+   512
+  ],
+  "rough": [
+   512,
+   256
+  ],
+  "normal": [
+   512,
+   256
+  ]
+ },
+ "triangles": 1568,
+ "max_stretch_pct": 2.09,
+ "max_squash_pct": 3.02,
+ "hoist_max_move_m": 0.0,
+ "tip_swing_m": 0.889,
+ "tip_swing_of_length": 0.24
+}

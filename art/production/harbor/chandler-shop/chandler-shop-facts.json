@@ -1,0 +1,38 @@
+{
+ "name": "chandler-shop",
+ "W": 8.0,
+ "D": 7.4,
+ "eave_m": 5.91,
+ "ridge_m": 9.48,
+ "storeys": 2,
+ "pitch_deg": 44,
+ "floor_level_m": 0.16,
+ "object": "Building_ChandlerShop",
+ "triangles": 5456,
+ "triangles_by_material": {
+  "Stone": 206,
+  "Dressed": 1356,
+  "Roof": 76,
+  "Timber": 1192,
+  "Glass": 116,
+  "Iron": 822,
+  "Clay": 200,
+  "Plaster": 44,
+  "Cloth": 24,
+  "Shutter": 144,
+  "Door": 172,
+  "WinFrame": 456,
+  "Brass": 288,
+  "Plant": 360
+ },
+ "size_m": [
+  8.49,
+  10.11,
+  11.05
+ ],
+ "size_studs": [
+  24.3,
+  28.9,
+  31.6
+ ]
+}

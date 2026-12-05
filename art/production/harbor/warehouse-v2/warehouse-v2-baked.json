@@ -1,0 +1,170 @@
+{
+ "building": "warehouse-v2",
+ "palette": "blue",
+ "wall_set": "RUBBLE",
+ "wall_base_m": 0.35,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.35,
+  6.0,
+  7.999999761581421,
+  6.060000419616699,
+  8.059999704360962
+ ],
+ "tint": {
+  "RUBBLE": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TRIM": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "SLATE": [
+   0.8824,
+   0.9878,
+   1.0
+  ],
+  "PAINTED_SHUTTER": [
+   0.2552,
+   0.4,
+   0.5374
+  ],
+  "PAINTED_DOOR": [
+   0.1967,
+   0.3149,
+   0.2555
+  ],
+  "PAINTED_FRAME": [
+   0.9079,
+   0.8979,
+   0.8634
+  ],
+  "GLASS": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "CANVAS": [
+   0.84,
+   0.8,
+   0.71
+  ],
+  "COBBLES": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_blue": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "landmark": true,
+ "lods": {
+  "LOD0": {
+   "object": "Warehouse_LOD0",
+   "parts": 13,
+   "tris": 17598,
+   "per_set": {
+    "RUBBLE": 413,
+    "TRIM": 115,
+    "DRESSED": 1520,
+    "SLATE": 84,
+    "TIMBER": 6316,
+    "DETAIL_blue": 2340,
+    "GLASS": 72,
+    "METAL": 5812,
+    "CANVAS": 502,
+    "PAINTED_SHUTTER": 72,
+    "PAINTED_DOOR": 248,
+    "PAINTED_FRAME": 72,
+    "PLASTER": 32
+   },
+   "wall_faces": 192,
+   "detail": {
+    "glass_a": 5,
+    "glass_b": 5,
+    "shutter": 18,
+    "ledge": 36,
+    "groove": 15,
+    "frame": 56,
+    "brass": 5
+   },
+   "glass_panes_on_set": 6,
+   "cloth_pieces": 12,
+   "painted_on_set": {
+    "shutter": 2,
+    "ledge": 4,
+    "door": 5,
+    "groove": 11,
+    "frame": 6
+   }
+  },
+  "LOD1": {
+   "object": "Warehouse_LOD1",
+   "parts": 13,
+   "tris": 12921,
+   "per_set": {
+    "RUBBLE": 413,
+    "TRIM": 115,
+    "DRESSED": 1282,
+    "SLATE": 78,
+    "TIMBER": 4678,
+    "DETAIL_blue": 1298,
+    "GLASS": 72,
+    "METAL": 4188,
+    "CANVAS": 502,
+    "PAINTED_SHUTTER": 68,
+    "PAINTED_DOOR": 128,
+    "PAINTED_FRAME": 72,
+    "PLASTER": 27
+   },
+   "wall_faces": 192,
+   "detail": {
+    "glass_a": 5,
+    "glass_b": 5,
+    "shutter": 18,
+    "ledge": 36,
+    "frame": 56
+   },
+   "glass_panes_on_set": 6,
+   "cloth_pieces": 12,
+   "painted_on_set": {
+    "shutter": 2,
+    "ledge": 4,
+    "door": 5,
+    "groove": 1,
+    "frame": 6
+   }
+  }
+ }
+}

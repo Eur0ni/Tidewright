@@ -1,0 +1,22 @@
+<h2>Two reversible proposals (Blender only: nothing in the game changes)</h2>
+<p><b>A, refined true scale</b> (quay about 179 x 70 studs) and <b>B, compact</b> (about 141 x 56 studs). Both keep the buildings at true player scale (a 5-stud player = 1.75 m); B arranges the town tighter (two houses move to the back lane) instead of shrinking anything.</p>
+<ul><li><b>Coastline:</b> a straight working berth for the ship on the left, a small promontory at the front carrying the meeting platform, a quay curving round on the right that gives way to a rocky shore and the lighthouse on its rocks, a pier round to it, a slipway with a dinghy.</li>
+<li><b>The row:</b> house fronts stagger and follow the curve, each on its own raised step of street (0.45 m) with two treads down to the plaza. The merchant house stands above the roofs on a terrace; a back lane with the narrow townhouse and the cottage; a hillside behind with rock outcrops and stone pines.</li>
+<li><b>Places instead of one empty square:</b> the meeting platform (two steps up, a low sea wall with benches, four lamp posts, bunting between two of them); the tavern court (between the warehouse gable and the tavern, with a pump and a bench); the fish market by the berth (two fish tables, baskets, barrels); the Chandler's corner by its shop; stone planters with stone pines between them.</li>
+<li><b>The working berth:</b> the warehouse's dock and crane face the ship; its cart doors open on the fish market; a gangway from the ship to the quay.</li></ul>
+<h2>Walks from the spawn (studs, straight lines)</h2>
+<table><tr><th>From the spawn to</th><th>Today (live, half scale)</th><th>Overnight (true scale)</th><th>A</th><th>B</th></tr>
+<tr><td>Captains' table</td><td>about 11.5</td><td>20.6</td><td>27.6</td><td>22.9</td></tr>
+<tr><td>Chandler's stall</td><td>about 18</td><td>about 39</td><td>26.0</td><td>19.3</td></tr>
+<tr><td>Fish stall</td><td>about 18</td><td>about 39</td><td>46.3</td><td>44.0</td></tr>
+<tr><td>Ship's gangway</td><td>-</td><td>-</td><td>96.6</td><td>87.4</td></tr>
+<tr><td>Tavern door</td><td>-</td><td>-</td><td>30.7</td><td>31.8</td></tr></table>
+<p>True scale doubles every distance compared with today's half-scale harbor; B keeps the table and the Chandler close. The fish market is the far one in both (it belongs by the berth).</p>
+<h2>Spawn distance</h2>
+<p>Rendered with the spawn camera used before (3.5 m behind and 2.9 m above the player, vertical FOV 70, looking out to sea) at 17 and 20 studs from the house fronts. At both distances the camera stays in front of the street step and the facades. The spawn sits in front of the harbor house, so the tavern's veranda is not behind it. Proposed positions are in layout-facts.json; live spawn, markers and interaction points are untouched.</p>
+<h2>Recommendation</h2>
+<p><b>B.</b> It reads as a small working harbor town: tighter places, a short walk to the table and the Chandler, the lighthouse close enough to be a landmark from the spawn, the hill and the merchant house closing the view. A spreads the same pieces over 25% more quay and leaves more empty paving and longer walks; it suits a harbor that must hold more players at once.</p>
+<h2>Measurements</h2>
+<p>About 176-179k triangles in view including the ship (37.8k) and the close-up buildings (87k). With building LODs and merged props the target is about 90k (PERFORMANCE.md).</p>
+<h2>Remaining weaknesses</h2>
+<p>The open paving is still plain in clay (cobbles, wear and puddles come with materials); props are placed by hand once (not yet a set dressing pass); the hill is a simple heightfield; the bunting flags are blank; walks are straight lines (no path-finding).</p>

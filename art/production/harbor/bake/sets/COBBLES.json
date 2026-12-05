@@ -1,0 +1,24 @@
+{
+ "set": "COBBLES",
+ "tile_m": [
+  3.2,
+  3.2
+ ],
+ "px": [
+  1024,
+  1024
+ ],
+ "overlap_px": 128,
+ "samples": 8,
+ "maps": [
+  "color",
+  "normal",
+  "rough"
+ ],
+ "plane": "roof",
+ "equalize": [
+  0.3,
+  0.4
+ ],
+ "seconds": 80
+}

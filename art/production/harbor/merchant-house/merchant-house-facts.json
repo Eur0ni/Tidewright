@@ -1,0 +1,37 @@
+{
+ "name": "merchant-house",
+ "W": 11.0,
+ "D": 9.0,
+ "eave_m": 9.69,
+ "ridge_m": 13.47,
+ "storeys": 3,
+ "pitch_deg": 40,
+ "floor_level_m": 0.64,
+ "object": "Building_MerchantHouse",
+ "triangles": 8106,
+ "triangles_by_material": {
+  "Stone": 304,
+  "Dressed": 2388,
+  "Roof": 100,
+  "Timber": 1360,
+  "Glass": 176,
+  "Iron": 1022,
+  "Clay": 300,
+  "Shutter": 360,
+  "Door": 172,
+  "WinFrame": 1032,
+  "Brass": 288,
+  "Plant": 540,
+  "Plaster": 64
+ },
+ "size_m": [
+  11.49,
+  11.88,
+  15.04
+ ],
+ "size_studs": [
+  32.8,
+  33.9,
+  43.0
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "set": "TRIM",
+ "px": [
+  1024,
+  1024
+ ],
+ "tile_u_m": 2.4,
+ "strips": {
+  "footing": [
+   0,
+   427
+  ],
+  "rubble_foot": [
+   430,
+   724
+  ],
+  "wash_foot": [
+   727,
+   1021
+  ]
+ },
+ "strip_m": {
+  "footing": 1.0008,
+  "rubble_foot": 0.6891,
+  "wash_foot": 0.6891
+ },
+ "seconds": 1
+}

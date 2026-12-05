@@ -1,0 +1,28 @@
+{
+ "name": "Sea Serpent",
+ "pass": 3,
+ "triangles": 11168,
+ "size_m (x, y, z)": [
+  0.59,
+  1.78,
+  2.07
+ ],
+ "world_bbox_min": [
+  -0.293,
+  -16.562,
+  2.998
+ ],
+ "world_bbox_max": [
+  0.294,
+  -14.783,
+  5.065
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "slots": [
+  "Body",
+  "Belly",
+  "Fin",
+  "Eye"
+ ],
+ "build": "pass 1 coil and S + dragon head sculpt (fused) + belly scutes, dorsal and head crests, rib frills, lidded eyes (ray cast onto the surface) + tail curl + corbel with wave scrolls; rigging cut per part"
+}

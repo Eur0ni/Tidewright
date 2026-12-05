@@ -1,0 +1,43 @@
+{
+ "figurehead": "kraken",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 9800,
+ "parts": [
+  {
+   "part": "Body",
+   "faces": 6784
+  },
+  {
+   "part": "Sucker",
+   "faces": 924
+  },
+  {
+   "part": "Eye",
+   "faces": 152
+  }
+ ],
+ "faces_per_material": {
+  "Body": 6784,
+  "Sucker": 924,
+  "Eye": 152
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 33.9,
+  "texels_per_metre": 215,
+  "texels_per_metre_512": 108,
+  "surface_m2": 7.685
+ },
+ "bake_seconds": {
+  "albedo": 24.8,
+  "roughness": 22.1,
+  "metalness": 1.9,
+  "normal": 71.9
+ },
+ "lod2_dropped_faces": 2192,
+ "lod1_triangles": 1800,
+ "lod2_triangles": 360,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

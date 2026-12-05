@@ -1,0 +1,22 @@
+{
+ "name": "Plain Bow",
+ "triangles": 3016,
+ "size_m (x, y, z)": [
+  0.52,
+  1.56,
+  1.64
+ ],
+ "world_bbox_min": [
+  -0.26,
+  -16.23,
+  2.848
+ ],
+ "world_bbox_max": [
+  0.26,
+  -14.667,
+  4.49
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "studs_per_m": 0.4261,
+ "build": "neck (profile) + one swept band (throat and a 1.5-turn coil) + eye bosses + plinth"
+}

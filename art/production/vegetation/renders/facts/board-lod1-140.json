@@ -1,0 +1,144 @@
+{
+ "shot": "board-lod1-140",
+ "trees": [
+  {
+   "style": "lod1",
+   "kind": "umbrella",
+   "h": 6.2,
+   "seed": 900,
+   "at": [
+    -10.5,
+    0.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 54,
+    "cards": 196,
+    "core": 216
+   },
+   "total": 466
+  },
+  {
+   "style": "lod1",
+   "kind": "maritime",
+   "h": 6.8,
+   "seed": 901,
+   "at": [
+    -3.5,
+    0.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 68,
+    "cards": 204,
+    "core": 216
+   },
+   "total": 488
+  },
+  {
+   "style": "lod1",
+   "kind": "young",
+   "h": 3.3,
+   "seed": 902,
+   "at": [
+    3.5,
+    0.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 30,
+    "cards": 320,
+    "core": 384
+   },
+   "total": 734
+  },
+  {
+   "style": "lod1",
+   "kind": "windswept",
+   "h": 4.2,
+   "seed": 903,
+   "at": [
+    10.5,
+    0.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 70,
+    "cards": 68,
+    "core": 72
+   },
+   "total": 210
+  },
+  {
+   "style": "lod1",
+   "kind": "umbrella",
+   "h": 6.2,
+   "seed": 904,
+   "at": [
+    -10.5,
+    7.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 54,
+    "cards": 212,
+    "core": 240
+   },
+   "total": 506
+  },
+  {
+   "style": "lod1",
+   "kind": "maritime",
+   "h": 6.8,
+   "seed": 905,
+   "at": [
+    -3.5,
+    7.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 92,
+    "cards": 324,
+    "core": 336
+   },
+   "total": 752
+  },
+  {
+   "style": "lod1",
+   "kind": "young",
+   "h": 3.3,
+   "seed": 906,
+   "at": [
+    3.5,
+    7.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 30,
+    "cards": 308,
+    "core": 360
+   },
+   "total": 698
+  },
+  {
+   "style": "lod1",
+   "kind": "windswept",
+   "h": 4.2,
+   "seed": 907,
+   "at": [
+    10.5,
+    7.0,
+    -0.2
+   ],
+   "tris": {
+    "bark": 70,
+    "cards": 68,
+    "core": 72
+   },
+   "total": 210
+  }
+ ],
+ "tris": {},
+ "render_s": 124.2,
+ "seconds": 225.4
+}

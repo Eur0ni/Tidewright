@@ -1,0 +1,25 @@
+{
+ "shot": "close-hybrid-maritime",
+ "trees": [
+  {
+   "style": "hybrid",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 236,
+    "cards": 724,
+    "core": 448
+   },
+   "total": 1408
+  }
+ ],
+ "tris": {},
+ "render_s": 60.7,
+ "seconds": 61.4
+}

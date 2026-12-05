@@ -1,0 +1,53 @@
+{
+ "name": "Lighthouse",
+ "version": "v2",
+ "bones": 7,
+ "frames": 60,
+ "fps": 30,
+ "loop_s": 2.0,
+ "wind": {
+  "offset": 4.084,
+  "lag": 0.94,
+  "ripple": 0.303,
+  "ripple_phase": 3.85,
+  "twist_phase": 3.15,
+  "lift_phase": 2.6,
+  "swing": 0.233
+ },
+ "twist_rad": 0.05,
+ "lift_rad": 0.012,
+ "side_amplitude_rad": 0.186,
+ "emblem_box_in_art": [
+  0.351,
+  0.649,
+  0.198,
+  0.806
+ ],
+ "emblem_at_along_cloth": 0.4,
+ "artwork_mode": "decal",
+ "textures": {
+  "albedo": "lighthouse_cloth_albedo.png",
+  "rough": "lighthouse_cloth_rough.png",
+  "normal": "lighthouse_cloth_normal.png"
+ },
+ "texture_sizes": {
+  "albedo": [
+   1024,
+   512
+  ],
+  "rough": [
+   512,
+   256
+  ],
+  "normal": [
+   512,
+   256
+  ]
+ },
+ "triangles": 1568,
+ "max_stretch_pct": 2.25,
+ "max_squash_pct": 3.0,
+ "hoist_max_move_m": 0.0,
+ "tip_swing_m": 0.885,
+ "tip_swing_of_length": 0.233
+}

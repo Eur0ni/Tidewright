@@ -1,0 +1,35 @@
+{
+ "shot": "od-lod1-umbrella",
+ "trees": [
+  {
+   "style": "lod1",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 54,
+    "cards": 196,
+    "core": 216
+   },
+   "total": 466
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.1025,
+  "all_mean": 2.07,
+  "all_p95": 5.0,
+  "cards_mean": 1.59,
+  "opaque_mean": 0.48,
+  "depth_tested_mean": 1.53,
+  "depth_tested_p95": 3.0,
+  "fragments_per_screen_px_all": 0.213,
+  "fragments_per_screen_px_depth_tested": 0.158
+ },
+ "seconds": 1.2
+}

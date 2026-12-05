@@ -1,0 +1,35 @@
+{
+ "shot": "od-hybrid-maritime",
+ "trees": [
+  {
+   "style": "hybrid",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 236,
+    "cards": 724,
+    "core": 448
+   },
+   "total": 1408
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.0942,
+  "all_mean": 3.42,
+  "all_p95": 9.88,
+  "cards_mean": 2.83,
+  "opaque_mean": 0.6,
+  "depth_tested_mean": 2.5,
+  "depth_tested_p95": 7.0,
+  "fragments_per_screen_px_all": 0.323,
+  "fragments_per_screen_px_depth_tested": 0.236
+ },
+ "seconds": 1.5
+}

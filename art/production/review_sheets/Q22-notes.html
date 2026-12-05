@@ -1,0 +1,37 @@
+<h2>What is in this package</h2>
+<p>The work from the consolidated Q16-Q21 brief. Each result says how it was checked: <b>Blender</b> (renders and counts), <b>offline code</b> (Luau tests on this laptop), <b>Studio</b> (in Roblox Studio), <b>device</b> (a real phone or console: none yet). Nothing went into the live game, nothing was merged or published. Branch art/blender-production, draft PR #14.</p>
+<h2>Needs your decision</h2>
+<ul><li><b>Lady of the Lantern, final geometry approval</b> (sheets 11-12). Her gameplay LODs and materials come after it.</li>
+<li><b>Lighting proposal D</b> (sheets 15-17): the sea part's material Plastic instead of SmoothPlastic, one line in BuildWorld. Not applied.</li>
+<li><b>Sea Serpent tail</b> (sheet 3): the spiral replaced the right-hand wave scroll, because the old curl was below the bobstay clearance. Accept, or say where you want it.</li>
+<li><b>Older approvals still open</b>, with their existing evidence in the appendix: the Twin Lanterns bracket (Q1-06, Q1-07), the five singles' final materials (Q9), banner materials (Q2), the canopy fabric (Q5).</li></ul>
+<h2>1. Reef fort (sheets 1-2, Blender)</h2>
+<ul><li>The foundation is lower and lighter: the yard 0.85 m lower, the foundation 3.36 m to 2.51 m tall. Rock buttresses lean against its foot; the gate side stays clear. Architecture and the +1 defence unchanged. Triangles 1,341 / 1,191 / 279 (LOD0/1/2).</li>
+<li>The fort flag rendered black in Q20 (two faces on top of each other); fixed, now the owner's colour.</li>
+<li><b>Full-board zoom:</b> the flag is twice its size at LOD2. At the 600-stud start view a fort is still only a few pixels: the colour reads, the shape barely. Honest result: a fort is clearly a fort at the closest zoom (140 studs, sheet 1), and at 600 only a coloured dot; 300 studs was not rendered for this pass. The flag colour changing on capture uses the FortFlag material slot; it can only be checked in Studio (Stage B).</li></ul>
+<h2>2. Sea Serpent (sheets 3-6, Blender)</h2>
+<ul><li>One correction pass: the neck tapers to the head from the front, a tighter lower coil, the tail ends in a big spiral. Head, crest, fins and mount unchanged. 11,168 triangles, rigging CLEAR.</li>
+<li>Then straight to materials, as asked: sea-green paint worn to oak, small scales carved into the baked normal map, a pale belly band, dark eyes. LODs 11,168 / 1,799 / 360; 239 texels per metre at 1024.</li></ul>
+<h2>3. Kraken (sheets 7-10, Blender)</h2>
+<ul><li>One correction pass: carved brow masses in a scowl, eyes forward in the sockets, arm roots about half again as thick, open fiddlehead curls with cup suckers, the sheet's arm arrangement. Mount and clearance unchanged. 9,800 triangles, CLEAR.</li>
+<li>Materials: dark weathered oak, warmer suckers, wear on the raised carving. LODs 9,800 / 1,800 / 360.</li></ul>
+<h2>4. Lady of the Lantern (sheets 11-12, Blender, geometry only)</h2>
+<ul><li>Face proportions, open eyes with lids, brows, nose, smaller lips, waved hair with a coiled bun, four fingers and a thumb round the lantern ring, deeper gown folds, a cloak that flows on her left. 13,380 triangles: about 7% over the 12,504 accepted.</li>
+<li>Still weak, so you can judge: the face reads a little mask-like, and the back of the lantern hand is a rounded mass above the fingers.</li></ul>
+<h2>5. Living whale (sheets 13-14; Blender for motion, offline code for the rest)</h2>
+<ul><li>Swim stroke 1.3x stronger; the dive's hump rounder and the flukes higher. The clips were re-exported; the swim loop closes cleanly.</li>
+<li><b>Water effects</b> (WhaleFx): spout in two puffs of mist, a foam ring when it breaks the surface and slides under, a soft wake while it is up, a splash as the flukes go down. Four textures; at most 150 particles alive, half on phones.</li>
+<li><b>One synced whale per match:</b> every client builds the same whale from the match seed and the match time, and a late joiner jumps straight to it. The step no longer depends on the frame rate. 13 offline tests pass, including "any frame rate gives the same whale" and "a late joiner sees the same whale". Not run in Studio: the clips and textures must be uploaded by the game's owner first.</li></ul>
+<h2>6. The sun from all six seats (sheets 15-17, Studio)</h2>
+<ul><li>Checked in Roblox Studio with the game's real lighting, the camera placed exactly as the strategy camera. The game's sun is 19.9 degrees up, not 48 as in the renders. So the glare is at <b>seat 2</b>, not seat 1: a white sheen at the top of its view.</li>
+<li>Tests: less reflectance or no atmosphere glare don't remove it; a lower sun moves it up; <b>proposal D</b> removes it from all six seats, keeps the warm look, and leaves the sun and camera unchanged.</li>
+<li>What remains is mood, not glare: warm water on the sun side, cooler water for seats 5 and 6. Islands, names and lanes read from every seat. Not checked yet: the HUD and phones (Play mode, Stage E).</li></ul>
+<h2>7. Berths and arrows (sheet 18, offline code)</h2>
+<ul><li>ArtBerths gives the harbor-mouth berth for all 21 islands from the manifest's rule; the 14 existing berths match exactly. Ships lie along the coast as today. At the reefs the ship turns 15 degrees out to sea so it keeps off the lanes. Extra ships at one island moor 7 and 14 studs further out.</li>
+<li>Arrows run along the lane from just outside one ring to just outside the other, so they never cross an island. Measured: they clear every ship by 2-31 studs, except at the reefs, where an arrow touches a bow or stern by up to 0.35 studs (under a pixel at the start view).</li>
+<li>Visual only: it never reads the board or the rules. 8 offline tests. A reversible BoardView patch behind a Studio-only switch is ready; it applies cleanly and is not applied.</li></ul>
+<h2>8. Cosmetics (sheet 19 and the appendix)</h2>
+<ul><li><b>Twin Lanterns:</b> baked game textures (1024 + 512, 285 texels per metre), LOD1 3,000 on the same maps. Same cameras before and after the bake: it matches.</li>
+<li>Already finished before this package: the five singles (baked, Q9), the six banners (baked, Q2), and the Plain Bow, Gull and Whale figureheads (Stage B, Q15). With the Serpent and Kraken done now, only the Lady's materials and LODs remain, after her approval.</li></ul>
+<h2>9. Integration plan (art/production/INTEGRATION-PLAN.md)</h2>
+<p>Stages A-E with the owner's upload clicks, animation permissions (clips must belong to the account or group that publishes the game), dependency order, switches and rollback. Ready for your authorization; nothing applied.</p>

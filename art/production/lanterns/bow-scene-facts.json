@@ -1,0 +1,318 @@
+{
+ "cut_aft_of_y_m": 3.0,
+ "objects": [
+  "ATT_Banner",
+  "ATT_CaptainPennant",
+  "ATT_Figurehead",
+  "ATT_Lantern_Port",
+  "ATT_Lantern_Starboard",
+  "ATT_Lantern_Stern",
+  "Captain_Pennant_LOD0",
+  "Fittings_LOD0",
+  "Hull_Inner_LOD0",
+  "Hull_LOD0",
+  "Hull_Trim_LOD0",
+  "Ironwork_LOD0",
+  "Rigging_LOD0",
+  "Sails_LOD0",
+  "Ship",
+  "Spars_LOD0",
+  "Windows_LOD0"
+ ],
+ "triangles": 3514,
+ "images": {
+  "body_blue.png": [
+   512,
+   512
+  ],
+  "body_copper.png": [
+   512,
+   512
+  ],
+  "body_ember.png": [
+   512,
+   512
+  ],
+  "body_green.png": [
+   512,
+   512
+  ],
+  "body_tarred.png": [
+   512,
+   512
+  ],
+  "body_white.png": [
+   512,
+   512
+  ],
+  "brass_albedo.png": [
+   1024,
+   1024
+  ],
+  "brass_metal.png": [
+   1024,
+   1024
+  ],
+  "brass_normal.png": [
+   1024,
+   1024
+  ],
+  "brass_rough.png": [
+   1024,
+   1024
+  ],
+  "captain_albedo.png": [
+   1024,
+   1024
+  ],
+  "captain_normal.png": [
+   1024,
+   1024
+  ],
+  "captain_rough.png": [
+   1024,
+   1024
+  ],
+  "copper_albedo.png": [
+   1024,
+   1024
+  ],
+  "copper_metal.png": [
+   1024,
+   1024
+  ],
+  "copper_normal.png": [
+   1024,
+   1024
+  ],
+  "copper_rough.png": [
+   1024,
+   1024
+  ],
+  "deck_albedo.png": [
+   1024,
+   1024
+  ],
+  "deck_normal.png": [
+   1024,
+   1024
+  ],
+  "deck_rough.png": [
+   1024,
+   1024
+  ],
+  "glass_albedo.png": [
+   1024,
+   1024
+  ],
+  "glass_rough.png": [
+   1024,
+   1024
+  ],
+  "iron_albedo.png": [
+   1024,
+   1024
+  ],
+  "iron_metal.png": [
+   1024,
+   1024
+  ],
+  "iron_normal.png": [
+   1024,
+   1024
+  ],
+  "iron_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_blue_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_blue_normal.png": [
+   1024,
+   1024
+  ],
+  "planks_blue_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_ember_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_ember_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_green_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_green_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_inner_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_inner_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_tar_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_tar_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_tarred_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_tarred_normal.png": [
+   1024,
+   1024
+  ],
+  "planks_tarred_rough.png": [
+   1024,
+   1024
+  ],
+  "planks_white_albedo.png": [
+   1024,
+   1024
+  ],
+  "planks_white_rough.png": [
+   1024,
+   1024
+  ],
+  "rope_normal.png": [
+   1024,
+   1024
+  ],
+  "rope_rough.png": [
+   1024,
+   1024
+  ],
+  "rope_running_albedo.png": [
+   1024,
+   1024
+  ],
+  "rope_standing_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_charter_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_charter_normal.png": [
+   1024,
+   1024
+  ],
+  "sail_crimson_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_crimson_normal.png": [
+   1024,
+   1024
+  ],
+  "sail_gull_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_gull_normal.png": [
+   1024,
+   1024
+  ],
+  "sail_night_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_night_normal.png": [
+   1024,
+   1024
+  ],
+  "sail_plain_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_plain_normal.png": [
+   1024,
+   1024
+  ],
+  "sail_rough.png": [
+   1024,
+   1024
+  ],
+  "sail_striped_albedo.png": [
+   1024,
+   1024
+  ],
+  "sail_striped_normal.png": [
+   1024,
+   1024
+  ],
+  "spar_dark_albedo.png": [
+   1024,
+   1024
+  ],
+  "spar_dark_rough.png": [
+   1024,
+   1024
+  ],
+  "spar_fitting_albedo.png": [
+   1024,
+   1024
+  ],
+  "spar_fitting_rough.png": [
+   1024,
+   1024
+  ],
+  "spar_normal.png": [
+   1024,
+   1024
+  ],
+  "spar_wood_albedo.png": [
+   1024,
+   1024
+  ],
+  "spar_wood_rough.png": [
+   1024,
+   1024
+  ],
+  "trim_ember_albedo.png": [
+   1024,
+   1024
+  ],
+  "trim_ember_rough.png": [
+   1024,
+   1024
+  ],
+  "trim_tarred_albedo.png": [
+   1024,
+   1024
+  ],
+  "trim_tarred_normal.png": [
+   1024,
+   1024
+  ],
+  "trim_tarred_rough.png": [
+   1024,
+   1024
+  ],
+  "trim_white_albedo.png": [
+   1024,
+   1024
+  ],
+  "trim_white_rough.png": [
+   1024,
+   1024
+  ]
+ },
+ "images_missing": []
+}

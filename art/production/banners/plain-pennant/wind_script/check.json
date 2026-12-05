@@ -1,0 +1,153 @@
+{
+ "banner": "plain-pennant",
+ "formula_vs_clip": {
+  "Calm": {
+   "frames": 90,
+   "max_error_rad": 1.5e-05,
+   "ok": true
+  },
+  "Breeze": {
+   "frames": 60,
+   "max_error_rad": 1.6e-05,
+   "ok": true
+  },
+  "Fresh": {
+   "frames": 45,
+   "max_error_rad": 3.5e-05,
+   "ok": true
+  }
+ },
+ "drape_sign": -1.0,
+ "lift_plus_moves_tip_z_m": 0.4401,
+ "cloth_length_m": 6.0,
+ "bone_span_m": 5.0751,
+ "bend_candidates": [
+  {
+   "drape_rad": 0.0,
+   "extra_drop_m": 0.0,
+   "extra_drop_of_length": 0.0,
+   "max_stretch_pct": 0.4,
+   "max_squash_pct": 0.45
+  },
+  {
+   "drape_rad": 0.02,
+   "extra_drop_m": 0.1745,
+   "extra_drop_of_length": 0.0291,
+   "max_stretch_pct": 0.84,
+   "max_squash_pct": 0.87
+  },
+  {
+   "drape_rad": 0.035,
+   "extra_drop_m": 0.3045,
+   "extra_drop_of_length": 0.0508,
+   "max_stretch_pct": 1.22,
+   "max_squash_pct": 1.27
+  },
+  {
+   "drape_rad": 0.05,
+   "extra_drop_m": 0.4336,
+   "extra_drop_of_length": 0.0723,
+   "max_stretch_pct": 1.61,
+   "max_squash_pct": 1.68
+  },
+  {
+   "drape_rad": 0.065,
+   "extra_drop_m": 0.5614,
+   "extra_drop_of_length": 0.0936,
+   "max_stretch_pct": 2.0,
+   "max_squash_pct": 2.09
+  },
+  {
+   "drape_rad": 0.08,
+   "extra_drop_m": 0.6879,
+   "extra_drop_of_length": 0.1147,
+   "max_stretch_pct": 2.38,
+   "max_squash_pct": 2.51
+  }
+ ],
+ "stretch_limit_pct": 2.5,
+ "sag_axis": {
+  "bone_local_axis": "Z",
+  "down_sign": -1.0,
+  "tip_dz_for_0.1": {
+   "X": 0.0,
+   "Y": -0.0167,
+   "Z": 0.0986
+  }
+ },
+ "sag_candidates": [
+  {
+   "drop_of_length": 0.0,
+   "drop_m": 0.0,
+   "extra_drop_m": 0.0,
+   "max_stretch_pct": 0.4,
+   "max_squash_pct": 0.45
+  },
+  {
+   "drop_of_length": 0.02,
+   "drop_m": 0.12,
+   "extra_drop_m": 0.1189,
+   "max_stretch_pct": 0.63,
+   "max_squash_pct": 0.49
+  },
+  {
+   "drop_of_length": 0.03,
+   "drop_m": 0.18,
+   "extra_drop_m": 0.1783,
+   "max_stretch_pct": 0.94,
+   "max_squash_pct": 0.58
+  },
+  {
+   "drop_of_length": 0.04,
+   "drop_m": 0.24,
+   "extra_drop_m": 0.2378,
+   "max_stretch_pct": 1.33,
+   "max_squash_pct": 0.61
+  },
+  {
+   "drop_of_length": 0.05,
+   "drop_m": 0.3,
+   "extra_drop_m": 0.2972,
+   "max_stretch_pct": 1.8,
+   "max_squash_pct": 0.58
+  },
+  {
+   "drop_of_length": 0.06,
+   "drop_m": 0.36,
+   "extra_drop_m": 0.3566,
+   "max_stretch_pct": 2.34,
+   "max_squash_pct": 0.5
+  }
+ ],
+ "drape_pick": {
+  "drop_of_length": 0.03,
+  "drop_m": 0.18,
+  "extra_drop_m": 0.1783,
+  "max_stretch_pct": 0.94,
+  "max_squash_pct": 0.58
+ },
+ "calm-side": [
+  0,
+  23,
+  45,
+  68
+ ],
+ "calm-sheet": [
+  0,
+  23,
+  45,
+  68
+ ],
+ "calm-drape-side": [
+  0,
+  23,
+  45,
+  68
+ ],
+ "calm-drape-sheet": [
+  0,
+  23,
+  45,
+  68
+ ]
+}

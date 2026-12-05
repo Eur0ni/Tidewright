@@ -1,0 +1,41 @@
+{
+ "name": "Gull and Wave",
+ "bones": 7,
+ "frames": 60,
+ "fps": 30,
+ "loop_s": 2.0,
+ "side_amplitude_rad": 0.181,
+ "emblem_box_in_art": [
+  0.07,
+  0.887,
+  0.153,
+  0.82
+ ],
+ "emblem_at_along_cloth": null,
+ "artwork_mode": "fill",
+ "textures": {
+  "albedo": "gull-and-wave_cloth_albedo.png",
+  "rough": "gull-and-wave_cloth_rough.png",
+  "normal": "gull-and-wave_cloth_normal.png"
+ },
+ "texture_sizes": {
+  "albedo": [
+   1024,
+   512
+  ],
+  "rough": [
+   512,
+   256
+  ],
+  "normal": [
+   512,
+   256
+  ]
+ },
+ "triangles": 1568,
+ "max_stretch_pct": 4.53,
+ "max_squash_pct": 4.19,
+ "hoist_max_move_m": 0.0,
+ "tip_swing_m": 0.792,
+ "tip_swing_of_length": 0.22
+}

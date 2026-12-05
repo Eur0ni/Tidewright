@@ -1,0 +1,32 @@
+{
+ "name": "Lady of the Lantern",
+ "pass": 4,
+ "triangles": 13382,
+ "size_m (x, y, z)": [
+  0.65,
+  1.51,
+  1.8
+ ],
+ "world_bbox_min": [
+  -0.291,
+  -16.19,
+  2.843
+ ],
+ "world_bbox_max": [
+  0.355,
+  -14.68,
+  4.643
+ ],
+ "origin": "ATT_Figurehead (25 deg about X)",
+ "slots": [
+  "Wood",
+  "Robe",
+  "Cloak",
+  "Skin",
+  "Hair",
+  "Sash",
+  "Brass",
+  "Glass"
+ ],
+ "build": "robe (gown loft, folds, sleeves; fused) + lapels, collar, cuffs + sash + cloak shell (fused) + brooch + head (fused) with lids + hair (fused) + two hands (fused) + modelled lantern + corbel; rigging cut per piece"
+}

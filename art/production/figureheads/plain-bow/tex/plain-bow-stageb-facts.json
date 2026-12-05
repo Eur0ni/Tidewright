@@ -1,0 +1,125 @@
+{
+ "figurehead": "plain-bow",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 3016,
+ "parts": [
+  {
+   "part": "eye",
+   "faces": 54,
+   "width_m": 0.077,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 54,
+   "width_m": 0.076,
+   "gilt_faces": 0
+  },
+  {
+   "part": "body",
+   "faces": 392,
+   "width_m": 0.418,
+   "gilt_faces": 0
+  },
+  {
+   "part": "band",
+   "faces": 938,
+   "width_m": 0.47,
+   "gilt_faces": 626
+  },
+  {
+   "part": "eye",
+   "faces": 14,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 14,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "body",
+   "faces": 16,
+   "width_m": 0.41,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 8,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 8,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 20,
+   "width_m": 0.09,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 8,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 8,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 20,
+   "width_m": 0.09,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 2,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "eye",
+   "faces": 2,
+   "width_m": 0.0,
+   "gilt_faces": 0
+  },
+  {
+   "part": "body",
+   "faces": 28,
+   "width_m": 0.33,
+   "gilt_faces": 0
+  }
+ ],
+ "faces_per_material": {
+  "Wood": 960,
+  "Gilt": 626
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 50.5,
+  "texels_per_metre": 240,
+  "texels_per_metre_512": 120,
+  "surface_m2": 9.223
+ },
+ "bake_seconds": {
+  "albedo": 39.2,
+  "roughness": 32.5,
+  "metalness": 4.0,
+  "normal": 96.9
+ },
+ "lod1_triangles": 1200,
+ "lod2_triangles": 260,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

@@ -1,0 +1,37 @@
+{
+ "name": "townhouse-wide",
+ "W": 9.2,
+ "D": 7.4,
+ "eave_m": 6.07,
+ "ridge_m": 8.96,
+ "storeys": 2,
+ "pitch_deg": 38,
+ "floor_level_m": 0.32,
+ "object": "Building_TownhouseWide",
+ "triangles": 6922,
+ "triangles_by_material": {
+  "Stone": 240,
+  "Dressed": 1464,
+  "Roof": 100,
+  "Timber": 1228,
+  "Glass": 152,
+  "Iron": 974,
+  "Clay": 200,
+  "Shutter": 360,
+  "Door": 172,
+  "WinFrame": 780,
+  "Brass": 288,
+  "Plant": 900,
+  "Plaster": 64
+ },
+ "size_m": [
+  9.69,
+  8.84,
+  10.53
+ ],
+ "size_studs": [
+  27.7,
+  25.3,
+  30.1
+ ]
+}

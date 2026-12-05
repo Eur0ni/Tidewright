@@ -1,0 +1,119 @@
+{
+ "building": "fisherman-cottage",
+ "palette": "cream",
+ "wall_set": "LIMEWASH",
+ "wall_base_m": 0.3,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.3,
+  4.099999904632568,
+  2.799999952316284,
+  4.160000324249268,
+  2.859999895095825
+ ],
+ "tint": {
+  "LIMEWASH": [
+   1.0,
+   0.9794,
+   0.9547
+  ],
+  "TRIM": [
+   1.0,
+   0.9794,
+   0.9547
+  ],
+  "SLATE": [
+   0.9529,
+   0.9634,
+   0.8539
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_cream": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "lods": {
+  "LOD0": {
+   "object": "FishermanCottage_LOD0",
+   "parts": 9,
+   "tris": 4634,
+   "per_set": {
+    "TRIM": 47,
+    "LIMEWASH": 141,
+    "DRESSED": 836,
+    "SLATE": 88,
+    "TIMBER": 1260,
+    "DETAIL_cream": 1524,
+    "LANTERNGLASS": 20,
+    "METAL": 686,
+    "PLASTER": 32
+   },
+   "wall_faces": 65,
+   "detail": {
+    "glass_a": 2,
+    "glass_b": 2,
+    "clay": 2,
+    "shutter": 4,
+    "ledge": 8,
+    "door": 2,
+    "groove": 10,
+    "frame": 26,
+    "brass": 2,
+    "plant": 10
+   }
+  },
+  "LOD1": {
+   "object": "FishermanCottage_LOD1",
+   "parts": 9,
+   "tris": 2513,
+   "per_set": {
+    "TRIM": 45,
+    "LIMEWASH": 141,
+    "DRESSED": 696,
+    "SLATE": 82,
+    "TIMBER": 458,
+    "DETAIL_cream": 796,
+    "LANTERNGLASS": 20,
+    "METAL": 248,
+    "PLASTER": 27
+   },
+   "wall_faces": 65,
+   "detail": {
+    "glass_a": 2,
+    "glass_b": 2,
+    "clay": 2,
+    "shutter": 4,
+    "ledge": 8,
+    "door": 2,
+    "frame": 26,
+    "plant": 10
+   }
+  }
+ }
+}

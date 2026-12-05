@@ -1,0 +1,37 @@
+{
+ "name": "merchant-house-v2",
+ "lod0": 17956,
+ "lod1": 14950,
+ "lod0_by_material": {
+  "Stone": 700,
+  "Dressed": 8460,
+  "Roof": 124,
+  "Timber": 1548,
+  "Glass": 464,
+  "Iron": 1796,
+  "Clay": 1200,
+  "Ground": 12,
+  "Door": 172,
+  "WinFrame": 2612,
+  "Brass": 804,
+  "Plaster": 64
+ },
+ "lod1_by_material": {
+  "Stone": 700,
+  "Dressed": 7888,
+  "Roof": 112,
+  "Timber": 260,
+  "Glass": 450,
+  "Iron": 1426,
+  "Clay": 1200,
+  "Ground": 12,
+  "Door": 52,
+  "WinFrame": 2278,
+  "Brass": 516,
+  "Plaster": 56
+ },
+ "tagged_faces": 844,
+ "hidden_faces_removed": 470,
+ "plant_shell_faces": 0,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
+}

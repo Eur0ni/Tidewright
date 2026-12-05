@@ -1,0 +1,42 @@
+{
+ "figurehead": "whale",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 6296,
+ "parts": [
+  {
+   "part": "Paint",
+   "faces": 3926
+  },
+  {
+   "part": "Teeth",
+   "faces": 224
+  },
+  {
+   "part": "Eye",
+   "faces": 152
+  }
+ ],
+ "faces_per_material": {
+  "Paint": 3926,
+  "Teeth": 224,
+  "Eye": 152
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 52.2,
+  "texels_per_metre": 214,
+  "texels_per_metre_512": 107,
+  "surface_m2": 11.995
+ },
+ "bake_seconds": {
+  "albedo": 48.3,
+  "roughness": 38.3,
+  "metalness": 3.0,
+  "normal": 129.8
+ },
+ "lod1_triangles": 1599,
+ "lod2_triangles": 320,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

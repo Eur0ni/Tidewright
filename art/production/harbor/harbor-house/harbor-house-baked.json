@@ -1,0 +1,119 @@
+{
+ "building": "harbor-house",
+ "palette": "blue",
+ "wall_set": "RUBBLE",
+ "wall_base_m": 0.5,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.5,
+  3.700000047683716,
+  3.6000001430511475,
+  3.759999990463257,
+  3.6600000858306885
+ ],
+ "tint": {
+  "RUBBLE": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TRIM": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "SLATE": [
+   0.8824,
+   0.9878,
+   1.0
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_blue": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "lods": {
+  "LOD0": {
+   "object": "HarborHouse_LOD0",
+   "parts": 9,
+   "tris": 5458,
+   "per_set": {
+    "TRIM": 37,
+    "RUBBLE": 199,
+    "DRESSED": 1420,
+    "SLATE": 76,
+    "TIMBER": 956,
+    "DETAIL_blue": 1960,
+    "LANTERNGLASS": 20,
+    "METAL": 758,
+    "PLASTER": 32
+   },
+   "wall_faces": 83,
+   "detail": {
+    "glass_a": 4,
+    "glass_b": 3,
+    "clay": 3,
+    "shutter": 6,
+    "ledge": 12,
+    "door": 2,
+    "groove": 10,
+    "frame": 45,
+    "brass": 2,
+    "plant": 10
+   }
+  },
+  "LOD1": {
+   "object": "HarborHouse_LOD1",
+   "parts": 9,
+   "tris": 3217,
+   "per_set": {
+    "TRIM": 37,
+    "RUBBLE": 199,
+    "DRESSED": 1186,
+    "SLATE": 72,
+    "TIMBER": 226,
+    "DETAIL_blue": 1226,
+    "LANTERNGLASS": 20,
+    "METAL": 224,
+    "PLASTER": 27
+   },
+   "wall_faces": 83,
+   "detail": {
+    "glass_a": 4,
+    "glass_b": 3,
+    "clay": 3,
+    "shutter": 6,
+    "ledge": 12,
+    "door": 2,
+    "frame": 45,
+    "plant": 10
+   }
+  }
+ }
+}

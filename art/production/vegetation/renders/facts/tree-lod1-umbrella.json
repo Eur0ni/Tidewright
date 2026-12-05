@@ -1,0 +1,25 @@
+{
+ "shot": "tree-lod1-umbrella",
+ "trees": [
+  {
+   "style": "lod1",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 54,
+    "cards": 196,
+    "core": 216
+   },
+   "total": 466
+  }
+ ],
+ "tris": {},
+ "render_s": 51.8,
+ "seconds": 52.5
+}

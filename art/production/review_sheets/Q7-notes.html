@@ -1,0 +1,22 @@
+<h2>One geological language, four kinds (geometry, clay; studs)</h2>
+<p>Islands are now heightfields on a jittered grid (no discs, no polar rings), from <code>islands/terrain.py</code>: an asymmetric coastline with headlands, bays and a sheltered harbor; a plateau tilted toward the bay, so cliffs are tall on the weather side and low facing the bay (uneven cliff heights); steep ground stepped into ledges with wobbling lines (broken strata); rock outcrops and sea stacks; boulders at the shore; beaches; an underwater shelf that falls away in two steps. Sizes and heights are the game's (radius home 22 / great 19 / cove 14 / reef 13, height 9 / 8 / 6 / 4).</p>
+<ul><li><b>Home harbor:</b> big and high; a harbor basin between two headlands; the town terraced up the slope round the basin; a lighthouse on levelled ground by the mouth; pine groves on the weather side.</li>
+<li><b>Great port:</b> broad and flatter; two harbors; the fort on levelled high ground on the weather side, apart from the town; a watchtower.</li>
+<li><b>Cove:</b> a crescent round a sandy bay, a hamlet above the beach.</li>
+<li><b>Reef:</b> low, long and broken into rocky flats with channels; windswept pines.</li></ul>
+<h2>Settlements fitted to the ground</h2>
+<p>The settled side is a long gentle slope measured from the harbor basin, cut into terraces; houses face the water and stand on short stone foundations (at most 1.1 studs of fall under a house); a paved path climbs from the dock to the town; the dock starts at the waterfront.</p>
+<h2>Self-review and corrections (4 passes)</h2>
+<ul><li>Pass 1: the harbor was a sheer canyon with houses on its rim; the fort and lighthouse stood on huge stone pillars; the great port placed 2 of 11 houses. Cause: the slope was measured from the coastline, and the headlands pushed it out.</li>
+<li>Pass 2: slopes measured from the harbor basin; fort and lighthouse get levelled ground; houses placed round the basin.</li>
+<li>Pass 3: the band where the town slope meets the high ground was a smooth "melted" ramp: stepped into broken ledges.</li>
+<li>Pass 4: a house stood on the lighthouse's spot: the spot is now reserved first.</li>
+<li>Pines: the first coastal pines had lollipop crowns: bigger crowns on shorter trunks.</li></ul>
+<h2>Fort visibility (great port, ray checks against terrain and town)</h2>
+<p>Points on the wall tops and the keep seen from the game camera at 300 and 140 studs from four directions: 6-8 of 9 visible in every direction (the hidden ones are behind the fort's own keep).</p>
+<h2>Measurements</h2>
+<p>Close-up islands 8-10k triangles each (terrain about 6k, pines about 130 each, houses 40 each); board LOD about 1,000 each (edge-collapse decimation of the same island, silhouette kept; see the 600-stud comparison).</p>
+<h2>Scores (preliminary)</h2>
+<p>Coastline and silhouette 4; cliffs and strata 4; settlement relationship 3-4 (much better; still simple houses); kind readability at 140-300 studs 4 (cove's beach weakest); pines 3 (better, still stylized clumps); optimization 4 with the board LOD.</p>
+<h2>Remaining weaknesses</h2>
+<p>The cove's beach reads weakly from above; the clay colours make grass and rock close in value (materials will separate them); house variety is low at board scale; the young pines still look stacked.</p>

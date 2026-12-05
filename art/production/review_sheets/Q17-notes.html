@@ -1,0 +1,60 @@
+<h2>Package 17: the living whale - skin materials, gameplay LODs, rig and motion prototype (5 December)</h2>
+<p>Answers priority 4 of the consolidated final review of 4 December ("natural grey skin with tonal variation,
+restrained scarring and wet roughness, not plastic; a swim, surface, breathe, spout and dive prototype; gameplay
+LODs; decorative only"). Blender renders (Cycles for the skin, Workbench for the motion preview), not Roblox
+screenshots. The approved geometry is not changed. Nothing went into the game, nothing is merged or published, and
+nothing here has been measured in Studio. This is Claude's self-review, not approval.</p>
+
+<h3>1. Skin (Q17-01)</h3>
+<ul>
+<li><b>Look:</b> dark slate grey with a slight brown cast, mottled in body-sized and hand-sized patches; paler grey
+underneath with a few pale belly patches; the corrugated "prune" skin of a sperm whale from behind the head to the
+hump (irregular rings round the body, in the normal map), smoother on the head and tail; a few long pale scratches
+and small round sucker scars on the head, kept sparse; the lower jaw's top and the lips cream white; a dark eye. The
+surface is wet: roughness mostly 0.25-0.45, a little rougher in the wrinkles and scars.</li>
+<li><b>Two corrections during the pass:</b> the first scars used the generic wavy scratch pattern and read as
+branching veins; the second were too faint to see. The final ones are long, nearly straight scratches in loose
+groups plus small rings.</li>
+<li><b>Maps (Q17-02):</b> one texture set (albedo, normal, roughness, metalness) at 1024 with a 512 copy, the same
+pipeline as the figureheads. About 65 texels per metre at 1024 (the whale has 120 m2 of skin): enough for the
+harbor and match distances, soft if the camera is put right against it.</li>
+</ul>
+
+<h3>2. Gameplay LODs (Q17-02)</h3>
+<ul>
+<li>LOD0 4,820 / LOD1 1,500 / LOD2 599 triangles (the README's plan: 4.8k close, 1.5k, 600 for the board). LOD1 and
+LOD2 are decimations that keep the UV seams and share the maps; all three are skinned to the same rig.</li>
+</ul>
+
+<h3>3. Rig and motion prototype (Q17-03, video in the hub)</h3>
+<ul>
+<li><b>Rig:</b> 10 bones: Root (the pivot just behind the head), Head, Jaw, Fin_L, Fin_R and a chain down the back
+(Spine1, Spine2, Tail1, Tail2, Flukes). The body's weights blend smoothly along its length; the jaw, fins and flukes
+follow their own bones.</li>
+<li><b>Swim</b> (4 s loop): a wave travels from the head to the flukes, small at the front and growing to the flukes,
+with a gentle bob and fin paddle. Loop check: clean (no channel jumps where it repeats).</li>
+<li><b>Surface and breathe</b> (10 s, once): rises nose-up from 3.2 m down, levels at the surface, breathes at frame
+120 (the game puffs the spout at ATT_Spout there; the white puff in the preview is only a placeholder), then rests
+with a slow, small stroke.</li>
+<li><b>Dive</b> (8 s, once): rounds its back, the head goes down, the flukes lift clear of the water and the whale
+slides under, fins tucked in.</li>
+<li>The clips are in place: in the game the whale's model moves along its path, the clips only hold the bending and
+the Root height. Files: <code>ambient-whale/anim/whale_rig.fbx</code> (mesh and bones) and
+<code>whale_swim.fbx</code>, <code>whale_surface.fbx</code>, <code>whale_dive.fbx</code> (Roblox's FBX settings),
+<code>whale-motion.json</code> (frames, the spout event, the loop check).</li>
+<li><b>Weaknesses:</b> the swim wave is subtle at harbor distance (it can be made stronger); the dive's arch is gentle
+and the flukes rise fairly straight; the preview's water is see-through, so it does not show the waterline well;
+the spout itself (particles) is not made. Roblox import is untested: a skinned whale needs Studio's 3D importer and
+an AnimationController (or the bones can be driven by a small script instead of uploaded animations: no upload
+needed). Which route to use is a decision for the integration plan.</li>
+</ul>
+
+<h3>Decisions needed</h3>
+<ol>
+<li>Approve the whale's skin, or name corrections (darker or lighter, more or fewer scars).</li>
+<li>Approve the LODs.</li>
+<li>Approve the motion as a prototype, or name changes (for example a stronger swim stroke, a higher fluke lift).
+Say whether the game should play uploaded animations or drive the bones from a script.</li>
+</ol>
+<p><b>Next, in the review's order:</b> the island environment kit; the 21-island board pass; lantern and banner
+cosmetics; the banner wind script prototype; the development integration plan.</p>

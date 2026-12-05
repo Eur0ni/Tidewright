@@ -1,0 +1,45 @@
+{
+ "home": {
+  "kind": "home",
+  "houses": 8,
+  "trees": 18,
+  "triangles": 10202,
+  "triangles_board_lod": 987
+ },
+ "great": {
+  "kind": "great",
+  "fort": [
+   -0.7,
+   6.6,
+   7.78
+  ],
+  "houses": 5,
+  "trees": 8,
+  "triangles": 8256,
+  "triangles_board_lod": 989
+ },
+ "cove": {
+  "kind": "cove",
+  "houses": 3,
+  "trees": 14,
+  "triangles": 8960,
+  "triangles_board_lod": 996
+ },
+ "reef": {
+  "kind": "reef",
+  "houses": 0,
+  "trees": 7,
+  "triangles": 9372,
+  "triangles_board_lod": 999
+ },
+ "fort_visibility_points_seen": {
+  "300 studs, yaw 0": "8/9",
+  "300 studs, yaw 90": "8/9",
+  "300 studs, yaw 180": "7/9",
+  "300 studs, yaw 270": "7/9",
+  "140 studs, yaw 0": "8/9",
+  "140 studs, yaw 90": "7/9",
+  "140 studs, yaw 180": "7/9",
+  "140 studs, yaw 270": "7/9"
+ }
+}

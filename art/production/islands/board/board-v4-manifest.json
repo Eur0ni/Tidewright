@@ -1,0 +1,1074 @@
+{
+ "summary": {
+  "islands": 21,
+  "lanes": 45,
+  "lod1_total": 66533,
+  "lod2_total": 21551,
+  "lod1_max": 4844,
+  "lod2_max": 1532,
+  "buildings": 107,
+  "mirrored": 10,
+  "forts_shown": [
+   "G2"
+  ],
+  "ship_berth_lane_gap_deg": {
+   "H1": 37.0,
+   "H2": 37.0,
+   "H3": 37.0,
+   "H4": 37.0,
+   "H5": 37.0,
+   "H6": 37.0
+  },
+  "islands_failing_checks": {}
+ },
+ "islands": {
+  "H1": {
+   "kind": "home",
+   "map_x": 0.0,
+   "map_z": -300.0,
+   "blender": [
+    0.0,
+    300.0
+   ],
+   "rotation_deg": 0.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 419,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 1,
+   "ring_radius": 27.6,
+   "buildings": 12,
+   "kinds": {
+    "cottage": 6,
+    "house": 3,
+    "town": 2,
+    "warehouse": 1
+   },
+   "trees": 42,
+   "retaining_walls": 32,
+   "lod1": {
+    "empty": "H1_LOD1",
+    "objects": [
+     "H1_Terrain_lod1",
+     "H1_Built_lod1",
+     "H1_Pines_lod1"
+    ],
+    "triangles": 4728
+   },
+   "lod2": {
+    "empty": "H1_LOD2",
+    "objects": [
+     "H1_Terrain_lod2",
+     "H1_Built_lod2",
+     "H1_Pines_lod2"
+    ],
+    "triangles": 1478
+   },
+   "town_rejections": {
+    "overlap": 168,
+    "height/coast": 14,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 7
+   },
+   "blocks": {}
+  },
+  "C1": {
+   "kind": "cove",
+   "map_x": 150.0,
+   "map_z": -259.8,
+   "blender": [
+    150.0,
+    259.8
+   ],
+   "rotation_deg": -30.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 404,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 3,
+   "kinds": {
+    "cottage": 1,
+    "hut": 2
+   },
+   "trees": 10,
+   "retaining_walls": 8,
+   "lod1": {
+    "empty": "C1_LOD1",
+    "objects": [
+     "C1_Terrain_lod1",
+     "C1_Built_lod1",
+     "C1_Pines_lod1"
+    ],
+    "triangles": 2473
+   },
+   "lod2": {
+    "empty": "C1_LOD2",
+    "objects": [
+     "C1_Terrain_lod2",
+     "C1_Built_lod2",
+     "C1_Pines_lod2"
+    ],
+    "triangles": 838
+   },
+   "town_rejections": {
+    "height/coast": 9,
+    "slope": 4,
+    "overlap": 16
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R1": {
+   "kind": "reef",
+   "map_x": 0.0,
+   "map_z": -170.0,
+   "blender": [
+    0.0,
+    170.0
+   ],
+   "rotation_deg": 0.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 449,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 1,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R1_LOD1",
+    "objects": [
+     "R1_Terrain_lod1",
+     "R1_Built_lod1",
+     "R1_Pines_lod1"
+    ],
+    "triangles": 1934
+   },
+   "lod2": {
+    "empty": "R1_LOD2",
+    "objects": [
+     "R1_Terrain_lod2",
+     "R1_Built_lod2",
+     "R1_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "H2": {
+   "kind": "home",
+   "map_x": 259.8,
+   "map_z": -150.0,
+   "blender": [
+    259.8,
+    150.0
+   ],
+   "rotation_deg": -60.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 423,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 2,
+   "ring_radius": 27.6,
+   "buildings": 12,
+   "kinds": {
+    "cottage": 5,
+    "ell": 1,
+    "house": 1,
+    "town": 5
+   },
+   "trees": 44,
+   "retaining_walls": 33,
+   "lod1": {
+    "empty": "H2_LOD1",
+    "objects": [
+     "H2_Terrain_lod1",
+     "H2_Built_lod1",
+     "H2_Pines_lod1"
+    ],
+    "triangles": 4844
+   },
+   "lod2": {
+    "empty": "H2_LOD2",
+    "objects": [
+     "H2_Terrain_lod2",
+     "H2_Built_lod2",
+     "H2_Pines_lod2"
+    ],
+    "triangles": 1522
+   },
+   "town_rejections": {
+    "overlap": 166,
+    "height/coast": 13,
+    "corner at coast": 6,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 9
+   },
+   "blocks": {}
+  },
+  "C2": {
+   "kind": "cove",
+   "map_x": 300.0,
+   "map_z": 0.0,
+   "blender": [
+    300.0,
+    -0.0
+   ],
+   "rotation_deg": 270.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 408,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 4,
+   "kinds": {
+    "cottage": 2,
+    "hut": 2
+   },
+   "trees": 9,
+   "retaining_walls": 8,
+   "lod1": {
+    "empty": "C2_LOD1",
+    "objects": [
+     "C2_Terrain_lod1",
+     "C2_Built_lod1",
+     "C2_Pines_lod1"
+    ],
+    "triangles": 2460
+   },
+   "lod2": {
+    "empty": "C2_LOD2",
+    "objects": [
+     "C2_Terrain_lod2",
+     "C2_Built_lod2",
+     "C2_Pines_lod2"
+    ],
+    "triangles": 861
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "slope": 2,
+    "overlap": 17
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R2": {
+   "kind": "reef",
+   "map_x": 147.2,
+   "map_z": -85.0,
+   "blender": [
+    147.2,
+    85.0
+   ],
+   "rotation_deg": -60.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 453,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 2,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R2_LOD1",
+    "objects": [
+     "R2_Terrain_lod1",
+     "R2_Built_lod1",
+     "R2_Pines_lod1"
+    ],
+    "triangles": 1934
+   },
+   "lod2": {
+    "empty": "R2_LOD2",
+    "objects": [
+     "R2_Terrain_lod2",
+     "R2_Built_lod2",
+     "R2_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "H3": {
+   "kind": "home",
+   "map_x": 259.8,
+   "map_z": 150.0,
+   "blender": [
+    259.8,
+    -150.0
+   ],
+   "rotation_deg": 240.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 427,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 3,
+   "ring_radius": 27.6,
+   "buildings": 12,
+   "kinds": {
+    "cottage": 3,
+    "house": 4,
+    "town": 4,
+    "warehouse": 1
+   },
+   "trees": 43,
+   "retaining_walls": 29,
+   "lod1": {
+    "empty": "H3_LOD1",
+    "objects": [
+     "H3_Terrain_lod1",
+     "H3_Built_lod1",
+     "H3_Pines_lod1"
+    ],
+    "triangles": 4776
+   },
+   "lod2": {
+    "empty": "H3_LOD2",
+    "objects": [
+     "H3_Terrain_lod2",
+     "H3_Built_lod2",
+     "H3_Pines_lod2"
+    ],
+    "triangles": 1474
+   },
+   "town_rejections": {
+    "height/coast": 11,
+    "overlap": 181,
+    "corner at coast": 1,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 7
+   },
+   "blocks": {}
+  },
+  "C3": {
+   "kind": "cove",
+   "map_x": 150.0,
+   "map_z": 259.8,
+   "blender": [
+    150.0,
+    -259.8
+   ],
+   "rotation_deg": 210.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 412,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 2,
+   "kinds": {
+    "cottage": 1,
+    "hut": 1
+   },
+   "trees": 12,
+   "retaining_walls": 5,
+   "lod1": {
+    "empty": "C3_LOD1",
+    "objects": [
+     "C3_Terrain_lod1",
+     "C3_Built_lod1",
+     "C3_Pines_lod1"
+    ],
+    "triangles": 2470
+   },
+   "lod2": {
+    "empty": "C3_LOD2",
+    "objects": [
+     "C3_Terrain_lod2",
+     "C3_Built_lod2",
+     "C3_Pines_lod2"
+    ],
+    "triangles": 802
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "slope": 2,
+    "overlap": 21
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R3": {
+   "kind": "reef",
+   "map_x": 147.2,
+   "map_z": 85.0,
+   "blender": [
+    147.2,
+    -85.0
+   ],
+   "rotation_deg": 240.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 457,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 3,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R3_LOD1",
+    "objects": [
+     "R3_Terrain_lod1",
+     "R3_Built_lod1",
+     "R3_Pines_lod1"
+    ],
+    "triangles": 1935
+   },
+   "lod2": {
+    "empty": "R3_LOD2",
+    "objects": [
+     "R3_Terrain_lod2",
+     "R3_Built_lod2",
+     "R3_Pines_lod2"
+    ],
+    "triangles": 640
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "H4": {
+   "kind": "home",
+   "map_x": 0.0,
+   "map_z": 300.0,
+   "blender": [
+    0.0,
+    -300.0
+   ],
+   "rotation_deg": 180.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 431,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 4,
+   "ring_radius": 27.6,
+   "buildings": 11,
+   "kinds": {
+    "cottage": 7,
+    "ell": 2,
+    "house": 1,
+    "town": 1
+   },
+   "trees": 44,
+   "retaining_walls": 30,
+   "lod1": {
+    "empty": "H4_LOD1",
+    "objects": [
+     "H4_Terrain_lod1",
+     "H4_Built_lod1",
+     "H4_Pines_lod1"
+    ],
+    "triangles": 4755
+   },
+   "lod2": {
+    "empty": "H4_LOD2",
+    "objects": [
+     "H4_Terrain_lod2",
+     "H4_Built_lod2",
+     "H4_Pines_lod2"
+    ],
+    "triangles": 1508
+   },
+   "town_rejections": {
+    "overlap": 169,
+    "height/coast": 16,
+    "corner at coast": 2,
+    "slope": 3
+   },
+   "waterfront_rejections": {
+    "overlap": 9
+   },
+   "blocks": {}
+  },
+  "C4": {
+   "kind": "cove",
+   "map_x": -150.0,
+   "map_z": 259.8,
+   "blender": [
+    -150.0,
+    -259.8
+   ],
+   "rotation_deg": 150.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 416,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 2,
+   "kinds": {
+    "cottage": 1,
+    "hut": 1
+   },
+   "trees": 12,
+   "retaining_walls": 4,
+   "lod1": {
+    "empty": "C4_LOD1",
+    "objects": [
+     "C4_Terrain_lod1",
+     "C4_Built_lod1",
+     "C4_Pines_lod1"
+    ],
+    "triangles": 2489
+   },
+   "lod2": {
+    "empty": "C4_LOD2",
+    "objects": [
+     "C4_Terrain_lod2",
+     "C4_Built_lod2",
+     "C4_Pines_lod2"
+    ],
+    "triangles": 792
+   },
+   "town_rejections": {
+    "height/coast": 8,
+    "slope": 5,
+    "overlap": 18
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R4": {
+   "kind": "reef",
+   "map_x": 0.0,
+   "map_z": 170.0,
+   "blender": [
+    0.0,
+    -170.0
+   ],
+   "rotation_deg": 180.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 461,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 4,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R4_LOD1",
+    "objects": [
+     "R4_Terrain_lod1",
+     "R4_Built_lod1",
+     "R4_Pines_lod1"
+    ],
+    "triangles": 1935
+   },
+   "lod2": {
+    "empty": "R4_LOD2",
+    "objects": [
+     "R4_Terrain_lod2",
+     "R4_Built_lod2",
+     "R4_Pines_lod2"
+    ],
+    "triangles": 640
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "H5": {
+   "kind": "home",
+   "map_x": -259.8,
+   "map_z": 150.0,
+   "blender": [
+    -259.8,
+    -150.0
+   ],
+   "rotation_deg": 120.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 435,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 5,
+   "ring_radius": 27.6,
+   "buildings": 11,
+   "kinds": {
+    "cottage": 6,
+    "house": 3,
+    "town": 1,
+    "warehouse": 1
+   },
+   "trees": 44,
+   "retaining_walls": 29,
+   "lod1": {
+    "empty": "H5_LOD1",
+    "objects": [
+     "H5_Terrain_lod1",
+     "H5_Built_lod1",
+     "H5_Pines_lod1"
+    ],
+    "triangles": 4645
+   },
+   "lod2": {
+    "empty": "H5_LOD2",
+    "objects": [
+     "H5_Terrain_lod2",
+     "H5_Built_lod2",
+     "H5_Pines_lod2"
+    ],
+    "triangles": 1442
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "overlap": 180,
+    "corner at coast": 3,
+    "slope": 5
+   },
+   "waterfront_rejections": {
+    "overlap": 7
+   },
+   "blocks": {}
+  },
+  "C5": {
+   "kind": "cove",
+   "map_x": -300.0,
+   "map_z": 0.0,
+   "blender": [
+    -300.0,
+    -0.0
+   ],
+   "rotation_deg": 90.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 420,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 4,
+   "kinds": {
+    "cottage": 2,
+    "hut": 2
+   },
+   "trees": 4,
+   "retaining_walls": 12,
+   "lod1": {
+    "empty": "C5_LOD1",
+    "objects": [
+     "C5_Terrain_lod1",
+     "C5_Built_lod1",
+     "C5_Pines_lod1"
+    ],
+    "triangles": 2444
+   },
+   "lod2": {
+    "empty": "C5_LOD2",
+    "objects": [
+     "C5_Terrain_lod2",
+     "C5_Built_lod2",
+     "C5_Pines_lod2"
+    ],
+    "triangles": 880
+   },
+   "town_rejections": {
+    "height/coast": 10,
+    "slope": 2,
+    "overlap": 17
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R5": {
+   "kind": "reef",
+   "map_x": -147.2,
+   "map_z": 85.0,
+   "blender": [
+    -147.2,
+    -85.0
+   ],
+   "rotation_deg": 120.0,
+   "harbor_faces": "the centre",
+   "mirrored": false,
+   "seed": 465,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 5,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R5_LOD1",
+    "objects": [
+     "R5_Terrain_lod1",
+     "R5_Built_lod1",
+     "R5_Pines_lod1"
+    ],
+    "triangles": 1934
+   },
+   "lod2": {
+    "empty": "R5_LOD2",
+    "objects": [
+     "R5_Terrain_lod2",
+     "R5_Built_lod2",
+     "R5_Pines_lod2"
+    ],
+    "triangles": 641
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "H6": {
+   "kind": "home",
+   "map_x": -259.8,
+   "map_z": -150.0,
+   "blender": [
+    -259.8,
+    150.0
+   ],
+   "rotation_deg": 60.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 439,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 6,
+   "ring_radius": 27.6,
+   "buildings": 14,
+   "kinds": {
+    "cottage": 9,
+    "house": 3,
+    "town": 2
+   },
+   "trees": 44,
+   "retaining_walls": 34,
+   "lod1": {
+    "empty": "H6_LOD1",
+    "objects": [
+     "H6_Terrain_lod1",
+     "H6_Built_lod1",
+     "H6_Pines_lod1"
+    ],
+    "triangles": 4776
+   },
+   "lod2": {
+    "empty": "H6_LOD2",
+    "objects": [
+     "H6_Terrain_lod2",
+     "H6_Built_lod2",
+     "H6_Pines_lod2"
+    ],
+    "triangles": 1532
+   },
+   "town_rejections": {
+    "overlap": 184,
+    "height/coast": 9,
+    "corner at coast": 1,
+    "slope": 4
+   },
+   "waterfront_rejections": {
+    "overlap": 9
+   },
+   "blocks": {}
+  },
+  "C6": {
+   "kind": "cove",
+   "map_x": -150.0,
+   "map_z": -259.8,
+   "blender": [
+    -150.0,
+    259.8
+   ],
+   "rotation_deg": 30.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 424,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 18.7,
+   "buildings": 3,
+   "kinds": {
+    "cottage": 2,
+    "hut": 1
+   },
+   "trees": 9,
+   "retaining_walls": 9,
+   "lod1": {
+    "empty": "C6_LOD1",
+    "objects": [
+     "C6_Terrain_lod1",
+     "C6_Built_lod1",
+     "C6_Pines_lod1"
+    ],
+    "triangles": 2472
+   },
+   "lod2": {
+    "empty": "C6_LOD2",
+    "objects": [
+     "C6_Terrain_lod2",
+     "C6_Built_lod2",
+     "C6_Pines_lod2"
+    ],
+    "triangles": 855
+   },
+   "town_rejections": {
+    "height/coast": 8,
+    "slope": 5,
+    "overlap": 17
+   },
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "R6": {
+   "kind": "reef",
+   "map_x": -147.2,
+   "map_z": -85.0,
+   "blender": [
+    -147.2,
+    85.0
+   ],
+   "rotation_deg": 60.0,
+   "harbor_faces": "the centre",
+   "mirrored": true,
+   "seed": 469,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": 6,
+   "ring_radius": 17.6,
+   "buildings": 0,
+   "kinds": {},
+   "trees": 3,
+   "retaining_walls": 0,
+   "lod1": {
+    "empty": "R6_LOD1",
+    "objects": [
+     "R6_Terrain_lod1",
+     "R6_Built_lod1",
+     "R6_Pines_lod1"
+    ],
+    "triangles": 1935
+   },
+   "lod2": {
+    "empty": "R6_LOD2",
+    "objects": [
+     "R6_Terrain_lod2",
+     "R6_Built_lod2",
+     "R6_Pines_lod2"
+    ],
+    "triangles": 640
+   },
+   "town_rejections": {},
+   "waterfront_rejections": {},
+   "blocks": {}
+  },
+  "G1": {
+   "kind": "great",
+   "map_x": 30.0,
+   "map_z": -52.0,
+   "blender": [
+    30.0,
+    52.0
+   ],
+   "rotation_deg": 150.0,
+   "harbor_faces": "away from the centre",
+   "mirrored": false,
+   "seed": 416,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 24.3,
+   "buildings": 6,
+   "kinds": {
+    "custom": 1,
+    "gwh": 2,
+    "row": 2,
+    "town": 1
+   },
+   "trees": 8,
+   "retaining_walls": 16,
+   "lod1": {
+    "empty": "G1_LOD1",
+    "fort": "G1_Fort_lod1",
+    "fort_triangles": 1061,
+    "objects": [
+     "G1_Terrain_lod1",
+     "G1_Built_lod1",
+     "G1_Pines_lod1"
+    ],
+    "triangles": 3919
+   },
+   "lod2": {
+    "empty": "G1_LOD2",
+    "fort": "G1_Fort_lod2",
+    "fort_triangles": 221,
+    "objects": [
+     "G1_Terrain_lod2",
+     "G1_Built_lod2",
+     "G1_Pines_lod2"
+    ],
+    "triangles": 1257
+   },
+   "town_rejections": {
+    "overlap": 129,
+    "height/coast": 15,
+    "slope": 2
+   },
+   "waterfront_rejections": {
+    "overlap": 2
+   },
+   "blocks": {
+    "spread 3.0": 1,
+    "spread 1.8": 1
+   }
+  },
+  "G2": {
+   "kind": "great",
+   "map_x": 30.0,
+   "map_z": 52.0,
+   "blender": [
+    30.0,
+    -52.0
+   ],
+   "rotation_deg": 390.0,
+   "harbor_faces": "away from the centre",
+   "mirrored": true,
+   "seed": 420,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 24.3,
+   "buildings": 6,
+   "kinds": {
+    "cottage": 1,
+    "custom": 1,
+    "gwh": 2,
+    "row": 2
+   },
+   "trees": 7,
+   "retaining_walls": 15,
+   "lod1": {
+    "empty": "G2_LOD1",
+    "fort": "G2_Fort_lod1",
+    "fort_triangles": 1061,
+    "objects": [
+     "G2_Terrain_lod1",
+     "G2_Built_lod1",
+     "G2_Pines_lod1"
+    ],
+    "triangles": 3849
+   },
+   "lod2": {
+    "empty": "G2_LOD2",
+    "fort": "G2_Fort_lod2",
+    "fort_triangles": 221,
+    "objects": [
+     "G2_Terrain_lod2",
+     "G2_Built_lod2",
+     "G2_Pines_lod2"
+    ],
+    "triangles": 1247
+   },
+   "town_rejections": {
+    "overlap": 142,
+    "height/coast": 12,
+    "slope": 1,
+    "corner at coast": 2
+   },
+   "waterfront_rejections": {
+    "overlap": 4
+   },
+   "blocks": {
+    "spread 2.9": 1,
+    "spread 3.4": 1
+   }
+  },
+  "G3": {
+   "kind": "great",
+   "map_x": -60.0,
+   "map_z": 0.0,
+   "blender": [
+    -60.0,
+    -0.0
+   ],
+   "rotation_deg": 270.0,
+   "harbor_faces": "away from the centre",
+   "mirrored": false,
+   "seed": 424,
+   "seed_tries": 1,
+   "checks_failed": [],
+   "seat": null,
+   "ring_radius": 24.3,
+   "buildings": 5,
+   "kinds": {
+    "custom": 1,
+    "gwh": 2,
+    "row": 2
+   },
+   "trees": 8,
+   "retaining_walls": 14,
+   "lod1": {
+    "empty": "G3_LOD1",
+    "fort": "G3_Fort_lod1",
+    "fort_triangles": 1061,
+    "objects": [
+     "G3_Terrain_lod1",
+     "G3_Built_lod1",
+     "G3_Pines_lod1"
+    ],
+    "triangles": 3826
+   },
+   "lod2": {
+    "empty": "G3_LOD2",
+    "fort": "G3_Fort_lod2",
+    "fort_triangles": 221,
+    "objects": [
+     "G3_Terrain_lod2",
+     "G3_Built_lod2",
+     "G3_Pines_lod2"
+    ],
+    "triangles": 1220
+   },
+   "town_rejections": {
+    "overlap": 140,
+    "height/coast": 13,
+    "corner at coast": 2
+   },
+   "waterfront_rejections": {
+    "overlap": 2
+   },
+   "blocks": {
+    "spread 2.9": 1,
+    "spread 2.6": 1
+   }
+  }
+ }
+}

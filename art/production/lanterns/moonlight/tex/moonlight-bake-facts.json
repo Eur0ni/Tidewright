@@ -1,0 +1,29 @@
+{
+ "lantern": "moonlight",
+ "size": 1024,
+ "samples": 32,
+ "weathering": "v2",
+ "body_triangles": 3488,
+ "unwrap": {
+  "method": "smart_project",
+  "angle": 80,
+  "gap_px": 4,
+  "bleed_px": 8
+ },
+ "atlas": {
+  "faces_outside_0_1": 0,
+  "fill_pct": 30.8,
+  "texels_per_metre": 256,
+  "texels_per_metre_small": 128,
+  "body_surface_m2": 4.913
+ },
+ "bake_seconds": {
+  "albedo": 55.9,
+  "roughness": 55.1,
+  "metalness": 38.1,
+  "normal": 186.0
+ },
+ "lod1_triangles": 1400,
+ "lod1_has_bake_uv": true,
+ "lod0_triangles": 4484
+}

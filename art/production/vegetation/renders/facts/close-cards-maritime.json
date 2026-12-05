@@ -1,0 +1,25 @@
+{
+ "shot": "close-cards-maritime",
+ "trees": [
+  {
+   "style": "cards",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 236,
+    "cards": 972,
+    "core": 0
+   },
+   "total": 1208
+  }
+ ],
+ "tris": {},
+ "render_s": 76.4,
+ "seconds": 77.1
+}

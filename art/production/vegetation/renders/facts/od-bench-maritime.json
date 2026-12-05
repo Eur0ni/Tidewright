@@ -1,0 +1,34 @@
+{
+ "shot": "od-bench-maritime",
+ "trees": [
+  {
+   "style": "bench",
+   "kind": "maritime",
+   "h": 13.0,
+   "seed": 72,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "needles": 1600,
+    "bark": 433
+   },
+   "total": 2033
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.0552,
+  "all_mean": 1.57,
+  "all_p95": 4.0,
+  "cards_mean": 0.0,
+  "opaque_mean": 1.57,
+  "depth_tested_mean": 0.99,
+  "depth_tested_p95": 1.0,
+  "fragments_per_screen_px_all": 0.087,
+  "fragments_per_screen_px_depth_tested": 0.055
+ },
+ "seconds": 1.0
+}

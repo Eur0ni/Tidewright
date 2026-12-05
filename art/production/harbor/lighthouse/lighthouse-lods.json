@@ -1,0 +1,26 @@
+{
+ "name": "lighthouse",
+ "lod0": 3780,
+ "lod1": 3552,
+ "lod0_by_material": {
+  "Plaster": 668,
+  "Dressed": 652,
+  "Glass": 172,
+  "Iron": 1864,
+  "Door": 100,
+  "WinFrame": 180,
+  "Brass": 144
+ },
+ "lod1_by_material": {
+  "Plaster": 668,
+  "Dressed": 652,
+  "Glass": 172,
+  "Iron": 1840,
+  "Door": 40,
+  "WinFrame": 180
+ },
+ "tagged_faces": 114,
+ "hidden_faces_removed": 0,
+ "plant_shell_faces": 0,
+ "note": "LOD1 keeps LOD0's faces and UVs exactly (no decimation), except the plants: one small shell per plant."
+}

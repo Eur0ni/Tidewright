@@ -1,0 +1,117 @@
+{
+ "building": "townhouse-narrow",
+ "palette": "green",
+ "wall_set": "RUBBLE",
+ "wall_base_m": 0.5,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.5,
+  2.899999976158142,
+  3.5,
+  2.959999680519104,
+  3.559999942779541
+ ],
+ "tint": {
+  "RUBBLE": [
+   0.9450980392156862,
+   0.9490196078431372,
+   0.9803921568627451
+  ],
+  "TRIM": [
+   0.9450980392156862,
+   0.9490196078431372,
+   0.9803921568627451
+  ],
+  "SLATE": [
+   0.8118,
+   0.9146,
+   0.9438
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_green": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "lods": {
+  "LOD0": {
+   "object": "TownhouseNarrow_LOD0",
+   "parts": 8,
+   "tris": 5784,
+   "per_set": {
+    "TRIM": 38,
+    "RUBBLE": 224,
+    "DRESSED": 1756,
+    "SLATE": 52,
+    "TIMBER": 756,
+    "DETAIL_green": 2228,
+    "LANTERNGLASS": 20,
+    "METAL": 710
+   },
+   "wall_faces": 89,
+   "detail": {
+    "glass_a": 4,
+    "glass_b": 4,
+    "clay": 1,
+    "shutter": 6,
+    "ledge": 12,
+    "door": 2,
+    "groove": 10,
+    "frame": 53,
+    "brass": 2,
+    "plant": 20
+   }
+  },
+  "LOD1": {
+   "object": "TownhouseNarrow_LOD1",
+   "parts": 8,
+   "tris": 3450,
+   "per_set": {
+    "TRIM": 38,
+    "RUBBLE": 224,
+    "DRESSED": 1470,
+    "SLATE": 52,
+    "TIMBER": 194,
+    "DETAIL_green": 1228,
+    "LANTERNGLASS": 20,
+    "METAL": 224
+   },
+   "wall_faces": 89,
+   "detail": {
+    "glass_a": 4,
+    "glass_b": 4,
+    "clay": 1,
+    "shutter": 6,
+    "ledge": 12,
+    "door": 2,
+    "frame": 53,
+    "plant": 20
+   }
+  }
+ }
+}

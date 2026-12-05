@@ -1,0 +1,84 @@
+{
+ "name": "Plain Pennant",
+ "version": "v3",
+ "bones": 7,
+ "fps": 30,
+ "cloth_length_m": 6.0,
+ "wind": {
+  "offset": 0.628,
+  "lag": 1.02,
+  "ripple": 0.182,
+  "ripple_phase": 1.1,
+  "twist_phase": 1.5,
+  "lift_phase": 0.4,
+  "swing": 0.205
+ },
+ "triangles": 1568,
+ "states": {
+  "Calm": {
+   "max_stretch_pct": 0.4,
+   "max_squash_pct": 0.45,
+   "hoist_max_move_m": 0.0,
+   "tip_swing_m": 0.654,
+   "tip_swing_of_length": 0.109,
+   "frames": 90,
+   "loop_s": 3.0,
+   "side_amplitude_rad": 0.0704,
+   "twist_rad": 0.035,
+   "lift_rad": 0.008,
+   "ripple": 0.109,
+   "lag": 0.867,
+   "loop_errors": 0,
+   "stretch_ok": true,
+   "hoist_ok": true
+  },
+  "Breeze": {
+   "max_stretch_pct": 1.11,
+   "max_squash_pct": 1.21,
+   "hoist_max_move_m": 0.0,
+   "tip_swing_m": 1.231,
+   "tip_swing_of_length": 0.205,
+   "frames": 60,
+   "loop_s": 2.0,
+   "side_amplitude_rad": 0.213,
+   "twist_rad": 0.05,
+   "lift_rad": 0.012,
+   "ripple": 0.182,
+   "lag": 1.02,
+   "loop_errors": 0,
+   "stretch_ok": true,
+   "hoist_ok": true
+  },
+  "Fresh": {
+   "max_stretch_pct": 0.81,
+   "max_squash_pct": 0.85,
+   "hoist_max_move_m": 0.0,
+   "tip_swing_m": 1.678,
+   "tip_swing_of_length": 0.28,
+   "frames": 45,
+   "loop_s": 1.5,
+   "side_amplitude_rad": 0.1572,
+   "twist_rad": 0.055,
+   "lift_rad": 0.01,
+   "ripple": 0.2,
+   "lag": 0.816,
+   "loop_errors": 0,
+   "stretch_ok": true,
+   "hoist_ok": true
+  }
+ },
+ "export": {
+  "model": "plain-pennant_model.fbx",
+  "clips": {
+   "Calm": "plain-pennant_wind_calm.fbx",
+   "Breeze": "plain-pennant_wind_breeze.fbx",
+   "Fresh": "plain-pennant_wind_fresh.fbx"
+  },
+  "sizes_kb": {
+   "plain-pennant_model.fbx": 1210,
+   "plain-pennant_wind_calm.fbx": 103,
+   "plain-pennant_wind_breeze.fbx": 89,
+   "plain-pennant_wind_fresh.fbx": 81
+  }
+ }
+}

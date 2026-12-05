@@ -1,0 +1,67 @@
+{
+ "figurehead": "lady-of-the-lantern",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 13382,
+ "parts": [
+  {
+   "part": "Wood",
+   "faces": 365
+  },
+  {
+   "part": "Robe",
+   "faces": 3332
+  },
+  {
+   "part": "Cloak",
+   "faces": 2152
+  },
+  {
+   "part": "Skin",
+   "faces": 3570
+  },
+  {
+   "part": "Hair",
+   "faces": 1400
+  },
+  {
+   "part": "Sash",
+   "faces": 156
+  },
+  {
+   "part": "Brass",
+   "faces": 484
+  },
+  {
+   "part": "Glass",
+   "faces": 8
+  }
+ ],
+ "faces_per_material": {
+  "Wood": 365,
+  "Robe": 3332,
+  "Cloak": 2152,
+  "Skin": 3570,
+  "Hair": 1400,
+  "Sash": 156,
+  "Brass": 484,
+  "Glass": 8
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 31.7,
+  "texels_per_metre": 247,
+  "texels_per_metre_512": 124,
+  "surface_m2": 5.425
+ },
+ "bake_seconds": {
+  "albedo": 26.5,
+  "roughness": 24.8,
+  "metalness": 3.5,
+  "normal": 65.3
+ },
+ "lod1_triangles": 1999,
+ "lod2_triangles": 400,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

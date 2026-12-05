@@ -1,0 +1,48 @@
+{
+ "figurehead": "sea-serpent",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 11168,
+ "parts": [
+  {
+   "part": "Body",
+   "faces": 4804
+  },
+  {
+   "part": "Belly",
+   "faces": 1680
+  },
+  {
+   "part": "Fin",
+   "faces": 780
+  },
+  {
+   "part": "Eye",
+   "faces": 152
+  }
+ ],
+ "faces_per_material": {
+  "Body": 4804,
+  "Belly": 1680,
+  "Fin": 780,
+  "Eye": 152
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 35.1,
+  "texels_per_metre": 239,
+  "texels_per_metre_512": 119,
+  "surface_m2": 6.445
+ },
+ "bake_seconds": {
+  "albedo": 27.5,
+  "roughness": 23.5,
+  "metalness": 1.8,
+  "normal": 82.9
+ },
+ "lod2_dropped_faces": 2768,
+ "lod1_triangles": 1799,
+ "lod2_triangles": 360,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

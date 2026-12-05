@@ -1,0 +1,35 @@
+{
+ "shot": "od-cards-umbrella",
+ "trees": [
+  {
+   "style": "cards",
+   "kind": "umbrella",
+   "h": 11.0,
+   "seed": 71,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "tris": {
+    "bark": 278,
+    "cards": 936,
+    "core": 0
+   },
+   "total": 1214
+  }
+ ],
+ "tris": {},
+ "overdraw": {
+  "covered_frac": 0.1289,
+  "all_mean": 4.85,
+  "all_p95": 13.5,
+  "cards_mean": 4.69,
+  "opaque_mean": 0.16,
+  "depth_tested_mean": 4.59,
+  "depth_tested_p95": 13.38,
+  "fragments_per_screen_px_all": 0.626,
+  "fragments_per_screen_px_depth_tested": 0.592
+ },
+ "seconds": 2.2
+}

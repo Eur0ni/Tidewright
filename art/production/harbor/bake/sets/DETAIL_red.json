@@ -1,0 +1,64 @@
+{
+ "palette": "red",
+ "building": "townhouse-wide_lods.blend",
+ "px": 1024,
+ "side_m": 3.3207,
+ "px_per_m": 308.4,
+ "regions": {
+  "door": [
+   0.0,
+   0.0
+  ],
+  "glass_a": [
+   0.0,
+   1.21
+  ],
+  "glass_b": [
+   1.44,
+   1.21
+  ],
+  "clay": [
+   0.0,
+   2.2
+  ],
+  "shutter": [
+   0.88,
+   2.2
+  ],
+  "plant": [
+   2.445,
+   2.2
+  ],
+  "ledge": [
+   0.0,
+   3.05
+  ],
+  "frame": [
+   0.55,
+   3.05
+  ],
+  "brass": [
+   2.01,
+   3.05
+  ],
+  "groove": [
+   0.0,
+   3.24
+  ]
+ },
+ "baked": [
+  "brass",
+  "clay",
+  "door",
+  "frame",
+  "glass_a",
+  "glass_b",
+  "groove",
+  "ledge",
+  "plant",
+  "shutter"
+ ],
+ "missing": [],
+ "samples": 16,
+ "seconds": 327
+}

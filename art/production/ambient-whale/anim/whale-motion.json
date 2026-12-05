@@ -1,0 +1,48 @@
+{
+ "fps": 30,
+ "actions": {
+  "Swim": [
+   0,
+   120
+  ],
+  "Surface": [
+   0,
+   300
+  ],
+  "Dive": [
+   0,
+   240
+  ]
+ },
+ "loop": {
+  "Swim": true,
+  "Surface": false,
+  "Dive": false
+ },
+ "events": {
+  "Surface": {
+   "Spout": 120
+  }
+ },
+ "spout_attachment": "ATT_Spout (on the Head bone)",
+ "swim_loop_errors": [],
+ "bones": [
+  "Root",
+  "Head",
+  "Jaw",
+  "Spine1",
+  "Spine2",
+  "Tail1",
+  "Tail2",
+  "Flukes",
+  "Fin_L",
+  "Fin_R"
+ ],
+ "lod_triangles": {
+  "LOD0": 4820,
+  "LOD1": 1500,
+  "LOD2": 599
+ },
+ "units": "metres (FBX units scale); the game decides the whale's scale (board: 1.5x)",
+ "in_place": "forward travel is the game's (the model's pivot moves along a path); clips hold only Root height"
+}
