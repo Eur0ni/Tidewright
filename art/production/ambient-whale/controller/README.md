@@ -1,5 +1,17 @@
 # Living whale controller (preparation, Q20 priority 6; Q22 sync and water effects)
 
+**Q22 Stage D (5 Dec): in the development build.** The live copy is `src/client/Match/Whale/` (started by
+`Match/WhaleLive`, developer switch `DevWhale`); change it there. Done since this preparation:
+- the whale model `assets/WhaleV2/Whale.rbxm` (Import 3D of `../export_whale_glb.py`), the clips built as
+  KeyframeSequences by `tools/WhaleImport.luau` (`../anim/roblox/`) and uploaded under Eur0ni: Swim
+  123906321108046, Surface 77535188586457, Dive 107407417854993; the four pictures uploaded through
+  `../export_fx_cards_glb.py` (mist 137676581161287, foam 129141362406074, droplet 114488115599850, wake
+  110810637599230);
+- one detail level at a time by camera distance; the foam and wake were drawn under the sea (ZOffset -1) and the blow
+  was too solid from the board's camera: fixed there (Studio Play, 5 Dec);
+- still to come: the server's whaleSeed and startedAt (docs/DESIGN.md, Notes for Claude); until then late joiners see
+  another point of the cycle.
+
 Development-only: nothing here is in `src/` or the game. As the owner directed (6 Dec): the uploaded skeletal clips
 (Swim, Surface, Dive from `../anim/`) played by a light client controller for movement, clip changes, random
 surfacing and the spout in step with the Surface clip. Purely decorative.

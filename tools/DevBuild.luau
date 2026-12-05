@@ -19,6 +19,7 @@ DevBuild.SWITCHES = {
 	DevHarborV2 = true, -- the approved spawn harbor, layout B (Stage A, tools/HarborV2Art; built by BuildWorld)
 	DevCosmeticArt = true, -- figureheads, stern lanterns, banners on the v2 ship (Stage C, assets/CosmeticsV2)
 	DevBannerWind = true, -- the script-driven wind on the close-up ships' banners (Stage D, Match/BannerWindLive)
+	DevWhale = true, -- the living whale on the board during a match (Stage D, Match/WhaleLive, assets/WhaleV2)
 } :: { [string]: any }
 
 function DevBuild.report(): string

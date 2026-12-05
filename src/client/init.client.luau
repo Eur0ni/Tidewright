@@ -22,6 +22,7 @@ local HarborShip = require(Lobby:WaitForChild("HarborShip"))
 local Coach = require(Ui:WaitForChild("Coach"))
 local PhoneHud = require(Ui:WaitForChild("PhoneHud"))
 local TestBuildTag = require(Ui:WaitForChild("TestBuildTag"))
+local WhaleLive = require(Match:WaitForChild("WhaleLive"))
 
 BoardView.init()
 Orders.init()
@@ -40,6 +41,7 @@ HarborShip.init() -- the moored ship at the quay follows the ship art switch (v1
 Coach.init() -- the first-match coach (prototype; Studio only, Workspace attribute DevTutorial = "on")
 PhoneHud.init() -- the phone-first match HUD, Layout B (phones; off for players, Studio: DevPhoneFirst = "on")
 TestBuildTag.init() -- "TEST BUILD" at the top, only in the private test copy for real phones (TestBuild)
+WhaleLive.init() -- the living whale on the board (Q22 Stage D; developer switch DevWhale, Match/WhaleLive)
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0
