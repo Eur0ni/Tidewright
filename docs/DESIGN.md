@@ -252,6 +252,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-05 (Claude, second laptop, branch `dev/integration`): **Q22 integration stages A-D are in the development
+  build behind switches; Stage E done in Studio** (a whole AI match, runTests 94/94, Studio frame-time baseline, whale
+  and banner cleanup, phone-sized Studio preview). Status, results and the **owner checklist** (who publishes: all
+  assets are Eur0ni's; real phone, controller, two players, rejoin, MicroProfiler) in
+  `art/production/INTEGRATION-PLAN.md`. Waiting for the owner: the defence indicator prototype
+  (`prototypes/defence-indicator/`). Next after Phase A: the living-world roadmap's Phase B, the extended camera
+  (`docs/LIVING-WORLD-ROADMAP.md`). Not merged, not published.
 - 2026-11-30 night (Claude): **stopped here, "we will do this later" (Jakub).** Built: the private test copy
   `Tidewright-PhoneTest.rbxl` (git-ignored, in the Tidewright folder; Workspace `TestBuild = true` + Layout B, coach,
   Ship V2 on; "TEST BUILD" tag; checked in Studio). **Next:** Jakub publishes it as a NEW private experience
