@@ -54,7 +54,7 @@ facts["faces_per_material"] = {n: sum(1 for p in me.polygons if p.material_index
 print("PARTS", report)
 
 # ------------------------------------------------------------------ the atlas
-uv = me.uv_layers[0]
+uv = me.uv_layers[0] if len(me.uv_layers) else me.uv_layers.new(name="UVMap")   # (the ambient whale had none)
 uv.name = "UVMap"
 me.uv_layers.active = uv
 uv.active_render = True

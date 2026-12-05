@@ -1022,6 +1022,63 @@ def painted_carving(name, paint, light="#7a5c40", dark="#46321f", wear=0.35, gra
     return g.mat
 
 
+def whale_skin(name, kind="body"):
+    """The living sperm whale's skin (5 Dec, consolidated review: "natural grey skin, tonal variation, restrained
+    scarring, wet roughness, not plastic"). Object space of ambient-whale/build_whale.py: head toward -Y (snout at
+    y -6.5), up +Z, metres. Dark slate grey with a brown cast, mottled in body-sized and hand-sized patches, paler on
+    the belly; the corrugated "prune" skin behind the head (irregular rings round the body), smoother on the head and
+    the tail; a few pale scars on the head (round squid-sucker rings and thin scratches), kept sparse; wet and fairly
+    glossy, a little rougher in the wrinkles and scars. kind "jaw": the lower jaw, its top and the lips cream white."""
+    g = N(name)
+    p = g.coords("Object")
+    sep = g.node("ShaderNodeSeparateXYZ")
+    g.nt.links.new(g.tc().outputs["Object"], sep.inputs[0])
+    y, z = sep.outputs[1], sep.outputs[2]
+    big = g.noise(p, 0.28, 3.0, 0.5)                                  # body-sized tonal variation
+    mid = g.noise(p, 1.6, 4.0, 0.55)                                  # hand-sized mottling
+    fine = g.noise(p, 9.0, 3.0, 0.6)
+    col = g.cmix(srgb("#2c2b2b"), srgb("#5c5853"), g.clamp(g.add(g.mul(big, 1.45), -0.22)))
+    col = g.cmix(col, srgb("#6b6763"), g.mul(g.ss(0.58, 0.72, mid), 0.55))
+    col = g.cmix(col, srgb("#242323"), g.mul(g.ss(0.42, 0.3, mid), 0.4))
+    belly = g.mul(g.ss(-0.35, -1.05, z), g.add(0.55, g.mul(mid, 0.6)))   # paler underneath, edge broken by the mottling
+    col = g.cmix(col, srgb("#7c7873"), g.clamp(belly))
+    spots = g.mul(g.ss(0.66, 0.74, g.noise(p, 0.9, 3.0, 0.5)), g.ss(-0.6, -1.15, z))
+    col = g.cmix(col, srgb("#b9b4ab"), g.mul(spots, 0.7))              # a few pale belly patches
+    # the prune skin: irregular rings round the body, strongest from behind the head to the hump
+    rings = g.wave(p, 1.9, 9.0, 3.0, "Y", "SIN")
+    cross = g.noise(g.coords("Object", (3.0, 0.7, 3.0)), 2.2, 4.0, 0.6)
+    wr_amt = g.add(0.22, g.mul(g.mul(g.ss(-3.2, -1.8, y), g.ss(6.5, 3.5, y)), 0.78))
+    wrink = g.mul(g.add(g.mul(rings, 0.65), g.mul(cross, 0.35)), wr_amt)
+    head = g.ss(-1.6, -2.6, y)                                        # 1 on the head (y < -2.6)
+    # scars: round sucker rings and thin scratches, on the head, sparse
+    d = g.voronoi(p, 5.0, "F1")
+    ring = g.mul(g.ss(0.08, 0.11, d), g.ss(0.16, 0.13, d))
+    ring = g.mul(ring, g.ss(0.6, 0.7, g.noise(p, 1.3, 2.0, 0.5)))
+    # long, nearly straight scratches in loose parallel groups (the first try used the generic wavy scratches,
+    # which read as branching veins on the head)
+    scr = None
+    for i, (rot, sc_) in enumerate((((0.2, 0.4, 0.35), 0.9), ((1.2, 0.1, -0.5), 1.3))):
+        mp = g.node("ShaderNodeMapping")
+        g.put(mp.inputs["Vector"], p)
+        mp.inputs["Rotation"].default_value = rot
+        w = g.wave(mp.outputs[0], sc_, 1.2, 1.0, "X", "SAW")
+        s_ = g.mul(g.ss(0.972, 0.992, w), g.ss(0.54, 0.64, g.noise(p, 0.7 + 0.3 * i, 2.0, 0.5)))   # (2nd try: too faint)
+        scr = s_ if scr is None else g.m("MAXIMUM", scr, s_)
+    scar = g.mul(g.clamp(g.add(g.mul(ring, 0.8), g.mul(scr, 0.7))), g.add(g.mul(head, 0.85), 0.15))
+    col = g.cmix(col, srgb("#94908a"), g.mul(scar, 0.75))
+    col = g.cmul(col, g.add(0.94, g.mul(g.sub(fine, 0.5), 0.16)))
+    col = g.cmul(col, g.sub(1.0, g.mul(wrink, 0.12)))                 # a little darker in the creases
+    if kind == "jaw":
+        top = g.ss(0.05, 0.55, g.up())                               # the jaw's top surface and its lips
+        cream = g.cmix(srgb("#d6d1c7"), srgb("#bdb7ac"), g.mul(mid, 0.8))
+        col = g.cmix(col, cream, g.clamp(g.add(top, g.mul(g.ss(0.6, 0.7, mid), 0.35))))
+    r = g.add(0.3, g.mul(g.sub(mid, 0.5), 0.14))
+    r = g.add(r, g.add(g.mul(wrink, 0.12), g.mul(scar, 0.18)))
+    h = g.add(g.mul(wrink, 0.7), g.add(g.mul(fine, 0.12), g.mul(scar, -0.15)))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, spec=0.5, normal=g.bump(h, 0.32, 0.012))
+    return g.mat
+
+
 def rope(name, colour="#a08a62"):
     g = N(name)
     p = g.coords("UV")

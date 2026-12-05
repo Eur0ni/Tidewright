@@ -70,6 +70,28 @@ def by_slot(names):
     return classify
 
 
+def by_group(obj_name, group_to_part, names):
+    """For meshes with part vertex groups (the ambient whale): each face goes to the part of the group holding most
+    of its weight; groups not listed fall to names[0]."""
+    def classify(bm):
+        import bpy
+        vg = {g.index: g.name for g in bpy.data.objects[obj_name].vertex_groups}
+        dl = bm.verts.layers.deform.active
+        slots, count = {}, [0] * len(names)
+        for f in bm.faces:
+            tot = {}
+            for v in f.verts:
+                for gi, w in v[dl].items():
+                    tot[gi] = tot.get(gi, 0.0) + w
+            best = max(tot, key=tot.get) if tot else None
+            part = group_to_part.get(vg.get(best), names[0])
+            i = names.index(part)
+            slots[f.index] = i
+            count[i] += 1
+        return list(names), slots, [{"part": n, "faces": c} for n, c in zip(names, count)]
+    return classify
+
+
 PC = ML.painted_carving
 SCHEMES = {
     "plain-bow": dict(file="plain-bow/plain_bow.blend", prefix="Figurehead_PlainBow", classify=plain_bow,
@@ -89,4 +111,10 @@ SCHEMES = {
                                      "Teeth": PC("FW_Teeth", "#d6cab0", wear=0.2, facets=0.2),
                                      "Eye": PC("FW_Eye", "#241c17", wear=0.1, rough=0.35, facets=0.0)},
                   lod1=1600, lod2=320),
+    # the living whale in the bay (not a figurehead; the same Stage B pipeline). README: LODs ~4.8k / 1.5k / 600.
+    "ambient-whale": dict(file="../ambient-whale/ambient_whale.blend", prefix="AmbientWhale",
+                          classify=by_group("AmbientWhale_LOD0", {"Jaw": "Jaw", "Eye": "Eye"}, ["Skin", "Jaw", "Eye"]),
+                          materials=lambda: {"Skin": ML.whale_skin("AW_Skin"), "Jaw": ML.whale_skin("AW_Jaw", kind="jaw"),
+                                             "Eye": ML.flat("AW_Eye", "#16120f", rough=0.15)},
+                          lod1=1500, lod2=600),
 }

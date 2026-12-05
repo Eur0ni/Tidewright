@@ -286,6 +286,20 @@ foreach ($fk in $figb.Keys) { $fd = Split-Path $figb[$fk]; $fu = $fk -replace '-
 }
 # 5 Dec: the minor geometry corrections the review asked for before Stage B (The Gull pass 5, The Whale pass 3):
 # build, then the clearance check and clay pictures on the approved ship (render_fig.py) into renders_pass<N>
+# the living whale, Stage B (5 Dec): materials + LODs through the figurehead pipeline, then its own pictures
+$jobs += @{ Name = 'awb-stageb'; Group = 'whale-b'; Dir = 'figureheads'; Args = @('-b', '..\ambient-whale\ambient_whale.blend', '--factory-startup', '--python', 'stage_b.py', '--', 'ambient-whale', 'size=1024', 'samples=16')
+            Out = @('..\ambient-whale\ambient_whale_stageb.blend') }
+foreach ($sh in @(@('iso34', 'w1-neutral-three-quarter.jpg'), @('side', 'w2-neutral-side.jpg'), @('head', 'w3-neutral-head.jpg'), @('bay', 'w4-afternoon-surfacing.jpg'), @('lods', 'w5-lods-side.jpg'))) {
+  $jobs += @{ Name = "awb-$($sh[0])"; Group = 'whale-b-shots'; Dir = 'ambient-whale'; Args = @('-b', 'ambient_whale_stageb.blend', '--factory-startup', '--python', 'render_whale_b.py', '--', 'renders_stageb', "shots=$($sh[0])", 'samples=48', 'pct=80')
+              Out = @("renders_stageb\$($sh[1])") }
+  $jobs += @{ Name = "awp-$($sh[0])"; Group = 'whale-b-preview'; Dir = 'ambient-whale'; Args = @('-b', 'ambient_whale_stageb.blend', '--factory-startup', '--python', 'render_whale_b.py', '--', 'renders_stageb_preview', "shots=$($sh[0])", 'samples=12', 'pct=50')
+              Out = @("renders_stageb_preview\$($sh[1])") }
+}
+# the living whale: rig + three actions (FBX), then the motion preview video and contact sheets
+$jobs += @{ Name = 'awa-rig'; Group = 'whale-anim'; Dir = 'ambient-whale'; Args = @('-b', 'ambient_whale_stageb.blend', '--factory-startup', '--python', 'rig_whale.py', '--', 'anim')
+            Out = @('anim\whale-motion.json') }
+$jobs += @{ Name = 'awa-preview'; Group = 'whale-anim'; Dir = 'ambient-whale'; Args = @('-b', 'ambient_whale_rigged.blend', '--factory-startup', '--python', 'render_whale_anim.py', '--', 'anim', 'step=2', 'res=640')
+            Out = @('anim\sheet-dive.png') }
 $figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'), @('sea-serpent', 'build_serpent_fig.py', 'sea-serpent\sea_serpent_figurehead.blend', 'renders_pass2'), @('kraken', 'build_kraken_fig.py', 'kraken\kraken_figurehead.blend', 'renders_pass2'), @('lady-of-the-lantern', 'build_lady_fig.py', 'lady-of-the-lantern\lady_figurehead.blend', 'renders_pass2', 'detail=-0.08,-15.93,4.33,0.64'))
 foreach ($fa in $figa) {
   $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])

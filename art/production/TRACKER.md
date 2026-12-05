@@ -8,7 +8,7 @@ Material review ready > Export ready.
 
 | Asset | Folder | Stage | Triangles | Notes / decisions needed |
 |---|---|---|---:|---|
-| Ambient sperm whale | `ambient-whale/` | **Geometry approved** (4 Dec, consolidated review); **Stage B in production** | 4,820 | Size comparison 1x / 1.5x / 2x in `renders_scale/` (preferred 1.5x). Board size decided: **1.5x, 10.2 studs**. Next: grey skin (tonal variation, restrained scars, wet roughness, not plastic), swim / surface / breathe / spout / dive prototype, gameplay LODs. Decorative only. |
+| Ambient sperm whale | `ambient-whale/` | **Geometry approved** (4 Dec, consolidated review); **skin, LODs and motion prototype in review (Q17, 5 Dec)** | 4,820 / 1,500 / 599 | Size comparison 1x / 1.5x / 2x in `renders_scale/` (preferred 1.5x). Board size decided: **1.5x, 10.2 studs**. Stage B skin baked (`ambient_whale_stageb.blend`, `tex/`, `renders_stageb/`); 10-bone rig with Swim (loop), Surface (spout at frame 120) and Dive (`ambient_whale_rigged.blend`, `anim/*.fbx`, `anim/whale-motion.json`). Decorative only; not in Roblox yet. |
 | Figurehead: Plain Bow | `figureheads/plain-bow/` | **Geometry approved** (4 Dec); **Stage B baked 5 Dec** (self-review only) | 3,016 / 1,200 / 260 | Swept scroll on the stem head; rigging clear, seated. Next: aged carved timber, restrained brass. |
 | Figurehead: The Gull | `figureheads/gull/` | **Approved with minor corrections** (4 Dec); pass 5 corrections and **Stage B baked 5 Dec** (self-review only) | 5,004 / 1,499 / 300 | Three rows of layered carved feathers; coiled scroll. To do before Stage B: longer, finer beak; less bulbous head; a clearer gull silhouette (it read a little like a pigeon). Keep the layered wing feathers and the mount. |
 | Figurehead: Sea Serpent | `figureheads/sea-serpent/` | Geometry revision required (4 Dec); **pass 2 in review (Q16, 5 Dec)** | 9,582 (pass 1: 3,776) | Heavy coil, crested head, frill fins; scales come as carving in Stage B. Keep the S pose, coil and mount. New: a dragon-like sea serpent head, defined muzzle and mouth, carved eyes, strong crest and frills, neck anatomy, a more ornamental coil, some modelled scales (the rest in the normal map). Show the geometry before materials. |
@@ -68,6 +68,19 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` ->
 - Package: `review/Tidewright-Q13-tiles-landmarks-vegetation.pdf`, notes `review_sheets/Q13-notes.html`; hub seq 10.
 - Still deferred: the full-quality aerial harbor render (memory). Not started this pass: board island kit / island
   terrain pass, ship cosmetics, banner animation changes (banners v2 is waiting for review anyway).
+
+## Package 17 (5 Dec 2026, late): the living whale, review ready
+- Priority 4 of the consolidated review. Skin: `tools/matlib.py` `whale_skin` (object-space mottling, paler belly,
+  prune wrinkles behind the head, sparse straight scars and sucker rings on the head, cream lips, wet roughness),
+  classified by the model's part groups (`fig_schemes.py` `by_group`), baked by `figureheads/stage_b.py` (which now
+  makes a UV layer when a mesh has none). LOD1 1,500 / LOD2 599. Renders `render_whale_b.py` -> `renders_stageb/`.
+- Motion: `rig_whale.py` (rig, weights for LOD0-2, Swim 120 f loop with a clean loop check, Surface 300 f, Dive 240 f,
+  FBX per action with roblox-brain animkit) and `render_whale_anim.py` (Workbench video + contact sheets in `anim/`).
+  Clips are in place; the game moves the whale along its path.
+- Package `review/Tidewright-Q17-living-whale.pdf`, sheets `review_sheets/Q17-*`, notes `review_sheets/Q17-notes.html`;
+  hub seq 14 (with the preview video). Roblox import not tested: uploaded animations or bones driven by a script is a
+  decision for the integration plan.
+- Next: (5) island kit, (6) board pass, (7) cosmetics, (8) banner wind script, (9) integration plan.
 
 ## Package 16 (5 Dec 2026, later): figurehead geometry, review ready
 - Priority 3 of the consolidated review. Sea Serpent pass 2 (`build_serpent_fig.py`, `renders_pass2`), The Kraken
