@@ -15,8 +15,18 @@ local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local MatchState = require(script.Parent.MatchState)
 local TideSailing = require(script.Parent.TideSailing)
 local ShipArt = require(script.Parent.ShipArt)
+local ArtBerths = require(script.Parent.ArtBerths)
+local TestBuild = require(script.Parent.Parent.TestBuild)
 
 local BoardView = {}
+
+-- Q22 (development switch: Studio or the private test copy, like DevShipArt, until the owners approve it): ships rest at the island art's harbor mouths and
+-- order arrows run along the lanes from ring edge to ring edge (ArtBerths). Workspace attribute DevArtBerths = true
+-- turns it on; removing it brings back today's berths at once (the next sync redraws). Visual only: the rules and
+-- the board never see it.
+local function artBerths(): boolean
+	return TestBuild.devSwitches() and Workspace:GetAttribute("DevArtBerths") == true
+end
 
 local SIZE = { home = 22, great = 19, cove = 14, reef = 13 } -- same as tools/BuildWorld
 local HULL = Color3.fromRGB(122, 92, 64)
@@ -39,6 +49,11 @@ end
 -- Where a ship rests at an island: on the water at the island's edge, on the side facing the bay's middle
 -- (great ports: facing out).
 function BoardView.berth(id: string): CFrame
+	if artBerths() then
+		local b = ArtBerths.berth(id)
+		local pos = Vector3.new(b.x, 1.5, b.z)
+		return CFrame.lookAt(pos, pos + Vector3.new(b.lookX, 0, b.lookZ))
+	end
 	local island = Map.get(id) :: Map.Island
 	local centre = Vector3.new(island.x, 0, island.z)
 	local toMiddle = if centre.Magnitude > 1 then -centre.Unit else Vector3.new(0, 0, 1)
@@ -287,11 +302,19 @@ function BoardView.drawOrders()
 		return
 	end
 	local color = Seats.color(MatchState.mySeat)
+	local art = artBerths()
+	local function laneArrow(a: string, b: string, fraction: number?): (Vector3, Vector3)
+		local f, t = ArtBerths.arrow(a, b, fraction)
+		return Vector3.new(f.x, 2.1, f.z), Vector3.new(t.x, 2.1, t.z)
+	end
 	for shipId, order in MatchState.orders do
 		local ship = board.ships[shipId]
 		if ship then
 			local from = BoardView.berth(ship.at).Position + Vector3.new(0, 0.6, 0)
-			if order.kind == "move" and order.to then
+			if order.kind == "move" and order.to and art then
+				local a, b = laneArrow(ship.at, order.to)
+				arrow(a, b, color, 1.4, 0.1)
+			elseif order.kind == "move" and order.to then
 				arrow(from, BoardView.berth(order.to).Position + Vector3.new(0, 0.6, 0), color, 1.4, 0.1)
 			elseif order.kind == "hold" then
 				ring(from - Vector3.new(0, 0.8, 0), 7, color, 0.55)
@@ -301,8 +324,16 @@ function BoardView.drawOrders()
 				if helped then
 					local place = order.to
 						or (if helpedOrder and helpedOrder.kind == "move" and helpedOrder.to then helpedOrder.to else helped.at)
-					arrow(from, BoardView.berth(place).Position + Vector3.new(0, 0.6, 0), Color3.fromRGB(236, 226, 200), 0.6, 0.35)
+					if art and place ~= ship.at then
+						local a, b = laneArrow(ship.at, place)
+						arrow(a, b, Color3.fromRGB(236, 226, 200), 0.6, 0.35)
+					else
+						arrow(from, BoardView.berth(place).Position + Vector3.new(0, 0.6, 0), Color3.fromRGB(236, 226, 200), 0.6, 0.35)
+					end
 				end
+			elseif order.kind == "blockade" and order.to and art then
+				local a, b = laneArrow(ship.at, order.to, 0.6)
+				arrow(a, b, Color3.fromRGB(70, 66, 60), 1.0, 0.05)
 			elseif order.kind == "blockade" and order.to then
 				local goal = BoardView.berth(order.to).Position + Vector3.new(0, 0.6, 0)
 				arrow(from, from:Lerp(goal, 0.6), Color3.fromRGB(70, 66, 60), 1.0, 0.05)

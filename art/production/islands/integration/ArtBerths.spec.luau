@@ -7,7 +7,6 @@ local ArtBerths = require(script.Parent.ArtBerths)
 type P = ArtBerths.Point
 
 local HALF_BEAM = ArtBerths.SHIP_BEAM / 2
-local ARROW_HALF = 0.7 -- the move arrow is 1.4 studs wide (BoardView.drawOrders)
 
 local function pointSeg(p: P, a: P, b: P): number
 	local abx, abz = b.x - a.x, b.z - a.z
@@ -78,18 +77,26 @@ return function(t)
 		end
 	end)
 
-	t.test("no ship lies across a lane, and arrows pass the ships (the reefs' bows by a hair)", function()
+	t.test("no ship lies across a lane, and every arrow, head included, keeps a stud of water from every ship", function()
 		for _, i in ArtBerths.ISLANDS do
 			local s, b = ArtBerths.hull(ArtBerths.berth(i.id))
 			for _, lane in ArtBerths.LANES do
 				expect.truthy(segSeg(s, b, centre(lane[1]), centre(lane[2])) - HALF_BEAM > 0.2) -- the lane line
-				local from, to = ArtBerths.arrow(lane[1], lane[2])
-				local gap = segSeg(s, b, from, to) - HALF_BEAM - ARROW_HALF
-				-- the reefs sit 25-29 degrees off the lane to their home: the arrow's edge may touch the bow by up to
-				-- 0.35 studs (under a pixel at the start view); everywhere else there is open water
-				expect.truthy(gap >= (if i.kind == "reef" then -0.4 else 1.5))
+				-- both directions, and the blockade arrow (0.6); Play mode, 6 Dec: the head touched the ship at Low Reef
+				for _, dir in { { lane[1], lane[2], 1 }, { lane[2], lane[1], 1 }, { lane[1], lane[2], 0.6 }, { lane[2], lane[1], 0.6 } } do
+					local from, to = ArtBerths.arrow(dir[1] :: string, dir[2] :: string, dir[3] :: number)
+					expect.truthy(ArtBerths.clearance(from, to, ArtBerths.berth(i.id)) >= ArtBerths.CLEARANCE - 1e-9)
+				end
 			end
 		end
+	end)
+
+	t.test("the clearance sees the arrow's head: a ship just beside the tip is too close", function()
+		local from, to = { x = 0, z = 0 }, { x = 0, z = 40 }
+		-- a ship along the arrow 4 studs to the side of the tip: clear of the shaft, but inside the head's bar
+		local beside = { x = 4 + HALF_BEAM, z = 38, lookX = 0, lookZ = 1 }
+		expect.truthy(segSeg({ x = beside.x, z = 29.5 }, { x = beside.x, z = 46.5 }, from, to) - HALF_BEAM - ArtBerths.ARROW_HALF > 0)
+		expect.truthy(ArtBerths.clearance(from, to, beside) < 0)
 	end)
 
 	t.test("the reefs (and two great ports) turn 15 degrees out to sea; the others lie along the coast", function()
@@ -116,7 +123,11 @@ return function(t)
 				expect.truthy(pointSeg(centre(i.id), s, b) - i.ring - HALF_BEAM >= 0.9)
 				for _, lane in ArtBerths.LANES do
 					local from, to = ArtBerths.arrow(lane[1], lane[2])
-					expect.truthy(segSeg(s, b, from, to) - HALF_BEAM - ARROW_HALF >= (if slot == 0 and i.kind == "reef" then -0.4 else 1.0))
+					if slot == 0 then
+						expect.truthy(ArtBerths.clearance(from, to, ArtBerths.berth(i.id, slot)) >= ArtBerths.CLEARANCE - 1e-9)
+					else -- slots 1 and 2 are only used during a Tide, when no order arrows are drawn: the shaft is enough
+						expect.truthy(segSeg(s, b, from, to) - HALF_BEAM - ArtBerths.ARROW_HALF >= 1.0)
+					end
 				end
 			end
 			expect.truthy(segSeg(hulls[1][1], hulls[1][2], hulls[2][1], hulls[2][2]) - 2 * HALF_BEAM >= 1.5)
@@ -136,7 +147,7 @@ return function(t)
 		end
 	end)
 
-	t.test("arrows run along the lane and start and end just outside both rings", function()
+	t.test("arrows run along the lane, start and end just outside both rings (or a little further out to clear a ship)", function()
 		for _, lane in ArtBerths.LANES do
 			local a, b = lane[1], lane[2]
 			local ca, cb = centre(a), centre(b)
@@ -146,12 +157,16 @@ return function(t)
 				local function dist(p: P, c: P): number
 					return math.sqrt((p.x - c.x) ^ 2 + (p.z - c.z) ^ 2)
 				end
-				expect.truthy(math.abs(dist(from, c1) - ArtBerths.island(dir[1] :: string).ring - ArtBerths.ARROW_GAP) < 1e-6)
-				expect.truthy(math.abs(dist(to, c2) - ArtBerths.island(dir[2] :: string).ring - ArtBerths.ARROW_GAP) < 1e-6)
+				local ra = ArtBerths.island(dir[1] :: string).ring + ArtBerths.ARROW_GAP
+				local rb = ArtBerths.island(dir[2] :: string).ring + ArtBerths.ARROW_GAP
+				expect.truthy(dist(from, c1) >= ra - 1e-6 and dist(from, c1) <= ra + ArtBerths.MAX_TRIM + 1e-6)
+				expect.truthy(dist(to, c2) >= rb - 1e-6 and dist(to, c2) <= rb + ArtBerths.MAX_TRIM + 1e-6)
 				expect.truthy(math.abs(cross(c1, c2, from)) < 1e-6 and math.abs(cross(c1, c2, to)) < 1e-6) -- on the lane
-				expect.truthy(dist(from, to) > 50)
+				expect.truthy(dist(from, to) > 40)
 				local _, part = ArtBerths.arrow(dir[1] :: string, dir[2] :: string, 0.6) -- the blockade arrow
-				expect.truthy(math.abs(dist(from, part) - 0.6 * dist(from, to)) < 1e-6)
+				local edge = ArtBerths.edgePoint(dir[1] :: string, dir[2] :: string)
+				local far = ArtBerths.edgePoint(dir[2] :: string, dir[1] :: string)
+				expect.truthy(math.abs(dist(edge, part) - 0.6 * dist(edge, far)) < 1e-6) -- 60% of the way, untrimmed
 			end
 		end
 	end)
