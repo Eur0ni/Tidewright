@@ -1,7 +1,10 @@
 """Bake one approved lantern's body into its Roblox texture set: colour, normal, roughness and metalness, from the
 same material recipes as the reviewed pictures (lanterns/schemes.py, tools/matlib.py). Cycles bake.
 
-  blender -b <name>/<name>_lantern.blend --factory-startup --python bake_lanterns.py -- <name> [size=1024] [samples=32]
+  blender -b <name>/<name>_lantern.blend --factory-startup --python bake_lanterns.py -- <name> [size=1024] [samples=32] [lod1=1400]
+
+- The Twin Lanterns (Q22, 6 Dec: "finish the Twin Lanterns corrections and materials"): name twin, lod1=3000 (its
+  agreed LOD1). Its bracket keeps metre UVs for the ship's iron tiling set, like the singles' brackets.
 
 - The body (slots Frame, Trim, Lamp, Wick) gets a second UV map "Bake": Smart UV Project at 80 degrees with its own
   packing and a 4 px gap (a separate repack measured far worse: 10-46 % of the square used instead of ~50 %).
@@ -30,6 +33,7 @@ OPT = dict(a.split("=", 1) for a in A[1:] if "=" in a)
 SIZE = int(OPT.get("size", 1024))
 SMALL = SIZE // 2
 SAMPLES = int(OPT.get("samples", 32))
+LOD1_TARGET = int(OPT.get("lod1", 1400))
 GAP = 4                                              # pixels between islands at SIZE (2 at the 512 copy)
 BLEED = 8                                            # pixels of colour bled past each island into the empty space
 TEX = os.path.join(HERE, NAME, "tex")
@@ -218,7 +222,7 @@ def use(ob, mat):
 
 use(lan, game_material(str(SIZE), imgs))
 bpy.data.images.remove(spare)
-l1 = lods.lod1(lan, 1400)
+l1 = lods.lod1(lan, LOD1_TARGET)
 use(l1, game_material(str(SMALL), small))
 facts["lod1_triangles"] = sum(len(p.vertices) - 2 for p in l1.data.polygons)
 facts["lod1_has_bake_uv"] = "Bake" in l1.data.uv_layers

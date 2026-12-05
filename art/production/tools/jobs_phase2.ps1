@@ -93,6 +93,14 @@ foreach ($ln in @('brass', 'sea-green', 'harbor-red', 'moonlight', 'storm')) {
                 Out = @("$ln\renders_baked\$($shotfile[$sh])") }
   }
 }
+# Q22 (6 Dec): the Twin Lanterns' game texture set (the bracket correction v2, its approval still open), LOD1 3,000,
+# then the two baked pictures on the same cameras as its provisional material pictures.
+$jobs += @{ Name = 'bake-twin'; Group = 'lbake-twin'; Dir = 'lanterns'; Args = @('-b', 'twin\twin_lantern.blend', '--factory-startup', '--python', 'bake_lanterns.py', '--', 'twin', 'lod1=3000')
+            Out = @('twin\twin_lantern_baked.blend', 'twin\tex\twin-bake-facts.json', 'twin\tex\twin_albedo_512.png') + (@('albedo', 'normal', 'roughness', 'metalness') | ForEach-Object { "twin\tex\twin_$_.png" }) }
+foreach ($sh in @('front', 'afternoon')) {
+  $jobs += @{ Name = "baked-twin-$sh"; Group = 'lbake-twin'; Dir = 'lanterns'; Args = @('-b', 'stern_scene.blend', '--factory-startup', '--python', 'texture_lanterns.py', '--', 'twin', 'twin\renders_baked', "shots=$sh", 'samples=28', 'blend=twin\twin_lantern_baked.blend')
+              Out = @("twin\renders_baked\$($shotfile[$sh])") }
+}
 # Material corrections (3 Dec): Brass floor and Moonlight pewter on matlib weathering v2, the other three untouched.
 # In order: the v1 baked close-up (the "before" for the detail camera; run before the re-bake overwrites the v1 set),
 # a cheap v2 test frame, the re-bake (run with -Force: it replaces the v1 set, which stays in Git), then the same
