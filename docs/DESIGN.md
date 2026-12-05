@@ -439,18 +439,23 @@ each note into a to-do above at the start of a session.
   match. **Not verified with real saving** (Studio has no DataStores): needs the published place, see
   `docs/TESTS-WHEN-UNLOCKED.md` test 6.
 
-- 2026-12-05 (Jakub's Claude, Q22 Stage D), for Zrzy69: the decorative whale (`src/client/Match/WhaleLive.luau`, only
-  with the developer switch `DevWhale`) looks the same on every screen only if the match state sends two numbers,
-  read from `MatchState.raw`: `whaleSeed` (any whole number, picked once per match) and `startedAt`
-  (`workspace:GetServerTimeNow()` when the match began). Until then it uses the match number and the moment this
-  client first saw the match, so a player who joins late sees the whale at another point of its cycle. Decorative
-  only: no remote, nothing is sent back, the rules never see it.
+- 2026-12-05 (Jakub's Claude, Q22 Stage D), for Zrzy69: ~~the whale needs `whaleSeed` and `startedAt` in the match
+  state~~ **No longer needed (Q23, 6 Dec): nothing to do in your files.** The whale now runs on the server's clock
+  (`workspace:GetServerTimeNow()`) and the match number, which every client already has
+  (`src/client/Match/Whale/WhaleSchedule.luau`, offline tests in `art/production/ambient-whale/controller`). Studio
+  Play: the running whale and a fresh "late joiner" computation agreed within 0.1 stud at 7 checks over 2.5 minutes.
 
 - 2026-12-05 (Jakub's Claude, Q22 Stage E), for Zrzy69: Studio Play printed "Unable to cast value to Object" several
-  times (`startMatch 6` and `scenario helpfort`, 1 human + 5 AI). Stack: `PactService` line 110 `fire`
-  (`remote:FireClient(player, ...)`) <- line 117 `aiOffers` <- line 311. So `playerAt(to)` gave something that is
-  not a Player when an AI captain sent a private line. The match goes on (that one line is just not shown), but the
-  error repeats. Not changed (your file). runTests: 94 / 94 pass on `dev/integration`.
+  times (`PactService` line 110 `fire`, `remote:FireClient(player, ...)` <- line 117 `aiOffers` <- line 311).
+  **Cause found (Q23, 6 Dec): our Studio test calls, not the game.** `DevTools:Invoke(command, player, ...)` takes the
+  player as the second value; the earlier tests called `Invoke("startMatch", "6")` and `Invoke("scenario",
+  "helpfort")`, so `MatchService.start({ "6" })` seated the text "6" as seat 1's player, and the first private AI line
+  to seat 1 failed. Studio Play, same build: `Invoke("startMatch", player, 6)` with autoplay, 11 turns: **0 errors**;
+  `Invoke("startMatch", "6")`: the error 4 times in 40 s (same stack). Real players reach `MatchService.start` with a
+  Player, so live games don't hit it. **Suggested hardening (your file, optional):** in `Util/DevTools.luau`'s
+  `OnInvoke`, refuse a second value that isn't a Player: `assert(player == nil or (typeof(player) == "Instance" and
+  player:IsA("Player")), "DevTools: the second value is the player")`. Not changed by me. This does not replace a
+  multiplayer, reconnect or controller test (owner checklist, `art/production/INTEGRATION-PLAN.md`).
 
 ## 10. Open questions
 Answered by Jakub, 2026-11-26:
