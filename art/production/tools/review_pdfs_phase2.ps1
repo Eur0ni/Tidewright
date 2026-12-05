@@ -27,13 +27,16 @@ $packs = @(
   @('Q18', 'island-kit', 'Package 18 - Island environment kit v4: four benchmark islands (geometry and look-dev)'),
   @('Q19', 'great-port-lods-board', 'Package 19 - The stronger great port, three island LODs, the 21-island board assembly (previews)'),
   @('Q20', 'consolidated-forts-orientation-board', 'Package 20 - Consolidated review: Q18 completed, Q19, forts only when built, islands turned for the gameplay camera, the assembled board', @('Q18', 'Q19')),
-  @('Q21', 'banner-wind-whale-controller', 'Package 21 - Script-driven banner wind and the living whale controller (development-only prototypes)')
+  @('Q21', 'banner-wind-whale-controller', 'Package 21 - Script-driven banner wind and the living whale controller (development-only prototypes)'),
+  @('Q22', 'final-production-stage', 'Package 22 - Reef fort, Serpent and Kraken with materials, Lady sculpture, whale motion and effects, the sun from six seats, berths and arrows, Twin Lanterns baked', @(),
+    @('Q1-06-twin-v1-vs-v2', 'Q1-07-twin-materials', 'Q9-01-closeups', 'Q9-02-on-the-ship-1', 'Q2-02-all-banners', 'Q2-04-on-the-ship', 'Q5-01-canopy-before-after'))
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }
   $imgs = @()
   if ($pk.Count -gt 3) { foreach ($x in $pk[3]) { $imgs += @(Get-ChildItem review_sheets -Filter "$x-*.jpg" | Sort-Object Name) } }   # a consolidated package: earlier sheets first
   $imgs += @(Get-ChildItem review_sheets -Filter "$($pk[0])-*.jpg" | Sort-Object Name)
+  if ($pk.Count -gt 4) { foreach ($x in $pk[4]) { $imgs += @(Get-ChildItem review_sheets -Filter "$x.jpg") } }   # an appendix: existing evidence sheets, unchanged
   if ($imgs.Count -eq 0) { "skip $($pk[0]) (no sheets)"; continue }
   $notes = Join-Path $root "review_sheets\$($pk[0])-notes.html"
   $body = if (Test-Path $notes) { [IO.File]::ReadAllText($notes) } else { '' }

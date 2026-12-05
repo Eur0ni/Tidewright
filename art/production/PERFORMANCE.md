@@ -143,3 +143,10 @@ Roblox. Nothing here has been tested in Studio.
 - **Textures added:** one 1024 RGBA needle atlas (+ normal, roughness) and one 512 core tile set, shared by every pine.
 - To measure in Studio: alpha sorting and shadows of the cards, the GPU cost on a phone (MicroProfiler), custom
   normals after import, how mip levels thin the cards.
+
+## Figureheads, Twin Lanterns, whale effects (6 Dec, Q22) - Blender counts and offline code, not Studio
+- Sea Serpent 11,168 / 1,799 / 360; Kraken 9,800 / 1,800 / 360 (LOD0 over the 8,000 close-up figure: they are shop and
+  spawn close-ups only; the match uses LOD1, the board LOD2). Lady pass 3: 13,380 (LOD0; LODs after approval).
+- Twin Lanterns 11,344 / 3,000 / 402 on one 1024 set (512 for LOD1).
+- Reef fort 1,341 / 1,191 / 279; the board's forts at LOD1 1,211, LOD2 289.
+- Whale effects: at most about 150 particles alive at once (computers), half on phones; only around a surfacing or a dive.
