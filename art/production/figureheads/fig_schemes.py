@@ -1,0 +1,92 @@
+"""Stage B material schemes for the figureheads (5 Dec, after the consolidated review approved the geometry of the
+Plain Bow, the ambient whale and, after minor corrections, The Whale and The Gull).
+
+A scheme says which faces get which material and makes the recipes. It never changes geometry: only the material
+slot of each face. Faces are found from the approved mesh itself (its loose parts and normals), so the builders
+stay as they were approved.
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import matlib as ML
+from mathutils import Vector
+
+
+def components(bm):
+    """Loose parts of a mesh (the builders join their pieces without fusing them)."""
+    seen, out = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, comp = [f], []
+        seen.add(f.index)
+        while stack:
+            x = stack.pop()
+            comp.append(x)
+            for e in x.edges:
+                for y in e.link_faces:
+                    if y.index not in seen:
+                        seen.add(y.index)
+                        stack.append(y)
+        out.append(comp)
+    return out
+
+
+def bbox(faces):
+    vs = [v.co for f in faces for v in f.verts]
+    return (Vector([min(v[i] for v in vs) for i in range(3)]), Vector([max(v[i] for v in vs) for i in range(3)]))
+
+
+def plain_bow(bm):
+    """Wood everywhere; the band's chamfered borders and the eye bosses' rims gilt: the art pack sheet's yellow
+    border, read as the restrained brass detailing the review asked for. Mount space keeps x as the width (the
+    mount turns about X), so a chamfer is a face whose normal is partly sideways (0.4 < |n.x| < 0.92).
+    The band is the only part wider than the neck (it stands proud as the border); the eye bosses are the two small
+    parts off the centre line."""
+    slots, report = {}, []
+    for comp in components(bm):
+        lo, hi = bbox(comp)
+        w, cx = hi.x - lo.x, (lo.x + hi.x) / 2
+        kind = "band" if w >= 0.44 else ("eye" if w < 0.15 and abs(cx) > 0.15 else "body")
+        gilt = 0
+        for f in comp:
+            g = kind in ("band", "eye") and 0.3 < abs(f.normal.x) < 0.97   # (0.4-0.92 missed the swept corners'
+                                                                          # facets at 22.5 and 67.5 degrees: 4 faces)
+            slots[f.index] = 1 if g else 0
+            gilt += g
+        report.append({"part": kind, "faces": len(comp), "width_m": round(w, 3), "gilt_faces": gilt})
+    return ["Wood", "Gilt"], slots, report
+
+
+def by_slot(names):
+    """For builders that tag their parts (figkit.tag_parts): the slot is already each face's material index."""
+    def classify(bm):
+        slots, count = {}, [0] * len(names)
+        for f in bm.faces:
+            i = f.material_index if f.material_index < len(names) else 0
+            slots[f.index] = i
+            count[i] += 1
+        return list(names), slots, [{"part": n, "faces": c} for n, c in zip(names, count)]
+    return classify
+
+
+PC = ML.painted_carving
+SCHEMES = {
+    "plain-bow": dict(file="plain-bow/plain_bow.blend", prefix="Figurehead_PlainBow", classify=plain_bow,
+                      materials=lambda: {"Wood": ML.carved_wood("FB_Wood", facets=0.5), "Gilt": ML.gilt("FB_Gilt", gold="#a3864c", bole="#7a5530")},
+                      lod1=1200, lod2=260),
+    # the sheet's gull: weathered white paint, the wings a soft grey, the beak a worn yellow ochre, a dark eye
+    "gull": dict(file="gull/gull_figurehead.blend", prefix="Figurehead_Gull", classify=by_slot(["Body", "Wing", "Beak", "Eye"]),
+                 materials=lambda: {"Body": PC("FG_Body", "#cfc6b4", light="#a08a6c", dark="#6e5a44", wear=0.4, grain="Y"),
+                                    "Wing": PC("FG_Wing", "#aaa69d", light="#a08a6c", dark="#6e5a44", wear=0.42, grain="Y"),
+                                    "Beak": PC("FG_Beak", "#c49a3e", wear=0.3, grain="Y"), "Eye": PC("FG_Eye", "#1c1714", wear=0.1, rough=0.35, facets=0.0)},
+                 lod1=1500, lod2=300),
+    # the sheet's whale: slate blue-grey paint worn to pale oak in streaks, ivory teeth, a dark eye
+    "whale": dict(file="whale/whale_figurehead.blend", prefix="Figurehead_Whale", classify=by_slot(["Paint", "Teeth", "Eye"]),
+                  materials=lambda: {"Paint": PC("FW_Paint", "#4d5864", light="#a89478", dark="#7a6a58", wear=0.5, grain="Y", patch=(4.0, 0.6)),
+                                     # (pale grey-tan streaks along the grain, as on the sheet; the first try's
+                                     # warm wood in round patches read as rust blotches)
+                                     "Teeth": PC("FW_Teeth", "#d6cab0", wear=0.2, facets=0.2),
+                                     "Eye": PC("FW_Eye", "#241c17", wear=0.1, rough=0.35, facets=0.0)},
+                  lod1=1600, lod2=320),
+}

@@ -1,22 +1,27 @@
 {
  "name": "The Whale (figurehead)",
- "pass": 2,
- "triangles": 4436,
+ "pass": 3,
+ "triangles": 6296,
  "size_m (x, y, z)": [
   0.88,
-  2.18,
-  1.8
+  2.2,
+  1.79
  ],
  "world_bbox_min": [
-  -0.44,
-  -16.988,
+  -0.438,
+  -17.013,
   3.045
  ],
  "world_bbox_max": [
-  0.439,
+  0.44,
   -14.81,
-  4.844
+  4.839
  ],
  "origin": "ATT_Figurehead (25 deg about X)",
- "build": "head sculpt (fused) + teeth + eyes and lids + corbel with wave scrolls; rigging cut per part"
+ "slots": [
+  "Paint",
+  "Teeth",
+  "Eye"
+ ],
+ "build": "head sculpt (fused; pass 3 nape and overlapping brow) + teeth + almond eyes with lids and brow + corbel with banded volutes on discs and leaf ribs; rigging cut per part"
 }

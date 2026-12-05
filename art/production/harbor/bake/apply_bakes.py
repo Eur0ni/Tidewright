@@ -6,6 +6,11 @@ band can use the TRIM strip that continues the wall tile.
   blender -b <b>/<b>_lods.blend --factory-startup --python bake/apply_bakes.py --
   -> <b>/<b>_baked.blend (collections LOD0, LOD1; objects <Name>_LOD0 / _LOD1; materials TW_<SET>), <b>/<b>-baked.json
 
+4 Dec: the four landmarks (final geometry approved) use the same script and sets. Their pieces that fit the house
+regions go into their palette's DETAIL atlas as before; doors, shop fronts and frames that are bigger get the PAINTED
+set (tinted per part: shutter, door or frame colour), big window panes the GLASS set (dark shop glass, no curtains), the Chandler's sails and the
+awnings CANVAS, the merchant house's forecourt COBBLES (bake_sets.py). The five houses map exactly as before.
+
 UVMap (the first UV layer, the one Roblox reads) holds the game UVs; the builder's UVs in metres move to UVMetres.
 Each house's own character (stone tint, slate shade, limewash tone) is a tint per part: the custom property
 tw_tint_<SET> on the object (read by the material in Blender) and "tint" in the json, for SurfaceAppearance.Color in
@@ -23,7 +28,8 @@ import harbor_materials as HM
 
 NAME = os.path.basename(bpy.data.filepath).replace("_lods.blend", "")
 DIR = os.path.dirname(bpy.data.filepath)
-PAL = HM.BUILDING_PALETTE[NAME]
+LANDMARK = NAME in HM.LANDMARK_PALETTE
+PAL = HM.LANDMARK_PALETTE[NAME] if LANDMARK else HM.BUILDING_PALETTE[NAME]
 P = HM.PALETTES[PAL]
 SETS = AT.load_sets()
 with open(os.path.join(AT.SETS_DIR, "DETAIL_%s.json" % PAL)) as fh:
@@ -60,6 +66,15 @@ def tints():
         # Q11 asked for the white lighthouse to sit in its surroundings rather than glare: old lime render that has
         # weathered a little grey and warm (it stays the whitest thing in the harbor)
         out["PLASTER"] = [0.8, 0.78, 0.74]           # (0.86 still glowed in the sea view of the harbor)
+    if LANDMARK:
+        paint = hexrgb("#efebe3")                    # the neutral paint the PAINTED set was baked in
+        for role, key in (("SHUTTER", "shutter"), ("DOOR", "door"), ("FRAME", "frame")):
+            out["PAINTED_" + role] = [round(min(1.0, c / b), 4) for c, b in zip(hexrgb(P[key]), paint)]
+        out["GLASS"] = one                           # (shop glass: no curtain to tint)
+        # the canvas baked near white after equalising (the chandler's awning glared in the first full renders): an
+        # old, sun-faded sailcloth cream, the same idea as the lighthouse's weathered render
+        out["CANVAS"] = [0.84, 0.8, 0.71]
+        out["COBBLES"] = one
     for k in ("DRESSED", "TIMBER", "METAL", "PLASTER", "DETAIL_" + PAL, "LANTERNGLASS"):
         out.setdefault(k, one)
     return out
@@ -81,7 +96,7 @@ def set_material(setname):
         bsdf.inputs["Base Color"].default_value = (0.02, 0.025, 0.03, 1)
         bsdf.inputs["Roughness"].default_value = 0.05
         return m
-    d = os.path.join(AT.SETS_DIR, setname)
+    d = os.path.join(AT.SETS_DIR, "PAINTED" if setname.startswith("PAINTED_") else setname)   # one image set, three tints
 
     def tex(kind, cs):
         p = os.path.join(d, kind + ".png")
@@ -135,6 +150,55 @@ def wall_dir_offset(n):
 def horiz_right(n):
     h = Vector((-n.y, n.x, 0.0))
     return h.normalized() if h.length > 1e-6 else Vector((1, 0, 0))
+
+
+# ------------------------------------------------------------------ landmarks: pieces bigger than the house regions
+ROLE = {"Door": "DOOR", "Shutter": "SHUTTER", "WinFrame": "FRAME"}
+
+
+def fits(faces, fp, t):
+    """Does a card piece fit its DETAIL region (main face and edge strips)?"""
+    A_, B_, T_ = AT.DETAIL_TYPES[t]["size"]
+    A, B, n, (a0, b0, t0) = AT.piece_frame(faces, fp)
+    vs = [v.co for f in faces for v in f.verts]
+    return (max(v.dot(A) for v in vs) - a0 <= A_ + 0.02 and max(v.dot(B) for v in vs) - b0 <= B_ + 0.02
+            and max(v.dot(n) for v in vs) - t0 <= T_ + 0.02)
+
+
+def plane_axes(n):
+    """U level along a face with normal n (world X for a level face), V up its slope."""
+    a = Vector((-n.y, n.x, 0.0))
+    a = a.normalized() if a.length > 1e-3 else Vector((1.0, 0.0, 0.0))
+    return a, n.cross(a).normalized()
+
+
+def box_uvs(faces, uvl, tile, axes, off):
+    """Box projection in metres onto the piece's own axes (A, B, N): a face looking along N gets (A, B), along B
+    (A, N), along A (N, B), so the painted grain runs along A, the piece's long axis."""
+    A, B, N = axes
+    tu, tv = tile
+    for f in faces:
+        fn = f.normal
+        da, db, dn = abs(fn.dot(A)), abs(fn.dot(B)), abs(fn.dot(N))
+        for lp in f.loops:
+            p = lp.vert.co
+            if dn >= max(da, db):
+                u, v = p.dot(A), p.dot(B)
+            elif db >= da:
+                u, v = p.dot(A), p.dot(N)
+            else:
+                u, v = p.dot(N), p.dot(B)
+            lp[uvl].uv = (u / tu + off[0], v / tv + off[1])
+
+
+def flat_pane(faces):
+    """A window pane: nearly all its area faces one way and it is thin. Lantern glass and shop bottles are not."""
+    big = max(faces, key=lambda f: f.calc_area())
+    n = big.normal.copy()
+    tot = sum(f.calc_area() for f in faces)
+    flat = sum(f.calc_area() for f in faces if abs(f.normal.dot(n)) > 0.95)
+    vs = [v.co for f in faces for v in f.verts]
+    return flat >= 0.85 * tot and max(v.dot(n) for v in vs) - min(v.dot(n) for v in vs) < 0.08, n
 
 
 def map_building(ob, fp, foot, zbase, stats):
@@ -237,6 +301,25 @@ def map_building(ob, fp, foot, zbase, stats):
                     lp[uvl].uv = (u / tu + ou, v / tv + ov)
         elif slot in AT.DETAIL_SLOTS:
             t = AT.classify(slot, faces)
+            off = (hash01(pk), hash01(pk, 0.4142))
+            if LANDMARK and slot == "Glass" and (t == "lantern" or not fits(faces, fp, "glass_a")):
+                pane, n = flat_pane(faces)
+                if pane:                           # a window bigger than the house panes: the GLASS set
+                    for f in faces:
+                        f.material_index = mat_index("GLASS")
+                    box_uvs(faces, uvl, SETS["GLASS"]["tile_m"], (*plane_axes(n), n), off)
+                    stats["glass_panes_on_set"] = stats.get("glass_panes_on_set", 0) + 1
+                    continue
+                t = "lantern"                      # lantern glass, bottles in the shop window: Roblox glass
+            if LANDMARK and slot in ROLE and AT.DETAIL_TYPES[t]["kind"] == "card" and not fits(faces, fp, t):
+                setname = "PAINTED_" + ROLE[slot]
+                A, B, n, _ = AT.piece_frame(faces, fp)
+                for f in faces:
+                    f.material_index = mat_index(setname)
+                box_uvs(faces, uvl, SETS["PAINTED"]["tile_m"], (A, B, n), off)
+                stats.setdefault("painted_on_set", {}).setdefault(t, 0)
+                stats["painted_on_set"][t] += 1
+                continue
             if t == "lantern":
                 for f in faces:
                     f.material_index = mat_index("LANTERNGLASS")
@@ -252,6 +335,17 @@ def map_building(ob, fp, foot, zbase, stats):
                 AT.uv_region(faces, uv_m, uvl, regions[t], side)
             stats.setdefault("detail", {}).setdefault(t, 0)
             stats["detail"][t] += 1
+        elif LANDMARK and slot == "Cloth":
+            for f in faces:
+                f.material_index = mat_index("CANVAS")
+            box_uvs(faces, uvl, SETS["CANVAS"]["tile_m"], (Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0))),
+                    (hash01(pk), hash01(pk, 0.4142)))
+            stats["cloth_pieces"] = stats.get("cloth_pieces", 0) + 1
+        elif LANDMARK and slot == "Ground":
+            for f in faces:
+                f.material_index = mat_index("COBBLES")
+            box_uvs(faces, uvl, SETS["COBBLES"]["tile_m"], (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))),
+                    (0.0, 0.0))
         else:
             stats.setdefault("unmapped", []).append(slot)
     # the new slot list goes on BEFORE the faces are written back: clearing a mesh's materials afterwards resets
@@ -289,9 +383,10 @@ FOOT = HM.find_footing([lods[0]])
 # the wall mesh runs down to the paving behind the plinth: the visible wall, and its damp band, start on the plinth
 ZBASE = FOOT[0] if FOOT else (min(zs) if zs else 0.0)
 facts = dict(building=NAME, palette=PAL, wall_set=WALLSET, wall_base_m=round(ZBASE, 3), damp_band_m=FOOT_M,
-             footing=FOOT, tint=TINT, lods={})
+             footing=FOOT, tint=TINT, landmark=LANDMARK, lods={})
 pretty = {"harbor-house": "HarborHouse", "townhouse-narrow": "TownhouseNarrow", "townhouse-wide": "TownhouseWide",
-          "fisherman-cottage": "FishermanCottage", "lighthouse": "Lighthouse"}[NAME]
+          "fisherman-cottage": "FishermanCottage", "lighthouse": "Lighthouse", "tavern-v2": "Tavern",
+          "chandler-shop-v2": "ChandlerShop", "warehouse-v2": "Warehouse", "merchant-house-v2": "MerchantHouse"}[NAME]
 for k, ob in sorted(lods.items()):
     stats = {}
     used = map_building(ob, FP, FOOT, ZBASE, stats)

@@ -1,0 +1,164 @@
+{
+ "building": "merchant-house-v2",
+ "palette": "cream",
+ "wall_set": "LIMEWASH",
+ "wall_base_m": 0.95,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.95,
+  6.599999904632568,
+  4.550000160932541,
+  6.679999828338623,
+  5.13000014424324
+ ],
+ "tint": {
+  "LIMEWASH": [
+   1.0,
+   0.9794,
+   0.9547
+  ],
+  "TRIM": [
+   1.0,
+   0.9794,
+   0.9547
+  ],
+  "SLATE": [
+   0.9529,
+   0.9634,
+   0.8539
+  ],
+  "PAINTED_SHUTTER": [
+   0.841,
+   0.8128,
+   0.7313
+  ],
+  "PAINTED_DOOR": [
+   0.3096,
+   0.2255,
+   0.1586
+  ],
+  "PAINTED_FRAME": [
+   0.9456,
+   0.9362,
+   0.9031
+  ],
+  "GLASS": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "CANVAS": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "COBBLES": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_cream": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "landmark": true,
+ "lods": {
+  "LOD0": {
+   "object": "MerchantHouse_LOD0",
+   "parts": 13,
+   "tris": 17998,
+   "per_set": {
+    "TRIM": 89,
+    "LIMEWASH": 701,
+    "DRESSED": 8412,
+    "SLATE": 124,
+    "TIMBER": 1548,
+    "GLASS": 132,
+    "DETAIL_cream": 4536,
+    "LANTERNGLASS": 40,
+    "METAL": 1796,
+    "COBBLES": 12,
+    "PAINTED_DOOR": 100,
+    "PAINTED_FRAME": 444,
+    "PLASTER": 64
+   },
+   "wall_faces": 272,
+   "glass_panes_on_set": 11,
+   "detail": {
+    "glass_a": 10,
+    "glass_b": 10,
+    "clay": 12,
+    "door": 1,
+    "groove": 5,
+    "frame": 178,
+    "brass": 18
+   },
+   "painted_on_set": {
+    "door": 1,
+    "groove": 5,
+    "frame": 37
+   }
+  },
+  "LOD1": {
+   "object": "MerchantHouse_LOD1",
+   "parts": 13,
+   "tris": 14992,
+   "per_set": {
+    "TRIM": 85,
+    "LIMEWASH": 701,
+    "DRESSED": 7844,
+    "SLATE": 112,
+    "TIMBER": 260,
+    "GLASS": 132,
+    "DETAIL_cream": 3894,
+    "LANTERNGLASS": 40,
+    "METAL": 1426,
+    "COBBLES": 12,
+    "PAINTED_DOOR": 40,
+    "PAINTED_FRAME": 390,
+    "PLASTER": 56
+   },
+   "wall_faces": 272,
+   "glass_panes_on_set": 11,
+   "detail": {
+    "glass_a": 10,
+    "glass_b": 10,
+    "clay": 12,
+    "door": 1,
+    "frame": 178,
+    "brass": 16
+   },
+   "painted_on_set": {
+    "door": 1,
+    "frame": 37
+   }
+  }
+ }
+}

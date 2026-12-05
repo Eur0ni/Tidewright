@@ -691,6 +691,18 @@ def window_glass(name, interior="#25211d", curtain="#6e5c4a"):
     return g.mat
 
 
+def shop_glass(name, interior="#25211d"):
+    """Big panes (the landmarks' shop fronts, loft windows and roof lights, 4 Dec): the v2 window glass without the
+    per-window curtain, which as a repeating tile became blotches: a dark room, lighter in broad soft places, and the
+    wavy reflections of old glass. A repeating set for Roblox (bake_sets.py GLASS)."""
+    g = N(name)
+    p = g.coords("Object")
+    wob = g.noise(p, 4.0, 2.0, 0.5)
+    col = g.cmul(srgb(interior), g.add(0.8, g.mul(g.noise(p, 1.6, 2.0, 0.5), 0.4)))
+    g.set(color=col, rough=g.add(0.03, g.mul(wob, 0.05)), metal=0.0, spec=0.55, normal=g.bump(wob, 0.12, 0.01))
+    return g.mat
+
+
 def dressed_stone(name, colour="#a49c8e", style="v1", footing=None, damp=0.8):
     """Dressed stone (quoins, lintels, sills, voussoirs, string courses): finer, lighter, chipped arrises.
     style="v2" (3 Dec): real masonry instead of v1's regular tooling stripes (they read as wood grain): mineral colour
@@ -919,6 +931,94 @@ def canvas(name, colour="#cfc4ac"):
     col = g.cmix(srgb(colour), g.cmul(srgb(colour), 0.75), g.mul(stain, 0.5))
     col = g.cmul(col, g.add(0.92, g.mul(g.noise(p, 50.0, 2.0, 0.5), 0.12)))
     g.set(color=col, rough=0.9, sheen=0.4, normal=g.bump(g.noise(p, 60.0, 2.0, 0.5), 0.15, 0.002))
+    return g.mat
+
+
+def carved_wood(name, light="#5a4030", dark="#2a1c12", grey_="#6a625a", grain="Z", weather=0.25, rough=0.72, facets=0.0):
+    """Carved figurehead timber (5 Dec, figureheads Stage B): one block of oak with the grain running straight through
+    the carving (object space), oiled and darkened by years at sea. Dirt and old oil sit dark in the carved hollows,
+    the high points are rubbed a little lighter and smoother, tops weather grey, fine fibres and a raised late wood.
+    No nails, tar or sawn ends: a carving, not structural timber."""
+    g = N(name)
+    st = {"X": (0.6, 9.0, 9.0), "Y": (9.0, 0.6, 9.0), "Z": (9.0, 9.0, 0.6)}[grain]
+    p = g.coords("Object", st)
+    praw = g.coords("Object")
+    gdir = {"X": "Y", "Y": "X", "Z": "X"}[grain]
+    rings = g.wave(p, 1.0, 6.0, 3.0, gdir, "SIN")
+    streak = g.noise(p, 3.0, 6.0, 0.65)
+    fibre = g.noise(p, 26.0, 3.0, 0.6)
+    late = g.ss(0.35, 0.75, rings)
+    col = g.cmix(srgb(light), srgb(dark), g.clamp(g.add(g.mul(rings, 0.45), g.mul(streak, 0.4))))
+    col = g.cmul(col, g.add(0.9, g.add(g.mul(g.sub(fibre, 0.5), 0.45), g.mul(late, 0.18))))
+    cav = g.sub(1.0, g.ao(0.05, 8))
+    edge = g.edge(0.008, 0.98, 0.85)
+    upf = g.ss(0.3, 0.95, g.up())
+    wmask = g.clamp(g.mul(g.add(g.mul(upf, 0.6), g.mul(g.noise(praw, 2.0, 3.0, 0.5), 0.5)), weather))
+    col = g.cmix(col, srgb(grey_), wmask)
+    col = g.cmix(col, srgb("#76563e"), g.mul(edge, 0.35))                  # rubbed high points
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.55)))                         # dirt and old oil in the carving
+    r = g.add(rough, g.add(g.mul(g.sub(streak, 0.5), 0.08), g.mul(cav, 0.08)))
+    r = g.sub(r, g.mul(edge, 0.12))
+    h = g.add(g.add(g.mul(rings, 0.2), g.mul(streak, 0.35)), g.add(g.mul(late, 0.3), g.mul(fibre, 0.15)))
+    if facets:                                    # the carver's tool marks: shallow scooped cuts with low ridges
+        h = g.add(h, g.mul(g.voronoi(praw, 22.0, "F1"), facets))
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.35, 0.002))
+    return g.mat
+
+
+def gilt(name, gold="#b08a3e", bole="#8a5a2c", wood="#3a2818"):
+    """Aged gilding on a carving (5 Dec: the Plain Bow's border, "restrained brass detailing"): gold leaf over an
+    ochre bole, rubbed through on the high points and edges to the bole and here and there to the wood, tarnished
+    and dirty in the hollows. Metal only where the leaf is intact; never new or shiny."""
+    g = N(name)
+    p = g.coords("Object")
+    edge = g.edge(0.008, 0.98, 0.85)
+    cav = g.sub(1.0, g.ao(0.04, 8))
+    wear = g.ss(0.52, 0.62, g.add(g.mul(g.noise(p, 9.0, 4.0, 0.6), 0.7), g.mul(edge, 0.5)))      # leaf rubbed off
+    deep = g.ss(0.64, 0.72, g.add(g.mul(g.noise(p, 6.0, 4.0, 0.6), 0.6), g.mul(edge, 0.6)))      # down to the wood
+    leaf = g.cmix(srgb(gold), g.cmul(srgb(gold), 0.7), g.mul(g.noise(p, 3.0, 3.0, 0.5), 0.7))     # tarnish
+    col = g.cmix(leaf, srgb(bole), wear)
+    col = g.cmix(col, srgb(wood), g.mul(deep, 0.8))
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.5)))
+    r = g.add(g.mix(0.38, 0.75, wear), g.mul(cav, 0.15))
+    g.set(color=col, rough=g.clamp(r), metal=g.mul(g.sub(1.0, wear), 0.85),
+          normal=g.bump(g.noise(p, 40.0, 2.0, 0.5), 0.1, 0.001))
+    return g.mat
+
+
+def painted_carving(name, paint, light="#7a5c40", dark="#46321f", wear=0.35, grain="Z", rough=0.6, facets=0.6,
+                    patch=(2.5, 0.8)):
+    """Painted figurehead carving (5 Dec, Stage B for The Whale's blue-grey and The Gull's white, grey wings and
+    yellow beak): old oil paint on carved oak, faded unevenly, the grain telegraphing through it, worn to the wood on
+    the rubbed high points and edges and in streaks along the grain, dirty in the carved hollows. The paint stands a
+    hair proud of the bare wood (a small step in the normal). wear 0 = sound paint, 1 = mostly bare."""
+    g = N(name)
+    st = {"X": (0.6, 9.0, 9.0), "Y": (9.0, 0.6, 9.0), "Z": (9.0, 9.0, 0.6)}[grain]
+    p = g.coords("Object", st)
+    praw = g.coords("Object")
+    gdir = {"X": "Y", "Y": "X", "Z": "X"}[grain]
+    rings = g.wave(p, 1.0, 6.0, 3.0, gdir, "SIN")
+    streak = g.noise(p, 3.0, 6.0, 0.65)
+    fibre = g.noise(p, 26.0, 3.0, 0.6)
+    wood = g.cmix(srgb(light), srgb(dark), g.clamp(g.add(g.mul(rings, 0.45), g.mul(streak, 0.4))))
+    wood = g.cmul(wood, g.add(0.9, g.mul(g.sub(fibre, 0.5), 0.45)))
+    edge = g.edge(0.01, 0.98, 0.85)
+    cav = g.sub(1.0, g.ao(0.05, 8))
+    # worn in patches a hand wide, longer along the grain, and on the edges (the first try used the grain's own
+    # coordinates, which made specks a centimetre across: a speckled bird, not old paint)
+    a_, l_ = patch                      # (across, along) the grain: bigger numbers, smaller patches that way
+    sw = {"X": (l_, a_, a_), "Y": (a_, l_, a_), "Z": (a_, a_, l_)}[grain]
+    pw = g.coords("Object", sw)
+    lo = 0.66 - 0.3 * wear
+    bare = g.ss(lo, lo + 0.05, g.add(g.mul(g.noise(pw, 4.0, 5.0, 0.62), 0.9), g.mul(edge, 0.5)))
+    coat = g.cmix(srgb(paint), g.cmul(srgb(paint), 0.82), g.mul(g.noise(praw, 4.0, 3.0, 0.5), 0.6))   # faded unevenly
+    coat = g.cmul(coat, g.add(0.95, g.mul(g.sub(fibre, 0.5), 0.14)))                                # grain showing
+    col = g.cmix(coat, wood, bare)
+    col = g.cmul(col, g.sub(1.0, g.mul(cav, 0.45)))
+    r = g.add(g.mix(rough, 0.78, bare), g.mul(cav, 0.08))
+    h = g.add(g.mul(g.sub(1.0, bare), 0.25), g.add(g.mul(streak, 0.2), g.mul(fibre, 0.1)))
+    h = g.add(h, g.mul(g.voronoi(praw, 22.0, "F1"), facets))   # tool marks under the paint: it is carved, not cast
+    g.set(color=col, rough=g.clamp(r), metal=0.0, normal=g.bump(h, 0.3, 0.002))
     return g.mat
 
 

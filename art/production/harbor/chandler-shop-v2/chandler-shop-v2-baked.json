@@ -1,0 +1,173 @@
+{
+ "building": "chandler-shop-v2",
+ "palette": "green",
+ "wall_set": "RUBBLE",
+ "wall_base_m": 0.3,
+ "damp_band_m": 0.6891,
+ "footing": [
+  0.3,
+  4.5,
+  3.799999952316284,
+  4.560000419616699,
+  3.859999895095825
+ ],
+ "tint": {
+  "RUBBLE": [
+   0.9450980392156862,
+   0.9490196078431372,
+   0.9803921568627451
+  ],
+  "TRIM": [
+   0.9450980392156862,
+   0.9490196078431372,
+   0.9803921568627451
+  ],
+  "SLATE": [
+   0.8118,
+   0.9146,
+   0.9438
+  ],
+  "PAINTED_SHUTTER": [
+   0.2594,
+   0.4,
+   0.2996
+  ],
+  "PAINTED_DOOR": [
+   0.4435,
+   0.1787,
+   0.1498
+  ],
+  "PAINTED_FRAME": [
+   0.9079,
+   0.8979,
+   0.8634
+  ],
+  "GLASS": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "CANVAS": [
+   0.84,
+   0.8,
+   0.71
+  ],
+  "COBBLES": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DRESSED": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "TIMBER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "METAL": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "PLASTER": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "DETAIL_green": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "LANTERNGLASS": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "landmark": true,
+ "lods": {
+  "LOD0": {
+   "object": "ChandlerShop_LOD0",
+   "parts": 13,
+   "tris": 15478,
+   "per_set": {
+    "TRIM": 59,
+    "RUBBLE": 235,
+    "DRESSED": 1420,
+    "SLATE": 100,
+    "TIMBER": 3144,
+    "DETAIL_green": 3246,
+    "GLASS": 24,
+    "LANTERNGLASS": 572,
+    "METAL": 2528,
+    "PLASTER": 44,
+    "CANVAS": 3434,
+    "PAINTED_DOOR": 396,
+    "PAINTED_FRAME": 276
+   },
+   "wall_faces": 100,
+   "detail": {
+    "glass_a": 4,
+    "glass_b": 4,
+    "clay": 2,
+    "shutter": 6,
+    "ledge": 12,
+    "door": 8,
+    "groove": 10,
+    "frame": 45,
+    "brass": 27,
+    "plant": 15
+   },
+   "glass_panes_on_set": 2,
+   "cloth_pieces": 15,
+   "painted_on_set": {
+    "door": 1,
+    "groove": 18,
+    "frame": 23
+   }
+  },
+  "LOD1": {
+   "object": "ChandlerShop_LOD1",
+   "parts": 13,
+   "tris": 12840,
+   "per_set": {
+    "TRIM": 59,
+    "RUBBLE": 235,
+    "DRESSED": 1198,
+    "SLATE": 92,
+    "TIMBER": 2199,
+    "DETAIL_green": 2386,
+    "GLASS": 24,
+    "LANTERNGLASS": 572,
+    "METAL": 1946,
+    "PLASTER": 39,
+    "CANVAS": 3434,
+    "PAINTED_DOOR": 396,
+    "PAINTED_FRAME": 260
+   },
+   "wall_faces": 100,
+   "detail": {
+    "glass_a": 4,
+    "glass_b": 4,
+    "clay": 2,
+    "shutter": 6,
+    "ledge": 12,
+    "door": 8,
+    "frame": 45,
+    "brass": 25,
+    "plant": 15
+   },
+   "glass_panes_on_set": 2,
+   "cloth_pieces": 15,
+   "painted_on_set": {
+    "door": 1,
+    "groove": 18,
+    "frame": 23
+   }
+  }
+ }
+}

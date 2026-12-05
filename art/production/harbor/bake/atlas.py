@@ -188,7 +188,8 @@ def uv_region(faces, uvl_src, uvl, origin, side):
 
 def load_sets():
     out = {}
-    for name in ("RUBBLE", "LIMEWASH", "PLASTER", "DRESSED", "SLATE", "TIMBER", "METAL", "TRIM", "FOOTING"):
+    for name in ("RUBBLE", "LIMEWASH", "PLASTER", "DRESSED", "SLATE", "TIMBER", "METAL", "TRIM", "FOOTING",
+                 "PAINTED", "GLASS", "CANVAS", "COBBLES"):
         p = os.path.join(SETS_DIR, name + ".json")
         if os.path.exists(p):
             with open(p) as fh:

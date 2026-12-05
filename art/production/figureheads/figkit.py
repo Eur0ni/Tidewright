@@ -273,6 +273,16 @@ def sculpt(name, els, resolution=0.02, threshold=0.6):
     return bake_to_mesh(ob, name)
 
 
+def tag_parts(parts, rules):
+    """Stage B part slots (5 Dec): every face of a part gets the slot number of the first name prefix it matches
+    (0 when none). It is the faces' material index, so it survives join and the rigging cut; stage_b.py reads it.
+    Geometry is untouched."""
+    for ob in parts:
+        idx = next((i for pre, i in rules if ob.name.startswith(pre)), 0)
+        for p in ob.data.polygons:
+            p.material_index = idx
+
+
 def join(name, objs):
     bm = bmesh.new()
     for ob in objs:

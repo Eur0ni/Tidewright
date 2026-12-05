@@ -21,6 +21,10 @@ PALETTES = {
 # the palette each approved building is reviewed in (tools/jobs_phase2.ps1, $bpal)
 BUILDING_PALETTE = {"harbor-house": "blue", "townhouse-narrow": "green", "townhouse-wide": "red",
                     "fisherman-cottage": "cream", "lighthouse": "blue"}
+# the four landmarks (final geometry approved 4 Dec): the palettes they wore in every layout B review
+# (dress_layout.LANDMARK_PALETTE, chosen so no two neighbours share one)
+LANDMARK_PALETTE = {"tavern-v2": "red", "chandler-shop-v2": "green", "warehouse-v2": "blue",
+                    "merchant-house-v2": "cream"}
 
 
 def glass(name):

@@ -58,6 +58,23 @@ SETS = {
                      recipe=lambda: ML.timber("bake_timber", "dark_structural", coords="UV", weather=0.36, style="v2")),
     "METAL":    dict(tile=(1.0, 1.0), px=512, plane="wall", metal=True,
                      recipe=lambda: ML.metal("bake_metal", "worn_iron")),
+    # 4 Dec (landmarks approved): the landmarks' doors, shop fronts and frames are bigger than the house pieces the
+    # per-palette DETAIL atlases were sized for, so those pieces get these repeating sets instead (the five houses
+    # keep exactly their atlases). PAINTED is the approved painted oak in a pale neutral paint: each part takes its
+    # palette colour (shutter, door, frame) as a tint. GLASS is the v2 window glass without its curtains (as a tile they
+    # became blotches with hard seams: matlib.shop_glass). CANVAS is the canvas recipe for the Chandler's sails and the
+    # warehouse awnings.
+    "PAINTED":  dict(tile=(1.6, 1.6), px=1024, plane="wall", uv_metres=True, equalize=(0.3, 0.4),
+                     recipe=lambda: ML.painted_wood("bake_painted", "#efebe3", "door_oak", wear=0.3, style="v2")),
+    "GLASS":    dict(tile=(1.6, 1.6), px=512, plane="wall", equalize=(0.3, 0.4),
+                     recipe=lambda: ML.shop_glass("bake_glass")),
+    "CANVAS":   dict(tile=(1.6, 1.6), px=512, plane="wall", equalize=(0.3, 0.4),
+                     recipe=lambda: ML.canvas("bake_canvas")),
+    # the approved v2 setts (Q12/Q13 "refined cobblestones"), baked flat from above (plan_v = tile: no slope): the
+    # merchant house's forecourt now, the harbor paving at integration
+    # (a 2 m tile showed its repeat as chevrons of dark joints at 3 x 3: 3.2 m, and flattened like the walls)
+    "COBBLES":  dict(tile=(3.2, 3.2), px=1024, plane="roof", plan_v=3.2, equalize=(0.3, 0.4), flatten=(3, 1.0),
+                     recipe=lambda: ML.cobbles("bake_cobbles", space="Object", style="v2")),
 }
 OV_FRAC = 0.125                 # overlap for the cuts: 1/8 of the tile (128 px of 1024)
 

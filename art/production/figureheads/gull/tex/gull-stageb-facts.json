@@ -1,0 +1,47 @@
+{
+ "figurehead": "gull",
+ "size": 1024,
+ "samples": 16,
+ "lod0_triangles": 5004,
+ "parts": [
+  {
+   "part": "Body",
+   "faces": 2223
+  },
+  {
+   "part": "Wing",
+   "faces": 640
+  },
+  {
+   "part": "Beak",
+   "faces": 364
+  },
+  {
+   "part": "Eye",
+   "faces": 40
+  }
+ ],
+ "faces_per_material": {
+  "Body": 2223,
+  "Wing": 640,
+  "Beak": 364,
+  "Eye": 40
+ },
+ "atlas": {
+  "method": "smart_project 66 deg",
+  "faces_outside_0_1": 0,
+  "fill_pct": 46.0,
+  "texels_per_metre": 227,
+  "texels_per_metre_512": 114,
+  "surface_m2": 9.34
+ },
+ "bake_seconds": {
+  "albedo": 44.7,
+  "roughness": 36.7,
+  "metalness": 2.7,
+  "normal": 130.1
+ },
+ "lod1_triangles": 1499,
+ "lod2_triangles": 300,
+ "roblox": "one MeshPart per LOD, one SurfaceAppearance (albedo, normal, roughness, metalness); not imported yet"
+}

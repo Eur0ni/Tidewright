@@ -248,4 +248,49 @@ foreach ($sh in @(@('overhead', '01-overhead'), @('start-600', '02-start-600'), 
   $jobs += @{ Name = "board-v3p-$($sh[0])"; Group = 'board-v3-preview'; Dir = 'islands'; Args = @('-b', 'board\board_v3.blend', '--factory-startup', '--python', 'render_board_v3.py', '--', 'board\renders_v3_preview', "shot=$($sh[0])", 'samples=8', 'pct=40')
               Out = @("board\renders_v3_preview\$($sh[1]).jpg") }
 }
+# 4 Dec (consolidated review): the four landmarks' final geometry approved -> LOD1, the shared sets (plus PAINTED,
+# GLASS, CANVAS and COBBLES for the pieces bigger than the house atlases), mapping, export check, look renders
+# (pct=80: the first full-size render left only 446 MB free with the other apps open; tavern n34 / a34 are at 100%)
+$lmpretty = [ordered]@{ 'tavern-v2' = 'Tavern'; 'chandler-shop-v2' = 'ChandlerShop'; 'warehouse-v2' = 'Warehouse'; 'merchant-house-v2' = 'MerchantHouse' }
+$lmpal = @{ 'tavern-v2' = 'red'; 'chandler-shop-v2' = 'green'; 'warehouse-v2' = 'blue'; 'merchant-house-v2' = 'cream' }
+foreach ($set in 'PAINTED', 'GLASS', 'CANVAS', 'COBBLES') {
+    $jobs += @{ Name = "bake-$set"; Group = 'lm-sets'; Dir = 'harbor\bake'; Args = @('-b', '--factory-startup', '--python', 'bake_sets.py', '--', $set, 'samples=8')
+                Out = @("sets\$set\color.png") } }
+foreach ($bd in $lmpretty.Keys) {
+  $jobs += @{ Name = "lods-$bd"; Group = 'lm-lods'; Dir = 'harbor'; Args = @('-b', "$bd\$bd.blend", '--factory-startup', '--python', 'build_lods.py', '--', 'render=1')
+              Out = @("$bd\$bd-lods.json", "$bd\$($bd)_lods.blend", "$bd\renders_lods\d2-lod1-45m.jpg") }
+  $jobs += @{ Name = "apply-$bd"; Group = 'lm-apply'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_lods.blend", '--factory-startup', '--python', 'bake\apply_bakes.py')
+              Out = @("$bd\${bd}_baked.blend", "$bd\$bd-baked.json") }
+  $jobs += @{ Name = "export-baked-$bd"; Group = 'lm-export'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_baked.blend", '--factory-startup', '--python', '..\tools\export_glb.py', '--', "..\review\export-baked\$bd", "name=$($lmpretty[$bd])", "objects=$($lmpretty[$bd])_LOD0")
+              Out = @("..\review\export-baked\$bd\$($lmpretty[$bd]).glb") }
+  $jobs += @{ Name = "lmp-$bd-a34"; Group = 'lm-preview'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_baked.blend", '--factory-startup', '--python', 'texture_harbor.py', '--', "$bd\renders_baked_preview", 'shots=a34', 'samples=8', 'pct=40', 'recipe=baked', "palette=$($lmpal[$bd])")
+              Out = @("$bd\renders_baked_preview\m3-afternoon-three-quarter.jpg") }
+  foreach ($sh in @(@('n34', 'm1-neutral-three-quarter'), @('a34', 'm3-afternoon-three-quarter'), @('astreet', 'm4-afternoon-street'))) {
+    $jobs += @{ Name = "lm-$bd-$($sh[0])"; Group = 'lm-look'; Dir = 'harbor'; Args = @('-b', "$bd\${bd}_baked.blend", '--factory-startup', '--python', 'texture_harbor.py', '--', "$bd\renders_baked", "shots=$($sh[0])", 'samples=28', 'pct=80', 'recipe=baked', "palette=$($lmpal[$bd])")
+                Out = @("$bd\renders_baked\$($sh[1]).jpg") } }
+}
+# 5 Dec: figureheads Stage B (geometry approved: Plain Bow; The Whale and The Gull after their minor corrections).
+# A light bow scene (the approved ship forward of y = -11 m), then per figurehead: the bake (stage_b.py) and the
+# pictures (render_fig_b.py), one shot per job
+$jobs += @{ Name = 'bow-scene'; Group = 'fig-b'; Dir = 'lanterns'; Args = @('-b', '..\..\..\prototypes\blender-ship\tidewright_ship.blend', '--factory-startup', '--python', 'make_stern_scene.py', '--', 'bow')
+            Out = @('bow_scene.blend', 'bow-scene-facts.json') }
+$figb = [ordered]@{ 'plain-bow' = 'plain-bow\plain_bow.blend'; 'gull' = 'gull\gull_figurehead.blend'; 'whale' = 'whale\whale_figurehead.blend' }
+foreach ($fk in $figb.Keys) { $fd = Split-Path $figb[$fk]; $fu = $fk -replace '-', '_'
+  $jobs += @{ Name = "figb-$fk"; Group = 'fig-b'; Dir = 'figureheads'; Args = @('-b', $figb[$fk], '--factory-startup', '--python', 'stage_b.py', '--', $fk, 'size=1024', 'samples=16')
+              Out = @("$fd\${fu}_stageb.blend", "$fd\tex\$fk-stageb-facts.json", "$fd\tex\${fk}_albedo.png") }
+  foreach ($sh in @(@('iso34', 'b1-neutral-three-quarter'), @('isoside', 'b2-neutral-side'), @('isofront', 'b3-neutral-front'), @('bow', 'b4-afternoon-on-the-bow'), @('bowfar', 'b5-afternoon-18m'), @('lods', 'b6-lods-side'))) {
+    $jobs += @{ Name = "figbr-$fk-$($sh[0])"; Group = 'fig-b-shots'; Dir = 'figureheads'; Args = @('-b', '..\lanterns\bow_scene.blend', '--factory-startup', '--python', 'render_fig_b.py', '--', "$fd\${fu}_stageb.blend", "$fd\renders_stageb", "shots=$($sh[0])", 'samples=48', 'pct=80')
+                Out = @("$fd\renders_stageb\$($sh[1]).jpg") }
+    $jobs += @{ Name = "figbp-$fk-$($sh[0])"; Group = 'fig-b-preview'; Dir = 'figureheads'; Args = @('-b', '..\lanterns\bow_scene.blend', '--factory-startup', '--python', 'render_fig_b.py', '--', "$fd\${fu}_stageb.blend", "$fd\renders_stageb_preview", "shots=$($sh[0])", 'samples=8', 'pct=40')
+                Out = @("$fd\renders_stageb_preview\$($sh[1]).jpg") } }
+}
+# 5 Dec: the minor geometry corrections the review asked for before Stage B (The Gull pass 5, The Whale pass 3):
+# build, then the clearance check and clay pictures on the approved ship (render_fig.py) into renders_pass<N>
+$figa = @(@('gull', 'build_gull_fig.py', 'gull\gull_figurehead.blend', 'renders_pass5'), @('whale', 'build_whale_fig.py', 'whale\whale_figurehead.blend', 'renders_pass3'))
+foreach ($fa in $figa) {
+  $jobs += @{ Name = "figa-$($fa[0])-build"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '--factory-startup', '--python', $fa[1])
+              Out = @($fa[2]) }
+  $jobs += @{ Name = "figa-$($fa[0])-check"; Group = 'fig-a'; Dir = 'figureheads'; Args = @('-b', '..\..\..\prototypes\blender-ship\tidewright_ship.blend', '--factory-startup', '--python', 'render_fig.py', '--', $fa[2], "$($fa[0])\$($fa[3])")
+              Out = @("$($fa[0])\$($fa[3])\check.json") }
+}
 $jobs
