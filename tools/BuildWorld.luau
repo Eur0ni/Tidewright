@@ -250,7 +250,28 @@ local dock = Instance.new("Model")
 dock.Name = "Dock"
 local town = asset("Props", "HarborTown")
 local spawnAt = CFrame.new(0, 4.5, 440)
-if town then
+-- Q22 Stage A (development switch DevHarborV2, read when the world is built): the approved Blender harbor, layout B
+-- (tools/HarborV2, art in tools/HarborV2Art). Without its art: today's town.
+local harborV2 = if Workspace:GetAttribute("DevHarborV2") == true then require((ServerStorage :: any).Tools.HarborV2:Clone()) else nil
+local v2Spawn: CFrame? = nil
+if harborV2 and harborV2.art() then
+	local large = asset("Ships", "ShipLarge")
+	local moored: Model? = nil
+	if large then
+		local s = large:Clone()
+		s.PrimaryPart = s:FindFirstChild("Root") :: BasePart
+		for _, p in s:GetChildren() do
+			if p:IsA("BasePart") and p.Name == "Sail" then
+				p.Color = Color3.fromRGB(210, 199, 174)
+			end
+		end
+		moored = s
+	end
+	v2Spawn = harborV2.build(dock, LOBBY, moored)
+end
+if v2Spawn then
+	spawnAt = v2Spawn
+elseif town then
 	local t = town:Clone()
 	t.PrimaryPart = t:FindFirstChild("Root") :: BasePart
 	t:PivotTo(LOBBY)

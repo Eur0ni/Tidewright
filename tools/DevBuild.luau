@@ -16,6 +16,7 @@ DevBuild.SWITCHES = {
 	DevShipLooks = "mix", -- each seat its own approved sail and hull (Stage C)
 	DevArtBerths = true, -- ships at the harbor mouths, order arrows along the lanes (Stage B)
 	DevIslandArt = true, -- the Blender board islands, LOD1/LOD2, ownership rings, art forts (Stage B, assets/BoardArt)
+	DevHarborV2 = true, -- the approved spawn harbor, layout B (Stage A, tools/HarborV2Art; built by BuildWorld)
 } :: { [string]: any }
 
 function DevBuild.report(): string
@@ -27,10 +28,20 @@ function DevBuild.report(): string
 	return table.concat(lines, ", ")
 end
 
+-- The harbor is built with the world: build again when the dock built is not the harbor switched.
+local function rebuildHarbor()
+	local dock = Workspace:FindFirstChild("Dock")
+	local built = dock ~= nil and dock:GetAttribute("HarborV2") == true
+	if built ~= (Workspace:GetAttribute("DevHarborV2") == true) then
+		require((game:GetService("ServerStorage") :: any).Tools.BuildWorld:Clone())
+	end
+end
+
 function DevBuild.on(): string
 	for name, value in DevBuild.SWITCHES do
 		Workspace:SetAttribute(name, value)
 	end
+	rebuildHarbor()
 	return DevBuild.report()
 end
 
@@ -38,6 +49,7 @@ function DevBuild.off(): string
 	for name in DevBuild.SWITCHES do
 		Workspace:SetAttribute(name, nil)
 	end
+	rebuildHarbor()
 	return DevBuild.report()
 end
 

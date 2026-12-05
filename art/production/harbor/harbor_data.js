@@ -1,0 +1,51 @@
+// Q22 Stage A: turns roblox_export/harbor/harbor.json (export_harbor_glb.py) into tools/HarborV2Data.luau for the
+// builder (tools/HarborV2.luau). Run from art/production:  node harbor/harbor_data.js
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const j = JSON.parse(fs.readFileSync(path.join(root, 'roblox_export', 'harbor', 'harbor.json'), 'utf8'));
+const out = path.resolve(root, '..', '..', 'tools', 'HarborV2Data.luau');
+const n = (x) => Number(x).toFixed(3).replace(/\.?0+$/, '') || '0';
+const v3 = (a) => `Vector3.new(${n(a[0])}, ${n(a[1])}, ${n(a[2])})`;
+const c3 = (a) => `Color3.new(${n(a[0])}, ${n(a[1])}, ${n(a[2])})`;
+const L = [];
+L.push('--!strict');
+L.push('-- Made by art/production/harbor/harbor_data.js from roblox_export/harbor/harbor.json (export_harbor_glb.py): do not');
+L.push('-- edit by hand. The approved spawn harbor (layout B, look v2) in Roblox model coordinates: studs, the origin the');
+L.push('-- water under the middle of the quay, the sea side towards -Z. Used by tools/HarborV2.luau.');
+L.push('');
+L.push('export type Building = { building: string, id: string, lod: string, set: string, tint: Color3, textured: boolean, color: Color3? }');
+L.push('export type Town = { group: string, material: string }');
+L.push('export type Box = { centre: Vector3, size: Vector3 }');
+L.push('');
+L.push('local Data = {}');
+L.push('');
+L.push(`Data.QUAY_TOP = ${n(j.quay_top_studs)}`);
+const P = j.points;
+L.push(`Data.SPAWN = ${v3(P.spawn_20)} -- the approved spawn (20 studs from the table)`);
+L.push(`Data.TABLE = { centre = ${v3(P.table_box.centre)}, size = ${v3(P.table_box.size)} } :: Box -- table and chairs`);
+L.push(`Data.CHANDLER = { centre = ${v3(P.chandler_stall_box.centre)}, size = ${v3(P.chandler_stall_box.size)} } :: Box`);
+L.push(`Data.FISH = { centre = ${v3(P.fish_stall_box.centre)}, size = ${v3(P.fish_stall_box.size)} } :: Box`);
+L.push(`Data.GANGWAY = ${v3(P.gangway_on_quay)}`);
+L.push(`Data.SHIP = ${v3(j.ship.centre)} -- the composed ship's middle at the water; its length along Z`);
+L.push(`Data.SHIP_LENGTH = ${n(j.ship.size ? j.ship.size[2] : 0)} -- the composed (approved, true-scale) ship's length, studs`);
+L.push('Data.CHAIRS = { -- the six chairs round the captains\' table: base centre (on the platform)');
+for (const c of P.chairs) L.push(`\t${v3(c.at)},`);
+L.push('} :: { Vector3 }');
+L.push('Data.BUILDINGS_BOX = { -- one collision box per building (LOD0 bounds in its own frame), yaw in degrees about Y');
+for (const c of j.colliders) L.push(`\t{ name = "${c.name}", centre = ${v3(c.centre)}, size = ${v3(c.size)}, yaw = ${n(c.yaw)} },`);
+L.push('} :: { { name: string, centre: Vector3, size: Vector3, yaw: number } }');
+L.push('');
+L.push('Data.BUILDINGS = {');
+for (const [k, b] of Object.entries(j.buildings).sort()) {
+  L.push(`\t["${k}"] = { building = "${b.building}", id = "${b.id}", lod = "${b.lod}", set = "${b.set}", tint = ${c3(b.tint)}, textured = ${b.textured}${b.color ? `, color = ${c3(b.color)}` : ''} },`);
+}
+L.push('} :: { [string]: Building }');
+L.push('');
+L.push('Data.TOWN = {');
+for (const [k, t] of Object.entries(j.town).sort()) L.push(`\t["${k}"] = { group = "${t.group}", material = "${t.material}" },`);
+L.push('} :: { [string]: Town }');
+L.push('');
+L.push('return Data');
+fs.writeFileSync(out, L.join('\r\n') + '\r\n');
+console.log('wrote', out, Object.keys(j.buildings).length, 'building meshes', Object.keys(j.town).length, 'town meshes');
