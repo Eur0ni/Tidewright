@@ -350,6 +350,11 @@ foreach ($sh in @(@('overhead', '01-overhead'), @('start-600', '02-start-600'), 
   $jobs += @{ Name = "board-v5p-$($sh[0])"; Group = 'board-v5-preview'; Dir = 'islands'; Args = @('-b', 'board\board_v5.blend', '--factory-startup', '--python', 'render_board_v5.py', '--', 'board\renders_v5_preview', "shot=$($sh[0])", 'samples=8', 'pct=40')
               Out = @("board\renders_v5_preview\$($sh[1]).jpg") }
 }
+# Q20 priority 6: the script-driven banner wind (formula against the approved clips, Calm drape, before/after pictures)
+foreach ($bn in @('anchor', 'compass-rose', 'crossed-oars', 'gull-and-wave', 'lighthouse', 'plain-pennant')) {
+  $jobs += @{ Name = "banner-wind-check-$bn"; Group = 'banner-wind'; Dir = 'banners'; Args = @('-b', "$bn\${bn}_banner_anim_v3.blend", '--factory-startup', '--python', 'wind_script_check.py', '--', $bn)
+              Out = @("$bn\wind_script\check.json", "$bn\wind_script\calm-side.png", "$bn\wind_script\calm-drape-side.png", "$bn\wind_script\calm-drape-sheet.png") }
+}
 # board v4 (priority 6 preparation): kit v5 islands on the 21-island board, board v3's cameras
 $jobs += @{ Name = 'board-v4'; Group = 'board-v4'; Dir = 'islands'; Args = @('-b', '--factory-startup', '--python', 'build_board_v4.py')
             Out = @('board\board_v4.blend', 'board\board-v4-manifest.json') }

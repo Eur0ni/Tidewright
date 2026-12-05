@@ -26,7 +26,8 @@ $packs = @(
   @('Q17', 'living-whale', 'Package 17 - The living whale: skin materials, gameplay LODs, rig and motion prototype'),
   @('Q18', 'island-kit', 'Package 18 - Island environment kit v4: four benchmark islands (geometry and look-dev)'),
   @('Q19', 'great-port-lods-board', 'Package 19 - The stronger great port, three island LODs, the 21-island board assembly (previews)'),
-  @('Q20', 'consolidated-forts-orientation-board', 'Package 20 - Consolidated review: Q18 completed, Q19, forts only when built, islands turned for the gameplay camera, the assembled board', @('Q18', 'Q19'))
+  @('Q20', 'consolidated-forts-orientation-board', 'Package 20 - Consolidated review: Q18 completed, Q19, forts only when built, islands turned for the gameplay camera, the assembled board', @('Q18', 'Q19')),
+  @('Q21', 'banner-wind-whale-controller', 'Package 21 - Script-driven banner wind and the living whale controller (development-only prototypes)')
 )
 foreach ($pk in $packs) {
   if ($Only.Count -and $Only -notcontains $pk[0]) { continue }

@@ -1,14 +1,15 @@
 // Offline test of the development-only integration modules in this folder (they are outside the Rojo tree, so
 // test/offline/run.js does not see them). Uses the same official Luau CLI (test/offline/bin/luau.exe, git-ignored).
-//   node art/production/islands/integration/test_offline.js
+//   node art/production/islands/integration/test_offline.js [folder]   (default: this folder; also used for
+//   art/production/banners/wind-script and art/production/ambient-whale/controller)
 // Packs each module and its .spec as strings into one Luau file; `require(script.Parent.X)` loads module X; the spec
 // gets the same `t` as the game's TestRunner (test, expect.equal, expect.truthy). Exit code 1 if any test fails.
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const HERE = __dirname;
-const ROOT = path.resolve(HERE, "..", "..", "..", "..");
+const HERE = process.argv[2] ? path.resolve(process.argv[2]) : __dirname;
+const ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const LUAU = process.env.LUAU || path.join(ROOT, "test", "offline", "bin", "luau.exe");
 const mods = fs.readdirSync(HERE).filter((f) => f.endsWith(".luau") && !f.endsWith(".spec.luau"));
 const specs = fs.readdirSync(HERE).filter((f) => f.endsWith(".spec.luau"));

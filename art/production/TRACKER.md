@@ -17,7 +17,7 @@ Material review ready > Export ready.
 | Figurehead: The Kraken | `figureheads/kraken/` | Geometry revision required (4 Dec); **pass 2 in review (Q16, 5 Dec)** | 8,560 (pass 1: 4,620) | Domed mantle, eight curling arms, lidded eyes. It read as a friendly toy. New: mantle silhouette, stronger eyes, carved facial structure, tapered and deliberately arranged arms, ornamental symmetry and scrolls, suckers mostly baked. Keep the mount and rigging clearance. Show the geometry before materials. |
 | Lanterns: five singles | `lanterns/` | **Geometry approved** (+1.3x); final materials need their latest visual evidence (Q1, Q9 sheets) | LOD0 3,844-5,428 / LOD1 1,400 / LOD2 ~240 | Shared metal recipes; baked 1024 + 512 sets (Q9). 3 Dec: Brass floor and Moonlight pewter corrected (weathering v2) and re-baked. Sheets `Q1-*`, `Q9-*` |
 | Twin Lanterns | `lanterns/twin/` (v1 in `twin-v1/`) | **Bracket correction needs its latest visual evidence** (Q1-06, Q1-07) | 11,344 / 3,000 / ~400 | Stern ironwork after the ship preview; CLEAR. Sheets `Q1-06, Q1-07` |
-| Banners (6) | `banners/` | **Geometry approved; the three wind states and the script-driven prototype approved** (4 Dec); final materials need their latest visual evidence (Q2 sheets) | 1,568 each | Baked colour/normal/roughness, 7-bone wind loop (2 s), hoist fixed. v2 (3 Dec): own wave per banner, stretch 1.1-2.5%, canvas without mirror seams, baked material really on the cloth. Sheets `Q2-*`. Q14 wind v3: Calm, Breeze, Fresh on all six. Next: the client wind prototype (smooth state changes with continuous phase, distance detail, cleanup), a little more drape in Calm; the clip FBXs stay as the fallback. |
+| Banners (6) | `banners/` | **Geometry approved; the three wind states and the script-driven prototype approved** (4 Dec); final materials need their latest visual evidence (Q2 sheets) | 1,568 each | Baked colour/normal/roughness, 7-bone wind loop (2 s), hoist fixed. v2 (3 Dec): own wave per banner, stretch 1.1-2.5%, canvas without mirror seams, baked material really on the cloth. Sheets `Q2-*`. Q14 wind v3: Calm, Breeze, Fresh on all six. Q21 (6 Dec): the client wind prototype done as development-only code (`banners/wind-script/`: continuous phase, smooth changes, distance detail, cleanup; Calm drape as a 3% sag, 2% on the gull-and-wave); not run in Studio yet. The clip FBXs stay as the fallback. |
 | Harbor buildings: benchmark, townhouses, cottage, lighthouse | `harbor/` | **Approved: geometry, materials, LODs, export approach and the baked game textures** (Q12/Q13 sheets reviewed 4 Dec) | 3,780-6,922 | 3 Dec: library v2 (rubble walls, chalky paint with grain, windows with rooms) on all five; 3 Dec evening: dressed stone v2 (mineral, no wood-grain stripes), footing stones on the plinth, mortar shards fixed, limewash fixed, each house its own stone/slate/timber/curtain/damp character; all five re-rendered at full quality; hidden construction faces corrected (window joinery, sill and jamb-stone tails, 45 degree ridge; fingerprinted, nothing visible moved); LOD1 2,483-3,861 from tagged detail, plants as one small shell each (`build_lods.py`); export check clean (`tools/export_glb.py`). Sheets `Q3-*`, `Q10-*`. 3 Dec evening: baked onto the shared sets (`harbor/bake/`: 7 repeating sets + TRIM strips + one detail atlas per palette), `<b>/<b>_baked.blend` LOD0+LOD1, 6-9 parts each, export check clean (`review/export-baked/`). Sheets `Q12-01, Q12-02`. No more material work unless a real issue is found. |
 | Landmarks: merchant house, tavern, Chandler, warehouse | `harbor/<name>-v2/` | **Final geometry approved** (4 Dec); LOD1 and baked materials done 5 Dec | 12,984-17,956 | `build_landmarks.py`; v1 kept. Sheets `Q4-*`. 3 Dec evening, Q4 weaknesses fixed: tavern inn gable, Chandler sail-loft lucam, warehouse loft dormer + roof lights, merchant gable window surrounds (`renders_q12/`, sheets `Q12-06, Q12-07`). LOD1 after approval. 5 Dec: LOD1 (`build_lods.py`) and the shared sets (`apply_bakes.py`), plus PAINTED / GLASS / CANVAS / COBBLES for pieces bigger than the house atlases. `<name>/<name>_baked.blend`, renders `renders_baked/`. |
 | Captains' meeting canopy v2 | `harbor/build_kit.py` (`meeting_canopy_v2`) | **Fabric correction needs its latest visual evidence** (Q5 sheets) | 8,882 | Seats unchanged; hem 2.82 m clears the seated camera. Sheets `Q5-*` |
@@ -86,6 +86,24 @@ After the Q17/Q18 production direction of 6 Dec.
   `kit4-board-600`), then the Q18 sheets and PDF, then the full Q19 set (`kit5-*`, `board-v4-*`).
 - Decisions needed: the fort split and fort sites on the other kinds; LOD targets and switch distance; harbors facing
   the board centre.
+
+## Package 21 (6 Dec 2026): script-driven banner wind and the living whale controller (development-only)
+- **Banner wind script** (`banners/wind-script/`, README there): `BannerWind.luau` (the approved formula, continuous
+  phase, 1.5 s smooth changes, Calm drape), `BannerWindDriver.luau` (distance tiers 200/400/650 studs, 12 banners a
+  frame, cleanup), `BannerWindData.luau` (generated by `make_data.js`), `BannerWindRoblox.luau` (adapter, not run).
+  Blender check `banners/wind_script_check.py` (jobs `banner-wind-check-<banner>`): the formula matches the approved
+  clips within 0.00025 rad on all six banners; a bend of the bones stretched the cloth 3.6% for a 5% drop, so the
+  drape is a sag: 3% of the length (2.1-2.4% stretch; gull-and-wave 2%). 8 offline tests, type-check clean.
+- **Whale controller** (`ambient-whale/controller/`, README there): `WhaleBrain.luau` (route, clips, random surfacing
+  30-75 s, spout 4 s into Surface, waits for a clear place), `WhalePath.luau` (generated by `make_path.js`: about 380
+  studs out, 46+ from rings, 43+ from berths, 71+ from lanes, through the bottom of every start view),
+  `WhaleRoblox.luau` (adapter, not run: needs the rig and clips uploaded). 7 offline tests, type-check clean.
+- Offline tools: `islands/integration/test_offline.js [folder]` and `analyze_offline.js [folder]`.
+- Package `review/Tidewright-Q21-banner-wind-whale-controller.pdf` (3 sheets), notes `review_sheets/Q21-notes.html`;
+  hub v17 (Q1 sheets now PDF only, for the 512-file limit).
+- **Still open (priority 6):** Serpent, Kraken and Lady materials wait for their Q16 geometry approval; lantern and
+  banner cosmetics; Studio tests of both adapters, the whale rig and clip upload (the person's clicks), spout and foam
+  particles.
 
 ## Package 20 (6 Dec 2026): consolidated review after the owner's Q19 decisions (A, B, A, A)
 - **Q18 completed:** the four missing renders (`kit4-reef`, `kit4-fort`, `kit4-overhead`, `kit4-board-600`), one at a time,

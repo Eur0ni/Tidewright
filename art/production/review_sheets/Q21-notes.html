@@ -1,0 +1,24 @@
+<h2>What is in this package</h2>
+<p>Two items from the priority 6 list, after the board: the <b>script-driven banner wind prototype</b> and the <b>living whale's animation controller</b>. Both are development-only: Luau modules outside <code>src/</code>, tested offline with the official Luau tools. Nothing in the game changed, and neither has run in Roblox yet.</p>
+<h2>1. Script-driven banner wind (banners/wind-script)</h2>
+<ul><li><b>The same wind as the approved clips.</b> The formula from each banner's <code>_wind.json</code> was checked in Blender against the approved Calm, Breeze and Fresh clips of all six banners. It matches on every bone to within 0.00025 rad, so the script shows what was approved.</li>
+<li><b>What the script adds</b> (the 4 Dec brief): a continuous phase, so the wave only moves forward and a wind change never jumps. Smooth 1.5 s changes between states, also when a change comes in the middle of another. Distance detail: every frame up to 200 studs, 20 times a second to 400, 8 times a second to 650, and still beyond, with at most 12 banners posed per frame (nearest first). Cleanup: bones go back to rest when a banner is removed or the match ends.</li>
+<li><b>A little more drape in Calm.</b> Bending the bones downward bends the cloth in its own plane: a 5% drop stretched it 3.6%. Cloth sags by shearing instead, so each bone drops a little more toward the fly end. 3% of the cloth length (11 cm on the 3.7 m anchor) keeps the stretch at 2.1-2.4% on five banners (the approved Breeze: 2.4%). The gull-and-wave reached 2.7% at 3%, so it gets 2%. Breeze keeps a third of the drape; Fresh has none.</li>
+<li>8 offline tests pass (steady states equal the clips, loops close, no jumps, the drape totals, the distance tiers, the budget, cleanup); the pure modules type-check clean. The clip FBXs stay as the fallback.</li></ul>
+<h2>2. The living whale's controller (ambient-whale/controller)</h2>
+<ul><li><b>As directed:</b> the uploaded skeletal clips played by a light client controller. Nothing re-creates the skeletal animation in script.</li>
+<li><b>WhaleBrain</b> moves the whale along a route. The cycle is Under water (hidden, 30-75 s at random), then Surface (the 10 s clip, with the spout fired 4 s in, at the clip's spout frame), then 2-4 swim loops, then Dive (8 s). It turns at most 20 degrees a second and surfaces only where nothing (such as a ship) is close. The randomness is injected, so the same seed on every client would show every player the same whale.</li>
+<li><b>The route:</b> a gentle loop about 380 studs from the middle, 2,390 studs long (about 7 minutes a lap). It stays at least 46 studs from every ring edge, 43 from every ship berth and 71 from every lane. It passes through the open sea at the bottom of each player's start view, the area the Q20 notes called empty, so each player sees the whale pass in front of them now and then.</li>
+<li><b>Decorative only:</b> the Roblox adapter switches off clicking, touching and collision on every part of the whale, so it can't get in the way of ship selection, movement or rings.</li>
+<li>7 offline tests pass (route following, the cycle order with one spout per surfacing, random but repeatable intervals, waiting for a clear place, smooth turning, a 40 s hitch); the pure modules type-check clean.</li></ul>
+<h2>Not checked yet (needs Studio)</h2>
+<ul><li>Both Roblox adapters (<code>BannerWindRoblox.luau</code>, <code>WhaleRoblox.luau</code>) are written but not run. The banner adapter rebuilds Blender's bone frame from the rest pose, so it shouldn't depend on the import axes. First test: the Breeze clip and the script side by side.</li>
+<li>The whale needs its rig imported and the three clips uploaded under the game's owner (your clicks in Studio), plus a small spout and foam particle effect, which doesn't exist yet.</li>
+<li>Frame time on a phone with many banners.</li></ul>
+<h2>Not done in this round</h2>
+<ul><li>Serpent, Kraken and Lady materials: their geometry (Q16) still waits for approval, and materials come after it.</li>
+<li>Lantern and banner cosmetics beyond the wind: no new work this round.</li></ul>
+<h2>Decisions needed</h2>
+<ul><li>Is the Calm sag right (3% of the length)?</li>
+<li>Is the whale's route right: outside the board, passing each player's start view?</li>
+<li>Should every player see the same whale (one seed per match)?</li></ul>
