@@ -498,8 +498,26 @@ function BoardView.playMoves(events: { Rules.Event }, moveTime: number, mine: nu
 	end
 end
 
+-- The island names (BuildWorld's always-on-top "Label" over every island) belong to the match view. In the harbor
+-- they floated over the horizon behind the welcome line and the table (Q23 audit, 5 Dec): only in a match now.
+local labelsOn: boolean? = nil
+local function showLabels(on: boolean)
+	local bay = Workspace:FindFirstChild("Bay")
+	local list = bay and bay:FindFirstChild("Islands")
+	if not list then
+		return
+	end
+	labelsOn = on
+	for _, d in list:GetDescendants() do
+		if d:IsA("BillboardGui") and d.Name == "Label" then
+			d.Enabled = on
+		end
+	end
+end
+
 function BoardView.clear()
 	playing += 1
+	showLabels(false)
 	arrows:ClearAllChildren()
 	BoardView.syncShips(nil)
 	BoardView.paintIslands(nil)
@@ -549,6 +567,9 @@ function BoardView.init()
 			BoardView.clear()
 			return
 		end
+		if labelsOn ~= true then
+			showLabels(true)
+		end
 		if phaseChanged and MatchState.phase == "tide" and MatchState.before and board then
 			BoardView.playTide(MatchState.before, board, MatchState.events, MatchState.timeLeft())
 			return
@@ -561,6 +582,24 @@ function BoardView.init()
 			end
 		end
 		BoardView.drawOrders()
+	end)
+
+	-- no names over the harbor before the first match. The islands stream in after this runs (Studio Play, 6 Dec: the
+	-- folder was there with no island in it yet), so every name that arrives later takes the current setting too.
+	task.defer(function()
+		local bay = Workspace:WaitForChild("Bay", 60)
+		local list = bay and bay:WaitForChild("Islands", 60)
+		if not list then
+			return
+		end
+		list.DescendantAdded:Connect(function(d)
+			if d:IsA("BillboardGui") and d.Name == "Label" then
+				d.Enabled = labelsOn == true
+			end
+		end)
+		if not MatchState.inMatch() then
+			showLabels(false)
+		end
 	end)
 
 	-- Q22 board art (development switch DevIslandArt): repaint forts, rings and the selection with the islands shown

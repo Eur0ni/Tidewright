@@ -1,0 +1,233 @@
+--!strict
+-- The board's sea and lines as the approved board v5 renders show them (Q23 audit, 5 Dec 2026; Studio evidence in
+-- art/production/INTEGRATION-AUDIT.md). Development switches (TestBuild.devSwitches; removing one puts today's look
+-- back at once, on this screen only: nothing here touches the server's parts or the rules):
+--   DevSeaV2 = true    the sea: a moody blue-green instead of the dark navy, less sky mirror (the Q22 glare fix stays:
+--                      the water stays Plastic), two faint seamless layers for slow colour drift and long swell, and
+--                      round every island the approved shallow-water tint and shore foam (pictures computed from the
+--                      island's own coast, art/production/islands/export_board_dress_glb.py).
+--   DevLinesV2 = true  the 45 lanes as the approved dashes (one mesh, from 1.5 studs outside a ring to 1.5 outside the
+--                      other) instead of today's solid strips that ran under the art rings. The ownership rings follow
+--                      the same switch (Match/IslandArt: the approved torus, one part per island instead of 32).
+-- Assets: ReplicatedStorage.Assets.BoardDress (meshes) and Match/BoardDressData (picture ids), both from one Import 3D
+-- of board_dress.glb under the game's owner.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local TestBuild = require(script.Parent.Parent.TestBuild)
+local Data = require(script.Parent.BoardDressData)
+
+local BoardDress = {}
+
+-- the look, tuned in Studio Play against the approved renders (Media/q23-audit): one place to change it
+BoardDress.SEA = Color3.fromRGB(28, 66, 70) -- deep water (board v5 sea: #14333a..#1b3e41 under a 48-degree sun)
+BoardDress.SEA_REFLECTANCE = 0.08 -- today 0.2: the sky's clouds made dark navy blotches
+BoardDress.MOTTLE = { colour = Color3.fromRGB(64, 112, 108), transparency = 0.55, studs = 512 }
+BoardDress.SWELL = { colour = Color3.fromRGB(150, 182, 180), transparency = 0.78, studs = 128 }
+BoardDress.SHALLOW = { colour = Color3.fromRGB(70, 128, 120), transparency = 0.25 }
+BoardDress.FOAM = { colour = Color3.fromRGB(226, 230, 226), transparency = 0.1 }
+BoardDress.LANE = { colour = Color3.fromRGB(196, 208, 210), transparency = 0.12 }
+
+local function dress(): Folder?
+	local a = ReplicatedStorage:FindFirstChild("Assets")
+	local d = a and a:FindFirstChild("BoardDress")
+	return if d and d:IsA("Folder") then d else nil
+end
+
+function BoardDress.seaEnabled(): boolean
+	return TestBuild.devSwitches() and Workspace:GetAttribute("DevSeaV2") == true and Data.mottle ~= ""
+end
+
+function BoardDress.linesEnabled(): boolean
+	local d = dress()
+	return TestBuild.devSwitches() and Workspace:GetAttribute("DevLinesV2") == true and d ~= nil and d:FindFirstChild("BoardLanes") ~= nil
+end
+
+-- a ring template ("Ring_home_owned" ...) for IslandArt, or nil when the lines switch is off
+function BoardDress.ringTemplate(kind: string, owned: boolean): MeshPart?
+	if not BoardDress.linesEnabled() then
+		return nil
+	end
+	local m = (dress() :: Folder):FindFirstChild(`Ring_{kind}_{if owned then "owned" else "free"}`)
+	return if m and m:IsA("MeshPart") then m else nil
+end
+
+local function water(): BasePart?
+	local bay = Workspace:FindFirstChild("Bay")
+	local sea = bay and bay:FindFirstChild("Sea")
+	local w = sea and sea:FindFirstChild("Water")
+	return if w and w:IsA("BasePart") then w else nil
+end
+
+local function plain(name: string, size: Vector3, cf: CFrame): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Transparency = 1
+	p.Size = size
+	p.CFrame = cf
+	return p
+end
+
+-- ---------------------------------------------------------------- the sea
+local seaSaved: { [string]: any }? = nil
+local seaFolder: Folder? = nil
+
+local function seaOff()
+	local w = water()
+	if w and seaSaved then
+		w.Color = seaSaved.Color
+		w.Reflectance = seaSaved.Reflectance
+		for _, t in w:GetChildren() do
+			if t:IsA("Texture") and t:GetAttribute("SeaV2") then
+				t:Destroy()
+			end
+		end
+	end
+	seaSaved = nil
+	if seaFolder then
+		seaFolder:Destroy()
+		seaFolder = nil
+	end
+end
+
+local function layer(w: BasePart, name: string, image: string, look: { colour: Color3, transparency: number, studs: number })
+	local t = Instance.new("Texture")
+	t.Name = name
+	t.Face = Enum.NormalId.Top
+	t.Texture = image
+	t.Color3 = look.colour
+	t.Transparency = look.transparency
+	t.StudsPerTileU = look.studs
+	t.StudsPerTileV = look.studs
+	t:SetAttribute("SeaV2", true)
+	t.Parent = w
+end
+
+local function decal(part: BasePart, image: string, look: { colour: Color3, transparency: number })
+	local d = Instance.new("Decal")
+	d.Face = Enum.NormalId.Top
+	d.Texture = image
+	d.Color3 = look.colour
+	d.Transparency = look.transparency
+	d.Parent = part
+end
+
+local function seaOn()
+	local w = water()
+	if not w or seaSaved then
+		return
+	end
+	seaSaved = { Color = w.Color, Reflectance = w.Reflectance }
+	w.Color = BoardDress.SEA
+	w.Reflectance = BoardDress.SEA_REFLECTANCE
+	layer(w, "SeaMottle", Data.mottle, BoardDress.MOTTLE)
+	layer(w, "SeaSwell", Data.swell, BoardDress.SWELL)
+	local f = Instance.new("Folder")
+	f.Name = "ClientSeaV2"
+	for id, sq in Data.squares do
+		local p = plain(id, Vector3.new(sq.side, 0.05, sq.side), CFrame.new(sq.x, 0.055, sq.z) * CFrame.Angles(0, sq.turn, 0))
+		local sh, fo = Data.shallow[id], Data.foam[id]
+		if sh then
+			decal(p, sh, BoardDress.SHALLOW)
+		end
+		if fo then
+			decal(p, fo, BoardDress.FOAM)
+		end
+		p.Parent = f
+	end
+	f.Parent = Workspace
+	seaFolder = f
+end
+
+-- ---------------------------------------------------------------- the lanes
+local lanes: BasePart? = nil
+local hiddenStrips: { BasePart } = {}
+
+local function linesOff()
+	if lanes then
+		lanes:Destroy()
+		lanes = nil
+	end
+	for _, p in hiddenStrips do
+		if p.Parent then
+			p.LocalTransparencyModifier = 0
+		end
+	end
+	table.clear(hiddenStrips)
+end
+
+local function linesOn()
+	if lanes then
+		return
+	end
+	local d = dress() :: Folder
+	local m = (d:FindFirstChild("BoardLanes") :: MeshPart):Clone()
+	m.Anchored = true
+	m.CanCollide = false
+	m.CanQuery = false
+	m.CanTouch = false
+	m.CastShadow = false
+	m.Material = Enum.Material.SmoothPlastic
+	m.Color = BoardDress.LANE.colour
+	m.Transparency = BoardDress.LANE.transparency
+	m.CFrame = CFrame.new(0, 0.16, 0) -- the mesh is centred on the bay; just over the shore pictures (top 0.08)
+	m.Parent = Workspace
+	lanes = m
+	local bay = Workspace:FindFirstChild("Bay")
+	local old = bay and bay:FindFirstChild("Lanes")
+	if old then
+		for _, p in old:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.LocalTransparencyModifier = 1
+				table.insert(hiddenStrips, p)
+			end
+		end
+	end
+end
+
+local onLines: (() -> ())? = nil
+
+local function apply()
+	if BoardDress.seaEnabled() then
+		seaOn()
+	else
+		seaOff()
+	end
+	if BoardDress.linesEnabled() then
+		linesOn()
+	else
+		linesOff()
+	end
+end
+
+-- `linesChanged` runs after the lines switch flips (IslandArt rebuilds its rings).
+function BoardDress.init(linesChanged: (() -> ())?)
+	onLines = linesChanged
+	Workspace:GetAttributeChangedSignal("DevSeaV2"):Connect(apply)
+	Workspace:GetAttributeChangedSignal("DevLinesV2"):Connect(function()
+		apply()
+		if onLines then
+			onLines()
+		end
+	end)
+	task.defer(function()
+		local bay = Workspace:WaitForChild("Bay", 60)
+		if bay then
+			bay:WaitForChild("Sea", 60)
+			bay:WaitForChild("Lanes", 60)
+		end
+		local a = ReplicatedStorage:WaitForChild("Assets", 30)
+		if a then
+			a:WaitForChild("BoardDress", 30)
+		end
+		apply()
+	end)
+end
+
+return BoardDress

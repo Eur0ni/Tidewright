@@ -23,6 +23,9 @@ local Coach = require(Ui:WaitForChild("Coach"))
 local PhoneHud = require(Ui:WaitForChild("PhoneHud"))
 local TestBuildTag = require(Ui:WaitForChild("TestBuildTag"))
 local WhaleLive = require(Match:WaitForChild("WhaleLive"))
+local FortDefence = require(Match:WaitForChild("FortDefence"))
+local BoardDress = require(Match:WaitForChild("BoardDress"))
+local IslandArt = require(Match:WaitForChild("IslandArt"))
 
 BoardView.init()
 Orders.init()
@@ -42,6 +45,8 @@ Coach.init() -- the first-match coach (prototype; Studio only, Workspace attribu
 PhoneHud.init() -- the phone-first match HUD, Layout B (phones; off for players, Studio: DevPhoneFirst = "on")
 TestBuildTag.init() -- "TEST BUILD" at the top, only in the private test copy for real phones (TestBuild)
 WhaleLive.init() -- the living whale on the board (Q22 Stage D; developer switch DevWhale, Match/WhaleLive)
+FortDefence.init() -- the fort defence badge on the board and in the island panel (developer switch DevFortDefence)
+BoardDress.init(IslandArt.rebuild) -- the approved sea, shore foam, dashed lanes and rings (developer switches DevSeaV2, DevLinesV2)
 
 -- The strategy camera while a match runs (seated players and onlookers), the normal camera in the lobby.
 local cameraMatch = 0

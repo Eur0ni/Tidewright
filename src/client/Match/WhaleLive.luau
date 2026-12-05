@@ -2,12 +2,11 @@
 -- Q22 Stage D: the living whale on the board during a match (Match/Whale, from art/production/ambient-whale/controller),
 -- behind the developer switch DevWhale (Studio or the private test copy, TestBuild.devSwitches). Client only and
 -- decorative: nothing is sent to the server, nothing can be clicked, it never blocks a ship.
--- One whale per match, the same on every screen once the server shares two numbers in the match state: whaleSeed and
--- startedAt (workspace:GetServerTimeNow() when the match began). Those are the rules owner's files (docs/DESIGN.md,
--- "Notes for Claude"); until then the match number is the seed and the start is when this client first saw the match,
--- so players who join late see the whale at another point of its cycle.
+-- One whale per match, the same on every screen, late joiners and reconnects included (Q23, 5 Dec): the server's clock
+-- and the match number, both already on every client, drive Whale/WhaleSchedule. No server change is needed (Q22 had
+-- planned two new match-state values, whaleSeed and startedAt; they are no longer used).
 -- Studio only: the Workspace attribute DevWhaleSkip (seconds) moves the whale's clock ahead, to see it surface without
--- waiting (it starts under water for 30-75 s).
+-- waiting.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -27,7 +26,6 @@ local SEA_Y = 0 -- tools/BuildWorld WATER_Y
 local running: any = nil
 local runningMatch: number? = nil
 local model: Model? = nil
-local firstSeen: { [number]: number } = {}
 
 local function source(): Model?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
@@ -65,19 +63,16 @@ local function start()
 	end
 	copy.Parent = folder
 	model = copy
-	local raw = MatchState.raw or {}
-	local seed = tonumber(raw.whaleSeed) or MatchState.match
-	local startAt = tonumber(raw.startedAt) or firstSeen[MatchState.match] or Workspace:GetServerTimeNow()
-	local skip = Workspace:GetAttribute("DevWhaleSkip")
-	if RunService:IsStudio() and type(skip) == "number" then
-		startAt -= skip
+	local function clock(): number
+		local skip = Workspace:GetAttribute("DevWhaleSkip")
+		return Workspace:GetServerTimeNow() + (if RunService:IsStudio() and type(skip) == "number" then skip else 0)
 	end
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	running = WhaleRoblox.start({
 		model = copy,
 		seaY = SEA_Y,
-		seed = seed,
-		matchStart = startAt,
+		match = MatchState.match,
+		clock = clock,
 		quality = if touch then 0.5 else 1,
 	})
 	runningMatch = MatchState.match
@@ -85,9 +80,6 @@ end
 
 local function refresh()
 	local live = MatchState.inMatch() and MatchState.phase ~= "over"
-	if live and not firstSeen[MatchState.match] then
-		firstSeen[MatchState.match] = Workspace:GetServerTimeNow()
-	end
 	if live and WhaleLive.enabled() then
 		if runningMatch ~= MatchState.match then
 			stop()

@@ -7,6 +7,8 @@
 -- - Each island shows LOD1 near the camera and LOD2 far away (IslandLod: 300 studs, 25 studs of hysteresis).
 -- - Ownership: a painted ring on the water at the art's ring radius (ArtBerthData), in the owner's colour.
 -- - Forts: the island's own fort model, its flag in the owner's colour, following the island's LOD.
+-- - Q23: with the lines switch (DevLinesV2, Match/BoardDress) the ring is the approved torus instead of 32 flat pieces:
+--   one part per island (tube 0.7 in the owner's colour, 0.45 in pale stone when free), as the board v5 renders.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -16,11 +18,13 @@ local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local IslandLod = require(script.Parent.IslandLod)
 local ArtBerths = require(script.Parent.ArtBerths)
+local BoardDress = require(script.Parent.BoardDress)
 local TestBuild = require(script.Parent.Parent.TestBuild)
 
 local IslandArt = {}
 
 local RIM = Color3.fromHex("A39C8F") -- the pale stone of an island nobody owns (as BoardView's Phase 3 rim)
+local FREE = Color3.fromHex("B8B8B0") -- board v5's free ring
 local RING_SEGMENTS = 32
 local RING_WIDTH = 1.3
 local LOD_EVERY = 0.25 -- seconds between LOD checks
@@ -30,6 +34,7 @@ type Entry = {
 	lods: { [number]: Model },
 	forts: { [number]: Model },
 	ring: { BasePart },
+	torus: { owned: MeshPart, free: MeshPart }?,
 	centre: Vector3,
 }
 
@@ -41,9 +46,20 @@ local lodConn: RBXScriptConnection? = nil
 local lastBoard: any = nil
 local onToggle: (() -> ())? = nil
 
+-- Q23: DevIslandTex picks the same islands with baked texture atlases (assets/BoardArtV6, export_board_v6_glb.py)
+-- instead of per-corner vertex colours, which looked faceted and blotchy in Studio. Same geometry, same forts.
 local function source(): Folder?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local art = assets and assets:FindFirstChild("BoardArt")
+	if not assets then
+		return nil
+	end
+	if TestBuild.devSwitches() and Workspace:GetAttribute("DevIslandTex") == true then
+		local v6 = assets:FindFirstChild("BoardArtV6")
+		if v6 and v6:IsA("Folder") and #v6:GetChildren() >= #Map.ISLANDS then
+			return v6
+		end
+	end
+	local art = assets:FindFirstChild("BoardArt")
 	return if art and art:IsA("Folder") then art else nil
 end
 
@@ -114,6 +130,31 @@ local function makeRing(id: string, parent: Instance): { BasePart }
 	return parts
 end
 
+-- the approved torus pair (owned / free) for an island, or nil when the lines switch is off
+local function makeTorus(id: string, parent: Instance): { owned: MeshPart, free: MeshPart }?
+	local island = ArtBerths.island(id)
+	local o, f = BoardDress.ringTemplate(island.kind, true), BoardDress.ringTemplate(island.kind, false)
+	if not o or not f then
+		return nil
+	end
+	local pair = {}
+	for key, t in { owned = o, free = f } do
+		local p = t:Clone()
+		p.Name = "Ring"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.CFrame = CFrame.new(island.x, 0.25, island.z)
+		p.Color = if key == "owned" then RIM else FREE
+		p.Parent = if key == "free" then parent else nil
+		(pair :: any)[key] = p
+	end
+	return pair :: any
+end
+
 local function setLevel(id: string, level: number)
 	local e = entries[id]
 	if not e then
@@ -148,6 +189,14 @@ function IslandArt.paint(board: any)
 		local owner = if board then board.owners[id] or 0 else 0
 		local hasFort = board ~= nil and board.forts[id] == true
 		local colour = if owner > 0 then Seats.color(owner):Lerp(RIM, 0.2) else RIM
+		local t = e.torus
+		if t then
+			t.owned.Parent = if owner > 0 then e.art else nil
+			t.free.Parent = if owner > 0 then nil else e.art
+			if owner > 0 then
+				t.owned.Color = Seats.color(owner)
+			end
+		end
 		for _, p in e.ring do
 			p.Color = colour
 			p.Transparency = if owner > 0 then 0.1 else 0.75
@@ -176,7 +225,7 @@ function IslandArt.start()
 		if src and old then
 			hideOld(old)
 			local model = src:Clone() :: Model
-			local e: Entry = { art = model, lods = {}, forts = {}, ring = {}, centre = Vector3.new(island.x, 0, island.z) }
+			local e: Entry = { art = model, lods = {}, forts = {}, ring = {}, torus = nil, centre = Vector3.new(island.x, 0, island.z) }
 			for l = 1, 2 do
 				local lod = model:FindFirstChild("LOD" .. l)
 				if lod and lod:IsA("Model") then
@@ -188,7 +237,10 @@ function IslandArt.start()
 					end
 				end
 			end
-			e.ring = makeRing(island.id, model)
+			e.torus = makeTorus(island.id, model)
+			if not e.torus then
+				e.ring = makeRing(island.id, model)
+			end
 			model.Parent = f
 			entries[island.id] = e
 		end
@@ -229,6 +281,17 @@ function IslandArt.stop()
 	restoreOld()
 end
 
+-- the lines switch flipped (Match/BoardDress): build the islands again with the other ring
+function IslandArt.rebuild()
+	if folder then
+		IslandArt.stop()
+		IslandArt.start()
+	end
+	if onToggle then
+		onToggle()
+	end
+end
+
 -- the art ring's radius, for the selection and target rings (nil when the art is off)
 function IslandArt.ringRadius(id: string): number?
 	if not folder then
@@ -252,6 +315,7 @@ function IslandArt.init(changed: () -> ())
 		end
 	end
 	Workspace:GetAttributeChangedSignal("DevIslandArt"):Connect(apply)
+	Workspace:GetAttributeChangedSignal("DevIslandTex"):Connect(IslandArt.rebuild)
 	task.defer(function()
 		if not islandsFolder() then
 			local bay = Workspace:WaitForChild("Bay", 30)

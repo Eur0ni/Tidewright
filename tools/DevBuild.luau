@@ -19,6 +19,10 @@ DevBuild.SWITCHES = {
 	DevHarborV2 = true, -- the approved spawn harbor, layout B (Stage A, tools/HarborV2Art; built by BuildWorld)
 	DevCosmeticArt = true, -- figureheads, stern lanterns, banners on the v2 ship (Stage C, assets/CosmeticsV2)
 	DevBannerWind = true, -- the script-driven wind on the close-up ships' banners (Stage D, Match/BannerWindLive)
+	DevIslandTex = true, -- the same islands with baked texture atlases (Q23, assets/BoardArtV6)
+	DevSeaV2 = true, -- the approved blue-green sea, shallows and shore foam (Q23, Match/BoardDress, assets/BoardDress)
+	DevLinesV2 = true, -- the approved dashed lanes and torus ownership rings (Q23, Match/BoardDress, Match/IslandArt)
+	DevFortDefence = true, -- the fort defence badge, board and island panel (Q23, approved for the development build)
 	DevWhale = true, -- the living whale on the board during a match (Stage D, Match/WhaleLive, assets/WhaleV2)
 } :: { [string]: any }
 

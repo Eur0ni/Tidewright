@@ -33,16 +33,21 @@ export type Spec = {
 	rot: { number },
 	back: number, -- studs behind the whale's middle (the wake, the tail splash)
 	atSpout: boolean?, -- on the blowhole (ATT_Spout) instead of at the waterline
+	upright: boolean?, -- faces the camera but keeps the world's up (a column stays a column from any angle)
+	squash: { { number } }?, -- (time 0..1, -3..3): above 0 a particle is taller than wide
 }
 
 WhaleFx.SPECS = {
 	-- the blow: a slanted column of mist that rises 4-6 studs, drifts a little with the wind and thins out
 	spout = {
 		-- Studio Play, 5 Dec: from the board's camera the column is seen end-on, so it must stay see-through
-		texture = "mist", count = 18, lifetime = { 1.6, 2.4 }, speed = { 13, 17 }, spread = { 9, 9 },
-		size = { { 0, 0.6 }, { 0.3, 1.9 }, { 1, 2.8 } }, transparency = { { 0, 0.7 }, { 0.45, 0.8 }, { 1, 1 } },
-		accel = { 1.2, -7, 0 }, drag = 1.1, flat = false, light = 0, color = { 228, 234, 236 }, rot = { -20, 20 },
-		back = 0, atSpout = true,
+		-- Q23 (5 Dec, owner: "not a big white ball"): the same 18 particles, but narrow and tall instead of round puffs:
+		-- smaller at the start, stretched upward (squash) and kept upright, a tighter cone, a little higher. The board
+		-- camera now reads a thin column with a soft top instead of one white blob.
+		texture = "mist", count = 18, lifetime = { 1.5, 2.2 }, speed = { 15, 19 }, spread = { 5, 5 },
+		size = { { 0, 0.4 }, { 0.3, 1.25 }, { 1, 2.1 } }, transparency = { { 0, 0.62 }, { 0.4, 0.78 }, { 1, 1 } },
+		accel = { 1.2, -7, 0 }, drag = 1.1, flat = false, light = 0, color = { 228, 234, 236 }, rot = { -6, 6 },
+		back = 0, atSpout = true, upright = true, squash = { { 0, 1.4 }, { 0.5, 0.8 }, { 1, 0.1 } },
 	},
 	-- a ring of foam that spreads where the back breaks the surface or slides under
 	foam = {

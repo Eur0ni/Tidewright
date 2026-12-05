@@ -1,0 +1,458 @@
+--!strict
+-- Studio test probe (never in the game): added to StarterPlayerScripts in Edit mode for one playtest, removed before
+-- saving. It lets a server test script (run through the Studio MCP) drive and read the client:
+--   Workspace attribute ProbeSelect = "<island id>" selects that island like a tap ("" clears);
+--   Workspace attribute ProbeAudit = <any new number> sends a report of what this client really draws.
+--   Workspace attribute ProbeCam = <CFrame> holds the camera there (nil gives it back);
+--   Workspace attribute ProbeHud = "art" hides the HUD and every BillboardGui (art-only pictures), "all" shows them.
+--   Workspace attribute ProbeLocal = "Name=value;Name=value" sets Workspace attributes on this client only (nil, true,
+--     false, numbers, other text as text): switches on/off for the performance comparison.
+--   Q23: FORT / EV lines every phase (the badge's state for every fort, the board tags shown, the moves into fort
+--     islands with the badge each mover faced); LABELS (island names enabled); ProbeWhale = <n> compares the running
+--     whale with a fresh computation from the server clock (what a late joiner builds).
+--   Workspace attribute ProbePerf = "<label>:<seconds>:<n>" samples every frame for that long and sends frame time,
+--     render CPU / GPU time (median, p95), memory by tag and instance counts.
+-- Lines go to ReplicatedStorage.StageEReport (a RemoteEvent the test script creates and prints).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Stats = game:GetService("Stats")
+
+local client = Players.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Client")
+local Orders = require(client:WaitForChild("Match"):WaitForChild("Orders")) :: any
+
+local remote = ReplicatedStorage:WaitForChild("StageEReport", 60) :: RemoteEvent?
+
+local function send(line: string)
+	if remote then
+		remote:FireServer(line)
+	end
+end
+
+local function count(root: Instance): { [string]: number }
+	local c = { parts = 0, mesh = 0, union = 0, decal = 0, texture = 0, particle = 0, beam = 0, sa = 0, light = 0, gui = 0 }
+	local function add(d: Instance)
+		if d:IsA("MeshPart") then
+			c.mesh += 1
+			c.parts += 1
+		elseif d:IsA("UnionOperation") then
+			c.union += 1
+			c.parts += 1
+		elseif d:IsA("BasePart") then
+			c.parts += 1
+		elseif d:IsA("Texture") then
+			c.texture += 1
+		elseif d:IsA("Decal") then
+			c.decal += 1
+		elseif d:IsA("ParticleEmitter") then
+			c.particle += 1
+		elseif d:IsA("Beam") then
+			c.beam += 1
+		elseif d:IsA("SurfaceAppearance") then
+			c.sa += 1
+		elseif d:IsA("Light") then
+			c.light += 1
+		elseif d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
+			c.gui += 1
+		end
+	end
+	add(root)
+	for _, d in root:GetDescendants() do
+		add(d)
+	end
+	return c
+end
+
+local function fmt(name: string, c: { [string]: number }): string
+	local s = name
+	for _, k in { "parts", "mesh", "union", "decal", "texture", "particle", "beam", "sa", "light", "gui" } do
+		if c[k] > 0 then
+			s ..= ` {k}={c[k]}`
+		end
+	end
+	return s
+end
+
+local function audit()
+	send(`AUDIT begin primitives={Stats.PrimitivesCount} mem={math.round(Stats:GetTotalMemoryUsageMb())}MB tex={math.round(Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.GraphicsTexture))}MB meshes={math.round(Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.GraphicsMeshParts))}MB`)
+	for _, child in Workspace:GetChildren() do
+		if child:IsA("Folder") or child:IsA("Model") then
+			send("AUDIT ws " .. fmt(child.Name, count(child)))
+			if child.Name == "Bay" or child.Name == "Lobby" or child.Name == "Harbor" then
+				for _, sub in child:GetChildren() do
+					send("AUDIT ws   " .. fmt(child.Name .. "/" .. sub.Name, count(sub)))
+				end
+			end
+		end
+	end
+	local art = Workspace:FindFirstChild("ClientIslandArt")
+	if art then
+		for _, island in art:GetChildren() do
+			local lod = "?"
+			local rings = 0
+			local fort = "-"
+			local mesh = ""
+			for _, c in island:GetChildren() do
+				if c.Name:match("^LOD") then
+					lod = c.Name
+					local land = c:FindFirstChild("Island")
+					if land and land:IsA("MeshPart") then
+						mesh = `{land.MeshId:match("%d+$") or "?"} {land.Material.Name} vc`
+					end
+					if c:FindFirstChild("Fort") then
+						fort = "fort"
+					end
+				elseif c.Name == "Ring" then
+					rings += 1
+				end
+			end
+			send(`AUDIT island {island.Name} {lod} mesh={mesh} ringParts={rings} {fort}`)
+		end
+	else
+		send("AUDIT island art OFF")
+	end
+	local ships = Workspace:FindFirstChild("ClientShips")
+	if ships then
+		for _, m in ships:GetChildren() do
+			if m:IsA("Model") then
+				local c = count(m)
+				local kind = if m:GetAttribute("ShipLook") then tostring(m:GetAttribute("ShipLook")) else (if m:FindFirstChild("LOD1") then "v2" else "v1")
+				send(`AUDIT ship {m.Name} {kind} parts={c.parts} mesh={c.mesh} particle={c.particle}`)
+				break -- one ship is enough to know the per-ship cost
+			end
+		end
+	end
+	local water = Workspace:FindFirstChild("Bay") and (Workspace :: any).Bay:FindFirstChild("Sea") and (Workspace :: any).Bay.Sea:FindFirstChild("Water")
+	if water then
+		send(`AUDIT water {water.Material.Name} {water.Color:ToHex()} refl={water.Reflectance} tex={#water:GetChildren()}`)
+	end
+	send("AUDIT end")
+end
+
+Workspace:GetAttributeChangedSignal("ProbeSelect"):Connect(function()
+	local id = Workspace:GetAttribute("ProbeSelect")
+	Orders.select(if type(id) == "string" and id ~= "" then id else nil)
+end)
+Workspace:GetAttributeChangedSignal("ProbeAudit"):Connect(audit)
+
+local RunService = game:GetService("RunService")
+Workspace:GetAttributeChangedSignal("ProbeCam"):Connect(function()
+	local cf = Workspace:GetAttribute("ProbeCam")
+	pcall(function()
+		RunService:UnbindFromRenderStep("ProbeCam")
+	end)
+	if typeof(cf) == "CFrame" then
+		RunService:BindToRenderStep("ProbeCam", Enum.RenderPriority.Last.Value + 5, function()
+			local cam = Workspace.CurrentCamera
+			cam.CameraType = Enum.CameraType.Scriptable
+			cam.CFrame = cf
+			cam.FieldOfView = 50
+		end)
+	else
+		Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+	end
+end)
+
+local hiddenGuis: { [Instance]: boolean } = {}
+Workspace:GetAttributeChangedSignal("ProbeHud"):Connect(function()
+	local mode = Workspace:GetAttribute("ProbeHud")
+	if mode == "art" then
+		for _, g in Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren() do
+			if g:IsA("ScreenGui") and g.Enabled then
+				hiddenGuis[g] = true
+				g.Enabled = false
+			end
+		end
+		local all = Workspace:GetDescendants()
+		for _, g in Players.LocalPlayer.PlayerGui:GetDescendants() do
+			table.insert(all, g)
+		end
+		for _, g in all do
+			if g:IsA("BillboardGui") and g.Enabled then
+				hiddenGuis[g] = true
+				g.Enabled = false
+			end
+		end
+	else
+		for g in hiddenGuis do
+			if g.Parent then
+				(g :: any).Enabled = true
+			end
+		end
+		table.clear(hiddenGuis)
+	end
+end)
+Workspace:GetAttributeChangedSignal("ProbeLocal"):Connect(function()
+	local spec = Workspace:GetAttribute("ProbeLocal")
+	if type(spec) ~= "string" then
+		return
+	end
+	for pair in string.gmatch(spec, "[^;]+") do
+		local k, v = string.match(pair, "^%s*([%w_]+)%s*=%s*(.-)%s*$")
+		if k then
+			local value: any = v
+			if v == "nil" then
+				value = nil
+			elseif v == "true" then
+				value = true
+			elseif v == "false" then
+				value = false
+			elseif tonumber(v) then
+				value = tonumber(v)
+			end
+			Workspace:SetAttribute(k, value)
+		end
+	end
+	send("LOCAL set " .. spec)
+end)
+
+local RunService = game:GetService("RunService")
+local function stat(list: { number }, q: number): number
+	if #list == 0 then
+		return 0
+	end
+	local c = table.clone(list)
+	table.sort(c)
+	return c[math.clamp(math.ceil(#c * q), 1, #c)]
+end
+Workspace:GetAttributeChangedSignal("ProbePerf"):Connect(function()
+	local spec = Workspace:GetAttribute("ProbePerf")
+	if type(spec) ~= "string" then
+		return
+	end
+	local label, secs = string.match(spec, "^([^:]+):([%d%.]+)")
+	local seconds = tonumber(secs) or 10
+	local dts, cpu, gpu, frame = {}, {}, {}, {}
+	local t0 = os.clock()
+	local conn = RunService.RenderStepped:Connect(function(dt)
+		table.insert(dts, dt * 1000)
+		local st = Stats :: any
+		local okC, c = pcall(function()
+			return st.RenderCPUFrameTime
+		end)
+		local okG, g = pcall(function()
+			return st.RenderGPUFrameTime
+		end)
+		local okF, fr = pcall(function()
+			return st.FrameTime
+		end)
+		if okC and type(c) == "number" then
+			table.insert(cpu, c * 1000)
+		end
+		if okG and type(g) == "number" then
+			table.insert(gpu, g * 1000)
+		end
+		if okF and type(fr) == "number" then
+			table.insert(frame, fr * 1000)
+		end
+	end)
+	while os.clock() - t0 < seconds do
+		task.wait(0.25)
+	end
+	conn:Disconnect()
+	local function line(name: string, list: { number }): string
+		return string.format("%s med %.2f p95 %.2f max %.2f", name, stat(list, 0.5), stat(list, 0.95), stat(list, 1))
+	end
+	local parts, meshes, all = 0, 0, 0
+	for _, d in Workspace:GetDescendants() do
+		all += 1
+		if d:IsA("BasePart") then
+			parts += 1
+			if d:IsA("MeshPart") then
+				meshes += 1
+			end
+		end
+	end
+	local function tag(t: Enum.DeveloperMemoryTag): number
+		local ok, v = pcall(function()
+			return Stats:GetMemoryUsageMbForTag(t)
+		end)
+		return if ok then v else -1
+	end
+	send(string.format("PERF %s frames %d | %s | %s | %s | %s", label, #dts, line("dt", dts), line("renderCPU", cpu), line("renderGPU", gpu), line("frameTime", frame)))
+	send(string.format("PERF %s memory total %.0f MB, textures %.0f, meshparts %.0f, instances %.0f, particles %.0f, gui %.0f | workspace %d instances, %d parts (%d meshparts)",
+		label, Stats:GetTotalMemoryUsageMb(), tag(Enum.DeveloperMemoryTag.GraphicsTexture), tag(Enum.DeveloperMemoryTag.GraphicsMeshParts),
+		tag(Enum.DeveloperMemoryTag.Instances), tag(Enum.DeveloperMemoryTag.GraphicsParticles), tag(Enum.DeveloperMemoryTag.Gui), all, parts, meshes))
+	local ok, prim = pcall(function()
+		return (Stats :: any).PrimitivesCount
+	end)
+	local ok2, mov = pcall(function()
+		return (Stats :: any).MovingPrimitivesCount
+	end)
+	send(string.format("PERF %s primitives %s moving %s", label, tostring(if ok then prim else "?"), tostring(if ok2 then mov else "?")))
+end)
+-- Q23 checks ------------------------------------------------------------------------------------------------
+local MatchState = require(client.Match:WaitForChild("MatchState")) :: any
+local FortDefence = require(client.Match:WaitForChild("FortDefence")) :: any
+local WhaleSchedule = require(client.Match.Whale:WaitForChild("WhaleSchedule")) :: any
+local WhaleBrain = require(client.Match.Whale:WaitForChild("WhaleBrain")) :: any
+local WhalePath = require(client.Match.Whale:WaitForChild("WhalePath")) :: any
+
+local function labels(): string
+	local bay = Workspace:FindFirstChild("Bay")
+	local list = bay and bay:FindFirstChild("Islands")
+	local on, all = 0, 0
+	if list then
+		for _, d in list:GetDescendants() do
+			if d:IsA("BillboardGui") and d.Name == "Label" then
+				all += 1
+				if d.Enabled then
+					on += 1
+				end
+			end
+		end
+	end
+	return `LABELS {on}/{all} enabled (phase {MatchState.phase}, in match {tostring(MatchState.inMatch())})`
+end
+
+local function tags(): string
+	local folder = Players.LocalPlayer.PlayerGui:FindFirstChild("DefenceTags")
+	local names = {}
+	if folder then
+		for _, g in folder:GetChildren() do
+			if g:IsA("BillboardGui") and g.Enabled then
+				local label = g:FindFirstChildWhichIsA("TextLabel", true)
+				table.insert(names, g.Name .. "=" .. (if label then label.Text else "?"))
+			end
+		 end
+	end
+	table.sort(names)
+	return table.concat(names, " ")
+end
+
+local lastKey = ""
+MatchState.onChanged(function()
+	local board = MatchState.board
+	if not board then
+		return
+	end
+	local key = `{MatchState.match}:{board.turn}:{MatchState.phase}`
+	if key == lastKey then
+		return
+	end
+	lastKey = key
+	task.delay(0.6, function() -- after FortDefence.refresh ran for this state
+		local parts = {}
+		for id, has in board.forts do
+			if has then
+				local st = FortDefence.state(board, id)
+				local owner = board.owners[id] or 0
+				local occ = "-"
+				for sid, sh in board.ships do
+					if sh.at == id then
+						occ = `{sid}/s{sh.owner}`
+					end
+				end
+				table.insert(parts, `{id}:o{owner}:occ{occ}:{tostring(st)}`)
+			end
+		end
+		table.sort(parts)
+		send(`FORT m{MatchState.match} t{board.turn} {MatchState.phase} fog={tostring(MatchState.fog)} me={MatchState.mySeat} | {table.concat(parts, " ")} | tags: {tags()}`)
+		if MatchState.phase == "report" and MatchState.before then
+			local before = MatchState.before
+			for _, e in MatchState.events do
+				local to = e.to or e.island
+				if to and before.forts[to] then
+					local badge = FortDefence.state(before, to)
+					send(`EV t{board.turn} {e.kind} ship {tostring(e.ship)} seat {tostring(e.seat)} {tostring(e.from)}->{to} amount {tostring(e.amount)} power {tostring(e.power)} by {tostring(e.by)} | fort owner {tostring(before.owners[to])} badge {tostring(badge)}`)
+				elseif e.kind == "fort" or e.kind == "fortBuilt" or e.kind == "built" then
+					send(`EV t{board.turn} {e.kind} {tostring(e.island)} seat {tostring(e.seat)}`)
+				end
+			end
+		end
+	end)
+end)
+
+Workspace:GetAttributeChangedSignal("ProbeLabels"):Connect(function()
+	send(labels())
+end)
+
+Workspace:GetAttributeChangedSignal("ProbePanel"):Connect(function()
+	-- the island panel's defence tag (FortDefence.panel marks it with the attribute "For")
+	local found = {}
+	for _, d in Players.LocalPlayer.PlayerGui:GetDescendants() do
+		if d:GetAttribute("For") ~= nil then
+			local label = d:FindFirstChildWhichIsA("TextLabel", true)
+			table.insert(found, `{tostring(d:GetAttribute("For"))}={if label then label.Text else "?"} visible={tostring((d :: any).Visible)}`)
+		end
+	end
+	send(`PANEL selected {tostring(Orders.selected)}: {table.concat(found, " ")}`)
+end)
+
+Workspace:GetAttributeChangedSignal("ProbeWhale"):Connect(function()
+	local art = Workspace:FindFirstChild("WhaleArt")
+	local whale = art and art:FindFirstChildWhichIsA("Model")
+	if not whale then
+		send("WHALE none running")
+		return
+	end
+	local skip = Workspace:GetAttribute("DevWhaleSkip")
+	local now = Workspace:GetServerTimeNow() + (if type(skip) == "number" then skip else 0)
+	local fresh = WhaleSchedule.at(now, MatchState.match, function(seed: number, t: number)
+		local rng = Random.new(seed)
+		return WhaleBrain.atTime({ path = WhalePath, random = function()
+			return rng:NextNumber()
+		end }, t)
+	end)
+	local pivot = whale:GetPivot().Position
+	local shown = false
+	for _, d in whale:GetDescendants() do
+		if d:IsA("BasePart") and d.LocalTransparencyModifier < 1 and string.match(d.Name, "^Whale_LOD") then
+			shown = true
+		end
+	end
+	local gap = (Vector3.new(fresh.brain.x, 0, fresh.brain.z) - Vector3.new(pivot.X, 0, pivot.Z)).Magnitude
+	send(string.format("WHALE watch %d state %s fresh (%.2f, %.2f) running (%.2f, %.2f) gap %.3f studs | fresh shown %s, running shown %s",
+		fresh.k, fresh.brain.state, fresh.brain.x, fresh.brain.z, pivot.X, pivot.Z, gap, tostring(fresh.brain.state ~= "Under"), tostring(shown)))
+end)
+-- a fort capture and the badge's states, on the live scenario board through the real rules engine (Rules.resolve):
+-- the helpfort scenario's "kept" variant (seat 2 keeps its help promise: 3 against 1 + fort, seat 1 takes G1)
+Workspace:GetAttributeChangedSignal("ProbeFortCapture"):Connect(function()
+	local Rules = require(ReplicatedStorage.Shared.Rules) :: any
+	local board = MatchState.board
+	if not board or not board.forts.G1 then
+		send("CAPTURE no helpfort board")
+		return
+	end
+	local offer = { id = 1, kind = "help", from = 1, to = 2, turn = board.turn, ship = 1, island = "G1" }
+	local pacted = Rules.addPact(Rules.copy(board), offer)
+	local kept = { moves = { [1] = { kind = "move", to = "G1" }, [2] = { kind = "support", ship = 1 }, [3] = { kind = "support", ship = 1, to = "G1" } }, builds = {}, forts = {} }
+	local alone = { moves = { [1] = { kind = "move", to = "G1" }, [2] = { kind = "support", ship = 1 } }, builds = {}, forts = {} }
+	local function line(label: string, b: any, evs: { any }?)
+		local ev = {}
+		for _, e in evs or {} do
+			if e.to == "G1" or e.island == "G1" then
+				table.insert(ev, `{e.kind} ship {tostring(e.ship)} amount {tostring(e.amount)} power {tostring(e.power)} by {tostring(e.by)}`)
+			end
+		end
+		local occ = "-"
+		for sid, sh in b.ships do
+			if sh.at == "G1" then
+				occ = `{sid}/s{sh.owner}`
+			end
+		end
+		send(`CAPTURE {label}: G1 owner {tostring(b.owners.G1)} fort {tostring(b.forts.G1)} occ {occ} badge {tostring(FortDefence.state(b, "G1"))} | {table.concat(ev, "; ")}`)
+	end
+	line("before", board)
+	local a1, e1 = Rules.resolve(pacted, kept)
+	line("kept (3 vs 1+fort)", a1, e1)
+	local a2, e2 = Rules.resolve(Rules.copy(board), alone)
+	line("alone (2 vs 1+fort)", a2, e2)
+	local empty = Rules.copy(board)
+	for sid, sh in empty.ships do
+		if sh.at == "G1" then
+			empty.ships[sid] = nil
+		end
+	end
+	line("owner's ship gone", empty)
+	local a3, e3 = Rules.resolve(empty, { moves = { [1] = { kind = "move", to = "G1" } }, builds = {}, forts = {} })
+	line("1 vs empty fort", a3, e3)
+	for _, st in { "active", "idle", "unknown" } do
+		local tag = FortDefence.tag(st)
+		local label = tag:FindFirstChildWhichIsA("TextLabel", true)
+		send(`TAG {st} = {if label then label.Text else "?"}`)
+		tag:Destroy()
+	end
+end)
+send(labels())
+send("PROBE ready")

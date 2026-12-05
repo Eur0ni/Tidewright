@@ -6,12 +6,13 @@
 -- (tools/WhaleImport.luau, ambient-whale/anim/roblox) and uploaded under Eur0ni. Only one detail level shows, chosen by
 -- the camera's distance (phones and tablets never the closest). Started by Match/WhaleLive (DevWhale).
 --
--- Q22 (6 Dec, owner): one synced whale per match. The server puts two numbers where every client can read them (for
--- example attributes on the match folder): the match seed and the match start (workspace:GetServerTimeNow() when the
--- match began). Each client then shows exactly the same whale, late joiners and reconnects included; the visuals
--- stay local and nothing is sent back.
+-- Q22 (6 Dec, owner): one synced whale per match. Q23 (5 Dec audit): it needs no new server value. The clock is the
+-- server's (workspace:GetServerTimeNow(), the same on every client) and the seed comes from the match number every
+-- client already gets; WhaleSchedule turns those into the same whale on every screen, late joiners and reconnects
+-- included. The visuals stay local and nothing is sent back.
 --
---   local whale = WhaleRoblox.start({ model = whaleModel, seaY = 0, seed = matchSeed, matchStart = startTime,
+--   local whale = WhaleRoblox.start({ model = whaleModel, seaY = 0, match = MatchState.match,
+--                                     clock = function() return workspace:GetServerTimeNow() end,
 --                                     quality = if touch then 0.5 else 1 })
 --   whale:stop()   -- leaving the match
 
@@ -21,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local WhaleBrain = require(script.Parent.WhaleBrain)
 local WhalePath = require(script.Parent.WhalePath)
 local WhaleFx = require(script.Parent.WhaleFx)
+local WhaleSchedule = require(script.Parent.WhaleSchedule)
 
 -- uploaded 5 Dec under Eur0ni (Save to Roblox of ambient-whale/anim/roblox/Whale_*.rbxm); a group-owned game needs
 -- them uploaded by the group (an animation only plays in games of the account that owns it)
@@ -35,8 +37,8 @@ local FACING = CFrame.identity
 export type Options = {
 	model: Model, -- the whale: an AnimationController with an Animator, its meshes, ATT_Spout on the Head bone
 	seaY: number, -- the sea surface height (the clips move the whale up and down from here)
-	seed: number, -- the match seed (the same on every client)
-	matchStart: number, -- workspace:GetServerTimeNow() when the match began
+	match: number, -- the match number (MatchState.match: the same on every client)
+	clock: () -> number, -- the server's time (workspace:GetServerTimeNow(); Studio may add DevWhaleSkip)
 	quality: number?, -- 1 on computers and consoles, 0.5 on phones and tablets (effects only)
 }
 
@@ -70,10 +72,15 @@ local function emitter(name: string, quality: number): ParticleEmitter
 	e.LightInfluence = 1 -- lit by the scene: warm in the afternoon sun, not glowing
 	e.Color = ColorSequence.new(Color3.fromRGB(s.color[1], s.color[2], s.color[3]))
 	e.RotSpeed = NumberRange.new(s.rot[1], s.rot[2])
-	e.Rotation = NumberRange.new(0, 360)
+	e.Rotation = if s.upright then NumberRange.new(-8, 8) else NumberRange.new(0, 360)
 	e.EmissionDirection = Enum.NormalId.Top
 	-- flat ones lie on the water: emitted straight up, VelocityPerpendicular turns them to face the sky
-	e.Orientation = if s.flat then Enum.ParticleOrientation.VelocityPerpendicular else Enum.ParticleOrientation.FacingCamera
+	e.Orientation = if s.flat then Enum.ParticleOrientation.VelocityPerpendicular
+		elseif s.upright then Enum.ParticleOrientation.FacingCameraWorldUp
+		else Enum.ParticleOrientation.FacingCamera
+	if s.squash then
+		e.Squash = seq(s.squash)
+	end
 	e.LockedToPart = false
 	e.ZOffset = 0 -- (not negative: at the board's view that pushes flat foam under the sea)
 	return e
@@ -162,28 +169,37 @@ function WhaleRoblox.start(o: Options)
 	end
 	anchor.Parent = o.model.Parent
 
-	local rng = Random.new(o.seed)
-	local config: WhaleBrain.Config = {
-		path = WhalePath,
-		random = function()
-			return rng:NextNumber()
-		end,
-	}
-	local function matchTime(): number
-		return math.max(0, Workspace:GetServerTimeNow() - o.matchStart)
+	-- one watch's whale: a fresh Random from its seed, wound on to t seconds (WhaleSchedule)
+	local function build(seed: number, t: number): WhaleBrain.Brain
+		local rng = Random.new(seed)
+		return WhaleBrain.atTime({
+			path = WhalePath,
+			random = function()
+				return rng:NextNumber()
+			end,
+		}, t)
 	end
-	local brain = WhaleBrain.atTime(config, matchTime()) -- a late joiner starts where everyone else is
-	local last = matchTime()
+	local watch = WhaleSchedule.at(o.clock(), o.match, build) -- a late joiner starts where everyone else is
+	local brain = watch.brain
+	local last = o.clock()
 	local self = setmetatable({ model = o.model, tracks = tracks, playing = nil :: AnimationTrack?, spout = spout, anchor = anchor }, WhaleRoblox)
 
-	local clip, pos, shown = WhaleBrain.clipNow(brain)
-	if shown and clip then
-		setVisible(o.model, true)
-		local t = tracks[clip]
-		t:Play(0)
-		t.TimePosition = pos
-		self.playing = t
+	-- show the brain's clip as it is now (at the start, and when a new watch takes over)
+	local function showNow()
+		local clip, pos, shown = WhaleBrain.clipNow(brain)
+		if self.playing then
+			self.playing:Stop(0)
+			self.playing = nil
+		end
+		setVisible(o.model, shown)
+		if shown and clip then
+			local t = tracks[clip]
+			t:Play(0)
+			t.TimePosition = pos
+			self.playing = t
+		end
 	end
+	showNow()
 
 	local function place()
 		local dir = Vector3.new(math.sin(brain.heading), 0, math.cos(brain.heading))
@@ -194,10 +210,11 @@ function WhaleRoblox.start(o: Options)
 	place()
 
 	self.conn = RunService.PreRender:Connect(function()
-		local now = matchTime() -- locked to the server's clock, not the sum of frame times: no drift between players
-		local dt = now - last
+		local now = o.clock() -- locked to the server's clock, not the sum of frame times: no drift between players
+		local dt = math.max(0, now - last)
 		last = now
-		for _, e in WhaleBrain.step(brain, dt) do
+		local nextWatch, events, swapped = WhaleSchedule.step(watch, now, dt, o.match, build)
+		for _, e in events do
 			if e.kind == "show" then
 				setVisible(o.model, true)
 			elseif e.kind == "hide" then
@@ -227,6 +244,11 @@ function WhaleRoblox.start(o: Options)
 				fx.splash:Emit(WhaleFx.count("splash", q))
 				fx.foam:Emit(WhaleFx.count("foam", q * 0.5))
 			end
+		end
+		if swapped then -- the old whale is under water; the next watch's whale takes over
+			watch = nextWatch
+			brain = watch.brain
+			showNow()
 		end
 		fx.wake.Rate = WhaleFx.WAKE[brain.state] * q
 		fx.wake.Enabled = fx.wake.Rate > 0

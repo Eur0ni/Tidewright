@@ -18,6 +18,7 @@ local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MatchState = require(script.Parent.Parent.Match.MatchState)
 local Orders = require(script.Parent.Parent.Match.Orders)
+local FortDefence = require(script.Parent.Parent.Match.FortDefence)
 local Style = require(script.Parent.Style)
 local PactCards = require(script.Parent.PactCards)
 local Callouts = require(script.Parent.Callouts)
@@ -632,6 +633,8 @@ local function refreshPanel()
 	local whose = if owner > 0 and owner == me then "Yours" elseif owner > 0 then ownerName(owner) else "Free"
 	local whoseColour = if owner > 0 and owner ~= me then Seats.color(owner) else Style.TAN
 	panelTitle.Text = `{info.name} <font color="#{whoseColour:ToHex()}">· {whose}</font>`
+	-- the fort defence badge beside the title (development switch DevFortDefence, Match/FortDefence)
+	FortDefence.panel(panelTitle, island, if COMPACT then 1 else 1.3)
 	local kindName = ({ home = "Home harbor", great = "Great port", cove = "Cove", reef = "Reef" } :: any)[info.kind]
 	local infoText = `{kindName}{fort} · pays {pays} coin a turn`
 	local ship = Orders.selectedShip()
