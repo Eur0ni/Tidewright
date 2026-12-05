@@ -8,12 +8,19 @@
 -- The cycle: Under (hidden, travelling) -> Surface (10 s clip, the spout at 4 s) -> Swim at the surface (2-4 loops
 -- of the 4 s clip) -> Dive (8 s clip) -> Under (30-75 s) -> ... The clips are in place (whale-motion.json): they hold
 -- the whale's height; the game only moves it along the route.
+--
+-- Q22 (6 Dec, owner): one whale per match, the same on every screen. The server shares a match seed and the match's
+-- start time; each client builds the brain from Random.new(seed) and WhaleBrain.atTime(config, matchTime), so a
+-- late joiner or a reconnect sees the whale exactly where everyone else does. That needs a step that does not depend
+-- on the frame rate (step splits dt at every state change) and no ship check (canSurface nil: the exterior route is
+-- clear of ships by construction). Water cues for the effects (WhaleFx.luau): "foam" as it breaks the surface and as
+-- it slides under, "spout", "splash" as the flukes go down.
 
 local WhaleBrain = {}
 
 export type Point = { x: number, z: number }
 export type Event = {
-	kind: string, -- "show" | "hide" | "play" | "spout"
+	kind: string, -- "show" | "hide" | "play" | "spout" | "foam" | "splash"
 	clip: string?, -- "Swim" | "Surface" | "Dive" (kind "play")
 	looped: boolean?,
 	fade: number?, -- seconds of crossfade from the clip before
@@ -29,7 +36,7 @@ export type Brain = {
 	state: "Under" | "Surface" | "Swim" | "Dive",
 	timer: number, -- seconds in this state
 	duration: number, -- seconds this state lasts
-	spouted: boolean,
+	cue: number, -- the next water cue of this state (WhaleBrain.CUES)
 	s: number, -- distance along the route
 	x: number,
 	z: number,
@@ -41,6 +48,12 @@ export type Brain = {
 -- the uploaded clips (30 fps: 120, 300 and 240 frames), and the spout's frame in Surface (120)
 WhaleBrain.CLIPS = { Swim = 4, Surface = 10, Dive = 8 }
 WhaleBrain.SPOUT_AT = 4
+-- water cues per clip (seconds into it): foam when the back breaks the surface and when it slides under; the spout;
+-- the tail splash as the flukes go down (Dive frame 140 of 240)
+WhaleBrain.CUES = {
+	Surface = { { t = 0, kind = "foam" }, { t = 4, kind = "spout" } },
+	Dive = { { t = 3.0, kind = "foam" }, { t = 4.65, kind = "splash" } },
+} :: { [string]: { { t: number, kind: string } } }
 -- studs per second at the approved 1.5x board scale (the whale is about 10 studs long); tune in Studio
 WhaleBrain.SPEED = { Under = 6, Surface = 3, Swim = 4.5, Dive = 4 } :: { [string]: number }
 WhaleBrain.SWIM_LOOPS = { 2, 4 }
@@ -97,7 +110,7 @@ function WhaleBrain.new(config: Config, s0: number?): Brain
 		state = "Under",
 		timer = 0,
 		duration = config.firstSurface or between(config.random, { 8, 20 }),
-		spouted = false,
+		cue = 1,
 		s = (s0 or 0) % total,
 		x = 0,
 		z = 0,
@@ -119,12 +132,13 @@ local function enter(b: Brain, events: { Event })
 			return
 		end
 		b.timer -= b.duration
-		b.state, b.duration, b.spouted = "Surface", WhaleBrain.CLIPS.Surface, false
+		b.state, b.duration, b.cue = "Surface", WhaleBrain.CLIPS.Surface, 1
 		table.insert(events, { kind = "show" })
 		table.insert(events, { kind = "play", clip = "Surface", looped = false, fade = 0 })
 		return
 	end
 	b.timer -= b.duration
+	b.cue = 1
 	if b.state == "Surface" then
 		local loops = math.floor(between(r, { WhaleBrain.SWIM_LOOPS[1], WhaleBrain.SWIM_LOOPS[2] + 1 - 1e-9 }))
 		b.state, b.duration = "Swim", loops * WhaleBrain.CLIPS.Swim
@@ -138,33 +152,66 @@ local function enter(b: Brain, events: { Event })
 	end
 end
 
--- advance by dt seconds; returns what the Roblox side must do this frame, in order
+local function cues(b: Brain, events: { Event })
+	local list = WhaleBrain.CUES[b.state]
+	while list and b.cue <= #list and b.timer >= list[b.cue].t do
+		table.insert(events, { kind = list[b.cue].kind })
+		b.cue += 1
+	end
+end
+
+-- advance by dt seconds; returns what the Roblox side must do this frame, in order. dt is cut at every state change
+-- (each part at its own state's speed), so any frame rate gives the same whale (Q22: synced across clients).
 function WhaleBrain.step(b: Brain, dt: number): { Event }
 	local events: { Event } = {}
 	if dt <= 0 then
 		return events
 	end
-	b.s = (b.s + WhaleBrain.SPEED[b.state] * dt) % b.total
+	local rest, guard = dt, 0
+	while rest > 0 and guard < 64 do
+		guard += 1
+		local seg = math.min(rest, math.max(b.duration - b.timer, 0))
+		b.s = (b.s + WhaleBrain.SPEED[b.state] * seg) % b.total
+		b.timer += seg
+		rest -= seg
+		cues(b, events)
+		if b.timer >= b.duration then
+			enter(b, events)
+			cues(b, events)
+		end
+	end
 	b.x, b.z = pointAt(b, b.s)
 	local want = aim(b)
 	local d = (want - b.heading + math.pi) % (2 * math.pi) - math.pi
 	local maxTurn = WhaleBrain.TURN_RATE * dt
 	b.heading = (b.heading + math.clamp(d, -maxTurn, maxTurn) + math.pi) % (2 * math.pi) - math.pi
-	b.timer += dt
-	local guard = 0
-	while b.timer >= b.duration and guard < 16 do
-		guard += 1
-		enter(b, events)
-		if b.state == "Surface" and not b.spouted and b.timer >= WhaleBrain.SPOUT_AT then
-			b.spouted = true
-			table.insert(events, { kind = "spout" })
-		end
-	end
-	if b.state == "Surface" and not b.spouted and b.timer >= WhaleBrain.SPOUT_AT then
-		b.spouted = true
-		table.insert(events, { kind = "spout" })
-	end
 	return events
+end
+
+-- Q22: the whale at match time t (seconds since the match began) for a shared seed: what a late joiner or a
+-- reconnecting player builds. config.random must be a fresh Random.new(seed) sequence; no ship check.
+function WhaleBrain.atTime(config: Config, t: number): Brain
+	assert(config.canSurface == nil, "a synced whale keeps its schedule: no canSurface (late joiners cannot replay ships)")
+	local b = WhaleBrain.new(config)
+	b.s = config.random() * b.total -- where on the route it starts (the same on every client)
+	b.x, b.z = pointAt(b, b.s)
+	b.heading = aim(b)
+	local left = t
+	while left > 1e-9 do
+		local d = math.min(left, 1)
+		WhaleBrain.step(b, d)
+		left -= d
+	end
+	return b
+end
+
+-- what to show now: the clip, how far into it (seconds), and whether the whale is above the water
+function WhaleBrain.clipNow(b: Brain): (string?, number, boolean)
+	if b.state == "Under" then
+		return nil, 0, false
+	end
+	local pos = if b.state == "Swim" then b.timer % WhaleBrain.CLIPS.Swim else b.timer
+	return b.state, pos, true
 end
 
 -- a canSurface helper: clear of every circle (ships: their position and about 30 studs; rings: the ring + 20)

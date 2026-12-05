@@ -1,0 +1,92 @@
+--!strict
+-- WhaleFx: the living whale's water effects (Q22 review, 6 Dec: "spout particles, subtle surface wake, tail splash,
+-- and water disturbance on surfacing and diving"). Pure data (tested offline: WhaleFx.spec.luau); WhaleRoblox.luau
+-- builds the ParticleEmitters from it. The cues come from WhaleBrain (foam, spout, splash) and the wake follows its
+-- state. Client only, decorative, one whale per match.
+-- NOT RUN YET (needs Studio). Textures: ambient-whale/fx/whale_{mist,foam,droplet,wake}.png, uploaded by the owner
+-- (Creator Dashboard or Studio's Asset Manager); their ids go into TEXTURES.
+-- Budget: at most about 150 particles alive, only around a surfacing or a dive; phones and tablets pass quality 0.5.
+
+local WhaleFx = {}
+
+WhaleFx.TEXTURES = {
+	mist = "rbxassetid://0",
+	foam = "rbxassetid://0",
+	droplet = "rbxassetid://0",
+	wake = "rbxassetid://0",
+} :: { [string]: string }
+
+export type Spec = {
+	texture: string,
+	count: number?, -- a burst (Emit)
+	rate: number?, -- continuous (the wake)
+	lifetime: { number },
+	speed: { number },
+	spread: { number },
+	size: { { number } }, -- (time 0..1, size in studs)
+	transparency: { { number } },
+	accel: { number },
+	drag: number,
+	flat: boolean, -- lies on the water (faces up)
+	light: number,
+	color: { number },
+	rot: { number },
+	back: number, -- studs behind the whale's middle (the wake, the tail splash)
+	atSpout: boolean?, -- on the blowhole (ATT_Spout) instead of at the waterline
+}
+
+WhaleFx.SPECS = {
+	-- the blow: a slanted column of mist that rises 4-6 studs, drifts a little with the wind and thins out
+	spout = {
+		texture = "mist", count = 36, lifetime = { 1.6, 2.4 }, speed = { 13, 17 }, spread = { 7, 7 },
+		size = { { 0, 0.8 }, { 0.3, 2.4 }, { 1, 3.4 } }, transparency = { { 0, 0.3 }, { 0.5, 0.55 }, { 1, 1 } },
+		accel = { 1.2, -7, 0 }, drag = 1.1, flat = false, light = 0.1, color = { 236, 241, 242 }, rot = { -20, 20 },
+		back = 0, atSpout = true,
+	},
+	-- a ring of foam that spreads where the back breaks the surface or slides under
+	foam = {
+		texture = "foam", count = 4, lifetime = { 2.6, 3.6 }, speed = { 0.05, 0.05 }, spread = { 0, 0 },
+		size = { { 0, 3 }, { 1, 9 } }, transparency = { { 0, 0.35 }, { 0.6, 0.6 }, { 1, 1 } },
+		accel = { 0, 0, 0 }, drag = 0, flat = true, light = 0, color = { 230, 238, 240 }, rot = { -10, 10 }, back = 0,
+	},
+	-- a soft trail of churned water behind it while it swims at the surface
+	wake = {
+		texture = "wake", rate = 6, lifetime = { 3, 4.5 }, speed = { 0.05, 0.05 }, spread = { 0, 0 },
+		size = { { 0, 2.2 }, { 1, 5 } }, transparency = { { 0, 0.55 }, { 0.5, 0.75 }, { 1, 1 } },
+		accel = { 0, 0, 0 }, drag = 0, flat = true, light = 0, color = { 226, 236, 238 }, rot = { -5, 5 }, back = 4,
+	},
+	-- the flukes going down: a burst of drops that falls back, and a little foam
+	splash = {
+		texture = "droplet", count = 40, lifetime = { 0.8, 1.3 }, speed = { 7, 12 }, spread = { 30, 30 },
+		size = { { 0, 0.35 }, { 1, 0.2 } }, transparency = { { 0, 0.15 }, { 0.8, 0.4 }, { 1, 1 } },
+		accel = { 0, -32, 0 }, drag = 0.3, flat = false, light = 0.05, color = { 240, 246, 248 }, rot = { 0, 0 }, back = 5.5,
+	},
+} :: { [string]: Spec }
+
+-- the wake's rate per whale state (particles a second, before quality)
+WhaleFx.WAKE = { Under = 0, Surface = 4, Swim = 6, Dive = 3 } :: { [string]: number }
+
+WhaleFx.SECOND_PUFF = { delay = 0.25, share = 0.4 } -- a blow has two parts: a smaller puff a moment after the first
+WhaleFx.BUDGET = 150 -- particles alive at once, at most (computers; phones and tablets run at quality 0.5)
+
+-- how many particles a burst sends at this quality (at least one)
+function WhaleFx.count(name: string, quality: number): number
+	return math.max(1, math.floor((WhaleFx.SPECS[name].count or 0) * quality + 0.5))
+end
+
+-- the most particles that can be alive at once at this quality (every burst of a clip counted as if all its
+-- particles lived their longest, plus the wake at its fastest): the budget check
+function WhaleFx.peakAlive(quality: number): number
+	local function burst(name: string, q: number): number
+		return WhaleFx.count(name, q)
+	end
+	local function wake(state: string): number
+		return WhaleFx.WAKE[state] * quality * WhaleFx.SPECS.wake.lifetime[2]
+	end
+	local surfacing = burst("foam", quality) + burst("spout", quality) + burst("spout", quality * WhaleFx.SECOND_PUFF.share)
+		+ wake("Surface")
+	local diving = burst("foam", quality) * 2 + burst("splash", quality) + burst("foam", quality * 0.5) + wake("Dive")
+	return math.max(surfacing, diving, wake("Swim"))
+end
+
+return WhaleFx

@@ -47,11 +47,11 @@ return function(t)
 		expect.truthy(b.s < 10) -- round the loop and on again
 	end)
 
-	t.test("the cycle, in order, with one spout 4 s into each surfacing", function()
+	t.test("the cycle, in order, with one spout 4 s into each surfacing and the water cues", function()
 		local b = WhaleBrain.new({ path = WhalePath, random = rng(7) })
 		local log = run(b, 600, 1 / 30)
-		local want = { "show", "play Surface", "spout", "play Swim", "play Dive", "hide" }
-		expect.truthy(#log >= 18) -- at least three full cycles in ten minutes
+		local want = { "show", "play Surface", "foam", "spout", "play Swim", "play Dive", "foam", "splash", "hide" }
+		expect.truthy(#log >= 27) -- at least three full cycles in ten minutes
 		local surfaceAt = 0
 		for i, l in log do
 			expect.equal(name(l.e), want[(i - 1) % #want + 1])
@@ -60,6 +60,35 @@ return function(t)
 			elseif l.e.kind == "spout" then
 				expect.truthy(math.abs(l.t - surfaceAt - WhaleBrain.SPOUT_AT) <= 1 / 30 + 1e-9)
 			end
+		end
+	end)
+
+	t.test("Q22 sync: any frame rate gives the same whale", function()
+		local a = WhaleBrain.new({ path = WhalePath, random = rng(11) })
+		local c = WhaleBrain.new({ path = WhalePath, random = rng(11) })
+		local la, lc = run(a, 400, 1 / 60), run(c, 400, 1 / 7)
+		expect.equal(a.state, c.state)
+		expect.truthy(math.abs(a.timer - c.timer) < 1e-6)
+		expect.truthy(math.abs(a.s - c.s) < 1e-4)
+		expect.equal(#la, #lc) -- the same events, in the same number
+	end)
+
+	t.test("Q22 sync: a late joiner (atTime) sees the whale that the others have been watching", function()
+		local seed, tm = 23, 517.25
+		local watched = WhaleBrain.new({ path = WhalePath, random = rng(seed) })
+		local r0 = rng(seed) -- the same sequence the late joiner gets
+		local late = WhaleBrain.atTime({ path = WhalePath, random = rng(seed) }, tm)
+		-- the watcher: the same start as atTime (new, then the start point from the next random number), stepped live
+		watched = WhaleBrain.new({ path = WhalePath, random = r0 })
+		watched.s = r0() * watched.total
+		run(watched, tm, 1 / 60)
+		expect.equal(late.state, watched.state)
+		expect.truthy(math.abs(late.timer - watched.timer) < 1e-3)
+		expect.truthy(math.abs(late.s - watched.s) < 0.05)
+		local clip, pos, shown = WhaleBrain.clipNow(late)
+		expect.equal(shown, late.state ~= "Under")
+		if clip == "Swim" then
+			expect.truthy(pos >= 0 and pos < WhaleBrain.CLIPS.Swim)
 		end
 	end)
 

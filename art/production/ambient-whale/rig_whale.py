@@ -190,12 +190,13 @@ def ease(k0, k1, f0, f1, f):
 
 
 actions = {}
-# Swim: 4 s loop
+# Swim: 4 s loop (Q22 review, 6 Dec: "slightly stronger" - the stroke 1.3x, the body's heave and pitch with it)
+SWIM_AMP = 1.3
 new_action("Swim")
 for f in range(0, 121, 5):
-    for bone, p in stroke(f, 120, 1.0).items():
+    for bone, p in stroke(f, 120, SWIM_AMP).items():
         key(bone, f, pitch=p)
-    key("Root", f, z=0.05 * math.sin(2 * math.pi * f / 120 - 0.4), pitch=0.6 * math.sin(2 * math.pi * f / 120 - 1.0))
+    key("Root", f, z=0.065 * math.sin(2 * math.pi * f / 120 - 0.4), pitch=0.8 * math.sin(2 * math.pi * f / 120 - 1.0))
     for fin, ph in (("Fin_L", 0.5), ("Fin_R", 0.5)):
         key(fin, f, flap=4.0 * math.sin(2 * math.pi * f / 120 - ph))
 actions["Swim"] = finish_action("Swim", 0, 120)
@@ -218,8 +219,10 @@ actions["Surface"] = finish_action("Surface", 0, 300)
 # Dive: round the back, head down, flukes up, slide under
 new_action("Dive")
 DIVE = [  # frame, root pitch (+ = nose down), root z, arch (Spine1, Spine2), tail lift (Tail1, Tail2, Flukes)
-    (0, 0.0, 0.0, (0, 0), (0, 0, 0)), (40, 8.0, -0.2, (-4, -6), (0, 0, 0)), (90, 30.0, -1.5, (-6, -6), (-2, 0, 0)),
-    (140, 60.0, -6.8, (0, 0), (6, 8, 10)), (175, 75.0, -10.0, (0, 0), (3, 4, 6)), (240, 80.0, -16.0, (0, 0), (0, 0, 0))]
+    # Q22 review (6 Dec): a rounder hump as the head goes down (the arch peaks at -10/-12, was -6/-6) and the flukes
+    # lifted higher as it slides under (8/11/14, was 6/8/10): with the body's 60 deg they stand near vertical
+    (0, 0.0, 0.0, (0, 0), (0, 0, 0)), (40, 8.0, -0.2, (-6, -9), (0, 0, 0)), (90, 30.0, -1.5, (-10, -12), (-3, -1, 0)),
+    (140, 60.0, -6.8, (-3, -3), (8, 11, 14)), (175, 75.0, -10.0, (0, 0), (4, 6, 8)), (240, 80.0, -16.0, (0, 0), (0, 0, 0))]
 
 
 def dive_at(f):
