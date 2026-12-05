@@ -1,0 +1,73 @@
+<h2>Package 15: final landmark materials and LODs, The Gull and The Whale corrections, figurehead materials (5 December)</h2>
+<p>Answers the consolidated final review of 4 December (priorities 1 and 2: landmark materials and LODs, then the
+approved and conditionally approved figureheads). Blender renders (Cycles for materials, Workbench clay for geometry),
+not Roblox screenshots. Nothing went into the game, nothing is merged or published, and nothing here has been measured
+in Studio. This is Claude's self-review, not approval.</p>
+
+<h3>1. The four landmarks: final materials and LOD1 (Q15-01 to Q15-04)</h3>
+<ul>
+<li><b>Materials:</b> the approved Q13 baked sets, mapped exactly like the five approved houses (rubble or limewash,
+dressed stone, slate, timber, metal, the palette's detail atlas). The landmarks have pieces bigger than the house
+atlas regions (doors, big window frames, shop glass, awnings, the merchant house's forecourt), so four more shared
+tiling sets were baked from the same material library: <b>PAINTED</b> (doors, shutters, frames; tinted per palette),
+<b>GLASS</b> (shop windows with a dim room behind, no curtain tile), <b>CANVAS</b> (awnings and covers) and
+<b>COBBLES</b> (the forecourt). The approved houses' maps were not touched.</li>
+<li><b>One correction after the first full renders:</b> the Chandler's awning came out near white and glared; the canvas
+now has a faded sailcloth cream tint (the same idea as the lighthouse's weathered render). Chandler and warehouse
+re-rendered.</li>
+<li><b>LOD1</b> follows the approved house method (tagged small detail removed, no decimation):
+tavern 12,984 / 10,133, Chandler 15,436 / 12,798, warehouse 17,508 / 12,831, merchant house 17,956 / 14,950 triangles
+(LOD0 / LOD1). Honest note: that is only 17-27% lighter, because these buildings' triangles are mostly in their
+approved shapes, not in small trim. If a lighter far version is needed, a decimated LOD2 for 45 m and beyond is the
+next step (not made: it would change the silhouette and needs your decision).</li>
+<li>12-13 baked parts per landmark (one per texture set used); nothing left unmapped; the Roblox export check is clean
+(<code>review/export-baked/</code>). Renders at 80% size (memory); the tavern's first two at 100%.</li>
+</ul>
+
+<h3>2. The Gull and The Whale: minor corrections (Q15-05, Q15-06)</h3>
+<ul>
+<li><b>The Gull, pass 5:</b> a longer, deeper beak with the hooked tip and the gonys angle; a smaller, narrower,
+flat-crowned head carried higher on a slimmer, longer neck; small eyes set into the head instead of round knobs; a
+slightly smaller breast. Wings, scroll and mount unchanged. 5,004 triangles (was 4,796); rigging check clear.
+Remaining difference from the sheet: the body is still more level than the sheet's upright bird (changing the posture
+would move the approved wings and mount).</li>
+<li><b>The Whale, pass 3:</b> one head block with the brow inside it (the forehead ledge is gone) and a nape that takes the
+top line down to the corbel; a carved almond eye with an upper and a lower lid and a brow line; the corbel's wave
+tubes replaced by two broad banded volutes on discs, with three leaf ribs down its front. Size, mouth, teeth, fins and
+mount unchanged. 6,296 triangles (was 4,436: the lids, brow and volutes); rigging check clear. Weakness: seen dead
+ahead, the volutes read as flat bands; the side and three-quarter views are the ones that match the sheet.</li>
+</ul>
+
+<h3>3. Figurehead Stage B: materials and gameplay LODs (Q15-07 to Q15-09)</h3>
+<ul>
+<li><b>Method (the same for all):</b> the approved or corrected geometry is not changed. Each face gets a material
+(Plain Bow: from its parts and normals; Gull and Whale: from part tags written by their builders), then everything is
+baked into <b>one texture set</b> (albedo, normal, roughness, metalness) at 1024 px, with a 512 copy for LOD1 and LOD2.
+About 214-240 texels per metre. LOD1 (harbor and match distance) and LOD2 (the strategy board, where a figurehead is
+under one stud) are decimations that keep the UV seams, so they share the maps.</li>
+<li><b>Plain Bow:</b> carved oak darkened by years at sea, dirt in the carved hollows, rubbed high points, grey
+weathering on the tops, the carver's tool marks in the normal map; the scroll band's chamfered borders and the eye
+rims in aged gilt worn through to the bole and the wood (the sheet's yellow border, read as restrained brass).
+LOD 3,016 / 1,200 / 260.</li>
+<li><b>The Gull:</b> old white paint over oak, chipped to the wood in patches along the grain and on the edges; grey
+wings; a worn ochre beak; a dark eye. LOD 5,004 / 1,499 / 300.</li>
+<li><b>The Whale:</b> slate blue-grey paint worn to pale grey oak in streaks along the grain (the first try's warm wood
+in round patches read as rust blotches and was changed); ivory teeth; a dark eye. LOD 6,296 / 1,599 / 320.</li>
+<li><b>Self-review, honestly:</b> the three read as painted or oiled carvings and sit well on the approved bow in the
+afternoon light. Two weaknesses: (1) the tool marks are faint at 1024 px, so the smooth geometry still shows up close,
+most of all on The Whale's head, which is smoother than the faceted carving on its sheet (a fix would be a few
+planar carving cuts on the head block: a geometry change, so not made); (2) The Whale's paint is a little darker and
+bluer than the sheet's grey-blue. LOD2 at 260-320 triangles is lumpy up close but is meant only for the board.</li>
+</ul>
+
+<h3>Decisions needed</h3>
+<ol>
+<li>Landmarks: approve the final materials and LOD1 (and say whether a decimated far LOD2 is wanted).</li>
+<li>The Gull pass 5 and The Whale pass 3: confirm the corrections.</li>
+<li>Stage B for the Plain Bow, The Gull and The Whale: approve, or name corrections (for example The Whale's paint
+lighter, or carving cuts on its head).</li>
+</ol>
+<p><b>Next, in the review's order:</b> Sea Serpent, Kraken and Lady geometry (shown before materials); the living whale's
+materials and animation; the island environment kit; the 21-island board pass; lantern and banner cosmetics; the
+banner wind script prototype; the development integration plan. Final integration still needs Studio screenshots,
+collision and navigation checks, device performance tests and the owner's approval.</p>

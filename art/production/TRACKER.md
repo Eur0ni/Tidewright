@@ -69,7 +69,16 @@ PDFs: `powershell -ExecutionPolicy Bypass -File tools\review_pdfs_phase2.ps1` ->
 - Still deferred: the full-quality aerial harbor render (memory). Not started this pass: board island kit / island
   terrain pass, ship cosmetics, banner animation changes (banners v2 is waiting for review anyway).
 
-## 5 Dec 2026: production after the consolidated review (in progress, picks up 6 Dec)
+## Package 15 (5 Dec 2026): review ready
+- Landmark final materials and LOD1; The Gull pass 5 and The Whale pass 3; Stage B for the Plain Bow, The Gull and The
+  Whale (all six shots each). Package `review/Tidewright-Q15-landmarks-figureheads-stageb.pdf`, sheets
+  `review_sheets/Q15-*`, notes `review_sheets/Q15-notes.html`; hub seq 12 (statuses brought in line with the
+  4 Dec consolidated review). Sent as files.
+- Self-review weaknesses flagged in the notes: landmark LOD1 only 17-27% lighter; the Gull's body more level than the
+  sheet; the Whale's volutes flat from dead ahead, its head smoother than the sheet's faceted carving, its paint a
+  little dark; tool marks faint at 1024.
+
+## 5 Dec 2026: production after the consolidated review (Package 15 done; next: Serpent, Kraken, Lady)
 - **Landmarks (priority 1): done, waiting for the Q15 sheets.** LOD1 + shared baked sets for all four
   (LOD0 / LOD1: tavern 12,984 / 10,133, Chandler 15,436 / 12,798, warehouse 17,508 / 12,831, merchant 17,956 / 14,950;
   LOD1 = tagged detail removed, so only 17-27% lighter). New shared sets PAINTED, GLASS, CANVAS, COBBLES for pieces

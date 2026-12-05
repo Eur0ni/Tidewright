@@ -74,28 +74,44 @@ $cats += [ordered]@{ id = 'ship'; title = 'The approved main ship (the quality b
     facts = @('LOD0 37,830 triangles, 19 parts (shop and spawn harbor); LOD1 9,448 (match); LOD2_Roblox 2,187, 3 parts (board).', 'Texture memory (uncompressed upper bound): LOD0 96.8 MB, LOD1 24.3 MB, board 1.7 MB per hull look.', 'Six hulls and six sails are material swaps; the captain pennant is one tinted material, never a cosmetic.') }) }
 
 # ---------------------------------------------------------------- whale and figureheads
-$fh = @(@('plain-bow', 'Plain Bow', 'plain_bow', 3016), @('gull', 'The Gull', 'gull', 4796), @('sea-serpent', 'Sea Serpent', 'sea_serpent', 3776),
-        @('whale', 'The Whale', 'whale', 4436), @('kraken', 'The Kraken', 'kraken', 4620), @('lady-of-the-lantern', 'Lady of the Lantern', 'lady_of_the_lantern', 4460))
-$fa = @(A 'whale' 'Living sperm whale (ambient)' 'review' @{ sub = 'The whale swimming in the bay (not the figurehead).'; latestNote = 'Geometry v2, 1.5x board scale preferred'; pack = 'Geometry review PDF'
-  statusText = 'Awaiting external review. Do not start final production before it.'
+$fh = @(@('plain-bow', 'Plain Bow', 'plain_bow', 3016), @('gull', 'The Gull', 'gull', 5004), @('sea-serpent', 'Sea Serpent', 'sea_serpent', 3776),
+        @('whale', 'The Whale', 'whale', 6296), @('kraken', 'The Kraken', 'kraken', 4620), @('lady-of-the-lantern', 'Lady of the Lantern', 'lady_of_the_lantern', 4460))
+# the 4 Dec consolidated review: Plain Bow approved; Gull and Whale approved with minor corrections (made 5 Dec, Q15);
+# Serpent and Kraken need a geometry revision; Lady: pose approved, full sculpture next. Stage B (Q15) for the first three.
+$fst = @{
+  'plain-bow' = @('material', 'Geometry approved (4 Dec): aged carved timber, restrained brass. Stage B (Q15, 5 Dec): carved oak with a worn brass border, one baked texture set, gameplay LODs. Materials in review. Not in Roblox yet.', 'Stage B materials (Q15)', '')
+  'gull' = @('material', 'Approved with minor corrections (4 Dec). Pass 5 (Q15): a longer, deeper hooked beak; a smaller head held higher on a longer neck; small set-in eyes; wings and mount kept. Stage B: weathered white paint, grey wings, ochre beak. In review.', 'Pass 5 + Stage B (Q15)', 'renders_pass5')
+  'whale' = @('material', 'Approved with minor corrections (4 Dec). Pass 3 (Q15): one head block (no forehead ledge) with a sloping nape, a carved almond eye with lids and brow, banded volutes and leaf ribs on the corbel. Stage B: slate blue-grey paint worn to pale oak along the grain. In review.', 'Pass 3 + Stage B (Q15)', 'renders_pass3')
+  'sea-serpent' = @('wip', 'Geometry revision required (4 Dec): a dragon-like head with a defined muzzle and mouth and carved eyes, a strong crest and frills, neck anatomy, a more ornamental coil, some modelled scales. Keep the S pose, coil and mount. Geometry is shown before materials.', 'Geometry revision next', '')
+  'kraken' = @('wip', 'Geometry revision required (4 Dec): it read as a friendly toy. Mantle silhouette, stronger eyes, a carved face, tapered and deliberately arranged arms, ornamental symmetry and scrolls, suckers mostly baked. Keep the mount and rigging clearance.', 'Geometry revision next', '')
+  'lady-of-the-lantern' = @('wip', 'Pose approved (4 Dec). Next: the full sculpture (face, hair, hands, layered clothing, cloak and drapery, a detailed lantern raised a little higher), then a final geometry review before materials.', 'Full sculpture next', '') }
+$fa = @(A 'whale' 'Living sperm whale (ambient)' 'approved' @{ sub = 'The whale swimming in the bay (not the figurehead).'; latestNote = 'Geometry approved, 1.5x'; pack = 'Geometry review PDF'
+  statusText = 'Geometry approved (4 Dec) at 1.5x (10.2 studs on the board). Next: natural grey skin (tonal variation, restrained scarring, wet roughness, not plastic), a swim, surface, breathe, spout and dive prototype, and gameplay LODs. Decorative only.'
   ref = @((Img (Join-Path $P 'ambient-whale\renders\7-reference-outline-side.jpg') 'whale/reference-outline.jpg' 'Side profile measured from a 16 m male scale chart (CC BY-SA)' 'clay'))
   latest = @((Img (Join-Path $P 'ambient-whale\checkpoint-geometry.jpg') 'whale/checkpoint.jpg' 'Geometry checkpoint' 'clay' -Tall),
              (Img (Join-Path $P 'ambient-whale\renders\4-three-quarter-front.jpg') 'whale/three-quarter.jpg' 'Three-quarter' 'clay'),
              (Img (Join-Path $P 'ambient-whale\renders\6-head-close.jpg') 'whale/head.jpg' 'Head' 'clay'),
              (Img (Join-Path $P 'ambient-whale\renders_scale\scale-140-studs.jpg') 'whale/scale-140.jpg' 'Scale on the board, 140 studs' 'clay'))
-  facts = @('4,820 triangles; 16.4 m long; spout, fluke and jaw attachments for animation later.', 'Size on the board: 1x, 1.5x and 2x compared; 1.5x preferred.')
+  facts = @('4,820 triangles; 16.4 m long; spout, fluke and jaw attachments for animation later.', 'Size on the board: 1.5x (approved).')
   docs = @(PdfL 'Tidewright-geometry-review.pdf' 'Whale and figureheads geometry review (PDF)') })
 foreach ($f in $fh) {
-  $st = if ($f[0] -eq 'lady-of-the-lantern') { 'Pose checkpoint only: face, hair and drapery come after approval. Awaiting external review.' } else { 'Awaiting external review. Do not start final production before it.' }
-  $fa += A "fh-$($f[0])" "Figurehead: $($f[1])" 'review' @{ statusText = $st; latestNote = 'Geometry'; pack = 'Geometry review PDF'
+  $s = $fst[$f[0]]; $sb = Join-Path $PF "$($f[0])\renders_stageb"; $lat = @(); $fx = @()
+  if (Test-Path "$sb\b1-neutral-three-quarter.jpg") {
+    $lat += @((Img "$sb\b1-neutral-three-quarter.jpg" "figureheads/$($f[0])-b1.jpg" 'Stage B: neutral daylight' 'cycles'), (Img "$sb\b4-afternoon-on-the-bow.jpg" "figureheads/$($f[0])-b4.jpg" 'Stage B: on the approved ship, late afternoon' 'cycles'),
+              (Img "$sb\b2-neutral-side.jpg" "figureheads/$($f[0])-b2.jpg" 'Stage B: side' 'cycles'), (Img "$sb\b6-lods-side.jpg" "figureheads/$($f[0])-b6.jpg" 'LOD0, LOD1, LOD2' 'cycles'))
+    $sf = Get-Content (Join-Path $PF "$($f[0])\tex\$($f[0])-stageb-facts.json") | ConvertFrom-Json
+    $fx += Fmt 'Gameplay LODs: LOD1 {0:N0}, LOD2 {1:N0} triangles. One texture set (albedo, normal, roughness, metalness) at 1024, a 512 copy for LOD1/LOD2; about {2} texels per metre.' $sf.lod1_triangles $sf.lod2_triangles $sf.atlas.texels_per_metre
+  }
+  if ($s[3]) { $lat += @((Img (Join-Path $PF "$($f[0])\$($s[3])\2-side.jpg") "figureheads/$($f[0])-corr-side.jpg" 'Corrected geometry (clay), side' 'clay'), (Img (Join-Path $PF "$($f[0])\$($s[3])\5-installed-close.jpg") "figureheads/$($f[0])-corr-installed.jpg" 'Corrected geometry on the bow (clay)' 'clay')) }
+  $lat += @((Img (Join-Path $PF "$($f[0])\checkpoint-geometry.jpg") "figureheads/$($f[0])-checkpoint.jpg" 'Geometry checkpoint (4 Dec review)' 'clay' -Tall))
+  if (-not $s[3] -and -not $fx.Count) { $lat += @((Img (Join-Path $PF "$($f[0])\renders\3-three-quarter.jpg") "figureheads/$($f[0])-34.jpg" 'Three-quarter' 'clay'), (Img (Join-Path $PF "$($f[0])\renders\5-installed-close.jpg") "figureheads/$($f[0])-installed.jpg" 'On the bow' 'clay')) }
+  $fa += A "fh-$($f[0])" "Figurehead: $($f[1])" $s[0] @{ statusText = $s[1]; latestNote = $s[2]; pack = $(if ($fx.Count) { 'Q15' } else { 'Geometry review PDF' })
     ref = @((Ref "05_Figureheads\Model_Sheets\$($f[2])_four_views.png" 'Four-view sheet'), (Ref "05_Figureheads\Ship_Previews\$($f[2])_ship.png" 'On the ship'))
-    latest = @((Img (Join-Path $PF "$($f[0])\checkpoint-geometry.jpg") "figureheads/$($f[0])-checkpoint.jpg" 'Geometry checkpoint' 'clay' -Tall),
-               (Img (Join-Path $PF "$($f[0])\renders\3-three-quarter.jpg") "figureheads/$($f[0])-34.jpg" 'Three-quarter' 'clay'),
-               (Img (Join-Path $PF "$($f[0])\renders\5-installed-close.jpg") "figureheads/$($f[0])-installed.jpg" 'On the bow' 'clay'))
-    facts = @("$(Fmt '{0:N0}' $f[3]) triangles at close-up; checked clear of the bowsprit and rigging on the approved ship.") }
+    latest = $lat
+    facts = @("$(Fmt '{0:N0}' $f[3]) triangles at close-up; checked clear of the bowsprit and rigging on the approved ship.") + $fx }
 }
 $cats += [ordered]@{ id = 'figureheads'; title = 'Living whale and the six figureheads'; short = 'Whale & figureheads'
-  intro = 'All seven are still awaiting external review: they are shown here, not treated as approved.'; assets = $fa }
+  intro = 'After the 4 Dec consolidated review: the living whale and the Plain Bow approved; The Gull and The Whale corrected; those three figureheads have their materials (Stage B) in review (Q15). The Sea Serpent and The Kraken need a geometry revision; Lady of the Lantern goes to the full sculpture. All must read as hand-carved maritime sculptures, not smooth toys.'; assets = $fa }
 
 # ---------------------------------------------------------------- lanterns
 $la = @()
@@ -171,7 +187,7 @@ foreach ($b in @(@('anchor', 'Anchor', 'anchor', 'placed emblem'), @('compass-ro
            (Img (Join-Path $PB "$($b[0])\anim_v1\f15.jpg") "banners/$($b[0])-f15.jpg" 'v1 frame 15' 'anim'),
            (Img (Join-Path $PB "$($b[0])\renders\3-three-quarter.jpg") "banners/$($b[0])-clay.jpg" 'Approved geometry (clay)' 'clay'))
   $prv[0].poster = "banners/$($b[0])-f15.jpg"
-  $ba += A "ban-$($b[0])" "Banner: $($b[1])" 'material' @{ statusText = 'Geometry and main-truck mounting approved. Animation v3 (Q14) is a prototype for review: Calm, Breeze and Fresh loops, exported as FBX and as wind numbers for a code-driven player. Not imported into Studio.'; latestNote = 'v3: three wind states'; pack = 'Q14'
+  $ba += A "ban-$($b[0])" "Banner: $($b[1])" 'material' @{ statusText = 'Geometry and main-truck mounting approved; the three wind states (Calm, Breeze, Fresh) and the script-driven approach approved (4 Dec). Next: the client wind prototype in an isolated Studio test when allowed (smooth changes, continuous phase, distance detail, cleanup), a little more drape in Calm. Final materials: latest evidence in Q2. Not imported into Studio.'; latestNote = 'Wind states approved (4 Dec)'; pack = 'Q14'
     ref = @((Ref "07_Banners\Flat_Patterns\$pat" 'Flat pattern (exact artwork)'), (Ref "07_Banners\Ship_Previews\$shp" 'On the ship'))
     prev = $prv
     latest = $lat
@@ -220,13 +236,13 @@ foreach ($b in @(@('merchant-house', 'Merchant house', 'Pediment, balcony, terra
                  @('chandler-shop', 'Chandler''s shop', 'Shopfront with goods, awning under the fascia, ship''s wheel, anchor, oars. Its stall (the shop''s interaction point) is not moved.'),
                  @('warehouse', 'Warehouse', 'Three loading doors under a hoist, loading dock with crane, cargo, cart doors on the long side.'))) {
   $fv1 = Get-Content (Join-Path $PH "$($b[0])\$($b[0])-facts.json") | ConvertFrom-Json; $fv2 = Get-Content (Join-Path $PH "$($b[0])-v2\$($b[0])-v2-facts.json") | ConvertFrom-Json
-  $ha += A "lm-$($b[0])" "$($b[1]) (revised)" 'revised' @{ statusText = 'Revised after review (too similar to the houses), then the Q4 weaknesses fixed (Q12). Q13: one sheet per landmark (seven views) for final geometry approval; no materials yet.'; latestNote = 'Q12 corrections'; pack = 'Q12'
+  $lt = @{ 'merchant-house' = @(17956, 14950); 'tavern' = @(12984, 10133); 'chandler-shop' = @(15436, 12798); 'warehouse' = @(17508, 12831) }[$b[0]]
+  $ha += A "lm-$($b[0])" "$($b[1]) (revised)" 'material' @{ statusText = 'Final geometry approved (4 Dec). Q15 (5 Dec): final materials on the approved shared Q13 baked sets (plus shared PAINTED, GLASS, CANVAS and COBBLES sets for pieces bigger than the house atlases) and LOD1. In review. Not in Roblox yet.'; latestNote = 'Final materials and LOD1 (Q15)'; pack = 'Q15'
     ref = @((Ref '02_Spawn_Harbor\spawn_harbor_eye_level.png' 'Eye-level concept'))
-    prev = @((Img (Join-Path $PH "$($b[0])\renders\3-three-quarter.jpg") "harbor/$($b[0])-v1.jpg" 'Before (overnight)' 'clay'))
-    latest = @((Img (Join-Path $PH "$($b[0])-v2\renders_q12\3-three-quarter.jpg") "harbor/$($b[0])-q12.jpg" 'Q12 corrections, three-quarter' 'clay'), (Img (Join-Path $PH "$($b[0])-v2\renders_q12\1-front-elevation.jpg") "harbor/$($b[0])-q12-front.jpg" 'Q12 corrections, front' 'clay'), (Img (Join-Path $PH "$($b[0])-v2\renders_q12\7-side.jpg") "harbor/$($b[0])-q12-side.jpg" 'Q12 corrections, side' 'clay'),
-               (Img (Join-Path $PH "$($b[0])-v2\renders\3-three-quarter.jpg") "harbor/$($b[0])-v2.jpg" 'Revised (Q4)' 'clay'), (Img (Join-Path $PH "$($b[0])-v2\renders\2-street-level.jpg") "harbor/$($b[0])-v2-street.jpg" 'Revised, street level' 'clay'),
-               (Img (Join-Path $PH "$($b[0])-v2\renders\1-front-elevation.jpg") "harbor/$($b[0])-v2-front.jpg" 'Front elevation' 'clay'))
-    facts = @($b[2], (Fmt 'Triangles: before {0:N0}, revised {1:N0}.' $fv1.triangles $fv2.triangles)) }
+    prev = @((Img (Join-Path $PH "$($b[0])-v2\renders_q12\3-three-quarter.jpg") "harbor/$($b[0])-q12.jpg" 'Approved final geometry (clay)' 'clay'), (Img (Join-Path $PH "$($b[0])\renders\3-three-quarter.jpg") "harbor/$($b[0])-v1.jpg" 'Before (overnight)' 'clay'))
+    latest = @((Img (Join-Path $PH "$($b[0])-v2\renders_baked\m3-afternoon-three-quarter.jpg") "harbor/$($b[0])-q15-afternoon.jpg" 'Final materials, late afternoon' 'baked'), (Img (Join-Path $PH "$($b[0])-v2\renders_baked\m1-neutral-three-quarter.jpg") "harbor/$($b[0])-q15-neutral.jpg" 'Neutral daylight' 'baked'),
+               (Img (Join-Path $PH "$($b[0])-v2\renders_baked\m4-afternoon-street.jpg") "harbor/$($b[0])-q15-street.jpg" 'Street level' 'baked'), (Img (Join-Path $PH "$($b[0])-v2\renders_lods\l1-close.jpg") "harbor/$($b[0])-q15-lod1.jpg" 'LOD1 (flat colours, geometry check)' 'clay'))
+    facts = @($b[2], (Fmt 'Triangles: LOD0 {0:N0}, LOD1 {1:N0} (tagged small detail removed).' $lt[0] $lt[1])) }
 }
 $C = Join-Path $PH 'canopy-v2\renders'
 $ha += A 'canopy' 'Captains'' meeting canopy (revised)' 'revised' @{ statusText = 'Revised after review (a flat rectangular shelter): geometry review. Table, chairs and the six named seats unchanged.'; latestNote = 'v2 draped canvas'; pack = 'Q5'
@@ -283,7 +299,7 @@ $ia += A 'veg-proto' 'Pine optimisation prototype (Q13)' 'approved' @{ statusTex
              (Img "$VG\group-opt.jpg" 'veg/hill-opt.jpg' 'Hillside, optimised' 'cycles'), (Img "$VG\group-bench.jpg" 'veg/hill-bench.jpg' 'Hillside, benchmark' 'cycles'), (Img "$VG\board-lod2-140-zoom.jpg" 'veg/board-lod2.jpg' 'Board scale: LOD2, the closest game camera zoomed in' 'cycles'))
   facts = @('Numbers per style (triangles, overdraw) are on the Q13 sheets and in vegetation/renders/facts.') }
 $V3B = Join-Path $PI 'board\renders_v3'
-$ia += A 'board' 'The 21-island strategy board' 'review' @{ statusText = 'Board v3 in colour (Q14, look-dev for review): the same 21 islands, 45 lanes, rings and ships; island kit v3 houses, the approved board pine, cliff rock, sea shallows. Blender renders, not Roblox.'; latestNote = 'Board v3 in colour'; pack = 'Q14'
+$ia += A 'board' 'The 21-island strategy board' 'wip' @{ statusText = 'Board v3 colour direction approved as the foundation (4 Dec), not final. Next pass: natural island shapes and four distinct island types, settlements and forts, moodier blue-green water with restrained foam, rocks off the rings, berths checked against selection and lanes, phone framing with the HUD (camera changes only as a proposal). The same 21 islands and 45 lanes. Blender renders, not Roblox.'; latestNote = 'v3 colour approved as the foundation'; pack = 'Q14'
   ref = @((Ref '08_Board\bay_overview_concept.png' 'Bay overview concept'))
   prev = @((Img (Join-Path $AP '00_Original_References\board_now.png') 'ref/roblox_board_now.jpg' 'Today''s board in Roblox' 'roblox'), (Img "$OB\03-mid-300.jpg" 'board/old-300.jpg' 'Overnight board, 300 studs' 'clay'))
   latest = @((Img "$V3B\03-mid-300.jpg" 'board/v3-300.jpg' 'Board v3, 300 studs (game camera)' 'cycles'), (Img "$V3B\02-start-600.jpg" 'board/v3-600.jpg' 'v3 start view, 600 studs' 'cycles'), (Img "$V3B\04-closest-140.jpg" 'board/v3-140.jpg' 'v3 closest, 140 studs' 'cycles'),
@@ -308,7 +324,8 @@ $psets = @(@('P1', 'Ship cosmetics: six lanterns, six banners', 'Tidewright-P1-s
            @('Q11', 'Harbor layout B with materials (look-dev)', 'Tidewright-Q11-harbor-layout-materials.pdf'),
            @('Q12', 'Baked building texture sets, the assembled harbor v2, landmark corrections', 'Tidewright-Q12-baked-sets-and-harbor-v2.pdf'),
            @('Q13', 'Tile checker fix, landmark geometry sheets, pine optimisation prototype, harbor v3', 'Tidewright-Q13-tiles-landmarks-vegetation.pdf'),
-           @('Q14', 'Vegetation corrections, banner wind animation v3, the strategy board in colour', 'Tidewright-Q14-vegetation-banners-board.pdf'))
+           @('Q14', 'Vegetation corrections, banner wind animation v3, the strategy board in colour', 'Tidewright-Q14-vegetation-banners-board.pdf'),
+           @('Q15', 'Final landmark materials and LODs, Gull and Whale corrections, figurehead materials (Stage B)', 'Tidewright-Q15-landmarks-figureheads-stageb.pdf'))
 foreach ($ps in $psets) {
   $pd = Pdf $ps[2]
   $sh = @(Get-ChildItem (Join-Path $P 'review_sheets') -Filter "$($ps[0])-*.jpg" | Sort-Object Name | ForEach-Object { Sheet $_.Name ($_.BaseName -replace '^[PQ]\d+-', '' -replace '-', ' ') })
@@ -316,11 +333,11 @@ foreach ($ps in $psets) {
 }
 $gr = Pdf 'Tidewright-geometry-review.pdf'
 $packs += [ordered]@{ code = 'Earlier'; title = 'Whale and figurehead geometry review'; pdf = $gr.href; size = $gr.size; sheets = @(); sub = 'Before the overnight batch' }
-$cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individual sheets'; short = 'Packages'; intro = 'Overnight packages P1-P6 and phase 2 packages Q1-Q14. Each sheet opens full size.'; packs = $packs }
+$cats += [ordered]@{ id = 'packages'; title = 'Review packages: PDFs and individual sheets'; short = 'Packages'; intro = 'Overnight packages P1-P6 and phase 2 packages Q1-Q15. Each sheet opens full size.'; packs = $packs }
 
 # ---------------------------------------------------------------- write
 $data = [ordered]@{
-  intro = 'Updated 4 December 2026, evening, after the Q13 review: the three vegetation weaknesses corrected in harbor layout B (pine crowns, the rock bank above the lighthouse, the planter pine in the street camera''s corner); banner wind animation v3 (Calm, Breeze and Fresh loops, exported); the strategy board in colour with the island kit v3 (Q14). Before that, 4 December, after the Q12 preliminary review: the faint checker in the wall tiles fixed (four wall sets, colour only); the four landmarks on one sheet each for final geometry approval; the pine optimisation prototype (alpha cards, geometry, hybrid, LOD1/LOD2, overdraw measured; the detailed pine kept as the benchmark); the harbor with the optimised ground group (Q13). Before that, 3 December 2026, late evening, after the owner approved Q3, Q10 and layout B (Q11): the approved building materials baked into shared game texture sets; the assembled harbor v2 (baked buildings, the ship in its own materials, coastal water and foam, sky, close-up pines, gorse, rock and terrain); landmark corrections (Q12). Before that, 3 December, evening (harbor materials ready for review at full quality: dressed stone v2, footing and the corrected limewash; LOD1 with simpler plants and a whole-harbor cost estimate (Q10); layout B with materials (Q11)). Earlier that day: harbor material library v2 on the five approved buildings; building LODs and the Roblox export check, with hidden construction faces corrected (Q10); Brass floor and Moonlight pewter corrected and re-baked; banners v2; all provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
+  intro = 'Updated 5 December 2026, after the consolidated final review of 4 December (most of the backlog approved; statuses below follow it): the four landmarks in their final baked materials with LOD1; The Gull and The Whale corrected; figurehead materials (Stage B) for the Plain Bow, The Gull and The Whale (Q15). Before that, 4 December, evening, after the Q13 review: the three vegetation weaknesses corrected in harbor layout B (pine crowns, the rock bank above the lighthouse, the planter pine in the street camera''s corner); banner wind animation v3 (Calm, Breeze and Fresh loops, exported); the strategy board in colour with the island kit v3 (Q14). Before that, 4 December, after the Q12 preliminary review: the faint checker in the wall tiles fixed (four wall sets, colour only); the four landmarks on one sheet each for final geometry approval; the pine optimisation prototype (alpha cards, geometry, hybrid, LOD1/LOD2, overdraw measured; the detailed pine kept as the benchmark); the harbor with the optimised ground group (Q13). Before that, 3 December 2026, late evening, after the owner approved Q3, Q10 and layout B (Q11): the approved building materials baked into shared game texture sets; the assembled harbor v2 (baked buildings, the ship in its own materials, coastal water and foam, sky, close-up pines, gorse, rock and terrain); landmark corrections (Q12). Before that, 3 December, evening (harbor materials ready for review at full quality: dressed stone v2, footing and the corrected limewash; LOD1 with simpler plants and a whole-harbor cost estimate (Q10); layout B with materials (Q11)). Earlier that day: harbor material library v2 on the five approved buildings; building LODs and the Roblox export check, with hidden construction faces corrected (Q10); Brass floor and Moonlight pewter corrected and re-baked; banners v2; all provisional). Earlier: phase 2 and baked game textures for the five approved lanterns, provisional. Every new picture is a Blender render; only pictures labelled "Roblox screenshot" come from the game. Status shows the agreed review state; Claude''s self-review is never approval.'
   kinds = [ordered]@{ concept = 'Art-pack concept (painting)'; roblox = 'Roblox screenshot (today''s game)'; clay = 'Blender render · clay (Workbench)'; cycles = 'Blender render · materials (Cycles)'; baked = 'Blender render · baked game textures (Cycles)'
                       anim = 'Blender render · animation frame'; video = 'Blender animation video'; texture = 'Baked texture map'; sheet = 'Review sheet (Blender renders)' }
   statuses = [ordered]@{ reference = 'Reference'; approved = 'Approved'; material = 'Geometry approved · materials in review'; provisional = 'Provisional material review asset'; review = 'Awaiting external review'; revised = 'Revised · geometry review'; proposal = 'Proposal only'; wip = 'Next' }

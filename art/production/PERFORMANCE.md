@@ -74,6 +74,21 @@ MicroProfiler and the Developer Console; check a mid-range phone; adjust these b
 - Water and sky in the renders are Blender look-dev: in Roblox, Terrain water (or a textured mesh with a foam strip
   along the quay) and Sky/Atmosphere settings matched to the renders.
 
+## Landmark materials and LODs, figurehead Stage B (5 Dec, Q15) - Blender counts, not Studio
+- **Landmarks** (LOD0 / LOD1 triangles): tavern 12,984 / 10,133, Chandler 15,436 / 12,798, warehouse 17,508 / 12,831,
+  merchant house 17,956 / 14,950. LOD1 removes only tagged small detail (the approved house method), so it is 17-27%
+  lighter; their LOD0 is above the 8,000 close-up figure in the proposed budget because the approved landmark shapes
+  carry the triangles. A decimated LOD2 beyond ~45 m is the lever if the harbor view needs it (owner's decision).
+- **Landmark parts:** 12-13 MeshPart/SurfaceAppearance pieces each (one per texture set used; the houses have 6-9).
+  New shared sets: PAINTED 1024 x 3 maps, COBBLES 1024 x 3, GLASS 512 x 3, CANVAS 512 x 3 (about +25 MB uncompressed
+  with mips for the whole harbor, shared by all four).
+- **Figureheads** (LOD0 / LOD1 / LOD2): Plain Bow 3,016 / 1,200 / 260, The Gull 5,004 / 1,499 / 300, The Whale 6,296 /
+  1,599 / 320. One SurfaceAppearance each: 4 maps at 1024 for LOD0 (shop and harbor close-ups) and a 512 copy for
+  LOD1/LOD2 (about 214-240 / 107-120 texels per metre). Only one figurehead per ship, so in a match view it is
+  ships x LOD1 (1.2-1.6k each).
+- To measure in Studio: texture memory with several figureheads loaded, how SurfaceAppearance.Color tints match
+  Blender for the PAINTED set, and whether LOD1 holds up at the harbor camera.
+
 ## Vegetation corrections, banner wind v3, board v3 (4 Dec, Q14) - Blender counts, not Studio
 - **Harbor nature** (Q13 definition): 31.9k = pines 21.7k (geometry 13.1k within 17 m of the street + LOD1 8.6k), hill
   4.6k, gorse 5.6k. +1.4k over the accepted 30.5k, all from the approved geometry dressing (no alpha cards: overdraw

@@ -79,5 +79,6 @@ if "bowfar" in SHOTS:                                  # harbor distance, about 
 if "lods" in SHOTS:
     for i, k in enumerate(("LOD0", "LOD1", "LOD2")):
         lods[k].matrix_world = mount.copy()
-        lods[k].matrix_world.translation += Vector((0.0, (i - 1) * 1.25 * s, 0.0))
-    shoot("b6-lods-side.jpg", c + Vector((4.2 * s, 0.0, 0.15 * s)), c, 50, neutral, False, ("LOD0", "LOD1", "LOD2"))
+        lods[k].matrix_world.translation += Vector((0.0, (i - 1) * 1.15 * s, 0.0))
+    # (4.2 s cut the outer two off: the row is about 3.3 s long, the 50 mm lens sees 0.72 x the distance)
+    shoot("b6-lods-side.jpg", c + Vector((5.8 * s, 0.0, 0.15 * s)), c, 50, neutral, False, ("LOD0", "LOD1", "LOD2"))
