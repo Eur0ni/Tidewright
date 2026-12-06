@@ -9,8 +9,8 @@ the second laptop. **Evidence:** `Media/q23-audit/before/` (original resolution,
 probe's numbers (`test/studio/AuditProbe.client.luau`, a temporary LocalScript, never saved in the place).
 
 **Validation levels used here:** *Blender* (renders), *offline code* (Luau CLI tests), *Studio Play* (one PC client in
-Studio), *Studio phone-size preview* (the game's own preview, not the device emulator). Nothing here was checked on a
-phone, a console, with two players, or in a published place.
+Studio), *Studio phone-size preview* (the game's own preview), *Studio device emulation* (Studio's phone emulator, section 6).
+Nothing here was checked on a phone, a console, with two players, or in a published place.
 
 ## 1. What each element is (before Q23)
 Classes: **new** = the approved asset is really drawn; **original** = still the old game's implementation; **limitation**
@@ -41,16 +41,16 @@ setting changed; **fallback** = a stand-in for the approved thing.
 ## 2. What Q23 changed (all behind development switches; `DevBuild.off()` gives today's game back)
 | Item | Change | Switch | Checked |
 |---|---|---|---|
-| Island colour | the same geometry, **baked texture atlases** (1024 px LOD1, 512 px LOD2; underwater skirt dropped, smooth terrain, 58,956 triangles for all 42 meshes) | `DevIslandTex` | Blender (bake); **Studio: not yet** (import waits for the screen) |
-| Sea | blue-green, Reflectance 0.08, two faint seamless layers (mottle 512 studs, swell 128), the Q22 Plastic kept | `DevSeaV2` | code; **Studio: not yet** (pictures not uploaded) |
-| Shallows and foam | per island: a shallow tint and a foam picture computed from the island's own coast (`export_board_dress_glb.py`) | `DevSeaV2` | Blender pictures checked; **Studio: not yet** |
-| Lanes | the approved dashes (one mesh, 813 faces), the old strips hidden on this screen only | `DevLinesV2` | code; **Studio: not yet** |
-| Rings | the approved torus, one part per island (672 parts become 21) | `DevLinesV2` | code; **Studio: not yet** |
-| Selection | a **prototype** (`prototypes/selection-v2/`): two thin lines outside the ring, nothing filled | none (prototype) | written; **pictures not yet** |
+| Island colour | the same geometry, **baked texture atlases** (1024 px LOD1, 512 px LOD2; underwater skirt dropped, smooth terrain, 58,956 triangles for all 42 meshes) | `DevIslandTex` | Blender (bake); **Studio Play**: all 21 imported, LOD1 and LOD2 (t01-t12) |
+| Sea | dark blue-green (20, 47, 51), Reflectance 0.08, one faint seamless mottle layer (900 studs); the swell layer was dropped after the cost split (section 6); the Q22 Plastic kept | `DevSeaV2` | **Studio Play**: tuned to the board v5 render; the glare fix holds at seat 2 (t02, n01) |
+| Shallows and foam | per island: a shallow tint and a foam picture computed from the island's own coast (`export_board_dress_glb.py`) | `DevSeaV2` | Blender pictures checked; **Studio Play**: all 21 coasts, aligned (R5 reef islets, t11) |
+| Lanes | the approved dashes (one mesh, 813 faces), the old strips hidden on this screen only | `DevLinesV2` | **Studio Play**: all 45 connections (a13, t07); bolder than the render (section 6) |
+| Rings | the approved torus, one part per island (672 parts become 21) | `DevLinesV2` | **Studio Play**: six owner colours, free rings visible (t01-t06) |
+| Selection | a **prototype** (`prototypes/selection-v2/`): two thin lines outside the ring, nothing filled | none (prototype) | **Studio Play pictures** s01-s03 beside today's disc (b01, b02); waiting for the owner |
 | Fort defence badge | tower + "+1" over every defending fort and in the island panel (approved for the dev build) | `DevFortDefence` | **Studio Play**, see 3 |
 | Harbor names | island names only in a match | (always, client) | **Studio Play**: harbor 0 / 21, match 21 / 21 |
 | Whale clock | server clock + match number (`WhaleSchedule`); no server change needed | `DevWhale` | **offline** 17 / 17 tests; **Studio Play** gap < 0.11 stud |
-| Spout | the same 18 particles, narrow and upright (Squash, FacingCameraWorldUp) | `DevWhale` | code; **Studio pictures: not yet** |
+| Spout | the same 18 particles, narrow and upright (Squash, FacingCameraWorldUp) | `DevWhale` | **Studio Play**: an upright plume at 45 and 170 studs, not a ball (w01, w02, clip) |
 
 ## 3. Fort defence badge: what was tested (Studio Play)
 The rule is the game's (`Rules.luau` fortDef: a fort, an owner, the mover isn't the owner, and the owner's ship on the
@@ -80,12 +80,94 @@ Studio Play, all switches on, PC window: memory about 2,176 MB (the editor inclu
 1,900 primitives. The ~900 extra parts: **672 ring pieces** (Q23: 21 torus parts), the harbor v2 (254 parts vs the old
 dock), 109 ship parts, 5 whale parts. The 366 invisible old-island parts stay (taps); a later step can swap them for 21
 invisible tap discs. Frame time at Studio's 60 fps cap says nothing about headroom: the on/off comparison with render
-CPU and GPU time (median, p95) is in `PERFORMANCE.md` once measured.
+CPU and GPU time (median, p95) is in section 6.
 
-## 6. Still open (needs the screen, the owner or hardware)
-- The Import 3D of `board_islands_v6.glb` and `board_dress.glb` (one upload each, Creator Eur0ni), then the after shots
-  at the same angles as `Media/q23-audit/before`, all six seats, 600 / 300 / 140.
-- Performance on / off with render CPU / GPU time (the probe's `ProbePerf`), Studio in the foreground.
-- Phone landscape in Studio's device emulator, the harbor and Chandler shots, the whale surfacing / diving, a short
-  recording.
-- Two players and a rejoin (Studio: Test > Clients and Servers), a real phone, a controller: owner checklist.
+## 6. After Q23 (6 Dec, Studio Play on this laptop, PC window unless said)
+Shots in `Media/q23-audit/after/` at the original resolution (1738 x 842, the same crop as `before/`). The board dress
+and the textured islands were imported once each (Import 3D, Creator Eur0ni) into `assets/BoardDress` and
+`assets/BoardArtV6`.
+
+**Confirmed (Studio Play):**
+- Textured islands on all 21, LOD1 and LOD2; collision, taps and the forts as before (t01-t12, a05-a08).
+- The sea: dark blue-green, calm, soft mottling, no sky blotches; the Q22 glare fix holds at seat 2 (t02, n01). Without
+  the swell layer it looks the same (n01-n03 against t01, t02).
+- Shallows and foam round every coast, on the island (t09-t12; the R5 reef islets, t11).
+- Dashed lanes on all 45 connections, starting outside the rings (a13, t07, t08).
+- Torus rings in the six owner colours; free rings visible, no longer 75 % see-through (t01-t06).
+- All six seats at 600 (t01-t06), 300 (t07) and 140 (t08-t12).
+- The harbor: no island names over the harbor (h01-h06); the Chandler (h04).
+- The fort badge "+1" on the board and in the panel (f01, f02).
+- The whale on the server clock, two full cycles timed in one client: Surface 10.2 s, Swim 12.0 s, Dive 7.8 s, under
+  51.9 s, then Surface again (the brain's ranges: 10, 8-16, 8, 30-75 s). The spout is a narrow upright plume at 45
+  studs (w01) and a small upright wisp at 170 studs (w02), not a ball. Clip: `whale-clip-2x.mp4` (two frames a
+  second played at double speed, 30 s: a close surfacing, then one from board distance).
+- Phone landscape in **Studio device emulation** (iPhone 17 Pro, at the emulator's own size): the HUD fits the screen;
+  the island panel and the offer card show in full (p01-p03).
+
+**Defects and notes:**
+1. **The dashes are too bold:** wider and brighter than the approved render, most of all at 140 (t08, n03). It is the
+   exported geometry (dash width), not a setting: the fix is a thinner re-export in Blender (not done here).
+2. **The selection still confuses:** the live selection is the old filled gold disc, the same gold as the yellow seat
+   (b01, b02, n01). The prototype (s01-s03) keeps the island visible but is quiet at 300, and its contested rust ring is
+   hard to see on the dark sea. It needs the owner's choice or a stronger pass.
+3. **The board is crowded on a phone:** at the start view the island names overlap each other and the HUD panels; the
+   player list, the offer card, the island panel and Ready cover about half the board (p01, p02). UI, not changed
+   here: the starting picture for the Phase B camera design.
+4. The new sea also colours the harbor water (the same Water part); h01-h06 were taken before the sea was tuned.
+5. Up close the whale reads as a dark shape with a wake (w01), from 170 as a short streak (w02); the flukes only show
+   in the dive. Fine for a rare ambient animal; a note for Phase B.
+6. The test tool, not the game: the probe's "art only" mode (HUD hidden) does not survive the match HUD rebuilding,
+   so n03 and the whale frames show the HUD.
+
+**Performance on / off.** Studio Play, Intel HD 520, the seat-4 start view with the HUD, 15 s (about 900 frames) per
+row. Every row sits on Studio's 60 fps cap (frame time median 16.6 ms), so the frame time says nothing; the render CPU
+and GPU times do. Times in ms, median / p95.
+
+| Run | Setting | Render CPU | Render GPU | Workspace instances / parts / primitives |
+|---|---|---|---|---|
+| 1 | Q23 on (first, untuned sea) | 5.84 / 8.75 | 6.94 / 9.15 | 2,429 / 1,128 / 1,661 |
+| 1 | Q23 switches off (the Q22 build) | 4.98 / 7.22 | 4.12 / 6.63 | 3,013 / 1,757 / 2,290 |
+| 1 | every switch off (today's game) | 5.30 / 7.11 | 3.99 / 6.41 | 2,034 / 989 / 1,522 |
+| 1 | Q23 on again | 5.66 / 9.48 | 6.85 / 9.05 | |
+| 2 | Q23 on (tuned sea) | 6.45 / 10.45 | 7.15 / 9.37 | |
+| 2 | Q23 switches off | 5.86 / 9.42 | 4.37 / 6.70 | |
+| 2 | only the sea (`DevSeaV2`) off | 6.50 / 10.85 | 4.11 / 6.10 | 2,364 / 1,107 / 1,640 |
+| 2 | Q23 on again | 6.27 / 10.60 | 7.17 / 9.44 | |
+
+Run 3, the sea split: all Q23 on, then one sea piece removed after another on the client (each removal stays).
+
+| Setting | Render CPU | Render GPU | GPU saved |
+|---|---|---|---|
+| all on | 7.28 / 11.00 | 7.41 / 9.76 | |
+| without the swell layer | 7.26 / 11.37 | 6.16 / 8.53 | 1.25 ms |
+| also without the mottle layer | 6.65 / 11.58 | 4.79 / 7.05 | 1.37 ms |
+| also without shallows and foam | 6.88 / 11.14 | 4.59 / 7.04 | 0.20 ms (64 instances, 21 parts) |
+
+Memory in run 3 (the same in every row): Studio total 2,285 MB (the editor included, noisy), textures 102 MB (5 Dec,
+before Q23: 69-77 MB), meshes 9 MB.
+
+**What it says:**
+- Lanes, rings and textured islands cost no measurable render time and remove about 650 parts and 630 primitives
+  (672 ring pieces became 21 tori).
+- The sea layers were the whole extra GPU cost (+3 ms, about +70 % on this GPU): each see-through Texture on the
+  2048-stud sea part draws most of the screen once more.
+- **Done:** the swell layer is off (`BoardDress.SWELL = nil`): 1.25 ms back with no visible change (it had to sit at
+  94 % see-through to stop streaking). Q23 on now costs about +1.8 ms GPU over the Q22 build on this laptop.
+- Left: the mottle layer, 1.4 ms here. It is what makes the sea read as water rather than flat paint; keep it until a
+  phone measures it (owner checklist).
+- Texture memory is up by about 25-30 MB (island atlases and sea pictures): fine on a PC, to check on a phone.
+- Render CPU varies by up to 0.6 ms between identical rows (the "on again" rows): smaller CPU differences are noise.
+
+**Untested:**
+- Two players at once and a rejoin (the whale sync and everything else). Studio's Clients and Servers needs three
+  Studio windows, too much for this laptop's 7.9 GB. The sync is checked offline (17 / 17 tests) and in one client
+  against the server schedule (gap under 0.11 stud).
+- A real phone, a controller, a published place; the MicroProfiler (draw calls, triangles).
+- The selection prototype in a real match flow (it only ran through the test probe).
+
+## 7. Still open
+- For the owner: the selection (today's disc, the prototype or a stronger pass), the dash width (a thinner re-export),
+  the mottle layer on a phone.
+- The owner checklist in `INTEGRATION-PLAN.md`: two players and a rejoin, a real phone and a controller, the
+  MicroProfiler.
+- Phase B camera design (`PHASE-B-CAMERA.md`): start from p01-p03 (the crowded phone board). No new wildlife first.

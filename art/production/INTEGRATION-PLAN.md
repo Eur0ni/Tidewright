@@ -24,7 +24,8 @@ draft PR #14 (`art/blender-production`) untouched. The development place is `Bui
 | D banner wind | `DevBannerWind` | the Q21 script wind on close-up ships' banners (harbor ship) | Studio Play: moves; cleanup checked (below) |
 | D living whale | `DevWhale` | one whale per match, three uploaded clips, spout / foam / wake / splash | Studio Play: surfaces, swims, dives; tests 13 / 13 |
 | Fort flag colour | (B) | follows every owner change | Studio Play (R1: seats 1, 4, 2, none) |
-| Defence indicator | none | **a prototype only**, `prototypes/defence-indicator/` | Studio Play pictures; waiting for the owner |
+| Fort defence badge | `DevFortDefence` | tower + "+1" over defending forts and in the island panel (approved for the dev build, Q23) | Studio Play: a whole AI match, matched the rule every turn |
+| Q23 board dress | `DevIslandTex`, `DevSeaV2`, `DevLinesV2` | textured islands, blue-green sea with shallows and foam, dashed lanes, torus rings | Studio Play: six seats, 600 / 300 / 140; phone landscape in device emulation (`INTEGRATION-AUDIT.md` 6) |
 
 ### Stage E results (5 Dec, Studio on the second laptop, PC window unless said)
 - **A whole match:** `startMatch 6` (1 human seat played by the AI with `autoplay`, 5 AI captains), 12 turns to the end
@@ -62,9 +63,11 @@ draft PR #14 (`art/blender-production`) untouched. The development place is `Bui
 3. **Two players and a rejoin.** Studio: Test > Clients and Servers > 2 players; one leaves mid-match and comes back.
 4. **The MicroProfiler numbers.** In the dev place: Play, Ctrl+F6, read frame time, draw calls and triangles in the start
    view (the budgets are in `PERFORMANCE.md`).
-5. **Decide the defence indicator** (`prototypes/defence-indicator/README.md`): "put it in" or changes.
-6. **Zrzy69:** the whale's shared `whaleSeed` and `startedAt` in the match state, and the PactService error
-   (DESIGN.md, Notes for Claude).
+5. **The selection and the dashes** (`INTEGRATION-AUDIT.md` section 6; pictures b01, b02, s01-s03, t08): keep today's
+   gold disc, take `prototypes/selection-v2`, or ask for a stronger pass; and whether the dashes are re-exported
+   thinner. (The defence indicator was approved for the dev build in Q23 and is in, `DevFortDefence`.)
+6. **Zrzy69: nothing left.** The whale runs on the server clock without a server change (Q23), and the PactService
+   error came from our own test calls (DESIGN.md, Notes for Claude).
 
 ## Before any stage: decisions for the owners (once)
 1. **Who owns the uploads.** Meshes, images and animations must belong to the account or group that will publish the

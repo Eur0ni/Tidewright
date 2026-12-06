@@ -22,6 +22,22 @@ art did not raise texture memory. **What it doesn't say:** headroom under the ca
 MicroProfiler needs a person: owner checklist), or anything about phones. The living-world roadmap's "about 5 %"
 budget needs an uncapped measure (the MicroProfiler, or a phone with the Developer Console) before the first new system.
 
+## Q23 on / off with render times (6 Dec 2026, Studio Play) - the first uncapped numbers
+Measured with the probe's `ProbePerf` (render CPU and GPU time per frame, median and p95) on the same laptop (Intel HD
+520), the seat-4 start view with the HUD, 15 s per row. Full tables: `INTEGRATION-AUDIT.md`, section 6.
+
+| What | Render GPU (median) | Notes |
+|---|---|---|
+| Q22 build (Q23 switches off) | 4.1-4.4 ms | the reference |
+| Dashed lanes, torus rings, textured islands | no measurable change | about 650 fewer parts, 630 fewer primitives |
+| Sea swell layer | +1.25 ms | **dropped** (no visible change) |
+| Sea mottle layer | +1.37 ms | kept for now; measure on a phone |
+| Shallows and foam (42 decals) | +0.20 ms | 64 instances, 21 parts |
+| Q23 on now (swell off) | about 6.2 ms | about +1.8 ms over the Q22 build |
+
+Texture memory with Q23 on: 102 MB (5 Dec: 69-77 MB). Render CPU moved by up to 0.6 ms between identical rows, so
+smaller CPU differences are noise. Still not measured: a phone, draw calls (MicroProfiler).
+
 ## Where we are (measured in Blender)
 | Asset | Close-up | Gameplay | Board / far | Notes |
 |---|---:|---:|---:|---|

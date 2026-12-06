@@ -12,6 +12,9 @@
 --     whale with a fresh computation from the server clock (what a late joiner builds).
 --   Workspace attribute ProbePerf = "<label>:<seconds>:<n>" samples every frame for that long and sends frame time,
 --     render CPU / GPU time (median, p95), memory by tag and instance counts.
+--   Workspace attribute ProbeWhaleCam = <studs> follows this client's whale from the board side at that distance and
+--     sends "WHALE tracks [..]" (clip lengths: 4 Swim, 10 Surface, 8 Dive) whenever its clip changes (nil stops).
+--   Workspace attribute ProbeKill = "Name;Name" removes Workspace objects of those names on this client (a cost split).
 -- Lines go to ReplicatedStorage.StageEReport (a RemoteEvent the test script creates and prints).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -453,6 +456,63 @@ Workspace:GetAttributeChangedSignal("ProbeFortCapture"):Connect(function()
 		send(`TAG {st} = {if label then label.Text else "?"}`)
 		tag:Destroy()
 	end
+end)
+-- whale camera and cost split ------------------------------------------------------------------------------
+Workspace:GetAttributeChangedSignal("ProbeWhaleCam"):Connect(function()
+	local d = Workspace:GetAttribute("ProbeWhaleCam")
+	pcall(function()
+		RunService:UnbindFromRenderStep("ProbeWhaleCam")
+	end)
+	if type(d) ~= "number" then
+		Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+		return
+	end
+	local last = "?"
+	RunService:BindToRenderStep("ProbeWhaleCam", Enum.RenderPriority.Last.Value + 6, function()
+		local folder = Workspace:FindFirstChild("WhaleArt")
+		local m = folder and folder:FindFirstChildWhichIsA("Model")
+		if not m then
+			return
+		end
+		local p = m:GetPivot().Position
+		local look = Vector3.new(p.X, 0, p.Z)
+		local inward = if look.Magnitude > 1 then -look.Unit else Vector3.new(0, 0, 1)
+		local cam = Workspace.CurrentCamera
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.CFrame = CFrame.lookAt(look + inward * d + Vector3.new(0, d * 0.45, 0), look)
+		cam.FieldOfView = 50
+		local names = {}
+		local an = m:FindFirstChildWhichIsA("Animator", true)
+		if an then
+			for _, t in (an :: Animator):GetPlayingAnimationTracks() do
+				if t.WeightCurrent > 0.5 then
+					table.insert(names, string.format("%.0f", t.Length))
+				end
+			end
+		end
+		table.sort(names)
+		local sNames = table.concat(names, ",")
+		if sNames ~= last then
+			last = sNames
+			send(string.format("WHALE tracks [%s] at %d y %.1f", sNames, DateTime.now().UnixTimestampMillis, p.Y))
+		end
+	end)
+end)
+Workspace:GetAttributeChangedSignal("ProbeKill"):Connect(function()
+	local spec = Workspace:GetAttribute("ProbeKill")
+	if type(spec) ~= "string" then
+		return
+	end
+	local n = 0
+	for name in string.gmatch(spec, "[^;]+") do
+		for _, d in Workspace:GetDescendants() do
+			if d.Name == name then
+				d:Destroy()
+				n += 1
+			end
+		end
+	end
+	send("KILL " .. spec .. " removed " .. n)
 end)
 send(labels())
 send("PROBE ready")

@@ -25,7 +25,10 @@ BoardDress.SEA = Color3.fromRGB(20, 47, 51) -- deep water (board v5 sea: #14333a
 -- Studio's low sun and ambient light it up, so the part colour sits darker than the render's pixels)
 BoardDress.SEA_REFLECTANCE = 0.08 -- today 0.2: the sky's clouds made dark navy blotches
 BoardDress.MOTTLE = { colour = Color3.fromRGB(48, 92, 92), transparency = 0.82, studs = 900 }
-BoardDress.SWELL = { colour = Color3.fromRGB(150, 182, 180), transparency = 0.94, studs = 256 } -- more shows as streaks
+-- the long swell layer: off (nil). Measured in Studio Play (6 Dec, Intel HD 520): 1.2 ms render GPU for a layer that
+-- had to be tuned nearly invisible, because at a visible strength it streaks at grazing angles (worst from seat 2).
+-- To try it again: { colour = Color3.fromRGB(150, 182, 180), transparency = 0.94, studs = 256 }
+BoardDress.SWELL = nil :: { colour: Color3, transparency: number, studs: number }?
 BoardDress.SHALLOW = { colour = Color3.fromRGB(62, 116, 110), transparency = 0.45 }
 BoardDress.FOAM = { colour = Color3.fromRGB(208, 216, 214), transparency = 0.4 } -- restrained (Q23 brief)
 BoardDress.LANE = { colour = Color3.fromRGB(188, 198, 200), transparency = 0.3 }
@@ -128,7 +131,9 @@ local function seaOn()
 	w.Color = BoardDress.SEA
 	w.Reflectance = BoardDress.SEA_REFLECTANCE
 	layer(w, "SeaMottle", Data.mottle, BoardDress.MOTTLE)
-	layer(w, "SeaSwell", Data.swell, BoardDress.SWELL)
+	if BoardDress.SWELL then
+		layer(w, "SeaSwell", Data.swell, BoardDress.SWELL)
+	end
 	local f = Instance.new("Folder")
 	f.Name = "ClientSeaV2"
 	for id, sq in Data.squares do

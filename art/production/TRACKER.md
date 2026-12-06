@@ -5,9 +5,11 @@ Material review ready > Export ready.
 - Each asset lives in its own folder here, with its .blend, build script, references, renders and a README.
 - Visual references: `art/TIDEWRIGHT_Art_Pack` (not in Git, 182 MB).
 - The approved ship (`prototypes/blender-ship`) is the quality bar and is never rebuilt.
-- **Q23 forensic review (6 Dec):** `INTEGRATION-AUDIT.md` (what Studio really draws vs the approved board). Fort
-  badge in the dev build and tested; harbor names fixed; whale on the server clock; textured islands, sea, foam, lanes
-  and rings exported and coded, **waiting for the import and the after shots**. Selection: `prototypes/selection-v2`.
+- **Q23 forensic review (6 Dec), checked in Studio Play:** `INTEGRATION-AUDIT.md`. Textured islands, the blue-green sea
+  with shallows and foam, dashed lanes and torus rings imported (Creator Eur0ni) and seen at all six seats, 600 / 300 /
+  140 and in phone emulation; fort badge, harbor names and the whale clock tested; the sea's swell layer dropped after a
+  cost split (1.25 ms GPU). **Owner:** the selection (`prototypes/selection-v2`) and the dash width. Pictures:
+  `Media/q23-audit/after` (not in Git).
 - **Roblox integration (5 Dec):** stages A-D are in the development build on branch `dev/integration` behind
   switches, Stage E checked in Studio; status, results and the owner checklist in `INTEGRATION-PLAN.md`.
 

@@ -53,6 +53,9 @@ At 1080p with field of view 50, one stud covers about 1080 / (2 x d x tan 25°) 
   pick the nearest hit (it does already) and check the ring still matches the tap area.
 - **Phones.** More LOD1 islands in view at once (memory); the lean-in should cap at LOD1 for 3-4 islands. Measure in
   Studio's device emulation, and on a real phone before acceptance.
+- **The phone board today (Q23, device emulation, `Media/q23-audit/after/p01-p03`):** at the start view the island
+  names overlap each other and the HUD, and the HUD panels cover about half the board. Phase B should improve the
+  phone framing first (where the camera rests, which labels show), before any closer inspection view.
 - **Fog of war.** A turned camera must not show ships the fog hides (FogView is per ship, so it should hold; test).
 
 ## Order of work (when the owners say go)
