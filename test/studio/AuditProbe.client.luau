@@ -285,6 +285,17 @@ Workspace:GetAttributeChangedSignal("ProbePerf"):Connect(function()
 		return (Stats :: any).MovingPrimitivesCount
 	end)
 	send(string.format("PERF %s primitives %s moving %s", label, tostring(if ok then prim else "?"), tostring(if ok2 then mov else "?")))
+	-- Q26: close-up copies alive (on screen + kept off screen) and the ones on screen
+	local okA, IslandArt = pcall(require, client.Match:FindFirstChild("IslandArt") :: ModuleScript)
+	local shown = {}
+	for _, d in Workspace:GetDescendants() do
+		if d.Name == "LOD0" and d:IsA("Model") and d.Parent then
+			table.insert(shown, d.Parent.Name)
+		end
+	end
+	table.sort(shown)
+	send(string.format("PERF %s lod0 copies %s shown [%s]", label,
+		tostring(if okA and IslandArt.lod0Copies then IslandArt.lod0Copies() else "?"), table.concat(shown, ",")))
 end)
 -- Q23 checks ------------------------------------------------------------------------------------------------
 local MatchState = require(client.Match:WaitForChild("MatchState")) :: any

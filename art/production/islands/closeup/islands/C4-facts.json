@@ -1,0 +1,97 @@
+{
+ "island": "C4",
+ "kind": "cove",
+ "seed": 416,
+ "mirrored": true,
+ "rotation_deg": 355.0,
+ "position_blender": [
+  -150.0,
+  -259.79998779296875
+ ],
+ "position_roblox": [
+  -150.0,
+  259.8
+ ],
+ "buildings": [
+  {
+   "plot": 0,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 1,
+   "scale": 0.23969,
+   "centre_local": [
+    5.452,
+    3.532
+   ],
+   "z": 2.481,
+   "yaw_local": 1.47024,
+   "turned": false,
+   "roblox_centre": [
+    -144.2607,
+    3.3656,
+    256.7562
+   ],
+   "roblox_yaw": 4.524564,
+   "roblox_scale": 0.083892,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 1,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "FishermanCottage",
+   "variant": 0,
+   "scale": 0.29811,
+   "centre_local": [
+    -5.128,
+    3.291
+   ],
+   "z": 2.075,
+   "yaw_local": 4.46529,
+   "turned": false,
+   "roblox_centre": [
+    -154.8217,
+    3.1752,
+    256.075
+   ],
+   "roblox_yaw": 1.236433,
+   "roblox_scale": 0.104339,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  }
+ ],
+ "triangles": {
+  "terrain": 11998,
+  "terrain_raw": 23352,
+  "dress": 3260,
+  "pines": 5902,
+  "buildings": 5026,
+  "building_objects": 2,
+  "total": 26186
+ },
+ "quay_blocks": 0,
+ "lane_steps": 1,
+ "retaining_walls": 4,
+ "shore_rocks": 34,
+ "boulders": 12,
+ "shrubs": 24,
+ "quay_props": 0,
+ "steep_stone_to_rock": 0,
+ "rock_to_turf": 385,
+ "landmarks": [
+  "windmill"
+ ],
+ "problems": [],
+ "trees": 11,
+ "models_used": {
+  "FishermanCottage": 2
+ }
+}

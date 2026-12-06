@@ -1,48 +1,57 @@
-// Q26: writes tools/IslandCloseupData.luau from the Blender facts (H1-closeup-facts.json: where each approved building
-// goes) and the export report (h1_closeup.json: the new meshes and their Import 3D centres).
-//   node art/production/islands/closeup/closeup_data.js [export_dir]   (default art/production/roblox_export/closeup_h1)
+// Q26: writes tools/IslandCloseupData.luau from the Blender facts (closeup/islands/<ID>-facts.json: where each approved
+// building goes, its colourway) and the export reports (roblox_export/closeup/<ID>.json: the new meshes and their
+// Import 3D centres). Every island that has both is written.
+//   node art/production/islands/closeup/closeup_data.js
 const fs = require("fs");
 const path = require("path");
 const HERE = __dirname;
 const ROOT = path.resolve(HERE, "..", "..", "..", "..");
-const EXP = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, "art", "production", "roblox_export", "closeup_h1");
-const facts = JSON.parse(fs.readFileSync(path.join(HERE, "H1-closeup-facts.json"), "utf8"));
-const rep = fs.existsSync(path.join(EXP, "h1_closeup.json")) ? JSON.parse(fs.readFileSync(path.join(EXP, "h1_closeup.json"), "utf8")) : { meshes: [] };
+const EXP = path.join(ROOT, "art", "production", "roblox_export", "closeup");
+const ORDER = ["H1", "H2", "H3", "H4", "H5", "H6", "G1", "G2", "G3", "C1", "C2", "C3", "C4", "C5", "C6", "R1", "R2", "R3", "R4", "R5", "R6"];
 const v3 = (a) => `Vector3.new(${a.map((x) => +x.toFixed(4)).join(", ")})`;
 let out = `--!strict
--- Made by art/production/islands/closeup/closeup_data.js from closeup/H1-closeup-facts.json and the export report: do
+-- Made by art/production/islands/closeup/closeup_data.js from closeup/islands/<ID>-facts.json and the export reports: do
 -- not edit by hand. The Q26 close-inspection islands (development only): per island, where each approved harbor
 -- building stands (its LOD1 mesh-box centre in world studs, yaw about Y in radians, scale times the true-scale
--- building in tools/HarborV2Art) and the new Blender meshes (assets/BoardCloseup/<id>Ground.rbxm, their centres).
--- Used by tools/IslandCloseup.luau.
+-- building in tools/HarborV2Art, colourway: IslandCloseup.PALETTES) and the new Blender meshes
+-- (assets/BoardCloseup/<id>Ground.rbxm, their centres). Used by tools/IslandCloseup.luau.
 
-export type Building = { building: string, centre: Vector3, yaw: number, scale: number }
+export type Building = { building: string, centre: Vector3, yaw: number, scale: number, variant: number }
 export type Ground = { name: string, centre: Vector3, triangles: number }
-export type Island = { buildings: { Building }, ground: { Ground }, triangles: { [string]: number } }
+export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number } }
 
 local Data = {}
 
 Data.ISLANDS = {
-	${facts.island} = {
-		buildings = {
 `;
-for (const b of facts.buildings) {
-  out += `			{ building = "${b.building}", centre = ${v3(b.roblox_centre)}, yaw = ${b.roblox_yaw}, scale = ${b.roblox_scale} }, -- plot ${b.plot}${b.kind ? " (" + b.kind + ")" : ""}\n`;
+let n = 0;
+const missing = [];
+for (const id of ORDER) {
+  const fp = path.join(HERE, "islands", id + "-facts.json");
+  const rp = path.join(EXP, id + ".json");
+  if (!fs.existsSync(fp) || !fs.existsSync(rp)) {
+    missing.push(id);
+    continue;
+  }
+  const facts = JSON.parse(fs.readFileSync(fp, "utf8"));
+  const rep = JSON.parse(fs.readFileSync(rp, "utf8"));
+  const ground = rep.meshes.reduce((s, m) => s + m.triangles, 0);
+  const total = ground + facts.triangles.buildings;
+  out += `\t${id} = {\n\t\tkind = "${facts.kind}",\n\t\tbuildings = {\n`;
+  for (const b of facts.buildings) {
+    out += `\t\t\t{ building = "${b.building}", centre = ${v3(b.roblox_centre)}, yaw = ${b.roblox_yaw}, scale = ${b.roblox_scale}, variant = ${b.variant || 0} }, -- plot ${b.plot} (${b.kind})\n`;
+  }
+  out += `\t\t},\n\t\tground = {\n`;
+  for (const m of rep.meshes) {
+    out += `\t\t\t{ name = "${m.name}", centre = ${v3(m.centre_roblox)}, triangles = ${m.triangles} },\n`;
+  }
+  out += `\t\t},\n\t\ttriangles = { ground = ${ground}, buildings = ${facts.triangles.buildings}, total = ${total} },\n\t},\n`;
+  n += 1;
 }
-out += `		},
-		ground = {
-`;
-for (const m of rep.meshes) {
-  out += `			{ name = "${m.name}", centre = ${v3(m.centre_roblox)}, triangles = ${m.triangles} },\n`;
-}
-const t = facts.triangles;
-out += `		},
-		triangles = { terrain = ${t.terrain}, dress = ${t.dress}, pines = ${t.pines}, buildings = ${t.buildings}, total = ${t.total} },
-	},
-} :: { [string]: Island }
+out += `} :: { [string]: Island }
 
 return Data
 `;
 const dst = path.join(ROOT, "tools", "IslandCloseupData.luau");
 fs.writeFileSync(dst, out);
-console.log("wrote", dst, facts.buildings.length, "buildings,", rep.meshes.length, "ground meshes");
+console.log("wrote", dst, n, "islands", missing.length ? "missing " + missing.join(",") : "");

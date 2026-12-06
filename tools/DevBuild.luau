@@ -6,6 +6,7 @@
 -- The switches are Workspace attributes. The game reads them only in Studio or the private test copy
 -- (TestBuild.devSwitches), so the live game never changes. Rollback: off(), then revert the stage's commit.
 
+local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
 local DevBuild = {}
@@ -33,8 +34,34 @@ DevBuild.SWITCHES = {
 	DevCameraV2 = true, -- Phase B: zoom to 30 studs toward the cursor, lean in, turn, focus, back to the bay
 	DevPhoneFirst = "on", -- phones: the phone-first HUD, Layout B "Ship's Log" (Ui/PhoneFirst; PCs are not affected)
 	-- Q26 close inspection (benchmark H1 only, awaiting the owners):
-	DevIslandLod0 = true, -- the close-up island (approved harbor buildings at miniature scale) near the camera; quieter rings and lanes up close
+	DevIslandLod0 = true, -- the 21 close-up islands (approved harbor buildings at miniature scale) near the camera; quieter rings and lanes up close
+	DevWarmLight = true, -- Q26: a warmer sunset light (between BuildWorld's afternoon and the golden look); DevBuild sets Lighting
 } :: { [string]: any }
+
+-- Q26 warm sunset: BuildWorld's afternoon (16:36) moved half-way to the golden look, which had turned the bay brown
+-- from the strategy camera. The sea keeps its Q24 colours; only light and air change. off() puts BuildWorld's back.
+DevBuild.WARM = {
+	lighting = { ClockTime = 17.0, Brightness = 2.9, ExposureCompensation = 0.35, Ambient = Color3.fromRGB(90, 86, 92),
+		OutdoorAmbient = Color3.fromRGB(146, 136, 130) },
+	atmosphere = { Color = Color3.fromRGB(180, 168, 160), Decay = Color3.fromRGB(158, 118, 92), Glare = 0.55, Haze = 1.25 },
+}
+DevBuild.AFTERNOON = { -- what BuildWorld sets (keep in step)
+	lighting = { ClockTime = 16.6, Brightness = 3, ExposureCompensation = 0.3, Ambient = Color3.fromRGB(90, 90, 96),
+		OutdoorAmbient = Color3.fromRGB(140, 138, 140) },
+	atmosphere = { Color = Color3.fromRGB(176, 170, 168), Decay = Color3.fromRGB(150, 120, 100), Glare = 0.5, Haze = 1.2 },
+}
+
+local function light(look: { lighting: { [string]: any }, atmosphere: { [string]: any } })
+	for k, v in look.lighting do
+		(Lighting :: any)[k] = v
+	end
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atmosphere then
+		for k, v in look.atmosphere do
+			(atmosphere :: any)[k] = v
+		end
+	end
+end
 
 function DevBuild.report(): string
 	local lines = {}
@@ -59,6 +86,7 @@ function DevBuild.on(): string
 		Workspace:SetAttribute(name, value)
 	end
 	rebuildHarbor()
+	light(DevBuild.WARM)
 	local ok, msg = pcall(function()
 		return require((game:GetService("ServerStorage") :: any).Tools.IslandCloseup:Clone()).buildAll()
 	end)
@@ -70,6 +98,7 @@ function DevBuild.off(): string
 		Workspace:SetAttribute(name, nil)
 	end
 	rebuildHarbor()
+	light(DevBuild.AFTERNOON)
 	return DevBuild.report()
 end
 

@@ -1,0 +1,125 @@
+{
+ "island": "C1",
+ "kind": "cove",
+ "seed": 404,
+ "mirrored": false,
+ "rotation_deg": 130.0,
+ "position_blender": [
+  150.0,
+  259.79998779296875
+ ],
+ "position_roblox": [
+  150.0,
+  -259.8
+ ],
+ "buildings": [
+  {
+   "plot": 0,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 0,
+   "scale": 0.23219,
+   "centre_local": [
+    -4.463,
+    5.054
+   ],
+   "z": 2.247,
+   "yaw_local": 3.2318,
+   "turned": false,
+   "roblox_centre": [
+    148.9966,
+    3.104,
+    -253.1326
+   ],
+   "roblox_yaw": 2.359138,
+   "roblox_scale": 0.081267,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 1,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "HarborHouse",
+   "variant": 0,
+   "scale": 0.26437,
+   "centre_local": [
+    5.684,
+    4.11
+   ],
+   "z": 2.184,
+   "yaw_local": 0.5338,
+   "turned": false,
+   "roblox_centre": [
+    143.1981,
+    3.6438,
+    -261.5124
+   ],
+   "roblox_yaw": 5.944316,
+   "roblox_scale": 0.09253,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  },
+  {
+   "plot": 2,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 1,
+   "scale": 0.21334,
+   "centre_local": [
+    -6.98,
+    1.49
+   ],
+   "z": 2.838,
+   "yaw_local": 3.67323,
+   "turned": false,
+   "roblox_centre": [
+    153.3454,
+    3.6248,
+    -253.4955
+   ],
+   "roblox_yaw": 2.800564,
+   "roblox_scale": 0.074668,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  }
+ ],
+ "triangles": {
+  "terrain": 12000,
+  "terrain_raw": 23370,
+  "dress": 3484,
+  "pines": 4302,
+  "buildings": 8243,
+  "building_objects": 3,
+  "total": 28029
+ },
+ "quay_blocks": 0,
+ "lane_steps": 1,
+ "retaining_walls": 8,
+ "shore_rocks": 34,
+ "boulders": 12,
+ "shrubs": 24,
+ "quay_props": 0,
+ "steep_stone_to_rock": 0,
+ "rock_to_turf": 408,
+ "landmarks": [
+  "windmill"
+ ],
+ "problems": [],
+ "trees": 9,
+ "models_used": {
+  "FishermanCottage": 2,
+  "HarborHouse": 1
+ }
+}

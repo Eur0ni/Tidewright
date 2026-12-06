@@ -1,0 +1,152 @@
+{
+ "island": "C2",
+ "kind": "cove",
+ "seed": 408,
+ "mirrored": true,
+ "rotation_deg": 105.0,
+ "position_blender": [
+  300.0,
+  -0.0
+ ],
+ "position_roblox": [
+  300.0,
+  0.0
+ ],
+ "buildings": [
+  {
+   "plot": 0,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 0,
+   "scale": 0.21594,
+   "centre_local": [
+    -4.619,
+    4.016
+   ],
+   "z": 2.302,
+   "yaw_local": 4.11105,
+   "turned": false,
+   "roblox_centre": [
+    297.3169,
+    3.0989,
+    5.5013
+   ],
+   "roblox_yaw": 2.802057,
+   "roblox_scale": 0.075577,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 1,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "HarborHouse",
+   "variant": 0,
+   "scale": 0.27921,
+   "centre_local": [
+    5.254,
+    6.264
+   ],
+   "z": 2.287,
+   "yaw_local": -1.04577,
+   "turned": false,
+   "roblox_centre": [
+    292.5892,
+    3.8286,
+    -3.4541
+   ],
+   "roblox_yaw": 3.928418,
+   "roblox_scale": 0.097724,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  },
+  {
+   "plot": 2,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "FishermanCottage",
+   "variant": 1,
+   "scale": 0.28159,
+   "centre_local": [
+    -7.174,
+    1.253
+   ],
+   "z": 2.473,
+   "yaw_local": 2.89251,
+   "turned": false,
+   "roblox_centre": [
+    300.6459,
+    3.5125,
+    7.2536
+   ],
+   "roblox_yaw": 1.583515,
+   "roblox_scale": 0.098558,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 3,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 2,
+   "scale": 0.23362,
+   "centre_local": [
+    -7.138,
+    5.306
+   ],
+   "z": 2.091,
+   "yaw_local": 0.73326,
+   "turned": false,
+   "roblox_centre": [
+    296.7226,
+    2.9533,
+    8.2679
+   ],
+   "roblox_yaw": 5.707453,
+   "roblox_scale": 0.081767,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  }
+ ],
+ "triangles": {
+  "terrain": 11999,
+  "terrain_raw": 23322,
+  "dress": 3470,
+  "pines": 4520,
+  "buildings": 10756,
+  "building_objects": 4,
+  "total": 30745
+ },
+ "quay_blocks": 0,
+ "lane_steps": 1,
+ "retaining_walls": 8,
+ "shore_rocks": 32,
+ "boulders": 12,
+ "shrubs": 24,
+ "quay_props": 0,
+ "steep_stone_to_rock": 0,
+ "rock_to_turf": 402,
+ "landmarks": [
+  "windmill"
+ ],
+ "problems": [],
+ "trees": 8,
+ "models_used": {
+  "FishermanCottage": 3,
+  "HarborHouse": 1
+ }
+}

@@ -116,8 +116,13 @@ local function angleLerp(a: number, b: number, t: number): number
 	return a + diff * t
 end
 
-local function cameraCF(f: Vector3, d: number, y: number, ly: number): CFrame
-	local p = pitchFor(d)
+-- Q26: extra pitch (radians) while the island's own hill hides the focus: the camera tilts up over it instead of
+-- sliding in against the slope (eased, so turning round a tall island stays smooth)
+local tilt = 0
+local TILT_STEP, TILT_MAX = math.rad(4), math.rad(78)
+
+local function cameraCF(f: Vector3, d: number, y: number, ly: number, extra: number?): CFrame
+	local p = math.min(math.max(pitchFor(d), TILT_MAX), pitchFor(d) + (extra or 0))
 	local target = Vector3.new(f.X, ly, f.Z)
 	local back = Vector3.new(math.sin(y), 0, math.cos(y))
 	local eye = target + back * math.cos(p) * d + Vector3.new(0, math.sin(p) * d, 0)
@@ -470,6 +475,16 @@ local function update(dt: number)
 		if l > 0 then
 			-- keep the eye out of islands, ships and the water: slide it in front of whatever is in the way
 			local target = Vector3.new(focus.X, lookY + 0.5, focus.Z)
+			local need = 0
+			while pitchFor(distance) + need < TILT_MAX do
+				local e2 = cameraCF(focus, distance, yaw, lookY, need).Position
+				if not Workspace:Raycast(target, e2 - target, params) then
+					break
+				end
+				need += TILT_STEP
+			end
+			tilt += (need - tilt) * math.min(1, dt * 6)
+			cf = cameraCF(focus, distance, yaw, lookY, tilt)
 			local eye = cf.Position
 			local hit = Workspace:Raycast(target, eye - target, params)
 			if hit then

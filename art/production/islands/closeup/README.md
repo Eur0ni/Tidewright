@@ -1,51 +1,64 @@
-# Close-inspection islands (Q26) - benchmark H1, waiting for the owners
+# Close-inspection islands (Q26): all 21, development only
 
 **Why close zoom looked like blocks:** the board islands never had detailed architecture. settle_v4 houses are boxes
 (~145 triangles each, windows painted as black squares); kit v6 "LOD0" is the same boxes on denser terrain. The
 detailed Blender architecture existed only as the nine approved spawn-harbor buildings (`harbor/`).
 
-**What this does:** H1 (Saltmere, home 1) rebuilt from its own board seed, so the plots, paths, quay, pier and 30
-trees stay where the board has them, with:
-- the approved harbor buildings' **LOD1** at miniature scale (0.075-0.115 of true size, lighthouse 0.12), fitted
-  to each plot (`fit()`, trades near the quay, least-used first). In Roblox they are clones of `tools/HarborV2Art`, so
-  **no new building upload and no new texture memory**;
-- new Blender geometry: coursed-stone quay wall with coping, landing steps and bollards; planked pier on posts with
-  braces and a ladder; cobbled lanes with kerbs (miniature setts); retaining and drystone garden walls with gates;
-  shore rocks; boulders; the watchtower; a boat; pines2 trees (LOD1 needle cards);
-- the 16k terrain (47k raw, decimated), its own 1024 bake; the stonework its own 1024 bake.
+**What this does:** every board island rebuilt from its own board seed (manifest `board/board-v5-manifest.json`:
+seed, mirror, turn), so plots, paths, quays, piers, landmarks, berths, rings, lanes and the fort site stay exactly
+where the board has them (the build stops if the plan differs: building count, kinds, trees). H1 was the approved
+benchmark (6 Dec 2026); the same method makes the other 20.
 
-| Part | Triangles |
-|---|---:|
-| Buildings (11) | 73,943 |
-| Terrain | 16,000 in Blender, 7,725 exported (underwater faces dropped) |
-| Stonework, pier, rocks | 5,518 |
-| Pines | 14,828 |
-| **Total** | **~110k** (IslandLod0 budget 200k: one close-up island + room for a second smaller one) |
+| Kind | Character | Buildings | Triangles in game |
+|---|---|---|---:|
+| Home (H1-H6) | terraced town: lanes with steps, garden walls, quay with barrels and crates, pier, lighthouse, watchtower | 10-11 | 95k-106k |
+| Great port (G1-G3) | warehouses, terraced merchant rows, wide working quay and mole, crane, cargo yard, lighters, building slip, timber | 9-10 | 83k-85k |
+| Cove (C1-C6) | 2-4 fisherman's cottages, windmill with lattice sails, timber jetty, beached boats, net racks, lobster pots | 2-4 | 19k-24k |
+| Reef (R1-R6) | layered rock, beacon, the wreck's ribs, salt-burnt turf and heath, no settlement | 0 | 8k-9k |
+
+- **Buildings:** the approved harbor buildings' LOD1 at miniature scale (0.075-0.115 of true size, lighthouse 0.12),
+  fitted to each plot; great-port terrace rows become 3-4 joined town houses. In Roblox they are clones of
+  `tools/HarborV2Art`: **no new building upload, no new texture memory**. A model used again in the same place gets
+  the next colourway (ochre / grey-blue / rose / sand walls, other slate, green / oxblood / navy doors): Blender
+  multiplies `tw_tint_<SET>`, Roblox the same SurfaceAppearance colours (`IslandCloseup.PALETTES`).
+- **Terrain:** the board landform at cell 0.3, decimated (16k homes and ports, 12k coves, 11k reefs; underwater faces
+  dropped on export). Grass and rock are one material blending on a smoothed rockiness attribute (no staircase
+  edges); grass in three greens with dry patches and dark tufts; rock in flat beds with dark cracks. Slopes up to ~57
+  degrees keep turf (reefs ~44): the landform's own Rock covered whole hills, which up close read as bare grey cones.
+- **New Blender geometry:** coursed quay walls with coping, landing steps and bollards (quays, both sides of moles),
+  piers on braced posts with ladders, cobbled lanes with kerbs and steps, retaining walls, drystone garden walls with
+  gates, shrubs / gorse / heath (none on paths, pads, the fort site or rock), barrels and crates, shore rocks (layered
+  ledges on reefs), windmill, beacon, wreck, and the kit's crane, cargo, lighters, slip, timber, net racks, boats.
+- **Pines:** the approved pines2 trees (LOD1 cards), each sunk to its lowest root.
 
 ## Files
-- `build_home_closeup.py`: builds `H1_closeup.blend` and `H1-closeup-facts.json` (where each building goes, in
-  Roblox coordinates); `-- render=30,60,140 samples=24` renders the game camera views into `renders/`.
-  Checks: same plan as the board (seed, 10 buildings, kinds, 30 trees), no building overlap (OBB), nothing floating,
-  every building on the measured terrain.
-- `export_home_closeup.py`: bakes and writes `roblox_export/closeup_h1/h1_closeup.glb` (local, git-ignored).
-- `closeup_data.js`: writes `tools/IslandCloseupData.luau` from the two JSON files.
-- Roblox: `tools/IslandCloseup.luau` builds `ReplicatedStorage.BoardCloseup.H1.LOD0` from HarborV2Art + the imported
-  ground `assets/BoardCloseup/H1Ground.rbxm`; `DevBuild.on()` calls it (switch `DevIslandLod0`). IslandArt shows it
-  within 90 studs of the camera (gone past 120), at most 2 islands (1 on phones); the ownership ring fades from 110
-  to 35 studs (keeps 30%), the near shipping lanes from 100 to 30 (keep 35%).
+- `build_closeup.py -- island=<ID> [render=30] [samples=16]`: builds `islands/<ID>_closeup.blend` and
+  `islands/<ID>-facts.json` (each building's Roblox centre, turn, scale and colourway; counts; checks). Checks: same
+  plan as the board, no building overlap, nothing in the fort site, every building on the measured terrain.
+- `export_closeup.py -- islands=H1,H2 batch=homes`: bakes each island (terrain 1024, dress 1024 / 512 on reefs) and
+  writes `roblox_export/closeup/<ID>.json` + one `closeup_<batch>.glb` per kind (local, git-ignored).
+- `run_all.sh` (all 21 + the four exports, one Blender at a time), `export_all.sh` (exports only).
+- `closeup_data.js`: writes `tools/IslandCloseupData.luau` from the facts and export reports.
+- `build_home_closeup.py` / `export_home_closeup.py`: the H1 benchmark scripts, kept for reference.
+- The `.blend` files are local (regenerated by `build_closeup.py`, ~2.5 MB each).
+
+## In the game (switch `DevIslandLod0`, DevBuild)
+- `tools/IslandCloseup.luau` builds `ReplicatedStorage.BoardCloseup.<ID>.LOD0` (templates) from HarborV2Art and the
+  ground packs `assets/BoardCloseup/<ID>Ground.rbxm`.
+- `Match/IslandArt` copies an island's template only when IslandLod0 picks it (camera within 90 studs, dropped past
+  120; at most 2 on PC, 1 on phones; triangle budget 200k) and destroys the copy 20 s after it left the screen (at
+  most 2 kept off screen). A match never holds more than 4 copies; all go when the match ends.
+- Rings fade from 110 to 35 studs (keep 30%), near lanes from 100 to 30 (keep 35%); both come back at 140.
+- The built fort is the island's LOD1 fort on the same site (board scale: it is much larger than the miniature
+  houses; unchanged by this pass).
+- StrategyCamera: below 140 studs, when the island's own hill hides the focus, the camera now tilts up over it (eased)
+  instead of sliding in against the slope (rear views of every tall island were a wall of grass before).
 
 ## Re-import after a Blender change (one upload per file)
-1. Run the two Blender scripts one at a time (this laptop runs out of memory with two, or with Studio open).
+1. `sh closeup/run_all.sh` from `art/production/islands` (Studio closed or idle: the laptop's memory).
 2. `node art/production/islands/closeup/closeup_data.js`.
-3. Studio, Import 3D (Ctrl+M) the glb: Scale Unit **Stud**, Creator **Me**. Move the 5 MeshParts into a Model
-   `ReplicatedStorage.Assets.BoardCloseup.H1Ground` (name each part after its parent model, e.g. `H1C_Terrain`) and
-   save it to `assets/BoardCloseup/H1Ground.rbxm`. The builder puts each part at its Blender centre and turns it back
-   180 degrees (Import 3D still turns the mesh; its reported Orientation says 0 now, but the turn is real).
-4. Pine colours come from the part (`PINE_LOOK` in IslandCloseup, as HarborV2.LOOK): Import 3D leaves them grey,
-   which made white trees.
-
-## Known gaps (for the owners' review)
-- Two building models repeat (FishermanCottage, TownhouseWide), on opposite sides of the town. A palette swap
-  would fix the "same model twice in one view" rule.
-- Grass is one flat green; no shrubs or flowers yet.
-- Raycasts hit the terrain's collision shape (rough), not the drawn surface; only the camera uses them.
+3. Studio, Import 3D (Ctrl+M) each `closeup_<batch>.glb`: Scale Unit **Stud**, Creator **Me**. Then split the parts
+   into `ReplicatedStorage.Assets.BoardCloseup.<ID>Ground` models (parts named `<ID>C_*`) and save each to
+   `assets/BoardCloseup/<ID>Ground.rbxm` (the Q26 pack script did this through `receive_rbxm.js`). The builder puts
+   each part at its Blender centre and turns it back 180 degrees (Import 3D still turns the mesh).
+4. Pine colours come from the part (`PINE_LOOK`): Import 3D leaves them grey.

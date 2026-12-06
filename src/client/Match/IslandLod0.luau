@@ -27,7 +27,7 @@ IslandLod0.MARGIN = 15 -- studs a newcomer must beat the farthest shown island b
 
 -- close-up triangles per island kind when a model has no "Triangles" attribute: the H1 benchmark (Q26) and estimates
 -- for the other kinds from their building and tree counts
-IslandLod0.TRIS = { home = 110000, great = 90000, cove = 60000, reef = 45000 }
+IslandLod0.TRIS = { home = 115000, great = 100000, cove = 40000, reef = 20000 }
 
 export type Point = { X: number, Y: number, Z: number }
 export type Island = { centre: Point, tris: number }

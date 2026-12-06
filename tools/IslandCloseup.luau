@@ -68,6 +68,39 @@ local PINE_LOOK: { [string]: { any } } = {
 	Trunk = { Enum.Material.Wood, Color3.fromRGB(86, 66, 50) },
 }
 
+-- colourways for a building that repeats in one place (data "variant"; index 1 = as approved). Keys are the baked
+-- material sets, the SurfaceAppearance names; mul multiplies its Color, set replaces it. In step with
+-- art/production/islands/closeup/build_closeup.py PALETTES.
+type Tint = { op: string, c: Color3 }
+local function mul(r: number, g: number, b: number): Tint
+	return { op = "mul", c = Color3.new(r, g, b) }
+end
+local function set(r: number, g: number, b: number): Tint
+	return { op = "set", c = Color3.new(r, g, b) }
+end
+IslandCloseup.PALETTES = {
+	{},
+	{ LIMEWASH = mul(1.0, 0.86, 0.66), PLASTER = mul(1.0, 0.86, 0.66), TRIM = mul(1.0, 0.93, 0.85), RUBBLE = mul(1.0, 0.92, 0.8),
+		SLATE = mul(0.8, 0.8, 0.86), PAINTED_DOOR = set(0.06, 0.16, 0.09), PAINTED_SHUTTER = set(0.06, 0.16, 0.09) },
+	{ LIMEWASH = mul(0.86, 0.9, 0.96), PLASTER = mul(0.86, 0.9, 0.96), RUBBLE = mul(0.88, 0.86, 0.84), SLATE = mul(1.06, 0.92, 0.8),
+		PAINTED_DOOR = set(0.3, 0.06, 0.04), PAINTED_SHUTTER = set(0.3, 0.06, 0.04) },
+	{ LIMEWASH = mul(1.0, 0.84, 0.78), PLASTER = mul(1.0, 0.84, 0.78), TRIM = mul(0.95, 0.9, 0.88), RUBBLE = mul(0.92, 0.9, 0.92),
+		SLATE = mul(0.7, 0.72, 0.75), PAINTED_DOOR = set(0.05, 0.08, 0.2), PAINTED_SHUTTER = set(0.05, 0.08, 0.2) },
+	{ LIMEWASH = mul(0.94, 0.88, 0.76), PLASTER = mul(0.94, 0.88, 0.76), RUBBLE = mul(1.04, 0.98, 0.9), SLATE = mul(0.9, 0.95, 1.05),
+		PAINTED_DOOR = set(0.18, 0.12, 0.06) },
+} :: { { [string]: Tint } }
+
+local function tint(p: BasePart, variant: number)
+	local pal = IslandCloseup.PALETTES[variant % #IslandCloseup.PALETTES + 1]
+	local t = pal[p.Name]
+	local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+	if not t or not sa then
+		return
+	end
+	local c = sa.Color
+	sa.Color = if t.op == "set" then t.c else Color3.new(c.R * t.c.R, c.G * t.c.G, c.B * t.c.B)
+end
+
 local function quiet(p: BasePart, query: boolean)
 	p.Anchored = true
 	p.CanCollide = false
@@ -131,6 +164,7 @@ function IslandCloseup.build(id: string): (Model?, string)
 			c.CFrame = target * CFrame.new(rel.Position * k) * rel.Rotation
 			c.CastShadow = true
 			quiet(c, false)
+			tint(c, b.variant or 0)
 			c.Parent = group
 		end
 		group.Parent = lod0

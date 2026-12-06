@@ -13,6 +13,9 @@
 --   "Triangles" attribute) for at most two islands at a time (one on phones) when the camera comes within 90 studs,
 --   dropping it past 120 (IslandLod0). Inert while no island has a LOD0 (none does yet: INTEGRATION-AUDIT section 9).
 --   A LOD0 without its own fort borrows the LOD1 fort, which sits on the same attachment point.
+-- - Q26 production: the close-up models (tools/IslandCloseup, ReplicatedStorage.BoardCloseup.<id>.LOD0) are templates.
+--   An island's copy is made the first time IslandLod0 picks it and destroyed LOD0_KEEP seconds after it last left
+--   the screen (at most LOD0_CACHE copies kept off screen), so a match never holds 21 close-up islands.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -34,6 +37,8 @@ local FREE = Color3.fromHex("B8B8B0") -- board v5's free ring
 local RING_SEGMENTS = 32
 local RING_WIDTH = 1.3
 local LOD_EVERY = 0.25 -- seconds between LOD checks
+IslandArt.LOD0_KEEP = 20 -- seconds an off-screen close-up copy is kept (coming straight back costs nothing)
+IslandArt.LOD0_CACHE = 2 -- off-screen close-up copies kept at most
 
 type Entry = {
 	art: Model,
@@ -45,6 +50,8 @@ type Entry = {
 	hasFort: boolean,
 	shown: number?, -- the level on screen (0, 1 or 2)
 	tris0: number, -- LOD0 triangles (0 = this island has no LOD0)
+	lod0src: Model?, -- the close-up template (Q26); lods[0] is its copy while one exists
+	left0: number?, -- os.clock() when the copy last left the screen
 }
 
 local entries: { [string]: Entry } = {}
@@ -181,14 +188,61 @@ local function setLevel(id: string, level: number)
 	if not e then
 		return
 	end
+	if level == 0 and not e.lods[0] and e.lod0src then
+		local copy = (e.lod0src :: Model):Clone()
+		copy.Name = "LOD0"
+		e.lods[0] = copy
+	end
 	if level == 0 and not e.lods[0] then
 		level = lodState[id] or 2
+	end
+	if e.shown == 0 and level ~= 0 then
+		e.left0 = os.clock()
 	end
 	e.shown = level
 	for l, m in e.lods do
 		m.Parent = if l == level then e.art else nil
 	end
 	placeForts(e)
+end
+
+-- Q26: destroy close-up copies that have been off screen for LOD0_KEEP seconds, and the oldest beyond LOD0_CACHE
+local function releaseLod0()
+	local now = os.clock()
+	local idle: { { id: string, at: number } } = {}
+	for id, e in entries do
+		if e.lods[0] and e.shown ~= 0 and e.lod0src then
+			table.insert(idle, { id = id, at = e.left0 or 0 })
+		end
+	end
+	table.sort(idle, function(a, b)
+		return a.at > b.at
+	end)
+	for i, it in idle do
+		local e = entries[it.id]
+		if i > IslandArt.LOD0_CACHE or now - it.at > IslandArt.LOD0_KEEP then
+			local copy = e.lods[0]
+			for _, fort in e.forts do
+				if fort.Parent == copy then
+					fort.Parent = nil
+				end
+			end
+			e.lods[0] = nil
+			copy:Destroy()
+			placeForts(e)
+		end
+	end
+end
+
+-- how many close-up copies exist now (tests and the audit probe)
+function IslandArt.lod0Copies(): number
+	local n = 0
+	for _, e in entries do
+		if e.lods[0] then
+			n += 1
+		end
+	end
+	return n
 end
 
 local function lod0On(): boolean
@@ -250,6 +304,7 @@ local function updateLods()
 	for id in dirty do
 		setLevel(id, if lod0State.active[id] then 0 else lodState[id])
 	end
+	releaseLod0()
 end
 
 -- ownership rings and forts from the board (nil = no match: all neutral, no forts)
@@ -314,8 +369,10 @@ function IslandArt.start()
 			local closeups = ReplicatedStorage:FindFirstChild("BoardCloseup")
 			local closeup = closeups and closeups:FindFirstChild(island.id)
 			local near = closeup and closeup:FindFirstChild("LOD0")
-			if near and not model:FindFirstChild("LOD0") then
-				near:Clone().Parent = model
+			if near and near:IsA("Model") and not model:FindFirstChild("LOD0") then
+				e.lod0src = near -- copied when first needed (setLevel)
+				local n = near:GetAttribute("Triangles")
+				e.tris0 = if type(n) == "number" then n else IslandLod0.TRIS[ArtBerths.island(island.id).kind] or 12000
 			end
 			for l = 0, 2 do
 				local lod = model:FindFirstChild("LOD" .. l)
@@ -368,6 +425,11 @@ function IslandArt.stop()
 	if lodConn then
 		lodConn:Disconnect()
 		lodConn = nil
+	end
+	for _, e in entries do
+		if e.lods[0] and e.lod0src then
+			e.lods[0]:Destroy() -- off-screen close-up copies are not under the folder
+		end
 	end
 	if folder then
 		folder:Destroy()

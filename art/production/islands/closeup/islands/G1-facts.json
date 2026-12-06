@@ -1,0 +1,318 @@
+{
+ "island": "G1",
+ "kind": "great",
+ "seed": 416,
+ "mirrored": false,
+ "rotation_deg": 175.0,
+ "position_blender": [
+  30.0,
+  52.0
+ ],
+ "position_roblox": [
+  30.0,
+  -52.0
+ ],
+ "buildings": [
+  {
+   "plot": 0,
+   "sub": 0,
+   "kind": "gwh",
+   "building": "Warehouse",
+   "variant": 1,
+   "scale": 0.21429,
+   "centre_local": [
+    -5.834,
+    -4.465
+   ],
+   "z": 0.95,
+   "yaw_local": 0.30705,
+   "turned": false,
+   "roblox_centre": [
+    36.201,
+    2.5126,
+    -55.9394
+   ],
+   "roblox_yaw": 0.219779,
+   "roblox_scale": 0.075,
+   "blender_box_m": [
+    17.06,
+    22.275,
+    14.585
+   ]
+  },
+  {
+   "plot": 1,
+   "sub": 0,
+   "kind": "gwh",
+   "building": "Warehouse",
+   "variant": 0,
+   "scale": 0.21429,
+   "centre_local": [
+    -1.284,
+    -3.508
+   ],
+   "z": 0.95,
+   "yaw_local": 0.02,
+   "turned": false,
+   "roblox_centre": [
+    31.585,
+    2.5126,
+    -55.3826
+   ],
+   "roblox_yaw": 6.215916,
+   "roblox_scale": 0.075,
+   "blender_box_m": [
+    17.06,
+    22.275,
+    14.585
+   ]
+  },
+  {
+   "plot": 2,
+   "sub": 0,
+   "kind": "custom",
+   "building": "MerchantHouse",
+   "variant": 0,
+   "scale": 0.22286,
+   "centre_local": [
+    5.041,
+    -4.69
+   ],
+   "z": 0.95,
+   "yaw_local": -0.28473,
+   "turned": false,
+   "roblox_centre": [
+    25.3873,
+    2.5681,
+    -57.1116
+   ],
+   "roblox_yaw": 5.911189,
+   "roblox_scale": 0.078003,
+   "blender_box_m": [
+    15.0,
+    17.26,
+    14.521
+   ]
+  },
+  {
+   "plot": 3,
+   "sub": 0,
+   "kind": "row",
+   "building": "TownhouseNarrow",
+   "variant": 1,
+   "scale": 0.32857,
+   "centre_local": [
+    -6.249,
+    1.087
+   ],
+   "z": 3.129,
+   "yaw_local": 0.05,
+   "turned": false,
+   "roblox_centre": [
+    36.1302,
+    5.3387,
+    -50.3721
+   ],
+   "roblox_yaw": 6.245919,
+   "roblox_scale": 0.115,
+   "blender_box_m": [
+    6.29,
+    9.16,
+    13.45
+   ]
+  },
+  {
+   "plot": 3,
+   "sub": 1,
+   "kind": "row",
+   "building": "TownhouseNarrow",
+   "variant": 0,
+   "scale": 0.32857,
+   "centre_local": [
+    -3.914,
+    1.204
+   ],
+   "z": 3.129,
+   "yaw_local": 0.05,
+   "turned": false,
+   "roblox_centre": [
+    33.7941,
+    5.3387,
+    -50.4592
+   ],
+   "roblox_yaw": 6.245919,
+   "roblox_scale": 0.115,
+   "blender_box_m": [
+    6.29,
+    9.16,
+    13.45
+   ]
+  },
+  {
+   "plot": 3,
+   "sub": 2,
+   "kind": "row",
+   "building": "TownhouseWide",
+   "variant": 0,
+   "scale": 0.23473,
+   "centre_local": [
+    -1.665,
+    1.317
+   ],
+   "z": 3.129,
+   "yaw_local": 0.05,
+   "turned": false,
+   "roblox_centre": [
+    31.5441,
+    4.365,
+    -50.543
+   ],
+   "roblox_yaw": 6.245919,
+   "roblox_scale": 0.082157,
+   "blender_box_m": [
+    9.69,
+    8.84,
+    10.531
+   ]
+  },
+  {
+   "plot": 4,
+   "sub": 0,
+   "kind": "row",
+   "building": "TownhouseNarrow",
+   "variant": 2,
+   "scale": 0.32857,
+   "centre_local": [
+    -9.9,
+    6.729
+   ],
+   "z": 2.589,
+   "yaw_local": -1.5708,
+   "turned": false,
+   "roblox_centre": [
+    39.2759,
+    4.7988,
+    -44.4337
+   ],
+   "roblox_yaw": 4.625123,
+   "roblox_scale": 0.115,
+   "blender_box_m": [
+    6.29,
+    9.16,
+    13.45
+   ]
+  },
+  {
+   "plot": 4,
+   "sub": 1,
+   "kind": "row",
+   "building": "TownhouseWide",
+   "variant": 1,
+   "scale": 0.24354,
+   "centre_local": [
+    -9.9,
+    4.503
+   ],
+   "z": 2.589,
+   "yaw_local": -1.5708,
+   "turned": false,
+   "roblox_centre": [
+    39.4698,
+    3.8715,
+    -46.6511
+   ],
+   "roblox_yaw": 4.625123,
+   "roblox_scale": 0.085238,
+   "blender_box_m": [
+    9.69,
+    8.84,
+    10.531
+   ]
+  },
+  {
+   "plot": 4,
+   "sub": 2,
+   "kind": "row",
+   "building": "HarborHouse",
+   "variant": 1,
+   "scale": 0.25326,
+   "centre_local": [
+    -9.9,
+    2.374
+   ],
+   "z": 2.589,
+   "yaw_local": -1.5708,
+   "turned": false,
+   "roblox_centre": [
+    39.6554,
+    3.9873,
+    -48.7721
+   ],
+   "roblox_yaw": 4.625123,
+   "roblox_scale": 0.088642,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  },
+  {
+   "plot": 5,
+   "sub": 0,
+   "kind": "town",
+   "building": "HarborHouse",
+   "variant": 0,
+   "scale": 0.32857,
+   "centre_local": [
+    -9.924,
+    -2.19
+   ],
+   "z": 1.222,
+   "yaw_local": 2.71261,
+   "turned": false,
+   "roblox_centre": [
+    40.0772,
+    3.0362,
+    -53.3171
+   ],
+   "roblox_yaw": 2.625347,
+   "roblox_scale": 0.115,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  }
+ ],
+ "triangles": {
+  "terrain": 16000,
+  "terrain_raw": 36712,
+  "dress": 8282,
+  "pines": 5020,
+  "buildings": 65396,
+  "building_objects": 10,
+  "total": 94698
+ },
+ "quay_blocks": 381,
+ "lane_steps": 10,
+ "retaining_walls": 16,
+ "shore_rocks": 12,
+ "boulders": 10,
+ "shrubs": 20,
+ "quay_props": 1,
+ "steep_stone_to_rock": 157,
+ "rock_to_turf": 418,
+ "landmarks": [
+  "harbor_light",
+  "watchtower"
+ ],
+ "problems": [],
+ "trees": 8,
+ "models_used": {
+  "Warehouse": 2,
+  "MerchantHouse": 1,
+  "TownhouseWide": 2,
+  "TownhouseNarrow": 3,
+  "HarborHouse": 2
+ }
+}

@@ -1,0 +1,347 @@
+{
+ "island": "H6",
+ "kind": "home",
+ "seed": 439,
+ "mirrored": true,
+ "rotation_deg": 200.0,
+ "position_blender": [
+  -259.79998779296875,
+  150.0
+ ],
+ "position_roblox": [
+  -259.8,
+  -150.0
+ ],
+ "buildings": [
+  {
+   "plot": 0,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "ChandlerShop",
+   "variant": 0,
+   "scale": 0.22833,
+   "centre_local": [
+    -3.73,
+    -6.066
+   ],
+   "z": 0.9,
+   "yaw_local": 4.23358,
+   "turned": false,
+   "roblox_centre": [
+    -258.37,
+    2.23,
+    -156.9756
+   ],
+   "roblox_yaw": 4.582648,
+   "roblox_scale": 0.079916,
+   "blender_box_m": [
+    9.49,
+    10.368,
+    11.65
+   ]
+  },
+  {
+   "plot": 1,
+   "sub": 0,
+   "kind": "town",
+   "building": "TownhouseNarrow",
+   "variant": 0,
+   "scale": 0.32857,
+   "centre_local": [
+    4.457,
+    -3.071
+   ],
+   "z": 1.369,
+   "yaw_local": 2.24745,
+   "turned": false,
+   "roblox_centre": [
+    -265.0389,
+    3.5783,
+    -151.361
+   ],
+   "roblox_yaw": 2.596515,
+   "roblox_scale": 0.115,
+   "blender_box_m": [
+    6.29,
+    9.16,
+    13.45
+   ]
+  },
+  {
+   "plot": 2,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "FishermanCottage",
+   "variant": 0,
+   "scale": 0.29929,
+   "centre_local": [
+    1.576,
+    0.211
+   ],
+   "z": 1.614,
+   "yaw_local": 2.46866,
+   "turned": false,
+   "roblox_centre": [
+    -261.2083,
+    2.7184,
+    -149.2625
+   ],
+   "roblox_yaw": 2.817729,
+   "roblox_scale": 0.104752,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 3,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "TownhouseWide",
+   "variant": 0,
+   "scale": 0.28653,
+   "centre_local": [
+    -6.028,
+    -3.084
+   ],
+   "z": 2.074,
+   "yaw_local": 3.66693,
+   "turned": false,
+   "roblox_centre": [
+    -255.1906,
+    3.5824,
+    -154.96
+   ],
+   "roblox_yaw": 4.015995,
+   "roblox_scale": 0.100285,
+   "blender_box_m": [
+    9.69,
+    8.84,
+    10.531
+   ]
+  },
+  {
+   "plot": 4,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "HarborHouse",
+   "variant": 0,
+   "scale": 0.26988,
+   "centre_local": [
+    -7.809,
+    -8.154
+   ],
+   "z": 1.075,
+   "yaw_local": 4.35775,
+   "turned": false,
+   "roblox_centre": [
+    -255.2513,
+    2.5645,
+    -160.3331
+   ],
+   "roblox_yaw": 4.706814,
+   "roblox_scale": 0.094458,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  },
+  {
+   "plot": 5,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "Tavern",
+   "variant": 0,
+   "scale": 0.2308,
+   "centre_local": [
+    5.909,
+    1.2
+   ],
+   "z": 4.086,
+   "yaw_local": 2.71051,
+   "turned": false,
+   "roblox_centre": [
+    -264.9426,
+    5.4491,
+    -146.8513
+   ],
+   "roblox_yaw": 3.059578,
+   "roblox_scale": 0.080782,
+   "blender_box_m": [
+    10.89,
+    11.88,
+    11.813
+   ]
+  },
+  {
+   "plot": 6,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "FishermanCottage",
+   "variant": 1,
+   "scale": 0.30382,
+   "centre_local": [
+    10.034,
+    -3.827
+   ],
+   "z": 1.599,
+   "yaw_local": 3.57896,
+   "turned": false,
+   "roblox_centre": [
+    -270.5374,
+    2.7201,
+    -150.164
+   ],
+   "roblox_yaw": 3.928022,
+   "roblox_scale": 0.106338,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 7,
+   "sub": 0,
+   "kind": "house",
+   "building": "MerchantHouse",
+   "variant": 0,
+   "scale": 0.21429,
+   "centre_local": [
+    -9.079,
+    0.368
+   ],
+   "z": 3.491,
+   "yaw_local": 2.44205,
+   "turned": false,
+   "roblox_centre": [
+    -251.1429,
+    5.0473,
+    -152.7592
+   ],
+   "roblox_yaw": 2.791115,
+   "roblox_scale": 0.075,
+   "blender_box_m": [
+    15.0,
+    17.26,
+    14.521
+   ]
+  },
+  {
+   "plot": 8,
+   "sub": 0,
+   "kind": "ell",
+   "building": "TownhouseWide",
+   "variant": 1,
+   "scale": 0.32417,
+   "centre_local": [
+    4.621,
+    5.005
+   ],
+   "z": 5.546,
+   "yaw_local": 2.9113,
+   "turned": false,
+   "roblox_centre": [
+    -262.4306,
+    7.2531,
+    -143.7158
+   ],
+   "roblox_yaw": 3.260369,
+   "roblox_scale": 0.113458,
+   "blender_box_m": [
+    9.69,
+    8.84,
+    10.531
+   ]
+  },
+  {
+   "plot": 9,
+   "sub": 0,
+   "kind": "house",
+   "building": "HarborHouse",
+   "variant": 1,
+   "scale": 0.32857,
+   "centre_local": [
+    10.9,
+    1.58
+   ],
+   "z": 3.869,
+   "yaw_local": 4.03195,
+   "turned": false,
+   "roblox_centre": [
+    -269.5027,
+    5.6825,
+    -144.7873
+   ],
+   "roblox_yaw": 4.381013,
+   "roblox_scale": 0.115,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  },
+  {
+   "plot": "lighthouse",
+   "sub": 0,
+   "kind": "lighthouse",
+   "building": "Lighthouse",
+   "variant": 0,
+   "scale": 0.34286,
+   "centre_local": [
+    14.2,
+    -10.0
+   ],
+   "z": 2.973,
+   "yaw_local": 1.19029,
+   "turned": false,
+   "roblox_centre": [
+    -276.5638,
+    5.8876,
+    -154.5402
+   ],
+   "roblox_yaw": 1.539356,
+   "roblox_scale": 0.12,
+   "blender_box_m": [
+    6.8,
+    6.8,
+    17.0
+   ]
+  }
+ ],
+ "triangles": {
+  "terrain": 16000,
+  "terrain_raw": 46814,
+  "dress": 7218,
+  "pines": 18738,
+  "buildings": 64239,
+  "building_objects": 11,
+  "total": 106195
+ },
+ "quay_blocks": 119,
+ "lane_steps": 15,
+ "retaining_walls": 24,
+ "shore_rocks": 35,
+ "boulders": 18,
+ "shrubs": 30,
+ "quay_props": 1,
+ "steep_stone_to_rock": 38,
+ "rock_to_turf": 750,
+ "landmarks": [
+  "lighthouse",
+  "watchtower"
+ ],
+ "problems": [],
+ "trees": 36,
+ "models_used": {
+  "ChandlerShop": 1,
+  "TownhouseNarrow": 1,
+  "FishermanCottage": 2,
+  "TownhouseWide": 2,
+  "HarborHouse": 2,
+  "Tavern": 1,
+  "MerchantHouse": 1
+ }
+}

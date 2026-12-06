@@ -1,0 +1,40 @@
+{
+ "island": "R4",
+ "kind": "reef",
+ "seed": 461,
+ "mirrored": true,
+ "rotation_deg": 340.0,
+ "position_blender": [
+  0.0,
+  -170.0
+ ],
+ "position_roblox": [
+  0.0,
+  170.0
+ ],
+ "buildings": [],
+ "triangles": {
+  "terrain": 11000,
+  "terrain_raw": 20634,
+  "dress": 4620,
+  "pines": 630,
+  "buildings": 0,
+  "building_objects": 0,
+  "total": 16250
+ },
+ "quay_blocks": 0,
+ "lane_steps": 0,
+ "retaining_walls": 0,
+ "shore_rocks": 151,
+ "boulders": 16,
+ "shrubs": 7,
+ "quay_props": 0,
+ "steep_stone_to_rock": 0,
+ "rock_to_turf": 3,
+ "landmarks": [
+  "beacon"
+ ],
+ "problems": [],
+ "trees": 3,
+ "models_used": {}
+}

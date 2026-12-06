@@ -1,0 +1,125 @@
+{
+ "island": "C5",
+ "kind": "cove",
+ "seed": 420,
+ "mirrored": false,
+ "rotation_deg": 255.0,
+ "position_blender": [
+  -300.0,
+  -0.0
+ ],
+ "position_roblox": [
+  -300.0,
+  0.0
+ ],
+ "buildings": [
+  {
+   "plot": 0,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 0,
+   "scale": 0.20861,
+   "centre_local": [
+    -4.236,
+    6.11
+   ],
+   "z": 2.467,
+   "yaw_local": 1.44786,
+   "turned": false,
+   "roblox_centre": [
+    -293.002,
+    3.2365,
+    -2.5105
+   ],
+   "roblox_yaw": 2.756862,
+   "roblox_scale": 0.073014,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  },
+  {
+   "plot": 1,
+   "sub": 0,
+   "kind": "cottage",
+   "building": "HarborHouse",
+   "variant": 0,
+   "scale": 0.28916,
+   "centre_local": [
+    5.431,
+    2.915
+   ],
+   "z": 2.03,
+   "yaw_local": 1.62024,
+   "turned": false,
+   "roblox_centre": [
+    -298.5897,
+    3.6268,
+    6.0005
+   ],
+   "roblox_yaw": 2.929233,
+   "roblox_scale": 0.101205,
+   "blender_box_m": [
+    7.89,
+    9.36,
+    11.041
+   ]
+  },
+  {
+   "plot": 2,
+   "sub": 0,
+   "kind": "hut",
+   "building": "FishermanCottage",
+   "variant": 1,
+   "scale": 0.24124,
+   "centre_local": [
+    -6.749,
+    4.087
+   ],
+   "z": 2.763,
+   "yaw_local": -0.3945,
+   "turned": false,
+   "roblox_centre": [
+    -294.3056,
+    3.6529,
+    -5.4613
+   ],
+   "roblox_yaw": 0.914494,
+   "roblox_scale": 0.084433,
+   "blender_box_m": [
+    11.345,
+    6.735,
+    7.38
+   ]
+  }
+ ],
+ "triangles": {
+  "terrain": 11998,
+  "terrain_raw": 23174,
+  "dress": 3222,
+  "pines": 2762,
+  "buildings": 8243,
+  "building_objects": 3,
+  "total": 26225
+ },
+ "quay_blocks": 0,
+ "lane_steps": 1,
+ "retaining_walls": 9,
+ "shore_rocks": 26,
+ "boulders": 12,
+ "shrubs": 24,
+ "quay_props": 0,
+ "steep_stone_to_rock": 0,
+ "rock_to_turf": 437,
+ "landmarks": [
+  "windmill"
+ ],
+ "problems": [],
+ "trees": 6,
+ "models_used": {
+  "HarborHouse": 1,
+  "FishermanCottage": 2
+ }
+}
