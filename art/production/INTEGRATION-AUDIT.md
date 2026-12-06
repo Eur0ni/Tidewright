@@ -195,3 +195,16 @@ Pictures: `Reviews/q24/` (five sheets and `q24-camera-demo.mp4`), frames in `Med
 **Tests:** runTests 94 / 94 in Studio (6 Dec, after all Q24 changes).
 
 **Untested:** a real phone, a controller, pinch, two players and a rejoin, the MicroProfiler, a published place.
+
+## 9. Q26 (6 Dec): close-inspection benchmark H1
+
+| What | State | How checked | Verdict |
+|---|---|---|---|
+| Why close zoom showed blocks | Board houses are settle_v4 boxes; kit v6 LOD0 is the same boxes; no board island ever had the harbor architecture | Read the kit and the manifests | Root cause |
+| H1 close-up | Approved harbor buildings (LOD1, miniature 0.075-0.115) on the same plots, new Blender quay, pier, lanes, walls, rocks, pines; ~110k triangles | Blender checks (plan = board, no overlap, nothing floating, on the terrain); Studio Play at 140/60/30, matching Blender renders (Reviews/Q26) | **Prototype, waiting for the owners** |
+| Switching | IslandLod0: within 90 studs, gone past 120, max 2 (1 on phones); at 140 the normal strategy island stays | Studio Play, DevIslandLod0 on/off | Works |
+| Rings and lanes up close | Ring fades 110 to 35 studs (keeps 30%), near lanes 100 to 30 (keep 35%) | Studio shots at 30 | Works; ring still a faint band at 30 |
+| Cost | +0.6 ms render CPU, +0.8 ms GPU at 30 studs | ProbePerf, see PERFORMANCE.md | Acceptable on this laptop |
+
+**Untested:** a phone, the other 20 islands (not built until the owners accept H1), the repeat-model rule (two
+repeats), MicroProfiler.

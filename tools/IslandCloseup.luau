@@ -18,12 +18,17 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local IslandCloseup = {}
 
+-- (required as a Clone, so script.Parent is nil: the data modules are found in ServerStorage.Tools)
+local function tool(name: string): any
+	return require((ServerStorage :: any).Tools:FindFirstChild(name):Clone())
+end
+
 local function data(): any
-	return require((script.Parent :: any).IslandCloseupData:Clone())
+	return tool("IslandCloseupData")
 end
 
 local function harborData(): any
-	return require((script.Parent :: any).HarborV2Data:Clone())
+	return tool("HarborV2Data")
 end
 
 local function parts(root: Instance): { BasePart }
@@ -54,6 +59,14 @@ local function boxIn(R: CFrame, list: { BasePart }): (Vector3, Vector3)
 	end
 	return lo, hi
 end
+
+-- the part colour under the pine textures (as tools/HarborV2.LOOK): the needle core's alpha shows it (Overlay) and the
+-- trunk has no image at all; left alone, Import 3D's grey makes white trees
+local PINE_LOOK: { [string]: { any } } = {
+	NeedleCore = { Enum.Material.LeafyGrass, Color3.fromRGB(60, 74, 44) },
+	NeedleCards = { Enum.Material.LeafyGrass, Color3.fromRGB(64, 80, 46) },
+	Trunk = { Enum.Material.Wood, Color3.fromRGB(86, 66, 50) },
+}
 
 local function quiet(p: BasePart, query: boolean)
 	p.Anchored = true
@@ -146,6 +159,11 @@ function IslandCloseup.build(id: string): (Model?, string)
 				table.insert(missing, "centre of " .. key)
 			end
 			quiet(p, key:find("Terrain") ~= nil)
+			for kind, look in PINE_LOOK do
+				if key:find("_" .. kind) then
+					p.Material, p.Color = look[1], look[2]
+				end
+			end
 			p.CastShadow = true
 			nGround += 1
 		end

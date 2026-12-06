@@ -200,3 +200,18 @@ Studio caps at 60 fps, so the frame time sits at 16.7 ms either way; compare ren
   +5 MB, one 28 ms spike the first time it is built. A selection adds 160 parts (one 30 ms CPU spike on the first one).
 - Zoom sweep 600 to 30: p95 frame 18.3 ms, one single 30.8 ms spike.
 - Not measured: draw calls and triangles (MicroProfiler), a phone.
+
+## Q26 close-inspection H1 (6 Dec, Q26) - Studio Play on this laptop (Intel HD 520), not a phone
+Seat 1, camera held on H1, DevIslandLod0 flipped live, medians of 8 s samples (Studio caps at 60 fps).
+
+| Sample | Render CPU ms (med / p95) | Render GPU ms (med / p95) | Parts in Workspace |
+|---|---:|---:|---:|
+| 140 studs, close-up on (not shown at 140: it starts at 90) | 4.08 / 6.44 | 2.63 / 4.24 | 830 |
+| 140 studs, close-up off | 4.25 / 6.83 | 2.63 / 2.92 | 830 |
+| 30 studs, close-up on | 5.09 / 7.03 | 3.70 / 4.06 | 950 |
+| 30 studs, close-up off | 4.48 / 6.38 | 2.86 / 4.51 | 836 |
+
+- Cost of the close-up island at 30 studs: about **+0.6 ms render CPU and +0.8 ms GPU**, +114 parts, ~110k
+  triangles. Memory 1,954-1,988 MB either way (noise is bigger than the difference); textures 80-81 MB: the buildings
+  reuse the harbor's uploaded textures, the ground adds two 1024 images.
+- Not measured: a phone (the close-up is limited to one island there), draw calls (MicroProfiler).

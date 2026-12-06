@@ -411,6 +411,28 @@ for rank, i in enumerate(order):
 
 placed = []
 facts_b = []
+from mathutils.bvhtree import BVHTree
+_bm = bmesh.new()
+_bm.from_mesh(t.data)                              # island-local coordinates, as the plan
+GROUND = BVHTree.FromBMesh(_bm)
+_bm.free()
+
+
+def ground_z(c, yaw, hw, hd):
+    """The real terrain mesh under a footprint (median of a 3 x 3 grid inside 70% of it): what the building stands on."""
+    zs = []
+    for u in (-0.7, 0.0, 0.7):
+        for v in (-0.7, 0.0, 0.7):
+            q = S.frame(c, yaw)(u * hw, v * hd, 0)
+            hit = GROUND.ray_cast(Vector((q.x, q.y, 60.0)), Vector((0, 0, -1)))
+            if hit[0] is not None:
+                zs.append(hit[0].z)
+    zs.sort()
+    if not zs:
+        print("GROUND none under", c)
+    return zs[len(zs) // 2] if zs else None
+
+
 for i, b in enumerate(town):
     name, turn = assign[i]
     rel, W, D, centred = BUILD[name]
@@ -420,6 +442,13 @@ for i, b in enumerate(town):
     s = max(S_MIN, min(S_MAX, fit(name, b, turn)))
     ob = bpy.data.objects.new("H1_%s_%d" % (name, i), src.data)
     tints(ob, src)
+    bw, bd = (hi.x - lo.x) * s * M2S / 2, (hi.y - lo.y) * s * M2S / 2
+    if turn:
+        bw, bd = bd, bw
+    gz = ground_z(b["c"], b["yaw"], bw, bd)
+    if gz is not None and abs(gz - b["z"]) > 0.02:
+        print("GROUND plot %d %s: pad %.2f, terrain %.2f" % (i, name, b["z"], gz))
+        b = dict(b, z=gz)
     off = Matrix.Translation(Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
     ob.matrix_basis = (Matrix.Translation(Vector((b["c"].x, b["c"].y, b["z"]))) @ Matrix.Rotation(b["yaw"] + (math.pi / 2 if turn else 0.0), 4, "Z")
                        @ Matrix.Scale(s * M2S, 4) @ off)

@@ -252,17 +252,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
-- 2026-12-06 evening (Claude, second laptop, branch `dev/integration`): **Q26 close-inspection benchmark (H1) in
-  progress.** Why the 30-stud view showed blocks: the board islands never had detailed architecture (settle_v4 boxes,
-  ~145 triangles a house; kit v6 "LOD0" is the same boxes on denser terrain). Fix in work: `art/production/islands/closeup/`
-  rebuilds H1 from its board seed (same plots, paths, quay, trees) with the nine approved harbor buildings' LOD1 at
-  miniature scale (0.075-0.115 of true size; already uploaded in `tools/HarborV2Art`, so no new building assets),
-  new Blender quay wall, pier, cobbled paths, garden walls, shore rocks, pines2 trees (~110k triangles in all).
-  Roblox side written, not yet tested: `tools/IslandCloseup.luau` (+ data from `closeup/closeup_data.js`), IslandArt
-  shows it behind `DevIslandLod0` (IslandLod0 budget 200k), rings and near lanes fade below ~100 studs. **Next:** the
-  final Blender renders (140/60/30) and the bake/export (`closeup/export_home_closeup.py`) were stopped by low memory
-  on this laptop: run them one at a time with Studio closed, then Import 3D the glb, pack `assets/BoardCloseup/H1Ground`,
-  run `closeup_data.js`, build, Studio shots at 140/60/30 and render CPU/GPU on/off (test/studio/AuditProbe ProbePerf).
+- 2026-12-06 evening (Claude, second laptop, branch `dev/integration`): **Q26 close-inspection benchmark (H1) built and
+  tested in Studio, waiting for the owners' yes** (prototype rule: do not apply to the other 20 islands before it).
+  H1 shows the approved harbor buildings at miniature scale with new Blender quay, pier, lanes, walls and pines when
+  the camera is within 90 studs (switch `DevIslandLod0`); cost +0.6 ms CPU / +0.8 ms GPU at 30 studs. How it works and
+  how to re-import: `art/production/islands/closeup/README.md`; review sheet `Reviews/Q26/` (local). Open: two repeated
+  building models (palette swap), flat grass (shrubs), then one island kind at a time (great, cove, reef) after the yes.
+  No wildlife work until the benchmark is accepted.
 - 2026-12-06 later (Claude, second laptop, branch `dev/integration`): **Q24 done as prototypes behind switches**
   (`tools/DevBuild.luau`; Studio Play, device emulation at 667x315 and 844x390; runTests 94/94). The harbor is hidden
   from the board during a match (`Match/SceneSplit`, confirmed 0 parts in all six seats); the Q24 sea and thinner
