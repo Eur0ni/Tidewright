@@ -9,14 +9,20 @@
 -- - Forts: the island's own fort model, its flag in the owner's colour, following the island's LOD.
 -- - Q23: with the lines switch (DevLinesV2, Match/BoardDress) the ring is the approved torus instead of 32 flat pieces:
 --   one part per island (tube 0.7 in the owner's colour, 0.45 in pale stone when free), as the board v5 renders.
+-- - Q25: DevIslandLod0 = true shows an island's close-up model (a child "LOD0" next to LOD1 / LOD2, with an optional
+--   "Triangles" attribute) for at most two islands at a time (one on phones) when the camera comes within 90 studs,
+--   dropping it past 120 (IslandLod0). Inert while no island has a LOD0 (none does yet: INTEGRATION-AUDIT section 9).
+--   A LOD0 without its own fort borrows the LOD1 fort, which sits on the same attachment point.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Map = require(ReplicatedStorage.Shared.Config.Map)
 local Seats = require(ReplicatedStorage.Shared.Config.Seats)
 local IslandLod = require(script.Parent.IslandLod)
+local IslandLod0 = require(script.Parent.IslandLod0)
 local ArtBerths = require(script.Parent.ArtBerths)
 local BoardDress = require(script.Parent.BoardDress)
 local TestBuild = require(script.Parent.Parent.TestBuild)
@@ -36,10 +42,14 @@ type Entry = {
 	ring: { BasePart },
 	torus: { owned: MeshPart, free: MeshPart }?,
 	centre: Vector3,
+	hasFort: boolean,
+	shown: number?, -- the level on screen (0, 1 or 2)
+	tris0: number, -- LOD0 triangles (0 = this island has no LOD0)
 }
 
 local entries: { [string]: Entry } = {}
 local lodState: IslandLod.State = {}
+local lod0State: IslandLod0.State = IslandLod0.newState()
 local hidden: { [Instance]: { [string]: any } } = {}
 local folder: Folder? = nil
 local lodConn: RBXScriptConnection? = nil
@@ -155,14 +165,34 @@ local function makeTorus(id: string, parent: Instance): { owned: MeshPart, free:
 	return pair :: any
 end
 
+-- where each fort belongs for the level on screen: its own LOD model, or LOD0 for the LOD1 fort when LOD0 has none
+local function placeForts(e: Entry)
+	for l, fort in e.forts do
+		local home = e.lods[l]
+		if l == 1 and e.shown == 0 and e.forts[0] == nil then
+			home = e.lods[0]
+		end
+		fort.Parent = if e.hasFort then home else nil
+	end
+end
+
 local function setLevel(id: string, level: number)
 	local e = entries[id]
 	if not e then
 		return
 	end
+	if level == 0 and not e.lods[0] then
+		level = lodState[id] or 2
+	end
+	e.shown = level
 	for l, m in e.lods do
 		m.Parent = if l == level then e.art else nil
 	end
+	placeForts(e)
+end
+
+local function lod0On(): boolean
+	return TestBuild.devSwitches() and Workspace:GetAttribute("DevIslandLod0") == true
 end
 
 local function updateLods()
@@ -174,8 +204,25 @@ local function updateLods()
 	for id, e in entries do
 		centres[id] = e.centre
 	end
+	local dirty: { [string]: boolean } = {}
 	for _, id in IslandLod.update(lodState, camera.CFrame.Position, centres) do
-		setLevel(id, lodState[id])
+		dirty[id] = true
+	end
+	-- Q25: the close-up detail for the one or two islands nearest the camera (only islands that have a LOD0)
+	local close: { [string]: IslandLod0.Island } = {}
+	if lod0On() then
+		for id, e in entries do
+			if e.tris0 > 0 then
+				close[id] = { centre = e.centre, tris = e.tris0 }
+			end
+		end
+	end
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	for _, id in IslandLod0.update(lod0State, camera.CFrame.Position, close, { max = if touch then 1 else 2 }) do
+		dirty[id] = true
+	end
+	for id in dirty do
+		setLevel(id, if lod0State.active[id] then 0 else lodState[id])
 	end
 end
 
@@ -201,8 +248,9 @@ function IslandArt.paint(board: any)
 			p.Color = colour
 			p.Transparency = if owner > 0 then 0.1 else 0.75
 		end
-		for l, fort in e.forts do
-			fort.Parent = if hasFort then e.lods[l] else nil
+		e.hasFort = hasFort
+		placeForts(e)
+		for _, fort in e.forts do
 			local flag = fort:FindFirstChild("FortFlag")
 			if flag and flag:IsA("BasePart") then
 				flag.Color = if owner > 0 then Seats.color(owner) else RIM
@@ -225,8 +273,18 @@ function IslandArt.start()
 		if src and old then
 			hideOld(old)
 			local model = src:Clone() :: Model
-			local e: Entry = { art = model, lods = {}, forts = {}, ring = {}, torus = nil, centre = Vector3.new(island.x, 0, island.z) }
-			for l = 1, 2 do
+			local e: Entry = {
+				art = model,
+				lods = {},
+				forts = {},
+				ring = {},
+				torus = nil,
+				centre = Vector3.new(island.x, 0, island.z),
+				hasFort = false,
+				shown = nil,
+				tris0 = 0,
+			}
+			for l = 0, 2 do
 				local lod = model:FindFirstChild("LOD" .. l)
 				if lod and lod:IsA("Model") then
 					e.lods[l] = lod
@@ -234,6 +292,11 @@ function IslandArt.start()
 					if fort and fort:IsA("Model") then
 						e.forts[l] = fort
 						fort.Parent = nil
+					end
+					if l == 0 then
+						lod.Parent = nil -- shown only when IslandLod0 picks the island
+						local n = lod:GetAttribute("Triangles")
+						e.tris0 = if type(n) == "number" then n else IslandLod0.TRIS[ArtBerths.island(island.id).kind] or 12000
 					end
 				end
 			end
@@ -246,6 +309,7 @@ function IslandArt.start()
 		end
 	end
 	table.clear(lodState)
+	lod0State = IslandLod0.newState()
 	f.Parent = Workspace
 	folder = f
 	if RunService:IsStudio() then
@@ -278,6 +342,7 @@ function IslandArt.stop()
 	end
 	table.clear(entries)
 	table.clear(lodState)
+	lod0State = IslandLod0.newState()
 	restoreOld()
 end
 

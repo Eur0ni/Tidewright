@@ -65,4 +65,27 @@ function WhaleSchedule.step(w: Watch, now: number, dt: number, match: number, bu
 	return w, events, false
 end
 
+-- Dev checks (Q25): the server time of this match's next "show" (the whale breaking the surface) after `now`, found
+-- by playing the schedule forward exactly as a client does (a hand-over to a whale that is already up is not a
+-- surfacing: only the brain's own show event counts) (steps of `step` seconds, default 0.25), or nil within
+-- `horizon` seconds (default two watches). Studio's DevWhaleSeek uses it to wind the clock to just before a surfacing,
+-- so the whale, its foam, spout and splash timing can be checked on demand instead of waiting up to ten minutes.
+function WhaleSchedule.nextShow(now: number, match: number, build: Build, horizon: number?, step: number?): number?
+	local dt = step or 0.25
+	local limit = now + (horizon or 2 * WhaleSchedule.PERIOD)
+	local w = WhaleSchedule.at(now, match, build)
+	local t = now
+	while t < limit do
+		t += dt
+		local events
+		w, events = WhaleSchedule.step(w, t, dt, match, build)
+		for _, e in events do
+			if e.kind == "show" then
+				return t
+			end
+		end
+	end
+	return nil
+end
+
 return WhaleSchedule

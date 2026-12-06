@@ -125,6 +125,20 @@ local function lodFor(distance: number, minLod: number): number
 	return math.max(if distance < LOD_NEAR then 0 elseif distance < LOD_MID then 1 else 2, minLod)
 end
 
+-- Studio checks (Q25, DevWhaleSeek): the server time of this match's next surfacing after `now` (WhaleSchedule.nextShow
+-- with the same whale every client builds below), or nil
+function WhaleRoblox.nextShow(now: number, match: number): number?
+	return WhaleSchedule.nextShow(now, match, function(seed: number, t: number): WhaleBrain.Brain
+		local rng = Random.new(seed)
+		return WhaleBrain.atTime({
+			path = WhalePath,
+			random = function()
+				return rng:NextNumber()
+			end,
+		}, t)
+	end)
+end
+
 function WhaleRoblox.start(o: Options)
 	local animator = o.model:FindFirstChildWhichIsA("Animator", true)
 	assert(animator, "WhaleRoblox: the whale needs an AnimationController with an Animator")

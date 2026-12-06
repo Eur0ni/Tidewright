@@ -301,6 +301,10 @@ function PactService.turnStart(match: number)
 	turnOf = board.turn
 	linesThisTurn = 0
 	local t = token
+	local dev = (api.state :: any).devScript -- a dev visual check (VisualScenarios): no AI offers when it asks for quiet
+	if dev and dev.quiet then
+		return
+	end
 	for i, seat in api.state.seats do
 		if seat.kind == "bot" then
 			local wait = AI.OFFER_DELAY[1] + rngTalk:NextNumber() * (AI.OFFER_DELAY[2] - AI.OFFER_DELAY[1])

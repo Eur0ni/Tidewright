@@ -17,6 +17,7 @@ local View = require(script.Parent.View)
 local PactService = require(script.Parent.PactService)
 local TalkService = require(script.Parent.TalkService)
 local Rejoin = require(script.Parent.Rejoin)
+local VisualScenarios = require(script.Parent.VisualScenarios)
 local Check = require(script.Parent.Parent.Util.Check)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local Analytics = require(script.Parent.Parent.Analytics)
@@ -35,6 +36,9 @@ local state = {
 	before = nil :: Rules.Board?, -- the board before the last Tide (for the animation)
 	serial = 0,
 	match = 0,
+	-- dev only (DevTools `scenario vis...`, Match/VisualScenarios): fixed orders per turn and seat instead of the AI's
+	-- plan, unlisted seats hold, no AI offers. nil in every real match.
+	devScript = nil :: VisualScenarios.Script?,
 }
 MatchService.state = state
 
@@ -168,9 +172,12 @@ local function runMatch(match: number)
 		local board = state.board :: Rules.Board -- RE-READ: AnswerPact replaced the board during orders
 		PactService.lock()
 		local orders: Rules.Orders = { moves = {}, builds = {}, forts = {} }
+		local scripted = if state.devScript then VisualScenarios.ordersFor(state.devScript, board.turn, #state.seats) else nil
 		for i, seat in state.seats do
 			local pending = state.pending[i]
-			if seat.kind == "bot" or MatchService.autoplay then
+			if scripted then
+				pending = scripted[i] -- a dev visual check: the scenario's orders, nothing random
+			elseif seat.kind == "bot" or MatchService.autoplay then
 				-- AI captains plan now, on their own view (they never see anyone's orders: everyone moves at once).
 				local view = View.botBoard(board, i)
 				local ctx = BotDiplomat.context(view, i, rngLock)
@@ -231,9 +238,10 @@ local function runMatch(match: number)
 end
 
 -- Starts a match with these humans (at most 6), AI captains in the other seats. `board` = a fixed start board
--- (DevTools scenarios); its seat count wins.
-function MatchService.start(humans: { Player }, seatCount: number?, board: Rules.Board?)
+-- (DevTools scenarios); its seat count wins. `devScript` = fixed orders for a visual check (VisualScenarios), dev only.
+function MatchService.start(humans: { Player }, seatCount: number?, board: Rules.Board?, devScript: VisualScenarios.Script?)
 	local count = if board then board.seats else seatCount or Balance.SEATS
+	state.devScript = devScript
 	state.match += 1
 	state.seats = {}
 	local names = table.clone(BotCaptain.NAMES)

@@ -98,4 +98,18 @@ return function(t: any)
 			end
 		end
 	end)
+
+	t.test("Q25 dev seek: nextShow finds the moment the whale breaks the surface", function()
+		for n = 0, 30 do
+			local now = NOW0 + n * 97.3
+			local at = WhaleSchedule.nextShow(now, MATCH, build)
+			assert(at ~= nil and at > now, ("start %.1f: no surfacing found"):format(now))
+			-- a client that starts just before `at` sees the whale under water, one that starts just after sees it up
+			local _, _, before = WhaleBrain.clipNow(WhaleSchedule.at(at - 0.5, MATCH, build).brain)
+			local _, _, after = WhaleBrain.clipNow(WhaleSchedule.at(at + 0.5, MATCH, build).brain)
+			t.expect.equal(before, false)
+			t.expect.truthy(after)
+		end
+	end)
+
 end

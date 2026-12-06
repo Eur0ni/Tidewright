@@ -10,6 +10,7 @@ local View = require(script.Parent.View)
 local PactService = require(script.Parent.PactService)
 local TalkService = require(script.Parent.TalkService)
 local Scenarios = require(script.Parent.Scenarios)
+local VisualScenarios = require(script.Parent.VisualScenarios)
 local DevTools = require(script.Parent.Parent.Util.DevTools)
 
 local MatchDevTools = {}
@@ -151,9 +152,16 @@ function MatchDevTools.init(M: any)
 		return `seat {k}: {#ids} ships sent, {total - #ids} hidden; {table.concat(ids, " ")}`
 	end)
 	DevTools.register("scenario", function(player, id: string?)
+		local vis = (VisualScenarios.ALL :: any)[id or ""]
+		if type(vis) == "function" then
+			-- a visual check: fixed board AND fixed orders (no AI randomness, no AI offers); the rules are the real ones
+			local s = vis()
+			M.start({ player }, nil, Rules.copy(s.board), s.script)
+			return `{s.id}: {s.title}\n- {table.concat(s.check, "\n- ")}`
+		end
 		local make = (Scenarios :: any)[id or ""]
 		if type(make) ~= "function" then
-			return "scenario helpfort | oath"
+			return "scenario helpfort | oath | visforts | viscontest | viscolours | vistide"
 		end
 		local s = make()
 		M.start({ player }, nil, Rules.copy(s.board))
