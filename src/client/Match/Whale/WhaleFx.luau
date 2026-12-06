@@ -49,16 +49,20 @@ WhaleFx.SPECS = {
 		accel = { 1.2, -7, 0 }, drag = 1.1, flat = false, light = 0, color = { 228, 234, 236 }, rot = { -6, 6 },
 		back = 0, atSpout = true, upright = true, squash = { { 0, 1.4 }, { 0.5, 0.8 }, { 1, 0.1 } },
 	},
-	-- a ring of foam that spreads where the back breaks the surface or slides under
+	-- a patch of foam that spreads where the back breaks the surface or slides under
+	-- Q24 (owners: "bright circular dive foam rings"): it starts fainter and greyer, grows less, and is gone sooner;
+	-- the four pieces turn more, so their overlap reads as an irregular patch instead of one white ring
 	foam = {
-		texture = "foam", count = 4, lifetime = { 2.6, 3.6 }, speed = { 0.05, 0.05 }, spread = { 0, 0 },
-		size = { { 0, 3 }, { 1, 9 } }, transparency = { { 0, 0.35 }, { 0.6, 0.6 }, { 1, 1 } },
-		accel = { 0, 0, 0 }, drag = 0, flat = true, light = 0, color = { 230, 238, 240 }, rot = { -10, 10 }, back = 0,
+		texture = "foam", count = 4, lifetime = { 1.8, 2.8 }, speed = { 0.05, 0.05 }, spread = { 0, 0 },
+		size = { { 0, 3.5 }, { 0.5, 6 }, { 1, 7 } }, transparency = { { 0, 0.58 }, { 0.3, 0.7 }, { 0.7, 0.9 }, { 1, 1 } },
+		accel = { 0, 0, 0 }, drag = 0, flat = true, light = 0, color = { 204, 216, 214 }, rot = { -40, 40 }, back = 0,
 	},
 	-- a soft trail of churned water behind it while it swims at the surface
+	-- Q24 ("disconnected wake pieces"): wider pieces from the start, more of them, shorter lives (rate x lifetime, the
+	-- particles alive at once, stays 27-28), fading in instead of popping, so they overlap into one trail
 	wake = {
-		texture = "wake", rate = 6, lifetime = { 3, 4.5 }, speed = { 0.05, 0.05 }, spread = { 0, 0 },
-		size = { { 0, 2.2 }, { 1, 5 } }, transparency = { { 0, 0.55 }, { 0.5, 0.75 }, { 1, 1 } },
+		texture = "wake", rate = 8, lifetime = { 2.4, 3.4 }, speed = { 0.05, 0.05 }, spread = { 0, 0 },
+		size = { { 0, 3.2 }, { 1, 5.5 } }, transparency = { { 0, 0.85 }, { 0.12, 0.64 }, { 0.55, 0.8 }, { 1, 1 } },
 		accel = { 0, 0, 0 }, drag = 0, flat = true, light = 0, color = { 226, 236, 238 }, rot = { -5, 5 }, back = 4,
 	},
 	-- the flukes going down: a burst of drops that falls back, and a little foam
@@ -70,7 +74,7 @@ WhaleFx.SPECS = {
 } :: { [string]: Spec }
 
 -- the wake's rate per whale state (particles a second, before quality)
-WhaleFx.WAKE = { Under = 0, Surface = 4, Swim = 6, Dive = 3 } :: { [string]: number }
+WhaleFx.WAKE = { Under = 0, Surface = 5, Swim = 8, Dive = 4 } :: { [string]: number }
 
 WhaleFx.SECOND_PUFF = { delay = 0.25, share = 0.4 } -- a blow has two parts: a smaller puff a moment after the first
 WhaleFx.BUDGET = 150 -- particles alive at once, at most (computers; phones and tablets run at quality 0.5)

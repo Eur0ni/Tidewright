@@ -252,6 +252,16 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-06 later (Claude, second laptop, branch `dev/integration`): **Q24 done as prototypes behind switches**
+  (`tools/DevBuild.luau`; Studio Play, device emulation at 667x315 and 844x390; runTests 94/94). The harbor is hidden
+  from the board during a match (`Match/SceneSplit`, confirmed 0 parts in all six seats); the Q24 sea and thinner
+  lanes (`assets/BoardQ24`, uploaded under Eur0ni); selection v3 (`Match/SelectionMarks`, the gold disc gone);
+  names by zoom (`Match/BoardLabels`); the Phase B camera (`StrategyCamera` V2, 600 to 30 studs); the close-up ship
+  near the camera; a smoother whale wake; `DevPhoneFirst = "on"` in the dev build only (players keep "off"). Results
+  and what is untested: `art/production/INTEGRATION-AUDIT.md` section 8; pictures `Reviews/q24/`. **Not done:** the
+  whale silhouette and its tail / splash timing; the contested zigzag and the fort badges next to the new names in a
+  real match; a close-up island LOD0 (the camera shows LOD1 at 30 studs). **Owner:** pinch and controller on real
+  devices, and whether these prototypes go further (`art/production/INTEGRATION-PLAN.md`, owner checklist 7).
 - 2026-12-06 (Claude, second laptop, branch `dev/integration`): **Q23 forensic review done in Studio Play** (not on a
   phone, not with two players). Imported once each (Creator Eur0ni): the textured islands (`assets/BoardArtV6`) and the
   board dress (`assets/BoardDress`: dashed lanes, torus rings); the sea tuned to the board v5 render, its swell layer

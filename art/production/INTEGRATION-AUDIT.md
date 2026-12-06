@@ -1,4 +1,4 @@
-# Integration forensic review (Q23, 5-6 Dec 2026)
+# Integration forensic review (Q23 and Q24, 5-6 Dec 2026)
 
 The owners: "the board still looks like the old Tidewright. Do not consider Phase A artistically accepted yet." This
 file says what Studio **really draws**, element by element, against the approved Blender presentation (Q20 board v5,
@@ -171,3 +171,27 @@ before Q23: 69-77 MB), meshes 9 MB.
 - The owner checklist in `INTEGRATION-PLAN.md`: two players and a rejoin, a real phone and a controller, the
   MicroProfiler.
 - Phase B camera design (`PHASE-B-CAMERA.md`): start from p01-p03 (the crowded phone board). No new wildlife first.
+
+## 8. Q24 (6 Dec): harbor fix, board atmosphere, selection v3, labels, Phase B camera
+All behind development switches in `tools/DevBuild.luau` (all on in the dev build; `DevBuild.off()` gives today's
+game back): `DevSceneSplit`, `DevSeaQ24`, `DevLanesQ24`, `DevSelectionV3`, `DevLabelsV2`, `DevCameraV2`, and
+`DevPhoneFirst = "on"` (the phone-first HUD in the dev build only; `PhoneFirst.DEFAULT` stays "off" for players).
+Pictures: `Reviews/q24/` (five sheets and `q24-camera-demo.mp4`), frames in `Media/q24/` (not in Git).
+
+| Item | What changed | Level | Status |
+|---|---|---|---|
+| Harbor intrusion | `Match/SceneSplit`: during a match the client hides `Dock`, `MooredShipV2` and the characters (LocalTransparencyModifier and Enabled, originals saved and put back; collisions and the server untouched) | Studio Play | **Confirmed**: probe counts 0 harbor parts in all six seats, at 760 and at 140 by the harbor edge (Q23 with the split off: Dock ~230 parts, the character 22, the moored ship 4). After the match the harbor draws again with the same counts. |
+| Sea | Four vertex-colour tiles (`assets/BoardQ24`, deep / coastal shelf / shallows from `export_board_q24_glb.py`); the mottle layer is off and the old water part hidden locally under the tiles | Studio Play | **Prototype**. No stripes or tiling seen at the grazing seat 2; tint 182 to keep it off turquoise. |
+| Lanes | Three thinner, quieter meshes (far / mid / near) swapped by camera distance with a 25-stud dead band; all 45 connections | Studio Play, device emulation | **Prototype**; legible at 600 / 300 / 140 on PC and at 667x315 and 844x390. |
+| Selection v3 | `Match/SelectionMarks`: ivory arcs with a dark edge (selected), dotted rings (may sail there), four ticks (mouse hover), rust zigzag (contested). No glow, no disc; the home's brass disc is hidden | Studio Play; offline colour-vision filter | **Prototype**. Reads over the yellow player's ring. Under simulated deuteranopia, protanopia and tritanopia the shapes still separate the three states (sheet 5). The contested zigzag is **untested** (needs a bounce in a Tide). |
+| Names by zoom | `Match/BoardLabels`: homes always; great ports and coves under 380; reefs under 160; the selected island and its targets first; never under the HUD, never over another name or a board sign (the "Your harbor" sign, fort badges) | Studio Play, device emulation | **Prototype**. PC 600: 6 homes. 667x315 old phone HUD: 3 at 600, **0 at 300 and 120** (the old HUD covers the bay); phone-first HUD: 3 at 600, 4 at 300. 844x390 phone-first: 4 at 600, 6 with the home selected; at 120 / 60 the selected island's name hides because the tutorial card covers that spot (by design: never under the HUD). |
+| Fort indicator | Kept as approved (`DevFortDefence`); names now avoid the badges | Code only for Q24 | Badge itself confirmed in Q23; **untested** next to the Q24 names (no fort was built in these runs). |
+| Phase B camera | `Match/StrategyCamera` V2: 600 to 30 studs, toward the cursor or pinch, leans in below 140, turns below 200 (Q/E, right drag, two-finger turn, right stick), focus (F, double tap), back to the bay (button, Backspace, Home, R3); the eye stays out of islands, ships and forts | Studio Play (PC mouse and keys) | **Prototype**. Pinch, two-finger turn and the controller are **untested** (no touch screen or pad here). |
+| Close ships | `ShipArt`: the close-up ship (LOD0) for at most two ships within 60 studs (back out at 80); never on phones | Studio Play | **Prototype**. Count goes 1, 0, 1 with the dead band. |
+| Islands up close | No island LOD0 exists; at 30 studs they show LOD1 | Studio Play | **Gap to report**: faceted but sound, no holes found. Never all 21 at LOD0 (there is none). |
+| Whale | One continuous wake trail, tapered dive foam (`WhaleFx`), same particle budget | Studio Play | **Prototype**. The dark silhouette against the sea is **not fixed**; tail and splash timing not tuned. |
+| Phone HUD | Phone-first HUD in the dev build; "Whole bay" sits in the free bay's bottom-left corner on it | Device emulation (not a phone) | **Prototype**; no label-on-label or label-under-HUD seen at 667x315 and 844x390. |
+
+**Tests:** runTests 94 / 94 in Studio (6 Dec, after all Q24 changes).
+
+**Untested:** a real phone, a controller, pinch, two players and a rejoin, the MicroProfiler, a published place.

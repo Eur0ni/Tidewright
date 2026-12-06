@@ -1097,3 +1097,17 @@ receiver); it takes about two minutes for 1,000 ids.
 | 140664753843131 | Mesh | Eur0ni (User) | HarborHouse_LOD0_LANTERNGLASS | Tools.HarborV2Art, Workspace.Dock |
 | 140667298021776 | Mesh | Eur0ni (User) | ShipSmall__Metal__C_2B2B2D | Assets.Ships |
 | 140722821185278 | Mesh | Eur0ni (User) | lamp_post_Dressed_005 | Tools.HarborV2Art, Workspace.Dock |
+
+## Added in Q24 (6 Dec 2026, not in the Q22 count above)
+Uploaded free with the 3D Importer under Creator "Me" (Eur0ni); saved in `assets/BoardQ24/`. Only these sea ids are
+used: the first sea upload (linear vertex colours, it drew black) is not referenced anywhere.
+
+| Asset id | Type | Creator | Name | Used in |
+|---|---|---|---|---|
+| 79374224855131 | Mesh | Eur0ni (User) | BoardLanes_far | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+| 107026612198111 | Mesh | Eur0ni (User) | BoardLanes_mid | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+| 93089107847259 | Mesh | Eur0ni (User) | BoardLanes_near | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+| 78330514169899 | Mesh | Eur0ni (User) | SeaQ24_1 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+| 103006059593664 | Mesh | Eur0ni (User) | SeaQ24_2 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+| 74252830369776 | Mesh | Eur0ni (User) | SeaQ24_3 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+| 110633925549852 | Mesh | Eur0ni (User) | SeaQ24_4 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |

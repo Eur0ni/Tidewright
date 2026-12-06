@@ -12,6 +12,7 @@ local Map = require(ReplicatedStorage.Shared.Config.Map)
 local MatchState = require(script.Parent.MatchState)
 local Style = require(script.Parent.Parent.Ui.Style)
 local Strings = require(script.Parent.Parent.Ui.Strings)
+local SelectionMarks = require(script.Parent.SelectionMarks)
 
 local HarborMarker = {}
 
@@ -57,7 +58,9 @@ local function build(seat: number)
 	ring.CFrame = CFrame.new(home.x, 0.35, home.z) * CFrame.Angles(0, 0, math.rad(90))
 	ring.Color = Style.BRASS
 	ring.Material = Enum.Material.Neon
-	ring.Transparency = 0.55
+	-- Q24: with the outline selection (DevSelectionV3) no filled brass disc: from the board it read as a solid gold
+	-- selection disc on your home (owners' Q23 review). The sign and your own ring still show your harbor.
+	ring.Transparency = if SelectionMarks.enabled() then 1 else 0.55
 	ring.Parent = f
 
 	-- The sign: anchored to an invisible point over the island, always on top so the camera never loses it.

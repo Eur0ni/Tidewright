@@ -65,9 +65,15 @@ draft PR #14 (`art/blender-production`) untouched. The development place is `Bui
    view (the budgets are in `PERFORMANCE.md`).
 5. **The selection and the dashes** (`INTEGRATION-AUDIT.md` section 6; pictures b01, b02, s01-s03, t08): keep today's
    gold disc, take `prototypes/selection-v2`, or ask for a stronger pass; and whether the dashes are re-exported
-   thinner. (The defence indicator was approved for the dev build in Q23 and is in, `DevFortDefence`.)
+   thinner. (The defence indicator was approved for the dev build in Q23 and is in, `DevFortDefence`.) **Decided in
+   Q24:** the gold disc is rejected and thinner lanes approved; selection v3 and the thinner lanes are in (item 7).
 6. **Zrzy69: nothing left.** The whale runs on the server clock without a server change (Q23), and the PactService
    error came from our own test calls (DESIGN.md, Notes for Claude).
+7. **Q24 (6 Dec), check with your own hands** (`INTEGRATION-AUDIT.md` section 8, `Reviews/q24/`): pinch zoom and the
+   two-finger turn on a real phone, the controller (right stick turns below 200 studs, R3 goes back to the bay), and
+   whether the new sea, lanes, selection v3, names by zoom and the closer camera go further. The phone-first HUD is on
+   in the dev build only.
+
 
 ## Before any stage: decisions for the owners (once)
 1. **Who owns the uploads.** Meshes, images and animations must belong to the account or group that will publish the

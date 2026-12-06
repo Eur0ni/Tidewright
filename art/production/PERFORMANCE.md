@@ -182,3 +182,21 @@ Roblox. Nothing here has been tested in Studio.
 - Twin Lanterns 11,344 / 3,000 / 402 on one 1024 set (512 for LOD1).
 - Reef fort 1,341 / 1,191 / 279; the board's forts at LOD1 1,211, LOD2 289.
 - Whale effects: at most about 150 particles alive at once (computers), half on phones; only around a surfacing or a dive.
+
+## Q24 board atmosphere and camera (6 Dec, Q24) - Studio Play on this laptop (Intel HD 520), not a phone
+Studio caps at 60 fps, so the frame time sits at 16.7 ms either way; compare render CPU / GPU time from Stats
+(medians of 10-12 s samples, same camera, switches flipped live).
+
+| Sample | Render GPU ms | Render CPU ms |
+|---|---:|---:|
+| Seat 1, Q23 look | 5.42 / 5.65 | 5.89 / 5.21 |
+| Seat 1, Q24 | 4.41 / 4.56 | 5.02 / 4.84 |
+| Seat 2, Q23 look | 5.49 / 5.62 | - |
+| Seat 2, Q24 | 4.50 / 4.44 | - |
+
+- The first Q24 run was ~0.3 ms **more** GPU (home at 60: 6.19 vs 5.87): the tiles drew over the old water part. With
+  that part hidden locally under the tiles Q24 is about 1 ms cheaper.
+- Memory about 2,050 MB in Studio either way (textures 75 MB). Close ship LOD0: +0.37 ms render CPU, no GPU change,
+  +5 MB, one 28 ms spike the first time it is built. A selection adds 160 parts (one 30 ms CPU spike on the first one).
+- Zoom sweep 600 to 30: p95 frame 18.3 ms, one single 30.8 ms spike.
+- Not measured: draw calls and triangles (MicroProfiler), a phone.

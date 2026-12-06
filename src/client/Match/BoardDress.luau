@@ -11,11 +11,23 @@
 --                      the same switch (Match/IslandArt: the approved torus, one part per island instead of 32).
 -- Assets: ReplicatedStorage.Assets.BoardDress (meshes) and Match/BoardDressData (picture ids), both from one Import 3D
 -- of board_dress.glb under the game's owner.
+-- Q24 (owners' review of Q23):
+--   DevSeaQ24 = true   with DevSeaV2: the sea becomes four opaque tiles of one grid whose colour is in its vertex
+--                      colours (art/production/islands/export_board_q24_glb.py): deep blue-green with broad soft
+--                      variation, lighter coastal shelves that follow each real coast and loose banks between islands.
+--                      No see-through layer (the mottle Texture is not made): cheaper than Q23 and no tiling pattern.
+--                      The Q23 shallow and foam pictures stay on top. The water part stays underneath (the harbor).
+--   DevLanesQ24 = true with DevLinesV2: thinner dashes, three widths of the same dashes (1.3 / 0.9 / 0.55 studs)
+--                      shown by camera distance, so the lanes read on a phone at full zoom and stay thin up close.
+-- Assets: ReplicatedStorage.Assets.BoardQ24 (one Import 3D of board_q24.glb).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local RunService = game:GetService("RunService")
+
 local TestBuild = require(script.Parent.Parent.TestBuild)
+local StrategyCamera = require(script.Parent.StrategyCamera)
 local Data = require(script.Parent.BoardDressData)
 
 local BoardDress = {}
@@ -33,6 +45,35 @@ BoardDress.SHALLOW = { colour = Color3.fromRGB(62, 116, 110), transparency = 0.4
 BoardDress.FOAM = { colour = Color3.fromRGB(208, 216, 214), transparency = 0.4 } -- restrained (Q23 brief)
 BoardDress.LANE = { colour = Color3.fromRGB(188, 198, 200), transparency = 0.3 }
 
+-- Q24
+BoardDress.Q24 = {
+	-- multiplies the vertex colours (exported x1.3): 196 shows them as made. 182 in Studio Play (6 Dec): at 196 the
+	-- shelves read too turquoise under Studio's low sun
+	SEA_TINT = Color3.fromRGB(182, 182, 182),
+	SEA_Y = 0.03, -- the tiles' surface: over the water part (0), under the shore pictures (0.055)
+	-- each tile's vertex-box centre (board_q24.json); Import 3D turned the meshes 180 degrees about Y, so they turn back
+	TILES = {
+		SeaQ24_1 = Vector3.new(-512, 0, 512),
+		SeaQ24_2 = Vector3.new(512, 0, 512),
+		SeaQ24_3 = Vector3.new(-512, 0, -512),
+		SeaQ24_4 = Vector3.new(512, 0, -512),
+	},
+	LANES = {
+		far = { colour = Color3.fromRGB(186, 194, 194), transparency = 0.35 },
+		mid = { colour = Color3.fromRGB(186, 194, 194), transparency = 0.42 },
+		near = { colour = Color3.fromRGB(186, 194, 194), transparency = 0.5 },
+	},
+	FAR_AT = 380, -- camera distance (studs): the far dashes beyond this, the near ones under NEAR_AT, mid between
+	NEAR_AT = 160,
+	BAND = 25, -- hysteresis, so a level doesn't flicker at the threshold
+}
+
+local function q24(): Folder?
+	local a = ReplicatedStorage:FindFirstChild("Assets")
+	local d = a and a:FindFirstChild("BoardQ24")
+	return if d and d:IsA("Folder") then d else nil
+end
+
 local function dress(): Folder?
 	local a = ReplicatedStorage:FindFirstChild("Assets")
 	local d = a and a:FindFirstChild("BoardDress")
@@ -41,6 +82,17 @@ end
 
 function BoardDress.seaEnabled(): boolean
 	return TestBuild.devSwitches() and Workspace:GetAttribute("DevSeaV2") == true and Data.mottle ~= ""
+end
+
+function BoardDress.seaQ24Enabled(): boolean
+	local d = q24()
+	return BoardDress.seaEnabled() and Workspace:GetAttribute("DevSeaQ24") == true and d ~= nil and d:FindFirstChild("SeaQ24_4") ~= nil
+end
+
+function BoardDress.lanesQ24Enabled(): boolean
+	local d = q24()
+	return BoardDress.linesEnabled() and Workspace:GetAttribute("DevLanesQ24") == true and d ~= nil
+		and d:FindFirstChild("BoardLanes_far") ~= nil and d:FindFirstChild("BoardLanes_near") ~= nil
 end
 
 function BoardDress.linesEnabled(): boolean
@@ -87,6 +139,7 @@ local function seaOff()
 	if w and seaSaved then
 		w.Color = seaSaved.Color
 		w.Reflectance = seaSaved.Reflectance
+		w.LocalTransparencyModifier = 0
 		for _, t in w:GetChildren() do
 			if t:IsA("Texture") and t:GetAttribute("SeaV2") then
 				t:Destroy()
@@ -130,7 +183,10 @@ local function seaOn()
 	seaSaved = { Color = w.Color, Reflectance = w.Reflectance }
 	w.Color = BoardDress.SEA
 	w.Reflectance = BoardDress.SEA_REFLECTANCE
-	layer(w, "SeaMottle", Data.mottle, BoardDress.MOTTLE)
+	local tiles = BoardDress.seaQ24Enabled()
+	if not tiles then
+		layer(w, "SeaMottle", Data.mottle, BoardDress.MOTTLE)
+	end
 	if BoardDress.SWELL then
 		layer(w, "SeaSwell", Data.swell, BoardDress.SWELL)
 	end
@@ -147,6 +203,28 @@ local function seaOn()
 		end
 		p.Parent = f
 	end
+	if tiles then
+		local src = q24() :: Folder
+		for name, centre in BoardDress.Q24.TILES do
+			local m = (src:FindFirstChild(name) :: MeshPart):Clone()
+			m.Anchored = true
+			m.CanCollide = false
+			m.CanQuery = false
+			m.CanTouch = false
+			m.CastShadow = false
+			m.Material = Enum.Material.Plastic -- as the water part: no white sun sheen at seat 2 (Q22 proposal D)
+			m.Reflectance = BoardDress.SEA_REFLECTANCE
+			m.Color = BoardDress.Q24.SEA_TINT
+			m.CFrame = CFrame.new(centre.X, BoardDress.Q24.SEA_Y, centre.Z) * CFrame.Angles(0, math.pi, 0)
+			m.Parent = f
+		end
+	end
+	-- the four tiles cover the whole 2048-stud water part, so it is not drawn under them (Studio Play, 6 Dec: drawn
+	-- twice it cost about 0.5 ms render GPU). Collision and the harbor are untouched (a client-only draw setting).
+	if tiles then
+		w.LocalTransparencyModifier = 1
+	end
+	f:SetAttribute("Q24", tiles)
 	f.Parent = Workspace
 	seaFolder = f
 end
@@ -154,11 +232,52 @@ end
 -- ---------------------------------------------------------------- the lanes
 local lanes: BasePart? = nil
 local hiddenStrips: { BasePart } = {}
+local q24Lanes: { [string]: BasePart } = {}
+local laneLevel: string? = nil
+local laneConn: RBXScriptConnection? = nil
+
+-- which lane width for this camera distance (with a dead band round each threshold)
+function BoardDress.laneLevel(current: string?, d: number): string
+	local Q = BoardDress.Q24
+	local want = if d >= Q.FAR_AT then "far" elseif d < Q.NEAR_AT then "near" else "mid"
+	if current == nil or current == want then
+		return want
+	end
+	if current == "far" and d > Q.FAR_AT - Q.BAND then
+		return "far"
+	end
+	if current == "near" and d < Q.NEAR_AT + Q.BAND then
+		return "near"
+	end
+	if current == "mid" and d < Q.FAR_AT + Q.BAND and d >= Q.NEAR_AT - Q.BAND then
+		return "mid"
+	end
+	return want
+end
+
+local function showLaneLevel(level: string)
+	if level == laneLevel then
+		return
+	end
+	laneLevel = level
+	for name, m in q24Lanes do
+		m.Transparency = if name == level then BoardDress.Q24.LANES[name].transparency else 1
+	end
+end
 
 local function linesOff()
-	if lanes then
+	if lanes and not lanes:GetAttribute("Q24") then
 		lanes:Destroy()
-		lanes = nil
+	end
+	lanes = nil
+	for _, m in q24Lanes do
+		m:Destroy()
+	end
+	table.clear(q24Lanes)
+	laneLevel = nil
+	if laneConn then
+		laneConn:Disconnect()
+		laneConn = nil
 	end
 	for _, p in hiddenStrips do
 		if p.Parent then
@@ -172,21 +291,56 @@ local function linesOn()
 	if lanes then
 		return
 	end
-	local d = dress() :: Folder
-	local m = (d:FindFirstChild("BoardLanes") :: MeshPart):Clone()
-	m.Anchored = true
-	m.CanCollide = false
-	m.CanQuery = false
-	m.CanTouch = false
-	m.CastShadow = false
-	m.Material = Enum.Material.SmoothPlastic
-	m.Color = BoardDress.LANE.colour
-	m.Transparency = BoardDress.LANE.transparency
-	-- the mesh is centred on the bay; just over the shore pictures (top 0.08). Import 3D turns every model 180 degrees
-	-- about Y, so it is turned back (without it the three centre islands' lanes land mirrored; checked in Studio)
-	m.CFrame = CFrame.new(0, 0.16, 0) * CFrame.Angles(0, math.pi, 0)
-	m.Parent = Workspace
-	lanes = m
+	if BoardDress.lanesQ24Enabled() then
+		local src = q24() :: Folder
+		for _, level in { "far", "mid", "near" } do
+			local t = src:FindFirstChild("BoardLanes_" .. level)
+			if t and t:IsA("MeshPart") then
+				local m = t:Clone()
+				m.Name = "BoardLanes_" .. level
+				m.Anchored = true
+				m.CanCollide = false
+				m.CanQuery = false
+				m.CanTouch = false
+				m.CastShadow = false
+				m.Material = Enum.Material.SmoothPlastic
+				m.Color = BoardDress.Q24.LANES[level].colour
+				m.Transparency = 1
+				m.CFrame = CFrame.new(0, 0.16, 0) * CFrame.Angles(0, math.pi, 0) -- as the Q23 lanes (Import 3D turn)
+				m:SetAttribute("Q24", true)
+				m.Parent = Workspace
+				q24Lanes[level] = m
+			end
+		end
+		local acc = 1
+		laneConn = RunService.Heartbeat:Connect(function(dt)
+			acc += dt
+			if acc < 0.2 then
+				return
+			end
+			acc = 0
+			local d = if StrategyCamera.isActive() then StrategyCamera.distance() else 600
+			showLaneLevel(BoardDress.laneLevel(laneLevel, d))
+		end)
+		showLaneLevel("far")
+		lanes = q24Lanes.far
+	else
+		local d = dress() :: Folder
+		local m = (d:FindFirstChild("BoardLanes") :: MeshPart):Clone()
+		m.Anchored = true
+		m.CanCollide = false
+		m.CanQuery = false
+		m.CanTouch = false
+		m.CastShadow = false
+		m.Material = Enum.Material.SmoothPlastic
+		m.Color = BoardDress.LANE.colour
+		m.Transparency = BoardDress.LANE.transparency
+		-- the mesh is centred on the bay; just over the shore pictures (top 0.08). Import 3D turns every model 180 degrees
+		-- about Y, so it is turned back (without it the three centre islands' lanes land mirrored; checked in Studio)
+		m.CFrame = CFrame.new(0, 0.16, 0) * CFrame.Angles(0, math.pi, 0)
+		m.Parent = Workspace
+		lanes = m
+	end
 	local bay = Workspace:FindFirstChild("Bay")
 	local old = bay and bay:FindFirstChild("Lanes")
 	if old then
@@ -202,6 +356,12 @@ end
 local onLines: (() -> ())? = nil
 
 local function apply()
+	if seaFolder and seaFolder:GetAttribute("Q24") ~= BoardDress.seaQ24Enabled() then
+		seaOff()
+	end
+	if lanes and (next(q24Lanes) ~= nil) ~= BoardDress.lanesQ24Enabled() then
+		linesOff()
+	end
 	if BoardDress.seaEnabled() then
 		seaOn()
 	else
@@ -218,6 +378,8 @@ end
 function BoardDress.init(linesChanged: (() -> ())?)
 	onLines = linesChanged
 	Workspace:GetAttributeChangedSignal("DevSeaV2"):Connect(apply)
+	Workspace:GetAttributeChangedSignal("DevSeaQ24"):Connect(apply)
+	Workspace:GetAttributeChangedSignal("DevLanesQ24"):Connect(apply)
 	Workspace:GetAttributeChangedSignal("DevLinesV2"):Connect(function()
 		apply()
 		if onLines then
@@ -233,6 +395,7 @@ function BoardDress.init(linesChanged: (() -> ())?)
 		local a = ReplicatedStorage:WaitForChild("Assets", 30)
 		if a then
 			a:WaitForChild("BoardDress", 30)
+			a:WaitForChild("BoardQ24", 10)
 		end
 		apply()
 	end)

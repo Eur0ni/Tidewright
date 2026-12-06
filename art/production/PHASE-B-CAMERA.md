@@ -1,6 +1,7 @@
-# Phase B: the closer inspection camera (design, not built)
+# Phase B: the closer inspection camera (Q24: built as a prototype behind `DevCameraV2`)
 
-**Status (5 Dec 2026):** design only. The owners said the extended camera comes next, but only after the board looks
+**Status (6 Dec 2026):** built in Q24 as a prototype, see "What was built" at the end. The design below is from 5 Dec:
+design only. The owners said the extended camera comes next, but only after the board looks
 acceptable from today's camera (Q23). Nothing here is in `src/`. Code read: `src/client/Match/StrategyCamera.luau`,
 `IslandLod.luau`, `IslandArt.luau`, `Whale/WhaleRoblox.luau`.
 
@@ -64,3 +65,17 @@ At 1080p with field of view 50, one stud covers about 1080 / (2 x d x tan 25°) 
 2. From those pictures, a list of asset gaps (forts and foam first), each with a fix and a cost.
 3. Performance on vs off at the closest view (median and p95 frame time, memory), as in `PERFORMANCE.md`.
 4. Owner review. Only "put it in" moves it into `src/`.
+
+## What was built (Q24, 6 Dec): behind `DevCameraV2`, a prototype
+- **Zoom:** continuous from 600 (the strategic view) to 30 studs, toward the cursor (mouse wheel) or the pinch centre;
+  the ground point under the cursor stays put. The pitch eases from the strategic angle to 32 degrees below 140.
+- **Focus and back:** F or a double tap focuses the island (60 studs); "Whole bay" (button), Backspace, Home or R3 go
+  back to the remembered strategic view. The camera never moves to wildlife.
+- **Turning:** only below 200 studs (Q/E, right-mouse drag, two-finger turn, the right stick); above 300 it turns back to
+  the seat's own heading, so the board always reads the same way at full zoom.
+- **Safety:** the eye slides in front of islands, ships and forts and stays 3 studs above the ground; the look point eases
+  to the ground height, so no clipping into cliffs was seen at 30 studs from the front, back or side.
+- **Detail:** the two nearest ships within 60 studs show the close-up ship (LOD0), back at 80 (never on phones). Islands
+  have no LOD0: up close they are LOD1 (faceted). A close-up island pass is an asset gap for the owners.
+- **Checked:** Studio Play with mouse and keys (`Reviews/q24/q24-3-camera-close.jpg`, `q24-camera-demo.mp4`).
+  **Not checked:** pinch, touch turning, a controller, a real phone.

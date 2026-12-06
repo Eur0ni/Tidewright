@@ -17,6 +17,10 @@ local TideSailing = require(script.Parent.TideSailing)
 local ShipArt = require(script.Parent.ShipArt)
 local ArtBerths = require(script.Parent.ArtBerths)
 local IslandArt = require(script.Parent.IslandArt)
+local SelectionMarks = require(script.Parent.SelectionMarks)
+local BoardLabels = require(script.Parent.BoardLabels)
+local PhoneFirst = require(script.Parent.Parent.Ui.PhoneFirst)
+local StrategyCamera = require(script.Parent.StrategyCamera)
 local TestBuild = require(script.Parent.Parent.TestBuild)
 
 local BoardView = {}
@@ -364,6 +368,21 @@ end
 -- The selected island gets a brass ring; `targets` (where the selected ship can sail) get a faint one each.
 function BoardView.select(island: string?, targets: { string }?)
 	targetRings:ClearAllChildren()
+	BoardLabels.setFocus(island, targets)
+	if SelectionMarks.enabled() then
+		-- Selection v3 (Q24): outline shapes instead of the disc and the faint target rings
+		selectionRing.Transparency = 1
+		SelectionMarks.show(island, targets)
+		-- the island panel covers the bottom third: slide a chosen island up into the free sea (Studio Play, 6 Dec: a
+		-- home chosen at the start view sat under the panel, its selection hidden). The phone-first HUD does its own.
+		local info = island and Map.get(island)
+		if info and not PhoneFirst.active() then
+			local vp = Workspace.CurrentCamera.ViewportSize
+			StrategyCamera.keepInView(Vector3.new(info.x, 0, info.z), vp.X * 0.22, vp.Y * 0.22, vp.X * 0.78, vp.Y * 0.66)
+		end
+		return
+	end
+	SelectionMarks.show(nil, nil)
 	for _, id in targets or {} do
 		local info = Map.get(id) :: Map.Island
 		local radius = IslandArt.ringRadius(id) or SIZE[info.kind] -- the board art is wider than today's islands
@@ -513,6 +532,7 @@ local function showLabels(on: boolean)
 			d.Enabled = on
 		end
 	end
+	BoardLabels.setAllowed(on) -- by zoom and free space (DevLabelsV2)
 end
 
 function BoardView.clear()
@@ -547,6 +567,11 @@ function BoardView.init()
 		CanQuery = false,
 	})
 	selectionRing.Parent = folder
+	SelectionMarks.init(function(id: string): number
+		local info = Map.get(id) :: Map.Island
+		return IslandArt.ringRadius(id) or SIZE[info.kind]
+	end, StrategyCamera.islandAt)
+	BoardLabels.init()
 
 	-- The ship art switch (ShipArt, v1/v2) changed: draw every ship again from the same board. Looks only; the board,
 	-- the berths and the tap boxes are the same for both.

@@ -37,7 +37,13 @@ local PITCH_SIN = math.sin(math.rad(52)) -- the strategy camera looks 52 degrees
 local SEA = Color3.fromRGB(46, 66, 80) -- tools/BuildWorld WATER
 
 type Look = { sail: string, hull: string, parts: CosmeticArt.Wear }
-type Entry = { model: Model, root: BasePart, lods: { [number]: Model }, shown: number }
+type Entry = { model: Model, root: BasePart, lods: { [number]: Model }, shown: number, seat: number }
+-- Phase B (DevCameraV2): the close-up ship (LOD0, 37,830 triangles) for the ships right by the camera. Key CLOSE in
+-- Entry.lods (0 means "nothing shown yet"). Closer than CLOSE_IN studs from the camera it comes in, farther than
+-- CLOSE_OUT it goes back; at most CLOSE_MAX ships at once (the nearest); made the first time it is needed. Never on a
+-- phone or tablet (Layout.compact), like the whale's LOD0.
+local CLOSE = 3
+ShipArt.CLOSE_IN, ShipArt.CLOSE_OUT, ShipArt.CLOSE_MAX = 60, 80, 2
 local entries: { Entry } = {}
 local level = 2
 
@@ -179,6 +185,9 @@ local function show(entry: Entry, lod: number)
 	end
 	-- BoardView fades a ship by setting the Transparency of the parts it can see, so the detail level coming in takes
 	-- over the one going out: a ship fading into the fog never pops back fully visible when the camera zooms.
+	if lod == CLOSE and entry.lods[CLOSE] == nil and entry.lods[1] == nil then
+		return
+	end
 	local alpha = 0
 	local old = entry.lods[entry.shown]
 	if old then
@@ -191,6 +200,20 @@ local function show(entry: Entry, lod: number)
 		old.Parent = nil
 	end
 	local new = entry.lods[lod]
+	if new == nil and lod == CLOSE then
+		local wear = look(entry.seat)
+		local piece = ShipArt.closeUp(wear.sail, wear.hull, Seats.color(entry.seat), wear.parts)
+		local near = entry.lods[1]
+		if not (piece and near) then
+			return
+		end
+		-- the same length as the board ship (the close-up is 17 studs long, the board ship smaller)
+		local a, b = near:GetExtentsSize(), piece:GetExtentsSize()
+		piece:ScaleTo(piece:GetScale() * (math.max(a.X, a.Z) / math.max(b.X, b.Z)))
+		piece.Name = "Art0"
+		entry.lods[CLOSE] = piece
+		new = piece
+	end
 	for _, p in new:GetDescendants() do
 		if p:IsA("BasePart") and not p:GetAttribute(HIDDEN) then
 			p.Transparency = alpha
@@ -238,7 +261,7 @@ function ShipArt.make(seat: number): Model?
 		lods[lod] = copy
 	end
 	ring(root, colour, model)
-	local entry: Entry = { model = model, root = root, lods = lods, shown = 0 }
+	local entry: Entry = { model = model, root = root, lods = lods, shown = 0, seat = seat }
 	show(entry, level)
 	table.insert(entries, entry)
 	model.AncestryChanged:Connect(function(_, parent)
@@ -318,11 +341,43 @@ RunService.Heartbeat:Connect(function()
 	if want ~= level then
 		level = want
 	end
+	-- the close transition: the nearest ships within CLOSE_IN (kept until CLOSE_OUT), at most CLOSE_MAX
+	local close: { [Entry]: boolean } = {}
+	if TestBuild.devSwitches() and Workspace:GetAttribute("DevCameraV2") == true and not Layout.compact() then
+		local eye = camera.CFrame.Position
+		local near: { { e: Entry, d: number } } = {}
+		for _, entry in entries do
+			if entry.model.Parent then
+				local d = (entry.root.Position - eye).Magnitude
+				if d < (if entry.shown == CLOSE then ShipArt.CLOSE_OUT else ShipArt.CLOSE_IN) then
+					table.insert(near, { e = entry, d = d })
+				end
+			end
+		end
+		table.sort(near, function(x, y)
+			return x.d < y.d
+		end)
+		for i = 1, math.min(#near, ShipArt.CLOSE_MAX) do
+			close[near[i].e] = true
+		end
+	end
 	for _, entry in entries do
-		if entry.shown ~= level and entry.model.Parent then
-			show(entry, level)
+		local want = if close[entry] then CLOSE else level
+		if entry.shown ~= want and entry.model.Parent then
+			show(entry, want)
 		end
 	end
 end)
+
+-- how many board ships show the close-up model now (tests and the probe)
+function ShipArt.closeCount(): number
+	local n = 0
+	for _, entry in entries do
+		if entry.shown == CLOSE then
+			n += 1
+		end
+	end
+	return n
+end
 
 return ShipArt

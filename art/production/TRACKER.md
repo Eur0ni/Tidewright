@@ -5,6 +5,11 @@ Material review ready > Export ready.
 - Each asset lives in its own folder here, with its .blend, build script, references, renders and a README.
 - Visual references: `art/TIDEWRIGHT_Art_Pack` (not in Git, 182 MB).
 - The approved ship (`prototypes/blender-ship`) is the quality bar and is never rebuilt.
+- **Q24 (6 Dec), Studio Play and device emulation, prototypes behind switches:** `INTEGRATION-AUDIT.md` section 8.
+  The harbor no longer shows from the board (confirmed, 0 parts in all six seats); vertex-colour sea with coastal
+  shelves (`assets/BoardQ24`, about 1 ms cheaper GPU); thinner lanes by zoom; selection v3 (arcs, dotted rings, no
+  disc); names by zoom; the Phase B camera to 30 studs (`PHASE-B-CAMERA.md`). Pictures and the demo video:
+  `Reviews/q24/` (not in Git). Gap: islands have no close-up LOD0.
 - **Q23 forensic review (6 Dec), checked in Studio Play:** `INTEGRATION-AUDIT.md`. Textured islands, the blue-green sea
   with shallows and foam, dashed lanes and torus rings imported (Creator Eur0ni) and seen at all six seats, 600 / 300 /
   140 and in phone emulation; fort badge, harbor names and the whale clock tested; the sea's swell layer dropped after a

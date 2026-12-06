@@ -15,6 +15,8 @@
 --   Workspace attribute ProbeWhaleCam = <studs> follows this client's whale from the board side at that distance and
 --     sends "WHALE tracks [..]" (clip lengths: 4 Swim, 10 Surface, 8 Dive) whenever its clip changes (nil stops).
 --   Workspace attribute ProbeKill = "Name;Name" removes Workspace objects of those names on this client (a cost split).
+--   Q24: Workspace attribute ProbeIntrude = "<label>" lists every drawn thing inside the camera view that is not part
+--     of the board (by top-level Workspace object, with examples): the harbor intrusion check. Characters count too.
 -- Lines go to ReplicatedStorage.StageEReport (a RemoteEvent the test script creates and prints).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -513,6 +515,131 @@ Workspace:GetAttributeChangedSignal("ProbeKill"):Connect(function()
 		end
 	end
 	send("KILL " .. spec .. " removed " .. n)
+end)
+-- Q24: what is drawn in view that does not belong to the board
+local BOARD = {
+	Bay = true, ClientIslandArt = true, ClientSeaV2 = true, ClientShips = true, ClientOrders = true, ClientTargets = true,
+	ClientForts = true, ClientFog = true, ClientHarborMarker = true, ClientSelection = true, WhaleArt = true, Terrain = true,
+	Camera = true, BoardLanes = true, BoardLanes_far = true, BoardLanes_mid = true, BoardLanes_near = true,
+}
+Workspace:GetAttributeChangedSignal("ProbeIntrude"):Connect(function()
+	local label = Workspace:GetAttribute("ProbeIntrude")
+	if type(label) ~= "string" then
+		return
+	end
+	task.wait(0.3)
+	local camera = Workspace.CurrentCamera
+	local vp = camera.ViewportSize
+	local function inView(p: Vector3): boolean
+		local s, on = camera:WorldToViewportPoint(p)
+		return on and s.Z > 0 and s.X >= 0 and s.Y >= 0 and s.X <= vp.X and s.Y <= vp.Y
+	end
+	local byRoot: { [string]: { n: number, ex: { string } } } = {}
+	local function note(root: string, what: string)
+		local r = byRoot[root]
+		if not r then
+			r = { n = 0, ex = {} }
+			byRoot[root] = r
+		end
+		r.n += 1
+		if #r.ex < 6 and not table.find(r.ex, what) then
+			table.insert(r.ex, what)
+		end
+	end
+	for _, top in Workspace:GetChildren() do
+		if not BOARD[top.Name] then
+			local list = top:GetDescendants()
+			table.insert(list, top)
+			for _, d in list do
+				if d:IsA("BasePart") and d.Transparency < 0.98 and d.LocalTransparencyModifier < 0.98 then
+					local cf, size = d.CFrame, d.Size / 2
+					local seen = inView(cf.Position)
+					if not seen then
+						for _, sx in { -1, 1 } do
+							for _, sy in { -1, 1 } do
+								for _, sz in { -1, 1 } do
+									if not seen and inView(cf * Vector3.new(size.X * sx, size.Y * sy, size.Z * sz)) then
+										seen = true
+									end
+								end
+							end
+						end
+					end
+					-- the sea part is part of the board even though it is huge
+					if seen then
+						local model = d:FindFirstAncestorOfClass("Model")
+						note(top.Name, (if model and model ~= top then model.Name .. "/" else "") .. d.Name)
+					end
+				elseif (d:IsA("BillboardGui") or d:IsA("SurfaceGui")) and d.Enabled then
+					local a = d.Parent
+					if a and a:IsA("BasePart") and inView(a.Position) then
+						note(top.Name, "gui:" .. d.Name)
+					end
+				elseif (d:IsA("ParticleEmitter") or d:IsA("Light") or d:IsA("Beam")) and (d :: any).Enabled then
+					local a = d.Parent
+					if a and a:IsA("BasePart") and inView(a.Position) then
+						note(top.Name, d.ClassName .. ":" .. d.Name)
+					end
+				end
+			end
+		end
+	end
+	local parts = {}
+	local total = 0
+	for root, r in byRoot do
+		total += r.n
+		table.insert(parts, `{root}={r.n} [{table.concat(r.ex, ", ")}]`)
+	end
+	table.sort(parts)
+	local v1, v1n = 0, 0
+	local dock = Workspace:FindFirstChild("Dock")
+	local ms = dock and dock:FindFirstChild("MooredShip")
+	if ms then
+		for _, p in ms:GetDescendants() do
+			if p:IsA("BasePart") and p.Name ~= "Root" and p.Transparency < 0.98 then
+				v1n += 1
+				if p.LocalTransparencyModifier < 0.98 then
+					v1 += 1
+				end
+			end
+		end
+	end
+	table.insert(parts, `v1ship drawn {v1}/{v1n}, v2 {tostring(Workspace:FindFirstChild("MooredShipV2") ~= nil)}`)
+	local cf = camera.CFrame
+	send(`INTRUDE {label} total={total} cam=({math.floor(cf.X)},{math.floor(cf.Y)},{math.floor(cf.Z)}) {table.concat(parts, " | ")}`)
+end)
+-- Q24: the new modules' state on this client
+Workspace:GetAttributeChangedSignal("ProbeDiag"):Connect(function()
+	local out = {}
+	for _, name in { "SceneSplit", "SelectionMarks", "BoardLabels", "BoardDress", "StrategyCamera", "ShipArt" } do
+		local ok, m = pcall(require, client.Match:FindFirstChild(name))
+		if not ok then
+			table.insert(out, name .. " ERR " .. tostring(m))
+		else
+			local bits = {}
+			for _, fn in { "enabled", "seaQ24Enabled", "lanesQ24Enabled", "seaEnabled", "linesEnabled", "shown", "count", "distance", "isHidden", "closeCount" } do
+				if type(m[fn]) == "function" then
+					local ok2, v = pcall(m[fn])
+					table.insert(bits, fn .. "=" .. tostring(if ok2 then v else "err"))
+				end
+			end
+			table.insert(out, name .. " " .. table.concat(bits, ","))
+		end
+	end
+	local sel = Workspace:FindFirstChild("ClientSelection")
+	table.insert(out, "ClientSelection " .. tostring(sel and #sel:GetChildren()))
+	local ships = Workspace:FindFirstChild("ClientShips")
+	local ring = ships and ships:FindFirstChild("Selection")
+	table.insert(out, "disc " .. tostring(ring and (ring :: any).Transparency))
+	local sea = Workspace:FindFirstChild("ClientSeaV2")
+	if sea then
+		local t = sea:FindFirstChild("SeaQ24_1")
+		table.insert(out, "seaQ24 attr " .. tostring(sea:GetAttribute("Q24")) .. " tile " .. tostring(t and (t :: any).Color))
+	end
+	for _, k in { "DevSelectionV3", "DevLabelsV2", "DevSeaQ24", "DevLanesQ24", "DevCameraV2", "DevSceneSplit" } do
+		table.insert(out, k .. "=" .. tostring(Workspace:GetAttribute(k)))
+	end
+	send("DIAG " .. table.concat(out, " | "))
 end)
 send(labels())
 send("PROBE ready")

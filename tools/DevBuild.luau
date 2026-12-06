@@ -24,6 +24,14 @@ DevBuild.SWITCHES = {
 	DevLinesV2 = true, -- the approved dashed lanes and torus ownership rings (Q23, Match/BoardDress, Match/IslandArt)
 	DevFortDefence = true, -- the fort defence badge, board and island panel (Q23, approved for the development build)
 	DevWhale = true, -- the living whale on the board during a match (Stage D, Match/WhaleLive, assets/WhaleV2)
+	-- Q24 prototypes (owners' Q23 review), all client-only and reversible:
+	DevSceneSplit = true, -- the spawn harbor and the characters are not drawn while the board is shown (Match/SceneSplit)
+	DevSeaQ24 = true, -- the sea as one opaque vertex-coloured grid: depth, coastal shelves, banks; no mottle layer
+	DevLanesQ24 = true, -- thinner, quieter dashes in three widths by zoom (Match/BoardDress, assets/BoardQ24)
+	DevSelectionV3 = true, -- outline selection: arcs, ticks, dotted and zigzag rings; no gold disc (Match/SelectionMarks)
+	DevLabelsV2 = true, -- island names by zoom, never over each other or under the HUD (Match/BoardLabels)
+	DevCameraV2 = true, -- Phase B: zoom to 30 studs toward the cursor, lean in, turn, focus, back to the bay
+	DevPhoneFirst = "on", -- phones: the phone-first HUD, Layout B "Ship's Log" (Ui/PhoneFirst; PCs are not affected)
 } :: { [string]: any }
 
 function DevBuild.report(): string
