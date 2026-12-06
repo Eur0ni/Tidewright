@@ -21,13 +21,14 @@ local Data = require(script.Parent.BoardDressData)
 local BoardDress = {}
 
 -- the look, tuned in Studio Play against the approved renders (Media/q23-audit): one place to change it
-BoardDress.SEA = Color3.fromRGB(28, 66, 70) -- deep water (board v5 sea: #14333a..#1b3e41 under a 48-degree sun)
+BoardDress.SEA = Color3.fromRGB(20, 47, 51) -- deep water (board v5 sea: #14333a..#1b3e41 under a 48-degree sun;
+-- Studio's low sun and ambient light it up, so the part colour sits darker than the render's pixels)
 BoardDress.SEA_REFLECTANCE = 0.08 -- today 0.2: the sky's clouds made dark navy blotches
-BoardDress.MOTTLE = { colour = Color3.fromRGB(64, 112, 108), transparency = 0.55, studs = 512 }
-BoardDress.SWELL = { colour = Color3.fromRGB(150, 182, 180), transparency = 0.78, studs = 128 }
-BoardDress.SHALLOW = { colour = Color3.fromRGB(70, 128, 120), transparency = 0.25 }
-BoardDress.FOAM = { colour = Color3.fromRGB(226, 230, 226), transparency = 0.1 }
-BoardDress.LANE = { colour = Color3.fromRGB(196, 208, 210), transparency = 0.12 }
+BoardDress.MOTTLE = { colour = Color3.fromRGB(48, 92, 92), transparency = 0.82, studs = 900 }
+BoardDress.SWELL = { colour = Color3.fromRGB(150, 182, 180), transparency = 0.94, studs = 256 } -- more shows as streaks
+BoardDress.SHALLOW = { colour = Color3.fromRGB(62, 116, 110), transparency = 0.45 }
+BoardDress.FOAM = { colour = Color3.fromRGB(208, 216, 214), transparency = 0.4 } -- restrained (Q23 brief)
+BoardDress.LANE = { colour = Color3.fromRGB(188, 198, 200), transparency = 0.3 }
 
 local function dress(): Folder?
 	local a = ReplicatedStorage:FindFirstChild("Assets")
@@ -176,7 +177,9 @@ local function linesOn()
 	m.Material = Enum.Material.SmoothPlastic
 	m.Color = BoardDress.LANE.colour
 	m.Transparency = BoardDress.LANE.transparency
-	m.CFrame = CFrame.new(0, 0.16, 0) -- the mesh is centred on the bay; just over the shore pictures (top 0.08)
+	-- the mesh is centred on the bay; just over the shore pictures (top 0.08). Import 3D turns every model 180 degrees
+	-- about Y, so it is turned back (without it the three centre islands' lanes land mirrored; checked in Studio)
+	m.CFrame = CFrame.new(0, 0.16, 0) * CFrame.Angles(0, math.pi, 0)
 	m.Parent = Workspace
 	lanes = m
 	local bay = Workspace:FindFirstChild("Bay")
