@@ -32,6 +32,8 @@ DevBuild.SWITCHES = {
 	DevLabelsV2 = true, -- island names by zoom, never over each other or under the HUD (Match/BoardLabels)
 	DevCameraV2 = true, -- Phase B: zoom to 30 studs toward the cursor, lean in, turn, focus, back to the bay
 	DevPhoneFirst = "on", -- phones: the phone-first HUD, Layout B "Ship's Log" (Ui/PhoneFirst; PCs are not affected)
+	-- Q26 close inspection (benchmark H1 only, awaiting the owners):
+	DevIslandLod0 = true, -- the close-up island (approved harbor buildings at miniature scale) near the camera; quieter rings and lanes up close
 } :: { [string]: any }
 
 function DevBuild.report(): string
@@ -57,7 +59,10 @@ function DevBuild.on(): string
 		Workspace:SetAttribute(name, value)
 	end
 	rebuildHarbor()
-	return DevBuild.report()
+	local ok, msg = pcall(function()
+		return require((game:GetService("ServerStorage") :: any).Tools.IslandCloseup:Clone()).buildAll()
+	end)
+	return DevBuild.report() .. "\nclose-up islands: " .. tostring(msg) .. (if ok then "" else " (failed)")
 end
 
 function DevBuild.off(): string

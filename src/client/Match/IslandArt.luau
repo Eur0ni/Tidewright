@@ -195,11 +195,37 @@ local function lod0On(): boolean
 	return TestBuild.devSwitches() and Workspace:GetAttribute("DevIslandLod0") == true
 end
 
+-- Q26: with the close-up detail on, an island's ownership ring quietens as the camera comes in (from RING_FADE.from
+-- studs to RING_FADE.to it keeps only RING_FADE.keep of its opacity), so a miniature town is not framed by a thick tube
+IslandArt.RING_FADE = { from = 110, to = 35, keep = 0.3 }
+
+function IslandArt.ringOpacity(d: number): number
+	local f = IslandArt.RING_FADE
+	local t = math.clamp((d - f.to) / (f.from - f.to), 0, 1)
+	return f.keep + (1 - f.keep) * t * t * (3 - 2 * t)
+end
+
+local function fadeRings(at: Vector3)
+	local on = lod0On()
+	for _, e in entries do
+		local ltm = if on then 1 - IslandArt.ringOpacity((at - e.centre).Magnitude) else 0
+		local t = e.torus
+		if t then
+			t.owned.LocalTransparencyModifier = ltm
+			t.free.LocalTransparencyModifier = ltm
+		end
+		for _, p in e.ring do
+			p.LocalTransparencyModifier = ltm
+		end
+	end
+end
+
 local function updateLods()
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
 	end
+	fadeRings(camera.CFrame.Position)
 	local centres: { [string]: IslandLod.Point } = {}
 	for id, e in entries do
 		centres[id] = e.centre
@@ -284,6 +310,13 @@ function IslandArt.start()
 				shown = nil,
 				tris0 = 0,
 			}
+			-- Q26: the close-up detail built by tools/IslandCloseup (ReplicatedStorage.BoardCloseup.<id>.LOD0), if any
+			local closeups = ReplicatedStorage:FindFirstChild("BoardCloseup")
+			local closeup = closeups and closeups:FindFirstChild(island.id)
+			local near = closeup and closeup:FindFirstChild("LOD0")
+			if near and not model:FindFirstChild("LOD0") then
+				near:Clone().Parent = model
+			end
 			for l = 0, 2 do
 				local lod = model:FindFirstChild("LOD" .. l)
 				if lod and lod:IsA("Model") then

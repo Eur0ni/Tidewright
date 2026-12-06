@@ -255,6 +255,16 @@ function BoardDress.laneLevel(current: string?, d: number): string
 	return want
 end
 
+-- Q26: below CLOSE_FADE.from studs of zoom the near lanes fade, down to CLOSE_FADE.keep of their opacity at
+-- CLOSE_FADE.to (the closest zoom), so the dashes do not cut across a miniature harbor. Only with DevIslandLod0.
+BoardDress.CLOSE_FADE = { from = 100, to = 30, keep = 0.35 }
+
+function BoardDress.closeOpacity(d: number): number
+	local f = BoardDress.CLOSE_FADE
+	local t = math.clamp((d - f.to) / (f.from - f.to), 0, 1)
+	return f.keep + (1 - f.keep) * t * t * (3 - 2 * t)
+end
+
 local function showLaneLevel(level: string)
 	if level == laneLevel then
 		return
@@ -321,6 +331,12 @@ local function linesOn()
 			acc = 0
 			local d = if StrategyCamera.isActive() then StrategyCamera.distance() else 600
 			showLaneLevel(BoardDress.laneLevel(laneLevel, d))
+			local near = q24Lanes.near
+			if near and laneLevel == "near" then
+				local fade = TestBuild.devSwitches() and Workspace:GetAttribute("DevIslandLod0") == true
+				local o = if fade then BoardDress.closeOpacity(d) else 1
+				near.Transparency = 1 - (1 - BoardDress.Q24.LANES.near.transparency) * o
+			end
 		end)
 		showLaneLevel("far")
 		lanes = q24Lanes.far

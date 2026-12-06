@@ -9,7 +9,8 @@
 -- - an island becomes a candidate inside ENTER studs and keeps LOD0 until it is past EXIT (hysteresis: a camera
 --   resting near the edge never flickers);
 -- - at most MAX islands at once (2 on PC, 1 on phones: the caller passes it) and at most BUDGET triangles of LOD0
---   together (home 11,462 + great port 9,697 = 21,159 fits the default; two homes would too);
+--   together (Q26: the H1 close-up benchmark is about 110k with its approved buildings; two great ports fit, two
+--   homes do not);
 -- - when the limit is full, a new candidate replaces the farthest shown island only if it is closer by MARGIN studs
 --   (no ping-pong between two islands at almost the same distance);
 -- - ties are broken by island id, so the same camera always gives the same answer.
@@ -21,12 +22,12 @@ local IslandLod0 = {}
 IslandLod0.ENTER = 90 -- studs: at the 30 / 60 zoom the island under the screen centre qualifies, at 140 none does
 IslandLod0.EXIT = 120
 IslandLod0.MAX = 2
-IslandLod0.BUDGET = 24000 -- LOD0 triangles shown together
+IslandLod0.BUDGET = 200000 -- LOD0 triangles shown together (Q26 estimate; tune from the Studio measurements)
 IslandLod0.MARGIN = 15 -- studs a newcomer must beat the farthest shown island by
 
--- Q20 kit v6 benchmark LOD0 triangles per island kind (kit-v6-facts.json, tris_lod0.total); the seeded board islands
--- will differ a little (their own town and tree counts): use the exported numbers when they exist
-IslandLod0.TRIS = { home = 11462, great = 9697, cove = 5607, reef = 4627 }
+-- close-up triangles per island kind when a model has no "Triangles" attribute: the H1 benchmark (Q26) and estimates
+-- for the other kinds from their building and tree counts
+IslandLod0.TRIS = { home = 110000, great = 90000, cove = 60000, reef = 45000 }
 
 export type Point = { X: number, Y: number, Z: number }
 export type Island = { centre: Point, tris: number }
