@@ -182,6 +182,19 @@ function WhaleRoblox.start(o: Options)
 		fx[name] = e
 	end
 	anchor.Parent = o.model.Parent
+	-- Q28: the tail splash where the flukes really go under, and drops falling off the flukes while the dive lifts them
+	local flukes = o.model:FindFirstChild("Whale_Flukes", true) :: Bone?
+	local dripAt = 0
+	local dripAtt = Instance.new("Attachment")
+	dripAtt.Name = "FX_drip"
+	local drip = fx.splash:Clone()
+	drip.Name = "WhaleFx_drip"
+	drip.Speed = NumberRange.new(0.2, 0.6)
+	drip.SpreadAngle = Vector2.new(180, 180)
+	drip.Lifetime = NumberRange.new(0.5, 0.8)
+	drip.Size = NumberSequence.new(0.16, 0.08)
+	drip.Parent = dripAtt
+	dripAtt.Parent = anchor
 
 	-- one watch's whale: a fresh Random from its seed, wound on to t seconds (WhaleSchedule)
 	local function build(seed: number, t: number): WhaleBrain.Brain
@@ -255,8 +268,23 @@ function WhaleRoblox.start(o: Options)
 			elseif e.kind == "foam" then
 				fx.foam:Emit(WhaleFx.count("foam", q))
 			elseif e.kind == "splash" then
+				if flukes then
+					local p = flukes.TransformedWorldCFrame.Position
+					local at = fx.splash.Parent :: Attachment
+					at.WorldPosition = Vector3.new(p.X, o.seaY + 0.25, p.Z)
+				end
 				fx.splash:Emit(WhaleFx.count("splash", q))
 				fx.foam:Emit(WhaleFx.count("foam", q * 0.5))
+			end
+		end
+		-- drops off the lifted flukes (Dive clip, about 3.5-4.6 s, while the flukes are above the sea)
+		local dive = tracks.Dive
+		if flukes and dive and self.playing == dive and dive.TimePosition > 3.5 and dive.TimePosition < 4.6 and now >= dripAt then
+			local p = flukes.TransformedWorldCFrame.Position
+			if p.Y > o.seaY + 0.6 then
+				dripAt = now + 0.12
+				dripAtt.WorldPosition = p - Vector3.new(0, 0.3, 0)
+				drip:Emit(math.max(1, math.floor(3 * q)))
 			end
 		end
 		if swapped then -- the old whale is under water; the next watch's whale takes over

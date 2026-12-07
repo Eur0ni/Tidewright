@@ -256,6 +256,45 @@ function IslandCloseup.build(id: string): (Model?, string)
 	else
 		table.insert(missing, id .. "Ground (assets/BoardCloseup)")
 	end
+	-- Q28: the detailed fort (shared per kind) on its island's own foundation skirt, as a Model "Fort" in LOD0; the
+	-- game (Match/IslandArt) takes it out of each close-up copy and shows it only where a fort stands
+	local fspec = (spec :: any).fort
+	local fpack = packs and packs:FindFirstChild("Forts")
+	local fkind = fspec and (D :: any).FORTS and (D :: any).FORTS[fspec.kind]
+	if fspec and fpack and fkind then
+		local fort = Instance.new("Model")
+		fort.Name = "Fort"
+		local base = CFrame.new(fspec.at) * CFrame.Angles(0, fspec.yaw, 0)
+		-- as with the ground: Import 3D left each mesh at its own centre, turned 180 degrees about Y
+		local function put(src: string, name: string, at: CFrame): BasePart?
+			local p = fpack:FindFirstChild(src)
+			if not (p and p:IsA("BasePart")) then
+				table.insert(missing, "fort part " .. src)
+				return nil
+			end
+			local c = p:Clone()
+			c.Name = name
+			c.CFrame = at * p.CFrame.Rotation * CFrame.Angles(0, math.pi, 0)
+			quiet(c, false)
+			c.CastShadow = true
+			c.Parent = fort
+			return c
+		end
+		put(fkind.body, "Body", base * CFrame.new(fkind.bodyCentre))
+		local flag = put(fkind.flag, "FortFlag", base * CFrame.new(fkind.flagCentre))
+		if flag then
+			flag.CastShadow = false
+			flag.Material = Enum.Material.Fabric
+			local pole = Instance.new("Attachment") -- the flag swings about its pole (Match/Ambient/Townsfolk)
+			pole.Name = "Pole"
+			pole.Position = flag.CFrame:PointToObjectSpace((base * CFrame.new(fkind.pole)).Position)
+			pole.Parent = flag
+		end
+		put(fspec.skirt, "Skirt", CFrame.new(fspec.skirtCentre))
+		fort.Parent = lod0
+	elseif fspec then
+		table.insert(missing, "Forts pack (assets/BoardCloseup/Forts.rbxm)")
+	end
 	lod0.Parent = model
 	model.Parent = folder
 	return model, `{id}: {made} buildings, {nGround} ground parts, {spec.triangles.total} triangles` .. (if #missing > 0

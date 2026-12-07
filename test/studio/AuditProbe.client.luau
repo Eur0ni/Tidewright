@@ -734,3 +734,47 @@ Workspace:GetAttributeChangedSignal("ProbeSwapLog"):Connect(function()
 end)
 send(labels())
 send("PROBE ready")
+
+-- Q28: ProbeAmbient = <any new value> sends AmbientLive's stats and what the close-up copies on screen hold
+Workspace:GetAttributeChangedSignal("ProbeAmbient"):Connect(function()
+	local ok, AL = pcall(require, client.Match.Ambient.AmbientLive)
+	local bits = {}
+	if ok then
+		for k, v in AL.stats() do
+			table.insert(bits, k .. "=" .. tostring(v))
+		end
+		table.sort(bits)
+	end
+	local art = Workspace:FindFirstChild("ClientIslandArt")
+	local c = { Townsfolk = 0, HarborSound = 0, Folk = 0, Fort = 0, Sound = 0, HarborBoat = 0 }
+	if art then
+		for _, d in art:GetDescendants() do
+			if c[d.Name] then
+				c[d.Name] += 1
+			end
+			if d:IsA("Sound") and d.IsPlaying then
+				c.Sound += 1
+			end
+		end
+	end
+	local cs = {}
+	for k, v in c do
+		table.insert(cs, k .. "=" .. v)
+	end
+	send("AMBIENT " .. table.concat(bits, " ") .. " | " .. table.concat(cs, " "))
+end)
+
+-- Q28: client errors and warnings go to the test script too (Studio Play logs only show the server)
+game:GetService("LogService").MessageOut:Connect(function(msg, kind)
+	if kind == Enum.MessageType.MessageError or kind == Enum.MessageType.MessageWarning then
+		send("CLIENT " .. kind.Name .. " " .. msg:sub(1, 400))
+	end
+end)
+do
+	local hist = game:GetService("LogService"):GetLogHistory()
+	for _, h in hist do
+		if h.messageType == Enum.MessageType.MessageError then
+			send("CLIENT earlier error " .. tostring(h.message):sub(1, 400))
+		end
+	end
+end

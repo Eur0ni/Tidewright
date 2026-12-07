@@ -18,13 +18,17 @@ let out = `--!strict
 
 export type Building = { building: string, centre: Vector3, yaw: number, scale: number, variant: number }
 export type Ground = { name: string, centre: Vector3, triangles: number }
+export type Fort = { kind: string, at: Vector3, yaw: number, skirt: string, skirtCentre: Vector3 } -- Q28 close-up fort
+export type FortKind = { body: string, flag: string, bodyCentre: Vector3, flagCentre: Vector3, pole: Vector3, triangles: number }
 export type Spot = { kind: string, at: Vector3, dir: Vector3, root: Vector3? } -- Q28: where harbor folk and birds can be
-export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number }, life: { Spot }? }
+export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number }, life: { Spot }?, fort: Fort? }
 
 local Data = {}
 
 Data.ISLANDS = {
 `;
+const FP = path.join(EXP, "forts.json");
+const FORTS = fs.existsSync(FP) ? JSON.parse(fs.readFileSync(FP, "utf8")) : { kinds: {}, islands: {} };
 let n = 0;
 const missing = [];
 for (const id of ORDER) {
@@ -53,10 +57,25 @@ for (const id of ORDER) {
       out += `\t\t\t{ kind = "${kind}", at = ${v3(s.p)}, dir = ${v3([s.dir[0], 0, s.dir[1]])}` + (s.root ? `, root = ${v3(s.root)}` : "") + " },\n";
     }
   }
-  out += "\t\t},\n\t},\n";
+  out += "\t\t},\n";
+  const fo = FORTS.islands[id];
+  if (fo) {
+    out += `\t\tfort = { kind = "${fo.kind}", at = ${v3(fo.point_roblox)}, yaw = ${fo.yaw}, skirt = "${fo.skirt}", skirtCentre = ${v3(fo.skirt_centre)} },\n`;
+  }
+  out += "\t},\n";
   n += 1;
 }
 out += `} :: { [string]: Island }
+
+-- Q28: the shared detailed forts (closeup/build_forts_close.py; assets/BoardCloseup/Forts.rbxm), centres in the fort's
+-- own frame (origin at the fort pad's centre, gate toward +X)
+Data.FORTS = {
+`;
+for (const [kind, k] of Object.entries(FORTS.kinds)) {
+  if (!k.body) continue;
+  out += `\t${kind} = { body = "${k.body}", flag = "${k.flag}", bodyCentre = ${v3(k.body_centre)}, flagCentre = ${v3(k.flag_centre)}, pole = ${v3(k.pole)}, triangles = ${k.triangles} },\n`;
+}
+out += `} :: { [string]: FortKind }
 
 return Data
 `;

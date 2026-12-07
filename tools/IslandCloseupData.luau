@@ -7,7 +7,10 @@
 
 export type Building = { building: string, centre: Vector3, yaw: number, scale: number, variant: number }
 export type Ground = { name: string, centre: Vector3, triangles: number }
-export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number } }
+export type Fort = { kind: string, at: Vector3, yaw: number, skirt: string, skirtCentre: Vector3 } -- Q28 close-up fort
+export type FortKind = { body: string, flag: string, bodyCentre: Vector3, flagCentre: Vector3, triangles: number }
+export type Spot = { kind: string, at: Vector3, dir: Vector3, root: Vector3? } -- Q28: where harbor folk and birds can be
+export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number }, life: { Spot }?, fort: Fort? }
 
 local Data = {}
 
@@ -35,6 +38,8 @@ Data.ISLANDS = {
 			{ name = "H1C_Pines_NeedleCore", centre = Vector3.new(1.2, 7.3641, -293.8425), triangles = 6528 },
 		},
 		triangles = { ground = 30861, buildings = 73943, total = 104804 },
+		life = {
+		},
 	},
 	H2 = {
 		kind = "home",
@@ -58,6 +63,10 @@ Data.ISLANDS = {
 			{ name = "H2C_Pines_NeedleCore", centre = Vector3.new(254.3161, 6.8171, -149.1395), triangles = 10248 },
 		},
 		triangles = { ground = 38648, buildings = 61287, total = 99935 },
+		life = {
+			{ kind = "pier", at = Vector3.new(271.1854, 0.75, -148.6284), dir = Vector3.new(0.999, 0, 0.032), root = Vector3.new(267.6373, 0.75, -148.7425) },
+			{ kind = "cargo", at = Vector3.new(266.5129, 0.93, -153.8461), dir = Vector3.new(0.368, 0, -0.93) },
+		},
 	},
 	H3 = {
 		kind = "home",
@@ -81,6 +90,8 @@ Data.ISLANDS = {
 			{ name = "H3C_Pines_NeedleCore", centre = Vector3.new(252.4833, 6.5794, 150.2159), triangles = 7296 },
 		},
 		triangles = { ground = 32163, buildings = 64713, total = 96876 },
+		life = {
+		},
 	},
 	H4 = {
 		kind = "home",
@@ -104,6 +115,8 @@ Data.ISLANDS = {
 			{ name = "H4C_Pines_NeedleCore", centre = Vector3.new(1.7442, 6.4266, 294.4751), triangles = 9480 },
 		},
 		triangles = { ground = 37644, buildings = 61022, total = 98666 },
+		life = {
+		},
 	},
 	H5 = {
 		kind = "home",
@@ -128,6 +141,8 @@ Data.ISLANDS = {
 			{ name = "H5C_Pines_NeedleCore", centre = Vector3.new(-257.4432, 6.9588, 146.3991), triangles = 7104 },
 		},
 		triangles = { ground = 31954, buildings = 74647, total = 106601 },
+		life = {
+		},
 	},
 	H6 = {
 		kind = "home",
@@ -152,6 +167,8 @@ Data.ISLANDS = {
 			{ name = "H6C_Pines_NeedleCore", centre = Vector3.new(-258.0083, 6.6385, -144.7841), triangles = 8304 },
 		},
 		triangles = { ground = 34983, buildings = 64239, total = 99222 },
+		life = {
+		},
 	},
 	G1 = {
 		kind = "great",
@@ -175,6 +192,8 @@ Data.ISLANDS = {
 			{ name = "G1C_Pines_NeedleCore", centre = Vector3.new(36.7873, 6.0496, -45.7897), triangles = 2256 },
 		},
 		triangles = { ground = 21042, buildings = 65396, total = 86438 },
+		life = {
+		},
 	},
 	G2 = {
 		kind = "great",
@@ -198,6 +217,8 @@ Data.ISLANDS = {
 			{ name = "G2C_Pines_NeedleCore", centre = Vector3.new(33.8816, 6.5119, 43.1456), triangles = 2352 },
 		},
 		triangles = { ground = 20263, buildings = 65396, total = 85659 },
+		life = {
+		},
 	},
 	G3 = {
 		kind = "great",
@@ -220,6 +241,8 @@ Data.ISLANDS = {
 			{ name = "G3C_Pines_NeedleCore", centre = Vector3.new(-60.4772, 6.5173, -7.4576), triangles = 2472 },
 		},
 		triangles = { ground = 21311, buildings = 62179, total = 83490 },
+		life = {
+		},
 	},
 	C1 = {
 		kind = "cove",
@@ -230,12 +253,21 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "C1C_Terrain", centre = Vector3.new(151.1042, 2.1835, -261.0827), triangles = 4747 },
-			{ name = "C1C_Dress", centre = Vector3.new(150.7556, 5.5596, -261.0049), triangles = 4224 },
+			{ name = "C1C_Dress", centre = Vector3.new(150.7556, 4.5681, -261.0049), triangles = 5908 },
+			{ name = "C1C_Sails", centre = Vector3.new(144.8649, 9.4462, -256.2743), triangles = 228 },
 			{ name = "C1C_Pines_NeedleCards", centre = Vector3.new(146.5878, 5.544, -259.1912), triangles = 1780 },
 			{ name = "C1C_Pines_Trunk_v4", centre = Vector3.new(146.6052, 4.3677, -258.8634), triangles = 554 },
 			{ name = "C1C_Pines_NeedleCore", centre = Vector3.new(146.6267, 5.3938, -259.0615), triangles = 1968 },
 		},
-		triangles = { ground = 13273, buildings = 8243, total = 21516 },
+		triangles = { ground = 15185, buildings = 8243, total = 23428 },
+		life = {
+			{ kind = "pier", at = Vector3.new(150.4823, 0.75, -265.4409), dir = Vector3.new(0.64, 0, -0.768), root = Vector3.new(148.4662, 0.75, -263.0207) },
+			{ kind = "rack", at = Vector3.new(149.6989, -0.1938, -257.9808), dir = Vector3.new(-0.716, 0, -0.698) },
+			{ kind = "rack", at = Vector3.new(147.5654, -0.1504, -260.3679), dir = Vector3.new(-0.521, 0, -0.853) },
+			{ kind = "boat", at = Vector3.new(151.5673, -0.6946, -258.2433), dir = Vector3.new(-0.639, 0, 0.769) },
+			{ kind = "boat", at = Vector3.new(150.074, -1.25, -260.6453), dir = Vector3.new(-0.81, 0, 0.587) },
+			{ kind = "boat", at = Vector3.new(152.2647, 0.0616, -256.4787), dir = Vector3.new(-0.474, 0, 0.881) },
+		},
 	},
 	C2 = {
 		kind = "cove",
@@ -247,12 +279,21 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "C2C_Terrain", centre = Vector3.new(299.6749, 2.3019, -0.5278), triangles = 4882 },
-			{ name = "C2C_Dress", centre = Vector3.new(299.3247, 5.6333, -0.2919), triangles = 4220 },
+			{ name = "C2C_Dress", centre = Vector3.new(299.3247, 4.6418, -0.2919), triangles = 6048 },
+			{ name = "C2C_Sails", centre = Vector3.new(294.1665, 9.5936, 2.1842), triangles = 228 },
 			{ name = "C2C_Pines_NeedleCards", centre = Vector3.new(298.3542, 5.4544, 0.2563), triangles = 1924 },
 			{ name = "C2C_Pines_Trunk_v4", centre = Vector3.new(298.2687, 3.5361, 0.2672), triangles = 388 },
 			{ name = "C2C_Pines_NeedleCore", centre = Vector3.new(298.3547, 5.0251, 0.2162), triangles = 2208 },
 		},
-		triangles = { ground = 13622, buildings = 10756, total = 24378 },
+		triangles = { ground = 15678, buildings = 10756, total = 26434 },
+		life = {
+			{ kind = "pier", at = Vector3.new(304.8975, 0.75, 2.8404), dir = Vector3.new(0.996, 0, -0.084), root = Vector3.new(301.7585, 0.75, 3.1038) },
+			{ kind = "rack", at = Vector3.new(298.3371, -0.1938, -0.7968), dir = Vector3.new(0.161, 0, 0.987) },
+			{ kind = "rack", at = Vector3.new(299.0688, -0.1291, 2.3201), dir = Vector3.new(0.4, 0, 0.916) },
+			{ kind = "boat", at = Vector3.new(299.6238, -0.6946, -2.1768), dir = Vector3.new(-0.997, 0, 0.083) },
+			{ kind = "boat", at = Vector3.new(300.7348, -1.25, 0.4243), dir = Vector3.new(-0.945, 0, 0.326) },
+			{ kind = "boat", at = Vector3.new(298.5783, 0.1167, -3.7602), dir = Vector3.new(-0.993, 0, -0.117) },
+		},
 	},
 	C3 = {
 		kind = "cove",
@@ -262,12 +303,21 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "C3C_Terrain", centre = Vector3.new(151.3408, 2.1552, 259.9416), triangles = 4742 },
-			{ name = "C3C_Dress", centre = Vector3.new(150.8064, 5.5129, 259.8693), triangles = 4102 },
+			{ name = "C3C_Dress", centre = Vector3.new(150.8064, 4.5213, 259.8693), triangles = 5946 },
+			{ name = "C3C_Sails", centre = Vector3.new(148.4433, 9.3527, 253.7687), triangles = 228 },
 			{ name = "C3C_Pines_NeedleCards", centre = Vector3.new(149.7325, 5.8893, 256.8466), triangles = 2316 },
 			{ name = "C3C_Pines_Trunk_v4", centre = Vector3.new(149.7278, 4.0704, 256.4564), triangles = 682 },
 			{ name = "C3C_Pines_NeedleCore", centre = Vector3.new(149.8163, 5.4798, 256.8984), triangles = 2568 },
 		},
-		triangles = { ground = 14410, buildings = 5730, total = 20140 },
+		triangles = { ground = 16482, buildings = 5730, total = 22212 },
+		life = {
+			{ kind = "pier", at = Vector3.new(155.1358, 0.75, 262.1826), dir = Vector3.new(0.503, 0, 0.864), root = Vector3.new(153.5511, 0.75, 259.4602) },
+			{ kind = "rack", at = Vector3.new(148.3935, -0.1938, 258.8948), dir = Vector3.new(0.901, 0, -0.434) },
+			{ kind = "rack", at = Vector3.new(151.3663, -0.1504, 257.7064), dir = Vector3.new(0.98, 0, -0.198) },
+			{ kind = "boat", at = Vector3.new(148.0011, -0.6946, 260.7404), dir = Vector3.new(-0.504, 0, -0.864) },
+			{ kind = "boat", at = Vector3.new(150.769, -1.25, 260.1586), dir = Vector3.new(-0.275, 0, -0.962) },
+			{ kind = "boat", at = Vector3.new(146.1044, 0.0882, 260.7922), dir = Vector3.new(-0.666, 0, -0.746) },
+		},
 	},
 	C4 = {
 		kind = "cove",
@@ -283,6 +333,14 @@ Data.ISLANDS = {
 			{ name = "C4C_Pines_NeedleCore", centre = Vector3.new(-150.188, 5.3825, 254.9761), triangles = 2688 },
 		},
 		triangles = { ground = 14824, buildings = 5026, total = 19850 },
+		life = {
+			{ kind = "pier", at = Vector3.new(-154.3441, 0.75, 263.4306), dir = Vector3.new(-0.262, 0, 0.965), root = Vector3.new(-153.518, 0.75, 260.3909) },
+			{ kind = "rack", at = Vector3.new(-148.6825, -0.1938, 258.5099), dir = Vector3.new(-0.983, 0, -0.186) },
+			{ kind = "rack", at = Vector3.new(-151.8616, -0.1504, 258.1314), dir = Vector3.new(-0.998, 0, 0.063) },
+			{ kind = "boat", at = Vector3.new(-147.8258, -0.6946, 260.191), dir = Vector3.new(0.263, 0, -0.965) },
+			{ kind = "boat", at = Vector3.new(-150.65, -1.25, 260.3454), dir = Vector3.new(0.016, 0, -1) },
+			{ kind = "boat", at = Vector3.new(-145.9804, 0.0674, 259.7501), dir = Vector3.new(0.45, 0, -0.893) },
+		},
 	},
 	C5 = {
 		kind = "cove",
@@ -299,6 +357,14 @@ Data.ISLANDS = {
 			{ name = "C5C_Pines_NeedleCore", centre = Vector3.new(-299.8094, 4.7742, 1.665), triangles = 1224 },
 		},
 		triangles = { ground = 11503, buildings = 8243, total = 19746 },
+		life = {
+			{ kind = "pier", at = Vector3.new(-304.8975, 0.75, 2.8404), dir = Vector3.new(-0.996, 0, -0.084), root = Vector3.new(-301.7585, 0.75, 3.1038) },
+			{ kind = "rack", at = Vector3.new(-298.3371, -0.1938, -0.7968), dir = Vector3.new(-0.161, 0, 0.987) },
+			{ kind = "rack", at = Vector3.new(-299.0688, -0.1504, 2.3201), dir = Vector3.new(-0.4, 0, 0.916) },
+			{ kind = "boat", at = Vector3.new(-299.6238, -0.6946, -2.1768), dir = Vector3.new(0.997, 0, 0.083) },
+			{ kind = "boat", at = Vector3.new(-300.7348, -1.25, 0.4243), dir = Vector3.new(0.945, 0, 0.326) },
+			{ kind = "boat", at = Vector3.new(-298.5783, 0.0786, -3.7602), dir = Vector3.new(0.993, 0, -0.117) },
+		},
 	},
 	C6 = {
 		kind = "cove",
@@ -315,6 +381,14 @@ Data.ISLANDS = {
 			{ name = "C6C_Pines_NeedleCore", centre = Vector3.new(-147.8596, 5.0582, -258.4463), triangles = 1872 },
 		},
 		triangles = { ground = 12854, buildings = 8947, total = 21801 },
+		life = {
+			{ kind = "pier", at = Vector3.new(-150.4823, 0.75, -265.4409), dir = Vector3.new(-0.64, 0, -0.768), root = Vector3.new(-148.4662, 0.75, -263.0207) },
+			{ kind = "rack", at = Vector3.new(-149.6989, -0.1938, -257.9808), dir = Vector3.new(0.716, 0, -0.698) },
+			{ kind = "rack", at = Vector3.new(-147.5654, -0.1504, -260.3679), dir = Vector3.new(0.521, 0, -0.853) },
+			{ kind = "boat", at = Vector3.new(-151.5673, -0.6946, -258.2433), dir = Vector3.new(0.639, 0, 0.769) },
+			{ kind = "boat", at = Vector3.new(-150.074, -1.25, -260.6453), dir = Vector3.new(0.81, 0, 0.587) },
+			{ kind = "boat", at = Vector3.new(-152.2647, 0.0763, -256.4787), dir = Vector3.new(0.474, 0, 0.881) },
+		},
 	},
 	R1 = {
 		kind = "reef",
@@ -322,12 +396,20 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "R1C_Terrain", centre = Vector3.new(-1.7797, 1.4106, -168.9508), triangles = 3253 },
-			{ name = "R1C_Dress", centre = Vector3.new(-1.6756, 2.4364, -168.7205), triangles = 5420 },
+			{ name = "R1C_Dress", centre = Vector3.new(-1.6756, 2.3852, -168.7205), triangles = 6608 },
 			{ name = "R1C_Pines_NeedleCards", centre = Vector3.new(3.73, 2.888, -173.156), triangles = 204 },
 			{ name = "R1C_Pines_Trunk_v4", centre = Vector3.new(4.2992, 2.0857, -172.9914), triangles = 210 },
 			{ name = "R1C_Pines_NeedleCore", centre = Vector3.new(3.7972, 2.7128, -173.2238), triangles = 216 },
 		},
-		triangles = { ground = 9303, buildings = 0, total = 9303 },
+		triangles = { ground = 10491, buildings = 0, total = 10491 },
+		life = {
+			{ kind = "perch", at = Vector3.new(-6.4674, 0.73, -161.4424), dir = Vector3.new(-0.934, 0, 0.358) },
+			{ kind = "perch", at = Vector3.new(-3.7999, -0.3647, -160.9553), dir = Vector3.new(0.7, 0, 0.714) },
+			{ kind = "perch", at = Vector3.new(-4.5377, 0.9448, -163.643), dir = Vector3.new(0.208, 0, -0.978) },
+			{ kind = "perch", at = Vector3.new(4.2703, 0.962, -169.4843), dir = Vector3.new(-0.661, 0, 0.751) },
+			{ kind = "perch", at = Vector3.new(2.017, 1.226, -169.7091), dir = Vector3.new(-0.661, 0, 0.751) },
+			{ kind = "perch", at = Vector3.new(3.3982, 1.226, -168.4935), dir = Vector3.new(-0.661, 0, 0.751) },
+		},
 	},
 	R2 = {
 		kind = "reef",
@@ -335,12 +417,20 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "R2C_Terrain", centre = Vector3.new(147.2065, 1.4307, -84.14), triangles = 3392 },
-			{ name = "R2C_Dress", centre = Vector3.new(146.6812, 2.5972, -84.4516), triangles = 5500 },
+			{ name = "R2C_Dress", centre = Vector3.new(146.6812, 2.541, -84.4516), triangles = 6468 },
 			{ name = "R2C_Pines_NeedleCards", centre = Vector3.new(149.5868, 2.5866, -90.1996), triangles = 204 },
 			{ name = "R2C_Pines_Trunk_v4", centre = Vector3.new(148.9241, 1.7761, -90.1314), triangles = 210 },
 			{ name = "R2C_Pines_NeedleCore", centre = Vector3.new(149.4843, 2.3999, -90.1803), triangles = 216 },
 		},
-		triangles = { ground = 9522, buildings = 0, total = 9522 },
+		triangles = { ground = 10490, buildings = 0, total = 10490 },
+		life = {
+			{ kind = "perch", at = Vector3.new(141.4031, 0.269, -79.3839), dir = Vector3.new(0.002, 0, -1) },
+			{ kind = "perch", at = Vector3.new(140.2244, 1.5294, -76.9054), dir = Vector3.new(-0.828, 0, 0.56) },
+			{ kind = "perch", at = Vector3.new(142.6771, 1.1793, -76.7343), dir = Vector3.new(0.798, 0, 0.603) },
+			{ kind = "perch", at = Vector3.new(146.8697, 0.962, -87.9543), dir = Vector3.new(-0.479, 0, 0.878) },
+			{ kind = "perch", at = Vector3.new(144.6221, 1.226, -87.678), dir = Vector3.new(-0.479, 0, 0.878) },
+			{ kind = "perch", at = Vector3.new(146.2368, 1.226, -86.7959), dir = Vector3.new(-0.479, 0, 0.878) },
+		},
 	},
 	R3 = {
 		kind = "reef",
@@ -348,12 +438,20 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "R3C_Terrain", centre = Vector3.new(148.9966, 1.4189, 84.231), triangles = 3176 },
-			{ name = "R3C_Dress", centre = Vector3.new(148.9908, 2.5625, 83.9665), triangles = 5340 },
+			{ name = "R3C_Dress", centre = Vector3.new(148.9908, 2.5625, 83.9665), triangles = 6508 },
 			{ name = "R3C_Pines_NeedleCards", centre = Vector3.new(147.2611, 3.0248, 89.2587), triangles = 204 },
 			{ name = "R3C_Pines_Trunk_v4", centre = Vector3.new(146.6397, 2.2224, 89.631), triangles = 210 },
 			{ name = "R3C_Pines_NeedleCore", centre = Vector3.new(147.1812, 2.8495, 89.2121), triangles = 216 },
 		},
-		triangles = { ground = 9146, buildings = 0, total = 9146 },
+		triangles = { ground = 10314, buildings = 0, total = 10314 },
+		life = {
+			{ kind = "perch", at = Vector3.new(144.6704, 1.4015, 74.8518), dir = Vector3.new(0.309, 0, -0.951) },
+			{ kind = "perch", at = Vector3.new(142.5391, -0.3629, 76.4451), dir = Vector3.new(-0.986, 0, 0.167) },
+			{ kind = "perch", at = Vector3.new(145.2284, -0.0259, 77.6597), dir = Vector3.new(0.547, 0, 0.837) },
+			{ kind = "perch", at = Vector3.new(144.0601, 0.962, 87.9398), dir = Vector3.new(-0.15, 0, -0.989) },
+			{ kind = "perch", at = Vector3.new(145.6807, 1.226, 86.3581), dir = Vector3.new(-0.15, 0, -0.989) },
+			{ kind = "perch", at = Vector3.new(143.8616, 1.226, 86.6348), dir = Vector3.new(-0.15, 0, -0.989) },
+		},
 	},
 	R4 = {
 		kind = "reef",
@@ -361,12 +459,20 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "R4C_Terrain", centre = Vector3.new(-1.0261, 1.4368, 169.604), triangles = 3400 },
-			{ name = "R4C_Dress", centre = Vector3.new(-1.221, 2.5224, 169.1906), triangles = 5320 },
+			{ name = "R4C_Dress", centre = Vector3.new(-1.221, 2.4771, 169.1906), triangles = 6408 },
 			{ name = "R4C_Pines_NeedleCards", centre = Vector3.new(4.5391, 3.0641, 174.2146), triangles = 204 },
 			{ name = "R4C_Pines_Trunk_v4", centre = Vector3.new(4.9342, 2.2484, 173.6562), triangles = 210 },
 			{ name = "R4C_Pines_NeedleCore", centre = Vector3.new(4.5997, 2.8748, 174.1472), triangles = 216 },
 		},
-		triangles = { ground = 9350, buildings = 0, total = 9350 },
+		triangles = { ground = 10438, buildings = 0, total = 10438 },
+		life = {
+			{ kind = "perch", at = Vector3.new(-3.5311, 1.2711, 162.8151), dir = Vector3.new(0.87, 0, 0.493) },
+			{ kind = "perch", at = Vector3.new(-5.0307, 1.0872, 160.4455), dir = Vector3.new(-0.096, 0, -0.995) },
+			{ kind = "perch", at = Vector3.new(-6.2528, -0.3922, 163.3138), dir = Vector3.new(-0.737, 0, 0.675) },
+			{ kind = "perch", at = Vector3.new(2.8891, 0.962, 170.7), dir = Vector3.new(-0.661, 0, -0.751) },
+			{ kind = "perch", at = Vector3.new(3.3982, 1.226, 168.4935), dir = Vector3.new(-0.661, 0, -0.751) },
+			{ kind = "perch", at = Vector3.new(2.017, 1.226, 169.7091), dir = Vector3.new(-0.661, 0, -0.751) },
+		},
 	},
 	R5 = {
 		kind = "reef",
@@ -374,12 +480,20 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "R5C_Terrain", centre = Vector3.new(-146.161, 1.4184, 87.2339), triangles = 3025 },
-			{ name = "R5C_Dress", centre = Vector3.new(-146.0815, 2.2528, 86.8663), triangles = 5320 },
+			{ name = "R5C_Dress", centre = Vector3.new(-146.0815, 2.1466, 86.8663), triangles = 6408 },
 			{ name = "R5C_Pines_NeedleCards", centre = Vector3.new(-151.5257, 2.7398, 84.2145), triangles = 204 },
 			{ name = "R5C_Pines_Trunk_v4", centre = Vector3.new(-151.8445, 1.9724, 83.5472), triangles = 210 },
 			{ name = "R5C_Pines_NeedleCore", centre = Vector3.new(-151.4613, 2.5965, 84.122), triangles = 216 },
 		},
-		triangles = { ground = 8975, buildings = 0, total = 8975 },
+		triangles = { ground = 10063, buildings = 0, total = 10063 },
+		life = {
+			{ kind = "perch", at = Vector3.new(-136.3268, 0.2105, 84.3936), dir = Vector3.new(0.907, 0, 0.421) },
+			{ kind = "perch", at = Vector3.new(-137.7169, -0.4179, 81.9892), dir = Vector3.new(0.157, 0, -0.988) },
+			{ kind = "perch", at = Vector3.new(-139.1698, -0.3633, 84.6326), dir = Vector3.new(-0.764, 0, 0.645) },
+			{ kind = "perch", at = Vector3.new(-149.5499, 0.962, 81.3973), dir = Vector3.new(1, 0, 0.024) },
+			{ kind = "perch", at = Vector3.new(-148.2737, 1.226, 83.2679), dir = Vector3.new(1, 0, 0.024) },
+			{ kind = "perch", at = Vector3.new(-148.2303, 1.226, 81.4284), dir = Vector3.new(1, 0, 0.024) },
+		},
 	},
 	R6 = {
 		kind = "reef",
@@ -387,13 +501,26 @@ Data.ISLANDS = {
 		},
 		ground = {
 			{ name = "R6C_Terrain", centre = Vector3.new(-146.7757, 1.3668, -87.0627), triangles = 3300 },
-			{ name = "R6C_Dress", centre = Vector3.new(-147.1682, 2.4161, -86.8425), triangles = 5200 },
+			{ name = "R6C_Dress", centre = Vector3.new(-147.1682, 2.3721, -86.8425), triangles = 6268 },
 			{ name = "R6C_Pines_NeedleCards", centre = Vector3.new(-152.7773, 3.0483, -82.6366), triangles = 204 },
 			{ name = "R6C_Pines_Trunk_v4", centre = Vector3.new(-152.3561, 2.2326, -82.017), triangles = 210 },
 			{ name = "R6C_Pines_NeedleCore", centre = Vector3.new(-152.7918, 2.859, -82.5152), triangles = 216 },
 		},
-		triangles = { ground = 9130, buildings = 0, total = 9130 },
+		triangles = { ground = 10198, buildings = 0, total = 10198 },
+		life = {
+			{ kind = "perch", at = Vector3.new(-139.2897, -0.3637, -84.8949), dir = Vector3.new(-0.758, 0, 0.653) },
+			{ kind = "perch", at = Vector3.new(-136.2072, 0.5861, -85.7186), dir = Vector3.new(0.981, 0, 0.194) },
+			{ kind = "perch", at = Vector3.new(-138.2456, 0.3255, -87.476), dir = Vector3.new(-0.213, 0, -0.977) },
+			{ kind = "perch", at = Vector3.new(-149.0554, 0.962, -82.6774), dir = Vector3.new(0.96, 0, -0.282) },
+			{ kind = "perch", at = Vector3.new(-147.2708, 1.226, -81.2835), dir = Vector3.new(0.96, 0, -0.282) },
+			{ kind = "perch", at = Vector3.new(-147.7888, 1.226, -83.0491), dir = Vector3.new(0.96, 0, -0.282) },
+		},
 	},
 } :: { [string]: Island }
+
+-- Q28: the shared detailed forts (closeup/build_forts_close.py; assets/BoardCloseup/Forts.rbxm), centres in the fort's
+-- own frame (origin at the fort pad's centre, gate toward +X)
+Data.FORTS = {
+} :: { [string]: FortKind }
 
 return Data

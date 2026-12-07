@@ -53,9 +53,21 @@ DevBuild.WARM = {
 		OutdoorAmbient = Color3.fromRGB(146, 136, 130) },
 	atmosphere = { Color = Color3.fromRGB(180, 168, 160), Decay = Color3.fromRGB(158, 118, 92), Glare = 0.55, Haze = 1.25 },
 }
+-- Q28 ocean light (owners' Q27 review, section 6): the same late afternoon, a little later and warmer on the sunlit
+-- sides (ColorShift_Top), with a cool blue-green fill in the shadows (ColorShift_Bottom, cooler OutdoorAmbient) so the
+-- sea stays deep blue-green beside warm islands; less glare and softer sky reflections. Light and air only: no
+-- post-processing layer, the Q24 sea untouched, the animals not brightened. WARM_Q26 is the rollback.
+DevBuild.WARM_Q26 = DevBuild.WARM
+DevBuild.WARM = {
+	lighting = { ClockTime = 17.2, Brightness = 2.85, ExposureCompensation = 0.32, Ambient = Color3.fromRGB(86, 88, 98),
+		OutdoorAmbient = Color3.fromRGB(136, 138, 146), ColorShift_Top = Color3.fromRGB(255, 228, 192),
+		ColorShift_Bottom = Color3.fromRGB(62, 84, 94), EnvironmentSpecularScale = 0.4, EnvironmentDiffuseScale = 0.55 },
+	atmosphere = { Color = Color3.fromRGB(178, 170, 166), Decay = Color3.fromRGB(164, 122, 92), Glare = 0.32, Haze = 1.15 },
+}
 DevBuild.AFTERNOON = { -- what BuildWorld sets (keep in step)
 	lighting = { ClockTime = 16.6, Brightness = 3, ExposureCompensation = 0.3, Ambient = Color3.fromRGB(90, 90, 96),
-		OutdoorAmbient = Color3.fromRGB(140, 138, 140) },
+		OutdoorAmbient = Color3.fromRGB(140, 138, 140), ColorShift_Top = Color3.new(0, 0, 0), ColorShift_Bottom = Color3.new(0, 0, 0),
+		EnvironmentSpecularScale = 1, EnvironmentDiffuseScale = 1 },
 	atmosphere = { Color = Color3.fromRGB(176, 170, 168), Decay = Color3.fromRGB(150, 120, 100), Glare = 0.5, Haze = 1.2 },
 }
 

@@ -3,7 +3,8 @@
 -- - thin chimney smoke on the "Chimney" attachments whose Smoke attribute is true (tools/IslandCloseup puts them on the
 --   buildings of every close-up island), drifting with the wind;
 -- - the lighthouse lamp: a soft warm glow and a slow turning light on the "Lamp" attachment;
--- - one little boat per close-up island (a rowing dinghy, a sailing skiff at homes and great ports), going slowly to
+-- - one little boat per close-up island (a rowing dinghy with its rower pulling synced oars, a rigged sailing skiff
+--   with a helmsman at homes and great ports: Q28 DinghyV2 / SkiffV2), going slowly to
 --   and fro just off the island's quiet side (AmbientPlan.quietSide: away from every lane, so never among the ships).
 --   No collision, no queries; its timing comes from the server clock, so every client sees it in the same place.
 -- Only the one or two close-up copies on screen are touched (IslandArt makes and destroys them; the effects live
@@ -32,11 +33,16 @@ local decorated: { [Instance]: { Attachment } } = setmetatable({}, { __mode = "k
 local lamps: { Attachment } = {}
 local scanAt = 0
 local smokeOn = 0
-type Boat = { model: Model, cx: number, cz: number, r: number, mid: number, span: number, period: number, seed: number, sail: boolean }
+-- Q28 rowing (DinghyV2): the oars turn about their oarlocks and the rower leans with the stroke
+type Oar = { part: BasePart, lock: Vector3, rel: CFrame, side: number }
+type Rowing = { oars: { Oar }, rower: BasePart?, rowerRel: CFrame, hip: Vector3 }
+type Boat = { model: Model, cx: number, cz: number, r: number, mid: number, span: number, period: number, seed: number,
+	sail: boolean, row: Rowing? }
 local boats: { Boat } = {}
 local boatNote = "-" -- why the last boat was or was not added (the Studio probe reports it)
 local boatOf: { [Instance]: Boat } = setmetatable({}, { __mode = "k" }) :: any
 HarborLife.BOAT_Y = 0 -- the boat models pivot on their waterline (assets/Life.rbxm)
+HarborLife.STROKE = { period = 2.8, drive = 0.42, sweep = math.rad(24), lift = math.rad(9), lean = math.rad(11) }
 HarborLife.BOAT_OUT = 1.08 -- how far out from the island's middle, as a share of its land radius
 HarborLife.SAIL_SPEED = 0.42 -- radians a second (a working mill in a steady breeze: one turn in ~15 s)
 type Spinner = { part: BasePart, base: CFrame, axis: Vector3 }
@@ -137,7 +143,8 @@ local function addBoat(lod0: Instance, id: string)
 	local life = ReplicatedStorage:FindFirstChild("Assets")
 	life = life and life:FindFirstChild("Life")
 	local sail = string.match(id, "^[HG]") ~= nil
-	local t = life and life:FindFirstChild(if sail then "Skiff" else "Dinghy")
+	-- Q28: the planked boats with a crew (DinghyV2, SkiffV2), else the Q27 ones
+	local t = life and (life:FindFirstChild(if sail then "SkiffV2" else "DinghyV2") or life:FindFirstChild(if sail then "Skiff" else "Dinghy"))
 	local isl = where[id]
 	if not (t and isl) then
 		boatNote = if isl then "no-model" else "no-island:" .. id
@@ -162,9 +169,28 @@ local function addBoat(lod0: Instance, id: string)
 		end
 	end
 	m.Name = "HarborBoat"
+	local row: Rowing? = nil
+	local hull = m:FindFirstChild("Hull")
+	if hull and hull:IsA("BasePart") and m:FindFirstChild("OarR") then
+		local piv = m:GetPivot()
+		local oars: { Oar } = {}
+		for _, nm in { "R", "L" } do
+			local oar = m:FindFirstChild("Oar" .. nm)
+			local lock = hull:FindFirstChild("Lock" .. nm)
+			if oar and oar:IsA("BasePart") and lock and lock:IsA("Attachment") then
+				local lp = piv:PointToObjectSpace(lock.WorldPosition)
+				table.insert(oars, { part = oar, lock = lp, rel = piv:ToObjectSpace(oar.CFrame), side = if lp.X >= 0 then 1 else -1 })
+			end
+		end
+		local rower = m:FindFirstChild("Rower")
+		local rp = if rower and rower:IsA("BasePart") then rower else nil
+		local rrel = if rp then piv:ToObjectSpace(rp.CFrame) else CFrame.new()
+		row = { oars = oars, rower = rp, rowerRel = rrel,
+			hip = if rp then rrel.Position - Vector3.new(0, rp.Size.Y * 0.3, 0) else Vector3.zero }
+	end
 	local seed = (string.byte(id, 1) * 7 + string.byte(id, 2)) % 23
 	local b: Boat = { model = m, cx = isl.x, cz = isl.z, r = r * HarborLife.BOAT_OUT, mid = mid,
-		span = math.min(gap * 0.28, math.rad(40)), period = 70 + seed * 2, seed = seed, sail = sail }
+		span = math.min(gap * 0.28, math.rad(40)), period = 70 + seed * 2, seed = seed, sail = sail, row = row }
 	m.Parent = lod0
 	table.insert(madeOf[lod0] or {}, m)
 	boatOf[lod0] = b
@@ -183,7 +209,36 @@ local function moveBoat(b: Boat, now: number)
 	local tangent = Vector3.new(math.cos(a), 0, -math.sin(a)) * dir
 	local pos = Vector3.new(x, HarborLife.BOAT_Y + 0.015 * math.sin(now * 1.9 + b.seed), z)
 	local roll = math.rad(if b.sail then 6 else 2) * math.sin(now * 1.3 + b.seed)
-	b.model:PivotTo(CFrame.lookAt(pos, pos + tangent) * CFrame.Angles(math.rad(1.5) * math.sin(now * 1.1), 0, roll))
+	local cf = CFrame.lookAt(pos, pos + tangent) * CFrame.Angles(math.rad(1.5) * math.sin(now * 1.1), 0, roll)
+	b.model:PivotTo(cf)
+	local row = b.row
+	if row then
+		-- the stroke: the drive (blades in, swept aft, the rower leaning back toward the bow), then the recovery
+		-- (blades lifted clear and carried forward, the rower reaching toward the stern); eased, no snapping
+		local S = HarborLife.STROKE
+		local k = ((now + b.seed * 0.37) / S.period) % 1
+		local sweep, lift, lean
+		if k < S.drive then
+			local q = k / S.drive
+			local e = 0.5 - 0.5 * math.cos(q * math.pi)
+			sweep = S.sweep * (1 - 2 * e)
+			lift = -math.rad(2) * math.sin(q * math.pi)
+			lean = S.lean * (1 - 2 * e)
+		else
+			local q = (k - S.drive) / (1 - S.drive)
+			local e = 0.5 - 0.5 * math.cos(q * math.pi)
+			sweep = S.sweep * (2 * e - 1)
+			lift = S.lift * math.sin(q * math.pi) ^ 0.6
+			lean = S.lean * (2 * e - 1)
+		end
+		for _, o in row.oars do
+			local rot = CFrame.Angles(0, sweep * o.side, 0) * CFrame.Angles(0, 0, lift * o.side)
+			o.part.CFrame = cf * CFrame.new(o.lock) * rot * CFrame.new(-o.lock) * o.rel
+		end
+		if row.rower then
+			row.rower.CFrame = cf * CFrame.new(row.hip) * CFrame.Angles(lean, 0, 0) * CFrame.new(-row.hip) * row.rowerRel
+		end
+	end
 end
 
 -- now: server time (the lamps of every client turn together); quality: 1 PC, 0.5 phones

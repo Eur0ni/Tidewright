@@ -66,6 +66,14 @@ local devMyth: { s: MythPlan.Sighting, start: number }? = nil
 local segs: { MythPlan.Segment } = {}
 local RIG_MYTH = { Kraken = { "Krk_Head", "Krk_Mantle", "Krk_Head" }, Serpent = { "Srp_Head", "Srp_18", "Srp_Head" } } -- Q28 v2 rigs
 local stat = { ms = 0, frames = 0, msMax = 0 }
+-- Q28: the slowest frame per part of the update since the last stats() (finding the activation spikes)
+local subMax: { [string]: number } = {}
+local lapAt = 0
+local function lap(name: string)
+	local now = os.clock()
+	subMax[name] = math.max(subMax[name] or 0, (now - lapAt) * 1000)
+	lapAt = now
+end
 local scaled: { [string]: Model } = {} -- the templates at their board size, made once a match
 local SCALE = { Dolphin0 = 1.6, Dolphin1 = 1.6, Gull = 1.6, FishSchool = 1.3 }
 local madeThisFrame = false
@@ -305,11 +313,13 @@ end
 
 local function step(dt: number)
 	local t0 = os.clock()
+	lapAt = t0
 	local now = Workspace:GetServerTimeNow()
 	local cam = Workspace.CurrentCamera.CFrame.Position
 	local focus, zoom = cameraFocus()
 	local f = folder :: Folder
 	madeThisFrame = false
+	lap("pre")
 	-- dolphins
 	if on("Dolphins") then
 		local p = devPod
@@ -340,6 +350,7 @@ local function step(dt: number)
 		pod:destroy()
 		pod, podKey = nil, nil
 	end
+	lap("dolphins")
 	-- the uncommon visitor (humpback or basking shark)
 	if on("Visitors") then
 		local v = devVisitor
@@ -374,6 +385,7 @@ local function step(dt: number)
 		visitor:destroy()
 		visitor, visitorKey = nil, nil
 	end
+	lap("visitor")
 	-- legends (development only): DevMyths must be on as well as the dev switches; Studio's DevMythNow also works
 	do
 		local s: MythPlan.Sighting? = nil
@@ -416,6 +428,7 @@ local function step(dt: number)
 			end
 		end
 	end
+	lap("myth")
 	-- gulls: the nearest groups to the camera's focus
 	local wantC: { [string]: boolean } = {}
 	if on("Gulls") and zoom < AmbientLive.GULL_ZOOM then
@@ -456,6 +469,7 @@ local function step(dt: number)
 			end
 		end
 	end
+	lap("gulls")
 	-- harbors: smoke and the lighthouse lamp on the close-up islands on screen (Phase 5)
 	if on("Harbor") then
 		HarborLife.update(now, quality)
@@ -464,6 +478,7 @@ local function step(dt: number)
 		HarborLife.stop()
 		harborOn = false
 	end
+	lap("harbor")
 	-- Q28: harbor folk and cormorants, and the harbor sounds, on the close-up islands on screen
 	if on("Folk") then
 		Townsfolk.update(now)
@@ -479,6 +494,7 @@ local function step(dt: number)
 		HarborSounds.stop()
 		soundsOn = false
 	end
+	lap("folk")
 	-- fish: close inspection only
 	local wantS: { [string]: boolean } = {}
 	if on("Fish") and zoom < AmbientLive.FISH_ZOOM then
@@ -507,6 +523,7 @@ local function step(dt: number)
 			liveSchools[s.island] = nil
 		end
 	end
+	lap("fish")
 	local ms = (os.clock() - t0) * 1000
 	stat.ms += ms
 	stat.frames += 1
@@ -665,6 +682,15 @@ function AmbientLive.stats(): { [string]: any }
 		msAvg = math.floor(avg * 1000) / 1000,
 		msMax = math.floor(stat.msMax * 1000) / 1000,
 	}
+	local parts = {}
+	for k, v in subMax do
+		if v >= 1 then
+			table.insert(parts, string.format("%s:%.1f", k, v))
+		end
+	end
+	table.sort(parts)
+	out.slow = table.concat(parts, ",")
+	table.clear(subMax)
 	stat.ms, stat.frames, stat.msMax = 0, 0, 0
 	return out
 end

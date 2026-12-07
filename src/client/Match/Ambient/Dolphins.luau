@@ -39,6 +39,8 @@ local function noise(t: number, k: number): number
 end
 
 -- templates: ReplicatedStorage.Assets.Life.Dolphin0 / Dolphin1, already scaled (AmbientLive); fx: { emit = function(kind, pos, n) }
+Dolphins.SHOW_PER_FRAME = 2
+
 function Dolphins.new(pod: AmbientPlan.Pod, pool: any, folder: Instance, fx: any)
 	local self = setmetatable({}, Dolphins) :: any
 	self.pod = pod
@@ -140,8 +142,18 @@ function Dolphins.update(self: any, now: number, dt: number, cam: Vector3)
 	local dist = (cam - lead).Magnitude
 	-- fade in and out at the ends of the encounter: they arrive and leave under water
 	local life = math.min(now - pod.start, pod.stop - now)
+	-- Q28: at most SHOW_PER_FRAME bodies appear (or change detail) in one frame: a whole pod at once cost an 8.7 ms
+	-- frame in Studio; the others follow over the next frames, still under water while the pod arrives
+	local changes = 0
 	for i, a in self.animals do
 		local which = if dist > Dolphins.FAR or life < 0 then -1 elseif dist < Dolphins.NEAR then 0 else 1
+		if which ~= a.shown and which >= 0 then
+			if changes >= Dolphins.SHOW_PER_FRAME then
+				which = a.shown
+			else
+				changes += 1
+			end
+		end
 		show(a, which, self.folder)
 		if which < 0 then
 			continue

@@ -6,7 +6,8 @@
 --   carrying a crate one way and coming back empty;
 -- - pier: a fisherman sits at the pier's end, his rod swaying, now and then a small tug;
 -- - rack / boat: a net mender stands at a net rack or a beached boat, leaning in to work;
--- - perch: a cormorant on the reef's rocks or the wreck's ribs, now and then holding its wings out to dry.
+-- - perch: a cormorant on the reef's rocks or the wreck's ribs, now and then holding its wings out to dry;
+-- - and a built fort's flag swings a little about its pole in the wind.
 -- At most MAX[kind] figures per island; timing from the server clock (every client sees the same) and the spot's
 -- index. Everything lives inside the island's close-up copy, so it goes when IslandArt drops the copy.
 
@@ -33,6 +34,9 @@ type Figure = {
 	home: Instance?, -- the close-up copy it lives in
 }
 
+type Flag = { part: BasePart, rest: CFrame, pole: Vector3, seed: number }
+local restOf: { [BasePart]: Flag } = setmetatable({}, { __mode = "k" }) :: any
+local flags: { Flag } = {}
 local figuresOf: { [Instance]: { Figure } } = setmetatable({}, { __mode = "k" }) :: any
 local live: { Figure } = {}
 local scanAt = 0
@@ -233,6 +237,7 @@ function Townsfolk.update(now: number)
 	if now >= scanAt then
 		scanAt = now + Townsfolk.SCAN
 		live = {}
+		flags = {}
 		local art = Workspace:FindFirstChild("ClientIslandArt")
 		if art then
 			for _, island in art:GetChildren() do
@@ -246,12 +251,28 @@ function Townsfolk.update(now: number)
 					for _, f in list :: { Figure } do
 						table.insert(live, f)
 					end
+					local fort = lod0:FindFirstChild("Fort")
+					local flag = fort and fort:FindFirstChild("FortFlag")
+					local pole = flag and flag:FindFirstChild("Pole")
+					if flag and flag:IsA("BasePart") and pole and pole:IsA("Attachment") then
+						local fl = restOf[flag]
+						if not fl then
+							fl = { part = flag, rest = flag.CFrame, pole = pole.WorldPosition, seed = string.byte(island.Name, 2) }
+							restOf[flag] = fl
+						end
+						table.insert(flags, fl :: Flag)
+					end
 				end
 			end
 		end
 	end
 	for _, f in live do
 		step(f, now)
+	end
+	for _, fl in flags do -- a slow swing and a quicker flutter about the pole
+		local t = now + fl.seed
+		local a = math.rad(7) * math.sin(t * 0.7) + math.rad(2.5) * math.sin(t * 2.9)
+		fl.part.CFrame = CFrame.new(fl.pole) * CFrame.Angles(0, a, 0) * CFrame.new(-fl.pole) * fl.rest
 	end
 end
 
@@ -269,6 +290,13 @@ function Townsfolk.stop()
 		end
 	end
 	figuresOf = setmetatable({}, { __mode = "k" }) :: any
+	for part, fl in restOf do
+		if part.Parent then
+			part.CFrame = fl.rest
+		end
+	end
+	restOf = setmetatable({}, { __mode = "k" }) :: any
+	flags = {}
 	live = {}
 	scanAt = 0
 end

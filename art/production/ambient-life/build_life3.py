@@ -767,7 +767,17 @@ lay = [(d_hull, 0), (d_row, 0), (d_oars[0], 0), (d_oars[1], 0), (sk, 3), (car_b,
 for ob, x in lay:
     ob.location.x = 40 + x
 facts["folk"] = {ob.name: None for ob, _ in lay}
-facts["dinghy_oarlocks"] = [[round(p.x, 4), round(p.y, 4), round(p.z, 4)] for p in locks]
+facts["dinghy_oarlocks"] = [[round(p.x + 40, 4), round(p.y, 4), round(p.z, 4)] for p in locks]   # world (laid out)
+
+
+def _centre(ob):
+    ws = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    return [round((min(p[i] for p in ws) + max(p[i] for p in ws)) / 2, 4) for i in range(3)]
+
+
+bpy.context.view_layer.update()
+facts["centres"] = {ob.name: _centre(ob) for ob, _ in lay}   # Blender world box centres: the pack script matches them
+facts["origins"] = {ob.name: [round(ob.location.x, 4), round(ob.location.y, 4), round(ob.location.z, 4)] for ob, _ in lay}   # feet / seat / keel; every model faces +Y
 facts["tris"] = {"Kraken": km.tris(), "Serpent": rm.tris(), "Dinghy_Hull": hull_m.tris(), "Dinghy_Rower": rower_m.tris(),
                  "Skiff_v2": len(sk.data.polygons), "Folk_Carrier": cb.tris(), "Folk_Fisher": fb.tris(),
                  "Folk_Mender": len(men.data.polygons), "Cormorant": len(cor0.data.polygons),

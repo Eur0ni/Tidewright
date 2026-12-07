@@ -47,6 +47,7 @@ IslandArt.LOD0_KEEP = 20 -- seconds an off-screen close-up copy is kept (coming 
 IslandArt.LOD0_CACHE = 2 -- off-screen close-up copies kept at most
 IslandArt.LOD0_PREP = 150 -- studs: the nearest island with a close-up model inside this is prepared ahead (Q28)
 IslandArt.PREP_BUDGET_MS = 2.5 -- Q28: cloning a copy stops for the frame after this many milliseconds
+IslandArt.PREP_SPLIT = 6 -- Q28: groups with more children than this are copied child by child
 local prepTarget: string? = nil -- Q28: the island being prepared ahead (never released while it is the nearest)
 
 type Entry = {
@@ -197,6 +198,15 @@ local function placeForts(e: Entry)
 	end
 end
 
+-- the owner's colour on a fort's flag (grey stone colour when nobody owns the island)
+local function tintFort(id: string, fort: Instance)
+	local flag = fort:FindFirstChild("FortFlag")
+	if flag and flag:IsA("BasePart") then
+		local owner = if lastBoard then lastBoard.owners[id] or 0 else 0
+		flag.Color = if owner > 0 then Seats.color(owner) else RIM
+	end
+end
+
 -- Q28: make the island's close-up copy off screen and load everything in it; ready0 turns true when it may be shown
 local function prepare(id: string, e: Entry)
 	if e.lods[0] or not e.lod0src then
@@ -217,18 +227,42 @@ local function prepare(id: string, e: Entry)
 	task.spawn(function()
 		local cloneMs, frames = 0, 1
 		local t0 = os.clock()
-		for _, child in src:GetChildren() do
-			if e.lods[0] ~= copy then
-				return -- released while it was being built
+		-- Q28 (a 197 ms H1 copy in 6 frames: one building group or the ground model alone took ~30 ms): big groups are
+		-- copied part by part into an empty shell, so each frame's share stays near the budget
+		local function into(from: Instance, to: Instance): boolean
+			for _, child in from:GetChildren() do
+				if e.lods[0] ~= copy then
+					return false -- released while it was being built
+				end
+				local c0 = os.clock()
+				if (child:IsA("Model") or child:IsA("Folder")) and #child:GetChildren() > IslandArt.PREP_SPLIT then
+					local shell = Instance.new(child.ClassName)
+					shell.Name = child.Name
+					for k, v in child:GetAttributes() do
+						shell:SetAttribute(k, v)
+					end
+					if child:IsA("Model") then
+						(shell :: Model).WorldPivot = child.WorldPivot
+					end
+					shell.Parent = to
+					cloneMs += (os.clock() - c0) * 1000
+					if not into(child, shell) then
+						return false
+					end
+				else
+					child:Clone().Parent = to
+					cloneMs += (os.clock() - c0) * 1000
+				end
+				if (os.clock() - t0) * 1000 > IslandArt.PREP_BUDGET_MS then
+					task.wait()
+					frames += 1
+					t0 = os.clock()
+				end
 			end
-			local c0 = os.clock()
-			child:Clone().Parent = copy
-			cloneMs += (os.clock() - c0) * 1000
-			if (os.clock() - t0) * 1000 > IslandArt.PREP_BUDGET_MS then
-				task.wait()
-				frames += 1
-				t0 = os.clock()
-			end
+			return true
+		end
+		if not into(src, copy) then
+			return
 		end
 		if src.PrimaryPart then
 			local rel = src.PrimaryPart:GetFullName():sub(#src:GetFullName() + 2)
@@ -245,6 +279,14 @@ local function prepare(id: string, e: Entry)
 			ContentProvider:PreloadAsync({ copy })
 		end)
 		if e.lods[0] == copy then
+			-- Q28: the detailed close-up fort came loaded with the copy: it becomes this island's level-0 fort
+			-- (placeForts shows it only where a fort stands, and then the LOD1 fort is not borrowed any more)
+			local f0 = copy:FindFirstChild("Fort")
+			if f0 and f0:IsA("Model") then
+				f0.Parent = nil
+				e.forts[0] = f0
+				tintFort(id, f0)
+			end
 			e.ready0 = true
 			readyNow[id] = true
 			table.insert(IslandArt.swapLog, string.format("%s ready: clone %.1f ms over %d frames, load %.2f s", id, cloneMs, frames, os.clock() - t1))
@@ -293,6 +335,11 @@ local function releaseLod0()
 		local e = entries[it.id]
 		if i > IslandArt.LOD0_CACHE or now - it.at > IslandArt.LOD0_KEEP then
 			local copy = e.lods[0]
+			local f0 = e.forts[0]
+			if f0 and e.lod0src then -- the close-up fort goes with its copy
+				e.forts[0] = nil
+				f0:Destroy()
+			end
 			for _, fort in e.forts do
 				if fort.Parent == copy then
 					fort.Parent = nil
