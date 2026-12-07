@@ -7,7 +7,7 @@
 --     (gulls within GULL_RANGE of the camera's focus, at most MAX_COLONIES groups; fish within FISH_RANGE, at most
 --     MAX_SCHOOLS; the dolphin pod whenever it swims and the camera is close enough to see it).
 --   * Splashes share three particle emitters (WhaleFx textures, no new upload), phones get half.
---   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish (each;
+--   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish / DevHarbor (each;
 --     false turns one off). Studio: Workspace attribute DevDolphinsNow = true starts a pod near the camera's focus.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +23,7 @@ local Dolphins = require(script.Parent.Dolphins)
 local Gulls = require(script.Parent.Gulls)
 local Fish = require(script.Parent.Fish)
 local Rig = require(script.Parent.Rig)
+local HarborLife = require(script.Parent.HarborLife)
 
 local AmbientLive = {}
 
@@ -51,6 +52,7 @@ local stat = { ms = 0, frames = 0, msMax = 0 }
 local scaled: { [string]: Model } = {} -- the templates at their board size, made once a match
 local SCALE = { Dolphin0 = 1.6, Dolphin1 = 1.6, Gull = 1.6, FishSchool = 1.3 }
 local madeThisFrame = false
+local harborOn = false
 
 -- the pool: rigs made while the match loads and reused; a group takes them and gives them back
 local pools: { [string]: { any } } = {}
@@ -198,6 +200,7 @@ local function cameraFocus(): (Vector3, number)
 end
 
 local function stopAll()
+	HarborLife.stop()
 	if conn then
 		conn:Disconnect()
 		conn = nil
@@ -308,6 +311,14 @@ local function step(dt: number)
 				live:update(now, dt, cam)
 			end
 		end
+	end
+	-- harbors: smoke and the lighthouse lamp on the close-up islands on screen (Phase 5)
+	if on("Harbor") then
+		HarborLife.update(now, quality)
+		harborOn = true
+	elseif harborOn then
+		HarborLife.stop()
+		harborOn = false
 	end
 	-- fish: close inspection only
 	local wantS: { [string]: boolean } = {}
@@ -422,6 +433,8 @@ function AmbientLive.stats(): { [string]: any }
 		colonies = colonyN,
 		gulls = gulls,
 		schools = schoolN,
+		lamps = HarborLife.stats().lamps,
+		smokes = HarborLife.stats().smokes,
 		msAvg = math.floor(avg * 1000) / 1000,
 		msMax = math.floor(stat.msMax * 1000) / 1000,
 	}

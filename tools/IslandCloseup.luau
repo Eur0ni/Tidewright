@@ -18,6 +18,22 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local IslandCloseup = {}
 
+-- Q27 living harbors: chimney tops and the lighthouse lamp of each building, in the building's own frame at true scale
+-- (studs from its box centre, before the miniature scale). Measured in Studio by raycasting the close-up copies
+-- (stone standing above the roof); the same building gives the same points on every island. The client
+-- (Match/Ambient/HarborLife) puts thin smoke on the "Chimney" attachments whose Smoke attribute is true and a soft
+-- turning light on "Lamp". Warehouses have no chimney.
+IslandCloseup.MARKS = {
+	ChandlerShop = { Vector3.new(-11.0, 15.7, 2.4) },
+	Tavern = { Vector3.new(-13.4, 16.0, 1.9), Vector3.new(13.0, 15.2, 3.7) },
+	FishermanCottage = { Vector3.new(-15.1, 9.6, -0.9) },
+	TownhouseWide = { Vector3.new(-12.7, 14.1, -0.9) },
+	TownhouseNarrow = { Vector3.new(6.8, 18.3, 0.7) },
+	HarborHouse = { Vector3.new(-9.1, 14.9, -0.7), Vector3.new(8.8, 14.1, 1.5) },
+	MerchantHouse = { Vector3.new(-18.8, 19.8, -2.7), Vector3.new(16.1, 19.8, 10.8) },
+}
+IslandCloseup.LAMP = { Lighthouse = Vector3.new(0, 21.4, 0) }
+
 -- (required as a Clone, so script.Parent is nil: the data modules are found in ServerStorage.Tools)
 local function tool(name: string): any
 	return require((ServerStorage :: any).Tools:FindFirstChild(name):Clone())
@@ -166,6 +182,24 @@ function IslandCloseup.build(id: string): (Model?, string)
 			quiet(c, false)
 			tint(c, b.variant or 0)
 			c.Parent = group
+		end
+		-- Q27: chimney and lamp attachments (on the building's first part; positions in that part's frame)
+		local host = group:FindFirstChildWhichIsA("BasePart")
+		if host then
+			for j, at in IslandCloseup.MARKS[b.building] or {} do
+				local m = Instance.new("Attachment")
+				m.Name = "Chimney"
+				m.Position = host.CFrame:PointToObjectSpace(target:PointToWorldSpace(at * k))
+				m:SetAttribute("Smoke", (i * 7 + j * 3) % 5 < 3) -- about three chimneys in five smoke
+				m.Parent = host
+			end
+			local lamp = IslandCloseup.LAMP[b.building]
+			if lamp then
+				local m = Instance.new("Attachment")
+				m.Name = "Lamp"
+				m.Position = host.CFrame:PointToObjectSpace(target:PointToWorldSpace(lamp * k))
+				m.Parent = host
+			end
 		end
 		group.Parent = lod0
 		made += 1

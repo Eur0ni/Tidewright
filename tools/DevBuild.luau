@@ -41,6 +41,7 @@ DevBuild.SWITCHES = {
 	DevDolphins = true, -- a pod of 3-5 dolphins now and then, the same on every screen
 	DevGulls = true, -- small gull groups around the island the camera is near
 	DevFish = true, -- fish schools in cove and reef shallows, close inspection only
+	DevHarbor = true, -- Q27 Phase 5: chimney smoke and the lighthouse light on the close-up islands
 } :: { [string]: any }
 
 -- Q26 warm sunset: BuildWorld's afternoon (16:36) moved half-way to the golden look, which had turned the bay brown
