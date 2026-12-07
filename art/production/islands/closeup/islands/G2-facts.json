@@ -102,16 +102,16 @@
    "variant": 0,
    "scale": 0.32857,
    "centre_local": [
-    1.753,
-    1.312
+    1.715,
+    1.314
    ],
    "z": 3.186,
    "yaw_local": -0.05,
    "turned": false,
    "roblox_centre": [
-    31.4986,
+    31.4608,
     5.3959,
-    50.4031
+    50.4078
    ],
    "roblox_yaw": 3.266126,
    "roblox_scale": 0.115,
@@ -129,16 +129,16 @@
    "variant": 1,
    "scale": 0.32857,
    "centre_local": [
-    4.112,
-    1.194
+    3.96,
+    1.202
    ],
    "z": 3.186,
    "yaw_local": -0.05,
    "turned": false,
    "roblox_centre": [
-    33.8423,
+    33.6911,
     5.3959,
-    50.1097
+    50.1286
    ],
    "roblox_yaw": 3.266126,
    "roblox_scale": 0.115,
@@ -154,21 +154,21 @@
    "kind": "row",
    "building": "TownhouseWide",
    "variant": 0,
-   "scale": 0.22973,
+   "scale": 0.25331,
    "centre_local": [
-    6.359,
-    1.082
+    6.245,
+    1.088
    ],
    "z": 3.186,
    "yaw_local": -0.05,
    "turned": false,
    "roblox_centre": [
-    36.0745,
-    4.3959,
-    49.8303
+    35.9611,
+    4.5201,
+    49.8444
    ],
    "roblox_yaw": 3.266126,
-   "roblox_scale": 0.080407,
+   "roblox_scale": 0.08866,
    "blender_box_m": [
     9.69,
     8.84,
@@ -181,21 +181,21 @@
    "kind": "row",
    "building": "TownhouseNarrow",
    "variant": 2,
-   "scale": 0.3254,
+   "scale": 0.32857,
    "centre_local": [
     9.9,
-    2.398
+    2.531
    ],
    "z": 2.198,
    "yaw_local": 1.5708,
    "turned": false,
    "roblox_centre": [
-    39.3331,
-    4.3859,
-    47.9189
+    39.3101,
+    4.4072,
+    47.7884
    ],
    "roblox_yaw": 4.886922,
-   "roblox_scale": 0.11389,
+   "roblox_scale": 0.115,
    "blender_box_m": [
     6.29,
     9.16,
@@ -208,21 +208,21 @@
    "kind": "row",
    "building": "TownhouseWide",
    "variant": 1,
-   "scale": 0.21935,
+   "scale": 0.22745,
    "centre_local": [
     9.9,
-    4.435
+    4.739
    ],
    "z": 2.198,
    "yaw_local": 1.5708,
    "turned": false,
    "roblox_centre": [
-    38.9796,
-    3.3525,
-    45.9137
+    38.9267,
+    3.3952,
+    45.614
    ],
    "roblox_yaw": 4.886922,
-   "roblox_scale": 0.076771,
+   "roblox_scale": 0.079606,
    "blender_box_m": [
     9.69,
     8.84,
@@ -235,21 +235,21 @@
    "kind": "row",
    "building": "HarborHouse",
    "variant": 1,
-   "scale": 0.30136,
+   "scale": 0.25781,
    "centre_local": [
     9.9,
-    6.636
+    6.808
    ],
    "z": 2.198,
    "yaw_local": 1.5708,
    "turned": false,
    "roblox_centre": [
-    38.5972,
-    3.8613,
-    43.7456
+    38.5674,
+    3.6209,
+    43.5764
    ],
    "roblox_yaw": 4.886922,
-   "roblox_scale": 0.105478,
+   "roblox_scale": 0.090234,
    "blender_box_m": [
     7.89,
     9.36,
@@ -287,21 +287,65 @@
  "triangles": {
   "terrain": 15999,
   "terrain_raw": 36606,
-  "dress": 8112,
+  "dress": 9082,
   "pines": 4732,
   "buildings": 65396,
   "building_objects": 10,
-  "total": 94239
+  "total": 95209
  },
  "quay_blocks": 374,
  "lane_steps": 10,
  "retaining_walls": 15,
  "shore_rocks": 12,
  "boulders": 10,
- "shrubs": 20,
+ "shrubs": 32,
  "quay_props": 1,
  "steep_stone_to_rock": 187,
  "rock_to_turf": 499,
+ "field_walls": 2,
+ "outcrops": 4,
+ "wall_starts": [
+  [
+   -13.6,
+   -4.2
+  ],
+  [
+   -2.8,
+   5.4
+  ],
+  [
+   13.2,
+   -7.6
+  ],
+  [
+   -8.4,
+   -0.2
+  ]
+ ],
+ "outcrop_at": [
+  [
+   -8.8,
+   -5.1
+  ],
+  [
+   9.8,
+   -3.3
+  ],
+  [
+   -12.9,
+   2.1
+  ],
+  [
+   5.4,
+   5.0
+  ]
+ ],
+ "fort_site": [
+  -8.5,
+  7.0,
+  5.6
+ ],
+ "rg": 22.28,
  "landmarks": [
   "harbor_light",
   "watchtower"

@@ -707,7 +707,7 @@ def ground_ok(p, slope=0.75):
 
 
 SHRUBS = 0
-want = {"home": 30, "great": 20, "cove": 24, "reef": 7}[KIND]
+want = {"home": 38, "great": 26, "cove": 30, "reef": 9}[KIND]
 for b in town:                                                       # garden backs and sides
     if SHRUBS >= want * 0.6 or b["kind"] not in GARDEN:
         continue
@@ -731,6 +731,118 @@ while SHRUBS < want and tries < 3000:                                 # natural 
     if ground_ok(q, 0.9 if KIND == "reef" else 0.75):
         shrub(q, gz(q.x, q.y), 0.8 if KIND == "reef" else 1.0)
         SHRUBS += 1
+
+# 8. the open hill (Q27): the far side of every island was a bare green dome up close. Drystone field walls along the
+#    contour (homes, ports, coves: old pasture), small rock outcrops where the turf is steeper, and more scrub there.
+#    Its own random stream, so nothing placed above moves.
+import random as _random
+r8 = _random.Random(sum(ord(ch) * (i + 1) for i, ch in enumerate(IID)) + 8)
+FIELD_WALLS, OUTCROPS = 0, 0
+n_walls = {"home": 3, "great": 2, "cove": 2, "reef": 0}[KIND]
+if town:
+    _tc = V(sum(b["pad"]["c"][0] for b in town) / len(town), sum(b["pad"]["c"][1] for b in town) / len(town))
+    REAR = math.atan2(-_tc.y, -_tc.x) if _tc.length > 0.3 else r8.uniform(0, 6.283)
+else:
+    REAR = r8.uniform(0, 6.283)
+
+
+def rear_angle(spread=1.3):
+    return REAR + r8.uniform(-spread, spread)
+
+
+_busy = [q for q, _, _ in trees_list] + [V(b["pad"]["c"][0], b["pad"]["c"][1]) for b in town]
+
+
+def openness(p):
+    return min([(p - q).length for q in _busy] or [99.0])
+
+
+def open_spot(rmin, rmax, n=60, placed=()):
+    """The most open of n random points on open turf: far from trees, houses and what this step already put down."""
+    best, bs = None, -1.0
+    for _ in range(n):
+        a_ = r8.uniform(0, 6.283)
+        q = V(math.cos(a_), math.sin(a_)) * r8.uniform(rmin, rmax) * L.Rg
+        if not open_ground(q, 0.65):
+            continue
+        s = min(openness(q), min([(q - z).length for z in placed] or [99.0]) * 0.8)
+        if s > bs:
+            best, bs = q, s
+    return best
+
+
+def open_ground(p, slope=0.6):
+    h = L.height(p.x, p.y)
+    if h < 0.7 or L.stone_zone(p) or L.beach_k(p) > 0.1 or on_pad(p, 0.6) or on_path(p, 0.7) or not clear_of_fort(p, 0.35):
+        return False
+    if not clear_of_landmarks(p, 0.9) or any((p - q).length < 0.6 for q, _, _ in trees_list):
+        return False
+    return L.grad(p.x, p.y, 0.4).length < slope
+
+
+tries = 0
+WALL_STARTS = []
+while FIELD_WALLS < n_walls and tries < 60:
+    tries += 1
+    p = open_spot(0.2, 0.8, 60, WALL_STARTS)
+    if p is None:
+        continue
+    WALL_STARTS.append(p)
+    gr = L.grad(p.x, p.y, 0.4)
+    if gr.length < 0.05:
+        continue
+    along = V(-gr.y, gr.x).normalized() * (1 if r8.random() < 0.5 else -1)
+    back_ = p - along * r8.uniform(1.5, 3.0)
+    p = back_ if open_ground(back_, 0.7) else p
+    segs, run, cur = [], 0.0, V(p.x, p.y)
+    while run < r8.uniform(4.5, 8.0):
+        if not open_ground(cur, 0.7):
+            break
+        segs.append(V(cur.x, cur.y))
+        g2 = L.grad(cur.x, cur.y, 0.4)                                  # keep to the contour, with a little wander
+        if g2.length > 0.05:
+            along = (along * 0.7 + V(-g2.y, g2.x).normalized() * (1 if along.dot(V(-g2.y, g2.x)) > 0 else -1) * 0.3).normalized()
+        along = rot2(along, r8.uniform(-0.12, 0.12))
+        cur = cur + along * 0.26
+        run += 0.26
+    if len(segs) < 10:
+        continue
+    gap_at = r8.randint(3, len(segs) - 3)                              # a field gate
+    for k in range(len(segs) - 1):
+        if abs(k - gap_at) <= 1:
+            continue
+        c0, c1 = segs[k], segs[k + 1]
+        mid = (c0 + c1) * 0.5
+        d = (c1 - c0)
+        z = gz(mid.x, mid.y)
+        box(mid, d.normalized(), d.length / 2 + 0.015, 0.06, z - 0.12, z + 0.16 + r8.uniform(-0.025, 0.025), "WallStone")
+    FIELD_WALLS += 1
+
+tries = 0
+OUT_AT = []
+want_out = {"home": 5, "great": 4, "cove": 5, "reef": 6}[KIND]
+while OUTCROPS < want_out and tries < 2000:
+    tries += 1
+    p = open_spot(0.25, 0.9, 25, OUT_AT + WALL_STARTS) if tries < 40 else V(r8.uniform(-1, 1), r8.uniform(-1, 1)) * L.Rg * 0.9
+    if p is None:
+        continue
+    h = L.height(p.x, p.y)
+    sl = L.grad(p.x, p.y, 0.4).length
+    if h < 0.8 or not (0.3 < sl < 1.0) or L.stone_zone(p) or on_pad(p, 0.8) or on_path(p, 0.9) or not clear_of_fort(p, 0.45):
+        continue
+    if not clear_of_landmarks(p, 1.0) or any((p - q).length < 0.8 for q, _, _ in trees_list):
+        continue
+    for k in range(r8.randint(2, 4)):                                   # a few stones, half sunk, the biggest uphill
+        q = p + V(r8.uniform(-0.45, 0.45), r8.uniform(-0.45, 0.45))
+        r_ = r8.uniform(0.16, 0.34) * (1.25 if k == 0 else 1.0)
+        blob(q, r_, gz(q.x, q.y) - r_ * 0.35, "Rock", squash=r8.uniform(0.45, 0.7))
+    for k in range(2):                                                  # scrub at its foot
+        q = p + V(r8.uniform(-0.8, 0.8), r8.uniform(-0.8, 0.8))
+        if ground_ok(q, 0.9):
+            shrub(q, gz(q.x, q.y), 0.85)
+            SHRUBS += 1
+    OUTCROPS += 1
+    OUT_AT.append(p)
 
 dress = G.to_object(IID + "_Closeup_Dress", C_GROUND)
 parent(dress)
@@ -940,6 +1052,8 @@ def land_material(name):
     p = g.coords("Object")
     g0, g1 = ("#5b6340", "#6d6b50") if KIND == "reef" else ("#56672f", "#73803f")   # reefs: salt-burnt turf and thrift
     grass = g.cmix(ML.srgb(g0), ML.srgb(g1), g.ss(0.35, 0.65, g.noise(p, 0.18, 3.0, 0.55)))
+    grass = g.cmix(grass, ML.srgb("#4a5a2b" if KIND != "reef" else "#545a3c"), g.mul(g.ss(0.42, 0.62, g.noise(p, 0.24, 2.0, 0.5)), 0.6))   # Q27: broad pasture tones
+    grass = g.cmix(grass, ML.srgb("#7a7a42"), g.mul(g.ss(0.6, 0.78, g.noise(g.coords("Object", (1.0, 1.0, 0.0)), 0.34, 2.0, 0.5)), 0.45))  # sun-dried fields
     grass = g.cmix(grass, ML.srgb("#8b8450"), g.mul(g.ss(0.56, 0.74, g.noise(p, 0.42, 3.0, 0.6)), 0.6))
     grass = g.cmix(grass, ML.srgb("#465428"), g.mul(g.ss(0.55, 0.7, g.noise(p, 1.15, 2.0, 0.6)), 0.45))
     grass = g.cmul(grass, g.add(0.86, g.mul(g.noise(p, 3.2, 2.0, 0.6), 0.24)))
@@ -997,7 +1111,7 @@ counts["total"] = counts["terrain"] + counts["dress"] + counts["pines"] + counts
 facts = dict(island=IID, kind=KIND, seed=L.seed, mirrored=MAN["mirrored"], rotation_deg=MAN["rotation_deg"],
              position_blender=list(POS)[:2], position_roblox=[MAN["map_x"], MAN["map_z"]], buildings=facts_b,
              triangles=counts, quay_blocks=QUAY_BLOCKS, lane_steps=STEPS, retaining_walls=WALLS, shore_rocks=ROCKS,
-             boulders=NB, shrubs=SHRUBS, quay_props=PROPS, steep_stone_to_rock=STEEP_STONE, rock_to_turf=TURFED, landmarks=LANDMARKS, problems=problems, trees=len(trees_list),
+             boulders=NB, shrubs=SHRUBS, quay_props=PROPS, steep_stone_to_rock=STEEP_STONE, rock_to_turf=TURFED, field_walls=FIELD_WALLS, outcrops=OUTCROPS, wall_starts=[(round(q.x, 1), round(q.y, 1)) for q in WALL_STARTS], outcrop_at=[(round(q.x, 1), round(q.y, 1)) for q in OUT_AT], fort_site=[round(fort_c.x, 1), round(fort_c.y, 1), round(fort_r, 2)] if fort_c is not None else None, rg=round(L.Rg, 2), landmarks=LANDMARKS, problems=problems, trees=len(trees_list),
              models_used=used)
 json.dump(facts, open(os.path.join(OUTD, IID + "-facts.json"), "w"), indent=1)
 print("TRIANGLES", IID, counts, "USED", used)

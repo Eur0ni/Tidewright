@@ -16,21 +16,56 @@
  "triangles": {
   "terrain": 11000,
   "terrain_raw": 20602,
-  "dress": 4780,
+  "dress": 5320,
   "pines": 630,
   "buildings": 0,
   "building_objects": 0,
-  "total": 16410
+  "total": 16950
  },
  "quay_blocks": 0,
  "lane_steps": 0,
  "retaining_walls": 0,
  "shore_rocks": 164,
  "boulders": 16,
- "shrubs": 7,
+ "shrubs": 15,
  "quay_props": 0,
  "steep_stone_to_rock": 0,
  "rock_to_turf": 54,
+ "field_walls": 0,
+ "outcrops": 6,
+ "wall_starts": [],
+ "outcrop_at": [
+  [
+   -5.6,
+   2.6
+  ],
+  [
+   -5.4,
+   1.9
+  ],
+  [
+   -1.0,
+   -3.1
+  ],
+  [
+   -6.1,
+   2.3
+  ],
+  [
+   -5.3,
+   1.8
+  ],
+  [
+   -6.6,
+   1.9
+  ]
+ ],
+ "fort_site": [
+  3.4,
+  -1.2,
+  3.8
+ ],
+ "rg": 15.56,
  "landmarks": [
   "beacon"
  ],
