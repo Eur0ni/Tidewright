@@ -61,6 +61,8 @@ local function prep(m: Model): Model
 	return m
 end
 
+local PARK = CFrame.new(0, -2000, 0) -- a pose not shown waits here (Parent changes cost ms: lessons/park-pooled-rigs)
+
 local function flat(v: Vector3): Vector3
 	local f = Vector3.new(v.X, 0, v.Z)
 	return if f.Magnitude > 1e-3 then f.Unit else Vector3.zAxis
@@ -70,7 +72,8 @@ end
 local function populate(lod0: Instance, id: string): { Figure }
 	local out: { Figure } = {}
 	local spots = {}
-	for _, d in lod0:GetDescendants() do
+	local host = lod0:FindFirstChild(id .. "C_Terrain", true) -- tools/IslandCloseup puts the spots on it
+	for _, d in if host then host:GetChildren() else {} do
 		if d:IsA("Attachment") and d.Name == "Folk" then
 			table.insert(spots, d)
 		end
@@ -171,6 +174,8 @@ local function populate(lod0: Instance, id: string): { Figure }
 			fig.home = lod0
 			if fig.alt then
 				fig.alt.Name = "Townsfolk"
+				fig.alt:PivotTo(PARK)
+				fig.alt.Parent = lod0
 			end
 			table.insert(out, fig)
 		end
@@ -221,13 +226,10 @@ local function step(f: Figure, now: number)
 		local cf = CFrame.lookAt(f.a, f.a + f.dir) * CFrame.Angles(0, turn, 0)
 		local show = if drying then f.alt else f.model
 		local hide = if drying then f.model else f.alt
-		if hide and hide.Parent then
-			hide.Parent = nil
+		if hide and hide:GetPivot().Y > -1000 then
+			hide:PivotTo(PARK)
 		end
-		if show and f.home and f.home.Parent then
-			if show.Parent ~= f.home then
-				show.Parent = f.home
-			end
+		if show then
 			show:PivotTo(cf)
 		end
 	end
@@ -239,16 +241,20 @@ function Townsfolk.update(now: number)
 		live = {}
 		flags = {}
 		local art = Workspace:FindFirstChild("ClientIslandArt")
+		local made = 0
 		if art then
 			for _, island in art:GetChildren() do
 				local lod0 = island:FindFirstChild("LOD0")
 				if lod0 then
 					local list = figuresOf[lod0]
-					if not list then
+					if not list and made < 1 then
 						list = populate(lod0, island.Name)
 						figuresOf[lod0] = list
+						made += 1
+					elseif not list then
+						scanAt = now -- another copy still waits: look again next frame
 					end
-					for _, f in list :: { Figure } do
+					for _, f in (list or {}) :: { Figure } do
 						table.insert(live, f)
 					end
 					local fort = lod0:FindFirstChild("Fort")
