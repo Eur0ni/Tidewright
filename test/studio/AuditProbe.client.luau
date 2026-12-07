@@ -295,7 +295,15 @@ Workspace:GetAttributeChangedSignal("ProbePerf"):Connect(function()
 	end
 	table.sort(shown)
 	send(string.format("PERF %s lod0 copies %s shown [%s]", label,
-		tostring(if okA and IslandArt.lod0Copies then IslandArt.lod0Copies() else "?"), table.concat(shown, ",")))
+		tostring(if okA and IslandArt.lod0Copies then IslandArt.lod0Copies() else "?"), table.concat(shown, ",")))	-- Q27: the living world (Match/Ambient/AmbientLive): what is alive and its update cost since the last report
+	local ambMod = client.Match:FindFirstChild("Ambient") and client.Match.Ambient:FindFirstChild("AmbientLive")
+	local okB, Amb = pcall(require, ambMod :: ModuleScript)
+	if okB and Amb and Amb.stats then
+		local s = Amb.stats()
+		send(string.format("PERF %s ambient run %s pod %s dolphins %d colonies %d gulls %d schools %d | update ms avg %.3f max %.3f | parts %d", label,
+			tostring(s.running), tostring(s.pod), s.dolphins, s.colonies, s.gulls, s.schools, s.msAvg, s.msMax,
+			(function() local f = Workspace:FindFirstChild("AmbientLife") local n = 0 if f then for _, d in f:GetDescendants() do if d:IsA("BasePart") then n += 1 end end end return n end)()))
+	end
 end)
 -- Q23 checks ------------------------------------------------------------------------------------------------
 local MatchState = require(client.Match:WaitForChild("MatchState")) :: any

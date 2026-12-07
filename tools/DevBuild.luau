@@ -36,6 +36,11 @@ DevBuild.SWITCHES = {
 	-- Q26 close inspection (benchmark H1 only, awaiting the owners):
 	DevIslandLod0 = true, -- the 21 close-up islands (approved harbor buildings at miniature scale) near the camera; quieter rings and lanes up close
 	DevWarmLight = true, -- Q26: a warmer sunset light (between BuildWorld's afternoon and the golden look); DevBuild sets Lighting
+	-- Q27 living world (client only, decorative, each one reversible):
+	DevAmbient = true, -- the shared runner (Match/Ambient/AmbientLive, assets/Life.rbxm)
+	DevDolphins = true, -- a pod of 3-5 dolphins now and then, the same on every screen
+	DevGulls = true, -- small gull groups around the island the camera is near
+	DevFish = true, -- fish schools in cove and reef shallows, close inspection only
 } :: { [string]: any }
 
 -- Q26 warm sunset: BuildWorld's afternoon (16:36) moved half-way to the golden look, which had turned the bay brown

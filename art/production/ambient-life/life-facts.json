@@ -1,0 +1,31 @@
+{
+ "Dolphin_LOD0": 1158,
+ "Dolphin_LOD1": 494,
+ "Gull": 500,
+ "FishSchool": 2592,
+ "fish": 24,
+ "glb_kb": 418,
+ "bones": {
+  "Dolphin": [
+   "Dol_Root",
+   "Dol_Head",
+   "Dol_Spine",
+   "Dol_Tail1",
+   "Dol_Tail2",
+   "Dol_Fluke",
+   "Dol_PecL",
+   "Dol_PecR"
+  ],
+  "Gull": [
+   "Gull_Root",
+   "Gull_Head",
+   "Gull_Tail",
+   "Gull_Legs",
+   "Gull_WingL1",
+   "Gull_WingL2",
+   "Gull_WingR1",
+   "Gull_WingR2"
+  ],
+  "FishSchool": 25
+ }
+}

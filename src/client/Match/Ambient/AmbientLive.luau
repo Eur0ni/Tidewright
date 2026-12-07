@@ -1,0 +1,441 @@
+--!strict
+-- AmbientLive (Q27 living world): the one shared runner for the decorative animals during a match. Client only:
+-- nothing is sent to the server, nothing can be clicked or blocks a ship, nothing changes the rules.
+--   * Encounters: dolphin pods come from AmbientPlan (match number + server clock), the same on every screen; gull
+--     groups and fish schools are fixed per island, each client animates its own.
+--   * One RenderStepped update for every species; species are made only near the camera and destroyed when it leaves
+--     (gulls within GULL_RANGE of the camera's focus, at most MAX_COLONIES groups; fish within FISH_RANGE, at most
+--     MAX_SCHOOLS; the dolphin pod whenever it swims and the camera is close enough to see it).
+--   * Splashes share three particle emitters (WhaleFx textures, no new upload), phones get half.
+--   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish (each;
+--     false turns one off). Studio: Workspace attribute DevDolphinsNow = true starts a pod near the camera's focus.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local TestBuild = require(script.Parent.Parent.Parent.TestBuild)
+local MatchState = require(script.Parent.Parent.MatchState)
+local WhaleFx = require(script.Parent.Parent.Whale.WhaleFx)
+local AmbientPlan = require(script.Parent.AmbientPlan)
+local Dolphins = require(script.Parent.Dolphins)
+local Gulls = require(script.Parent.Gulls)
+local Fish = require(script.Parent.Fish)
+local Rig = require(script.Parent.Rig)
+
+local AmbientLive = {}
+
+AmbientLive.GULL_RANGE = 110 -- studs from the camera's focus
+AmbientLive.MAX_COLONIES = 2
+AmbientLive.FISH_RANGE = 45
+AmbientLive.FISH_ZOOM = 90 -- fish only on close inspection (camera within this of its focus)
+AmbientLive.MAX_SCHOOLS = 3
+AmbientLive.GULL_ZOOM = 200
+AmbientLive.LINGER = 4 -- seconds an out-of-range group stays before it is destroyed
+
+local running = false
+local conn: RBXScriptConnection? = nil
+local folder: Folder? = nil
+local fxPart: BasePart? = nil
+local islands: { AmbientPlan.Island } = {}
+local colonies: { AmbientPlan.Colony } = {}
+local schools: { AmbientPlan.School } = {}
+local liveColonies: { [string]: any } = {}
+local liveSchools: { [string]: any } = {}
+local away: { [string]: number } = {}
+local pod: any = nil
+local podKey: number? = nil
+local devPod: AmbientPlan.Pod? = nil
+local stat = { ms = 0, frames = 0, msMax = 0 }
+local scaled: { [string]: Model } = {} -- the templates at their board size, made once a match
+local SCALE = { Dolphin0 = 1.6, Dolphin1 = 1.6, Gull = 1.6, FishSchool = 1.3 }
+local madeThisFrame = false
+
+-- the pool: rigs made while the match loads and reused; a group takes them and gives them back
+local pools: { [string]: { any } } = {}
+local PREWARM = { Dolphin0 = 5, Dolphin1 = 5, Gull = 10, FishSchool = 3 }
+local RIG_ARGS = {
+	Dolphin0 = { "Dol_Head", "Dol_Fluke", "Dol_Root" },
+	Dolphin1 = { "Dol_Head", "Dol_Fluke", "Dol_Root" },
+	Gull = { "Gull_Head", "Gull_Tail", "Gull_Root" },
+	FishSchool = { "Fish_Root", "Fish_Root", "Fish_Root" },
+}
+
+local function on(kind: string): boolean
+	return TestBuild.devSwitches() and Workspace:GetAttribute("DevAmbient") == true and Workspace:GetAttribute("Dev" .. kind) ~= false
+end
+
+local function templates(): Instance?
+	local a = ReplicatedStorage:FindFirstChild("Assets")
+	return a and a:FindFirstChild("Life")
+end
+
+local function template(name: string): Model
+	local t = scaled[name]
+	if not t then
+		t = ((templates() :: Instance):FindFirstChild(name) :: Model):Clone()
+		;(t :: Model):ScaleTo(SCALE[name] or 1)
+		scaled[name] = t :: Model
+	end
+	return t :: Model
+end
+
+local function readIslands(): { AmbientPlan.Island }
+	local out = {}
+	local bay = Workspace:FindFirstChild("Bay")
+	local list = bay and bay:FindFirstChild("Islands")
+	if not list then
+		return out
+	end
+	for _, m in list:GetChildren() do
+		if m:IsA("Model") and string.match(m.Name, "^%u%d$") then
+			local cf, size = m:GetBoundingBox()
+			table.insert(out, { id = m.Name, x = cf.Position.X, z = cf.Position.Z, r = math.clamp(math.max(size.X, size.Z) / 2, 5, 16) })
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.id < b.id
+	end)
+	return out
+end
+
+-- shared splashes: three emitters on one invisible anchored part; emit() moves the attachment and bursts
+local emitters: { [string]: ParticleEmitter } = {}
+local att: Attachment? = nil
+local function makeFx(parent: Instance)
+	local p = Instance.new("Part")
+	p.Name = "AmbientFx"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Transparency = 1
+	p.Size = Vector3.one * 0.2
+	local a = Instance.new("Attachment")
+	a.Parent = p
+	local function e(name: string, tex: string, life: NumberRange, speed: NumberRange, size: NumberSequence, flat: boolean, accel: Vector3)
+		local x = Instance.new("ParticleEmitter")
+		x.Name = name
+		x.Texture = tex
+		x.Rate = 0
+		x.Lifetime = life
+		x.Speed = speed
+		x.SpreadAngle = Vector2.new(35, 35)
+		x.Size = size
+		x.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
+		x.Acceleration = accel
+		x.EmissionDirection = Enum.NormalId.Top
+		x.LightEmission = 0
+		x.LightInfluence = 1
+		x.Orientation = if flat then Enum.ParticleOrientation.VelocityPerpendicular else Enum.ParticleOrientation.FacingCamera
+		x.Color = ColorSequence.new(Color3.fromRGB(232, 238, 236))
+		x.Parent = a
+		emitters[name] = x
+	end
+	e("Drops", WhaleFx.TEXTURES.droplet, NumberRange.new(0.5, 0.9), NumberRange.new(1.2, 2.4),
+		NumberSequence.new(0.12, 0.04), false, Vector3.new(0, -9, 0))
+	e("Foam", WhaleFx.TEXTURES.foam, NumberRange.new(0.9, 1.4), NumberRange.new(0.05, 0.2),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0.8) }), true, Vector3.zero)
+	emitters.Foam.EmissionDirection = Enum.NormalId.Top
+	emitters.Foam.SpreadAngle = Vector2.new(0, 0)
+	p.Parent = parent
+	fxPart, att = p, a
+end
+
+local function newRig(name: string): any
+	local m = template(name):Clone()
+	if name == "FishSchool" then
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency = Fish.TRANSPARENCY
+			end
+		end
+	end
+	local a = RIG_ARGS[name]
+	-- the fish were built facing Blender +Y, which Import 3D turned into world +Z in the template's rest pose
+	return Rig.new(m, a[1], a[2], a[3], if name == "FishSchool" then Vector3.zAxis else nil)
+end
+
+local pool = {
+	take = function(name: string): any
+		local list = pools[name]
+		if list and #list > 0 then
+			return table.remove(list)
+		end
+		return newRig(name)
+	end,
+	give = function(name: string, rig: any)
+		rig.model.Parent = nil
+		pools[name] = pools[name] or {}
+		table.insert(pools[name], rig)
+	end,
+}
+
+local quality = 1
+local fx = {
+	emit = function(kind: string, pos: Vector3, _dir: Vector3)
+		if not att then
+			return
+		end
+		(att :: Attachment).WorldPosition = pos
+		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 } } -- a breath: a puff of drops, no foam ring
+		local k = n[kind] or { 4, 1 }
+		emitters.Drops:Emit(math.max(1, math.floor(k[1] * quality)))
+		if k[2] > 0 then
+			emitters.Foam:Emit(math.max(1, math.floor(k[2] * quality)))
+		end
+	end,
+}
+
+local function cameraFocus(): (Vector3, number)
+	local cam = Workspace.CurrentCamera
+	local cf = cam.CFrame
+	local look = cf.LookVector
+	if look.Y < -0.05 then
+		local t = -cf.Position.Y / look.Y
+		local focus = cf.Position + look * t
+		return focus, (cf.Position - focus).Magnitude
+	end
+	return cf.Position, 999
+end
+
+local function stopAll()
+	if conn then
+		conn:Disconnect()
+		conn = nil
+	end
+	for _, c in liveColonies do
+		c:destroy()
+	end
+	for _, s in liveSchools do
+		s:destroy()
+	end
+	liveColonies, liveSchools, away = {}, {}, {}
+	if pod then
+		pod:destroy()
+		pod = nil
+	end
+	podKey, devPod = nil, nil
+	if folder then
+		folder:Destroy()
+		folder = nil
+	end
+	fxPart, att, emitters = nil, nil, {}
+	for _, t in scaled do
+		t:Destroy()
+	end
+	scaled = {}
+	for _, list in pools do
+		for _, rig in list do
+			rig.model:Destroy()
+		end
+	end
+	pools = {}
+	running = false
+end
+
+local function step(dt: number)
+	local t0 = os.clock()
+	local now = Workspace:GetServerTimeNow()
+	local cam = Workspace.CurrentCamera.CFrame.Position
+	local focus, zoom = cameraFocus()
+	local f = folder :: Folder
+	madeThisFrame = false
+	-- dolphins
+	if on("Dolphins") then
+		local p = devPod
+		if p and now > p.stop then
+			devPod, p = nil, nil
+		end
+		p = p or AmbientPlan.podAt(MatchState.match or 0, islands, now)
+		local key = p and p.start or nil
+		if key ~= podKey then
+			if pod then
+				pod:destroy()
+				pod = nil
+			end
+			podKey = key
+			if p then
+				pod = Dolphins.new(p, pool, f, fx)
+				madeThisFrame = true
+			end
+		end
+		if pod then
+			pod:update(now, dt, cam)
+			-- Studio only, for the review videos: DevFollowPod keeps the test camera on the pod (never in a real game)
+			if RunService:IsStudio() and Workspace:GetAttribute("DevFollowPod") == true and pod.lead then
+				Workspace:SetAttribute("DevCameraFocus", pod.lead)
+			end
+		end
+	elseif pod then
+		pod:destroy()
+		pod, podKey = nil, nil
+	end
+	-- gulls: the nearest groups to the camera's focus
+	local wantC: { [string]: boolean } = {}
+	if on("Gulls") and zoom < AmbientLive.GULL_ZOOM then
+		local near = {}
+		for _, c in colonies do
+			local d = (Vector3.new(c.x, 0, c.z) - Vector3.new(focus.X, 0, focus.Z)).Magnitude
+			if d < AmbientLive.GULL_RANGE then
+				table.insert(near, { c = c, d = d })
+			end
+		end
+		table.sort(near, function(a, b)
+			return a.d < b.d
+		end)
+		for i = 1, math.min(#near, AmbientLive.MAX_COLONIES) do
+			wantC[near[i].c.island] = true
+		end
+	end
+	for _, c in colonies do
+		local live = liveColonies[c.island]
+		if wantC[c.island] then
+			away[c.island] = nil
+			if not live and not madeThisFrame then
+				live = Gulls.new(c, pool, f, fx, { f, Workspace:FindFirstChild("ClientShips") :: any })
+				liveColonies[c.island] = live
+				madeThisFrame = true
+			end
+			if live then
+				live:update(now, dt, cam)
+			end
+		elseif live then
+			away[c.island] = (away[c.island] or 0) + dt
+			if away[c.island] > AmbientLive.LINGER then
+				live:destroy()
+				liveColonies[c.island] = nil
+				away[c.island] = nil
+			else
+				live:update(now, dt, cam)
+			end
+		end
+	end
+	-- fish: close inspection only
+	local wantS: { [string]: boolean } = {}
+	if on("Fish") and zoom < AmbientLive.FISH_ZOOM then
+		local n = 0
+		for _, s in schools do
+			local d = (Vector3.new(s.x, 0, s.z) - Vector3.new(focus.X, 0, focus.Z)).Magnitude
+			if d < AmbientLive.FISH_RANGE and n < AmbientLive.MAX_SCHOOLS then
+				wantS[s.island] = true
+				n += 1
+			end
+		end
+	end
+	for _, s in schools do
+		local live = liveSchools[s.island]
+		if wantS[s.island] then
+			if not live and not madeThisFrame then
+				live = Fish.new(s, pool, f)
+				liveSchools[s.island] = live
+				madeThisFrame = true
+			end
+			if live then
+				live:update(now, dt, cam)
+			end
+		elseif live then
+			live:destroy()
+			liveSchools[s.island] = nil
+		end
+	end
+	local ms = (os.clock() - t0) * 1000
+	stat.ms += ms
+	stat.frames += 1
+	stat.msMax = math.max(stat.msMax, ms)
+end
+
+local function start()
+	local life = templates()
+	if not life then
+		warn("[AmbientLive] ReplicatedStorage.Assets.Life is missing (assets/Life.rbxm)")
+		return
+	end
+	running = true
+	quality = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then 0.5 else 1
+	local f = Instance.new("Folder")
+	f.Name = "AmbientLife"
+	f.Parent = Workspace
+	folder = f
+	makeFx(f)
+	for name, n in PREWARM do -- scaled and rigged once now, while the match loads, not in the middle of play
+		pools[name] = {}
+		for _ = 1, n do
+			table.insert(pools[name], newRig(name))
+		end
+	end
+	islands = readIslands()
+	colonies = AmbientPlan.colonies(MatchState.match or 0, islands)
+	schools = AmbientPlan.schools(MatchState.match or 0, islands)
+	conn = RunService.RenderStepped:Connect(step)
+end
+
+local function refresh()
+	local live = MatchState.inMatch() and MatchState.phase ~= "over"
+	local want = live and TestBuild.devSwitches() and Workspace:GetAttribute("DevAmbient") == true
+	if want and not running then
+		start()
+	elseif not want and running then
+		stopAll()
+	end
+end
+
+-- Studio: a pod now, 18 studs off the camera's focus, swimming across the view
+local function devNow()
+	if not RunService:IsStudio() or Workspace:GetAttribute("DevDolphinsNow") ~= true then
+		return
+	end
+	Workspace:SetAttribute("DevDolphinsNow", nil)
+	if not running then
+		warn("[AmbientLive] DevDolphinsNow: not running (DevAmbient on, in a match?)")
+		return
+	end
+	local focus = cameraFocus()
+	local now = Workspace:GetServerTimeNow()
+	devPod = {
+		start = now,
+		stop = now + 60,
+		x = focus.X - 14,
+		z = focus.Z + 6,
+		heading = math.pi / 2,
+		turn = 0.004,
+		speed = 2.8,
+		count = 4,
+		seed = math.floor(now) % 100000,
+		playful = 0.8,
+	}
+	print("[AmbientLive] a dolphin pod for 60 s near", focus)
+end
+
+function AmbientLive.stats(): { [string]: any }
+	local gulls, colonyN, schoolN = 0, 0, 0
+	for _, c in liveColonies do
+		colonyN += 1
+		gulls += c:count()
+	end
+	for _ in liveSchools do
+		schoolN += 1
+	end
+	local avg = if stat.frames > 0 then stat.ms / stat.frames else 0
+	local out = {
+		running = running,
+		dolphins = if pod then pod:shown() else 0,
+		pod = pod ~= nil,
+		colonies = colonyN,
+		gulls = gulls,
+		schools = schoolN,
+		msAvg = math.floor(avg * 1000) / 1000,
+		msMax = math.floor(stat.msMax * 1000) / 1000,
+	}
+	stat.ms, stat.frames, stat.msMax = 0, 0, 0
+	return out
+end
+
+function AmbientLive.init()
+	MatchState.onChanged(refresh)
+	for _, a in { "DevAmbient", "DevDolphins", "DevGulls", "DevFish" } do
+		Workspace:GetAttributeChangedSignal(a):Connect(refresh)
+	end
+	Workspace:GetAttributeChangedSignal("DevDolphinsNow"):Connect(devNow)
+	refresh()
+end
+
+return AmbientLive

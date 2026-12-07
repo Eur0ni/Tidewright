@@ -1,0 +1,98 @@
+-- AmbientPlan (Q27 living world): the dolphin pods, gull groups and fish schools come from the match number and the
+-- server clock only, so every client agrees; pods swim open water, clear of every island, at most one at a time.
+return function(t)
+	local expect = t.expect
+	local P = t.loadClient("Match/Ambient/AmbientPlan", {})
+	local islands = {
+	{ id = "H1", x = 0, z = -300, r = 13 },
+	{ id = "C1", x = 150, z = -259.8, r = 9 },
+	{ id = "R1", x = 0, z = -170, r = 7 },
+	{ id = "H2", x = 259.8, z = -150, r = 13 },
+	{ id = "C2", x = 300, z = 0, r = 9 },
+	{ id = "R2", x = 147.2, z = -85, r = 7 },
+	{ id = "H3", x = 259.8, z = 150, r = 13 },
+	{ id = "C3", x = 150, z = 259.8, r = 9 },
+	{ id = "R3", x = 147.2, z = 85, r = 7 },
+	{ id = "H4", x = 0, z = 300, r = 13 },
+	{ id = "C4", x = -150, z = 259.8, r = 9 },
+	{ id = "R4", x = 0, z = 170, r = 7 },
+	{ id = "H5", x = -259.8, z = 150, r = 13 },
+	{ id = "C5", x = -300, z = 0, r = 9 },
+	{ id = "R5", x = -147.2, z = 85, r = 7 },
+	{ id = "H6", x = -259.8, z = -150, r = 13 },
+	{ id = "C6", x = -150, z = -259.8, r = 9 },
+	{ id = "R6", x = -147.2, z = -85, r = 7 },
+	{ id = "G1", x = 30, z = -52, r = 12 },
+	{ id = "G2", x = 30, z = 52, r = 12 },
+	{ id = "G3", x = -60, z = 0, r = 12 },
+	}
+
+	t.test("the same match and time give the same pod; another match differs somewhere", function()
+		local same, differ = 0, 0
+		for k = 0, 40 do
+			local now = 1.7e9 + k * 97
+			local a, b = P.podAt(7, islands, now), P.podAt(7, islands, now)
+			expect.equal(a ~= nil, b ~= nil)
+			if a and b then
+				expect.equal(a.x, b.x)
+				expect.equal(a.count, b.count)
+				same += 1
+			end
+			local c = P.podAt(8, islands, now)
+			if (a == nil) ~= (c == nil) or (a and c and a.x ~= c.x) then
+				differ += 1
+			end
+		end
+		expect.truthy(same > 0)
+		expect.truthy(differ > 0)
+	end)
+
+	t.test("every pod route stays in open water, 3 to 5 dolphins, at most one per five-minute slot", function()
+		local pods = 0
+		for k = 0, 200 do
+			local now = 1.7e9 + k * P.SLOT
+			local pod = P.nextPod(3, islands, now)
+			if pod then
+				pods += 1
+				expect.truthy(pod.count >= 3 and pod.count <= 5)
+				expect.truthy(pod.stop - pod.start <= 110)
+				expect.equal(math.floor(pod.start / P.SLOT), math.floor(pod.stop / P.SLOT))
+				local s = pod.start
+				while s <= pod.stop do
+					local x, z = P.routeAt(pod, s)
+					expect.truthy(P.openWater(x, z, islands, 6.5))
+					s += 2
+				end
+			end
+		end
+		expect.truthy(pods > 50) -- most slots have one
+	end)
+
+	t.test("most of the time there is no pod (rare enough to notice)", function()
+		local live = 0
+		for s = 0, 3600, 5 do
+			if P.podAt(11, islands, 1.7e9 + s) then
+				live += 1
+			end
+		end
+		local share = live / (3600 / 5)
+		expect.truthy(share > 0.05 and share < 0.4)
+	end)
+
+	t.test("gulls on great ports, coves, homes and reefs; fish only off coves and reefs, in the water", function()
+		local c = P.colonies(5, islands)
+		expect.equal(#c, 21)
+		local s = P.schools(5, islands)
+		expect.equal(#s, 12)
+		for _, sc in s do
+			local kind = string.sub(sc.island, 1, 1)
+			expect.truthy(kind == "C" or kind == "R")
+			for _, i in islands do
+				if i.id == sc.island then
+					local d = math.sqrt((sc.x - i.x) ^ 2 + (sc.z - i.z) ^ 2)
+					expect.truthy(d > i.r + 2)
+				end
+			end
+		end
+	end)
+end
