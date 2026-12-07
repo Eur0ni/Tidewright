@@ -261,7 +261,8 @@ def fort_top(G, FG, Rf, wall_h):
     step = min(0.24, (room - 0.75) / 6)
     first = min(1.3, room - 6 * step)
     print("STAIR room %.2f step %.2f first %.2f" % (room, step, first))
-    for k in range(6):
+    # too little room beside the gate on the small forts: no stair there (the gatehouse leads up to the wall walk)
+    for k in range(6 if step >= 0.12 else 0):
         zz = zc + (z1 - zc) * (k + 1) / 6
         p = foot - side * (first + step * k)
         G.box(p, math.atan2(side.y, side.x), step / 2, 0.26, zc - 0.05, zz, "Stone")

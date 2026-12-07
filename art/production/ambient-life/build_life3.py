@@ -169,7 +169,7 @@ def kraken():
             out = Vector((0, 0, 0))
         d0 = (Vector((0, 1, 0)) * 0.62 + out * 0.78).normalized()
         L = 17.0 if tent else 11.4 + 1.6 * math.sin(a * 2.17 + 0.6) + (0.6 if j in (1, 2) else 0.0)
-        r0 = 0.48 if tent else (0.88 if j in (1, 2) else 0.8)
+        r0 = 0.52 if tent else (1.10 if j in (1, 2) else 0.98)
         N = 22
         pts, radii, flat = [], [], []
         p = root.copy()
@@ -184,13 +184,15 @@ def kraken():
                     r = r0 * (0.3 + 0.55 * math.sin((s - 0.78) / 0.22 * math.pi))
             else:
                 r = r0 * (1.0 - s) ** 1.05 + 0.04 * (1 - s) + 0.035
-                r *= 1.0 + 0.07 * math.exp(-((s - 0.08) / 0.07) ** 2)  # a muscular swelling just past the root
+                r *= 1.0 + 0.14 * math.exp(-((s - 0.09) / 0.08) ** 2)  # a muscular swelling just past the root
             radii.append(max(0.035, r))
             flat.append(0.86)                                      # a little flattened: the sucker face is broad
             # irregular curvature: a slow lateral wander and a gentle sag, different for every arm
             wob = math.sin(s * 5.3 + a * 1.9) * 0.10 + math.sin(s * 11.0 + a * 0.7) * 0.04
-            sag = -0.035 * s
-            dirn = (dirn + latax * wob * 0.22 + Vector((0, 0, sag))).normalized()
+            curl = (0.07 + 0.07 * ((a * 0.618) % 1.0)) * (1 if (a * 3) % 5 < 3 else -1) * (0.4 if tent else 1.0)
+            arch = (0.045 + 0.025 * ((a * 7) % 3) / 2) * (0.35 if tent else 1.0)
+            sag = arch * math.cos(s * math.pi) - 0.02 * s
+            dirn = (dirn + latax * (wob * 0.22 + curl * s ** 1.6) + Vector((0, 0, sag))).normalized()
             p = p + dirn * (L / (N - 1))
         names = ["Krk_A%02d_%d" % (a + 1, k) for k in range(1, 5)]
         q = [0, 5, 10, 15, N - 1]
@@ -279,11 +281,13 @@ RB = 18  # body bones after the head
 
 def rsec(t):
     """(w, ht, hb, zc) in studs. t = 0 the snout, 1 the tail tip."""
-    head = [  # (t, w, ht, hb, zc): blunt snout, a brow over the eye, the jaw hinge widest, then the throat
-        (0.000, 0.10, 0.08, 0.08, 0.00), (0.006, 0.34, 0.24, 0.20, 0.00), (0.016, 0.52, 0.36, 0.30, 0.01),
-        (0.028, 0.62, 0.46, 0.36, 0.03), (0.040, 0.70, 0.60, 0.42, 0.06),  # the brow rises
-        (0.052, 0.80, 0.56, 0.50, 0.04), (0.064, 0.90, 0.58, 0.60, 0.02),  # the jaw hinge
-        (0.078, 0.82, 0.62, 0.66, 0.0), (0.095, 0.80, 0.70, 0.72, 0.0),
+    # Q28 review: the v2 head was narrower than the body and the body a tube. Now the skull is ~1.6x the neck, the
+    # neck narrows behind it, the body swells to its widest a third of the way along and tapers from there.
+    head = [  # (t, w, ht, hb, zc): blunt snout, a brow over the eye, the jaw hinge widest, then the back of the skull
+        (0.000, 0.14, 0.10, 0.10, 0.00), (0.006, 0.48, 0.30, 0.24, 0.00), (0.016, 0.74, 0.45, 0.36, 0.01),
+        (0.028, 0.88, 0.58, 0.43, 0.04), (0.040, 0.98, 0.76, 0.50, 0.08),  # the brow rises
+        (0.052, 1.12, 0.70, 0.60, 0.05), (0.064, 1.26, 0.72, 0.72, 0.02),  # the jaw hinge, widest
+        (0.078, 1.05, 0.70, 0.70, 0.0), (0.095, 0.80, 0.66, 0.64, 0.0),   # the skull closes into the neck
     ]
     if t <= 0.095:
         out = []
@@ -294,13 +298,17 @@ def rsec(t):
                     out.append(a[i - 1] + (b[i - 1] - a[i - 1]) * k)
                     break
         return tuple(out)
-    if t <= 0.24:
-        r = 0.80 + (1.15 - 0.80) * K.ss(0.095, 0.24, t)
-    elif t <= 0.58:
-        r = 1.15
+    if t <= 0.14:
+        r = 0.80 - 0.08 * K.ss(0.095, 0.14, t)                    # the neck
+    elif t <= 0.34:
+        r = 0.72 + (1.24 - 0.72) * K.ss(0.14, 0.34, t)            # swells into the body
+    elif t <= 0.42:
+        r = 1.24
     else:
-        r = 1.15 * (1 - 0.9 * ((t - 0.58) / 0.42) ** 1.35)
-    return (r, r * 0.95, r * 1.0, 0.0)
+        r = 1.24 * (1 - 0.92 * ((t - 0.42) / 0.58) ** 1.2)        # a long natural taper to the tail
+    if t > 0.14:
+        r *= 1 + 0.025 * math.sin(t * 2 * math.pi * 22)          # faint muscle bands along the body
+    return (r * 0.86, r * 1.06, r * 1.0, 0.0)                    # deeper than wide, like a swimming eel
 
 
 RBONES = ["Srp_Head"] + ["Srp_%02d" % k for k in range(1, RB + 1)]
@@ -318,12 +326,20 @@ def serpent():
         st.append((t, RL * (0.5 - t), w, ht, hb, zc))
     K.loft(m, st, 14, 0.0, 0.7, w_at, tip_front=(RL * 0.5 + 0.03, -0.01), tip_back=(RL * (0.5 - 0.995), 0.0))
     # separate rounded dorsal fins of different heights (soft rays painted), not a row of spikes
-    sail = [(0, 0), (0.15, 0.55), (0.45, 0.95), (0.85, 1.05), (1.25, 0.85), (1.55, 0.45), (1.75, 0.0)]
-    for t0, hgt, ln in ((0.14, 0.95, 2.4), (0.27, 0.7, 2.0), (0.40, 0.82, 2.2), (0.53, 0.55, 1.8), (0.66, 0.42, 1.5)):
+    sail = [(0, 0), (0.22, 0.72), (0.5, 1.0), (0.82, 0.92), (1.2, 0.62), (1.5, 0.3), (1.75, 0.0)]
+    for t0, hgt, ln in ((0.16, 1.05, 3.6), (0.30, 0.78, 3.1), (0.44, 0.92, 3.4), (0.58, 0.6, 2.7), (0.70, 0.42, 2.2)):
         w, ht, hb, zc = rsec(t0)
         out = [(u * ln / 1.75, vv * hgt) for u, vv in sail]
         K.fin(m, out, (0, RL * (0.5 - t0), zc + ht - 0.06), (0, -1, 0), (0, 0, 1), 0.07, w_at(t0 + 0.03),
               (0.0, 0.72, 0.5, 0.86), (0.5, 0.72, 1.0, 0.86))
+    # the lower jaw: its own short loft under the skull, the front hanging a little lower (a closed but heavy jaw)
+    jst = []
+    for t in (0.004, 0.012, 0.024, 0.036, 0.048, 0.058, 0.066):
+        w, ht, hb, zc = rsec(t)
+        drop = 0.07 * (1 - t / 0.066)
+        jst.append((t, RL * (0.5 - t), w * 0.86, 0.12, 0.17, zc - hb * 0.78 - drop))
+    K.loft(m, jst, 10, 0.0, 0.7, lambda t: {"Srp_Head": 1.0}, tip_front=(RL * 0.5 - 0.02, jst[0][5]),
+           tip_back=(RL * (0.5 - 0.072), jst[-1][5] + 0.05))
     # the fin fold round the tail (top and bottom), eel-like
     fold = [(0, 0), (1.0, 0.32), (2.6, 0.55), (4.2, 0.62), (5.6, 0.45), (6.4, 0.15), (6.6, 0.0)]
     for up in (1, -1):
