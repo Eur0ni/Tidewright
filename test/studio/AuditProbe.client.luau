@@ -778,3 +778,65 @@ do
 		end
 	end
 end
+
+-- Q28: ProbeMarks reports the board marks for a deterministic scenario: which islands show the contested zigzag (Zig
+-- parts grouped by nearest island), the defence badges, and per island near the camera the thin ring's strength
+-- (1 - transparency of its pieces) next to the torus's (owned or free ring part shown).
+Workspace:GetAttributeChangedSignal("ProbeMarks"):Connect(function()
+	local MapC = require(game:GetService("ReplicatedStorage").Shared.Config.Map) :: any
+	local function nearest(p: Vector3): string
+		local best, bd = "?", math.huge
+		for _, isl in MapC.ISLANDS do
+			local d = (Vector3.new(isl.x, 0, isl.z) - Vector3.new(p.X, 0, p.Z)).Magnitude
+			if d < bd then
+				best, bd = isl.id, d
+			end
+		end
+		return best
+	end
+	local zig: { [string]: number } = {}
+	local sel = Workspace:FindFirstChild("ClientSelection")
+	if sel then
+		for _, p in sel:GetChildren() do
+			if p:IsA("BasePart") and p.Name == "Zig" then
+				local id = nearest(p.Position)
+				zig[id] = (zig[id] or 0) + 1
+			end
+		end
+	end
+	local zl = {}
+	for id, n in zig do
+		table.insert(zl, id .. ":" .. n)
+	end
+	table.sort(zl)
+	local cam = Workspace.CurrentCamera
+	local df = Workspace:GetAttribute("DevCameraFocus")
+	local focus = if typeof(df) == "Vector3" then df else cam.Focus.Position
+	local rings = {}
+	local art = Workspace:FindFirstChild("ClientIslandArt")
+	if art then
+		for _, island in art:GetChildren() do
+			local isl = MapC.get(island.Name)
+			if isl and (Vector3.new(isl.x, 0, isl.z) - Vector3.new(focus.X, 0, focus.Z)).Magnitude < 60 then
+				local thin, n, torus = 0, 0, "-"
+				for _, d in island:GetDescendants() do
+					if d:IsA("BasePart") and d.Name == "ThinRing" then
+						thin += 1 - d.Transparency
+						n += 1
+					elseif d:IsA("BasePart") and d.Name == "Ring" then
+						torus = string.format("%.2f", 1 - d.LocalTransparencyModifier)
+					end
+				end
+				table.insert(rings, string.format("%s thin=%s torus=%s", island.Name, if n > 0 then string.format("%.2f", thin / n) else "-", torus))
+			end
+		end
+	end
+	table.sort(rings)
+	local ev = {}
+	for _, e in MatchState.events or {} do
+		table.insert(ev, tostring(e.kind) .. (if e.to then ">" .. tostring(e.to) else ""))
+	end
+	local selOn = Workspace:GetAttribute("DevSelectionV3")
+	send(string.format("MARKS cam=%.0f zig=[%s] tags=[%s] rings=[%s] sel=%s ev=[%s]", (cam.CFrame.Position - focus).Magnitude,
+		table.concat(zl, " "), tags(), table.concat(rings, "; "), tostring(selOn), table.concat(ev, " "):sub(1, 200)))
+end)

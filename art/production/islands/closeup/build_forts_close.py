@@ -256,10 +256,15 @@ def fort_top(G, FG, Rf, wall_h):
     # a stair from the yard up to the wall walk, against the inner curtain beside the gate (barracks side)
     side = V(-gd.y, gd.x)
     d_in = ray_out(inner, gd)
+    foot = c + gd * (d_in - 0.28)
+    room = ray_out([q - foot for q in inner], -side) - 0.25        # yard length along the curtain on this side
+    step = min(0.24, (room - 0.75) / 6)
+    first = min(1.3, room - 6 * step)
+    print("STAIR room %.2f step %.2f first %.2f" % (room, step, first))
     for k in range(6):
         zz = zc + (z1 - zc) * (k + 1) / 6
-        p = c + gd * (d_in - 0.28) - side * (1.3 + 0.24 * k)
-        G.box(p, math.atan2(side.y, side.x), 0.12, 0.26, zc - 0.05, zz, "Stone")
+        p = foot - side * (first + step * k)
+        G.box(p, math.atan2(side.y, side.x), step / 2, 0.26, zc - 0.05, zz, "Stone")
     # barracks: windows, a door on the yard side, two chimneys
     by = math.atan2(gd.y, gd.x)
     bp = c - side * 1.6 * s
@@ -377,16 +382,29 @@ def fort_masonry(name, damp_top=0.35):
     cordon, lichen on surfaces open to the sky."""
     g = ML.N(name)
     p = g.coords("Object")
-    bq = g.coords("Object", (2.2, 2.2, 4.4))
-    cells = g.voronoi(bq, 1.0, out="Color")
-    col = g.cmix(ML.srgb("#958e81"), ML.srgb("#aba395"), cells)
+    COURSE, BLOCK = 0.27, 0.62                                    # studs: one course, a typical block's length
+    sep = g.node("ShaderNodeSeparateXYZ")
+    g.put(sep.inputs[0], p)
+    zc_ = g.m("DIVIDE", sep.outputs[2], COURSE)
+    row = g.m("FLOOR", zc_)
+    fr = g.m("FRACT", zc_)
+    cb = g.node("ShaderNodeCombineXYZ")
+    g.put(cb.inputs[0], g.m("DIVIDE", sep.outputs[0], BLOCK))
+    g.put(cb.inputs[1], g.m("DIVIDE", sep.outputs[1], BLOCK))
+    g.put(cb.inputs[2], g.mul(row, 3.7))                          # each course its own slice: joints never line up
+    bq = cb.outputs[0]
+    cells = g.voronoi(bq, 1.0, rand=0.85, out="Color")
+    col = g.cmix(ML.srgb("#8f887b"), ML.srgb("#b0a898"), cells)
     col = g.cmul(col, g.add(0.84, g.mul(g.noise(p, 0.6, 3.0, 0.5), 0.26)))
     en = g.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
     g.put(en.inputs["Vector"], bq)
     en.inputs["Scale"].default_value = 1.0
-    joint = g.ss(0.07, 0.015, en.outputs["Distance"])
-    course = g.ss(0.9, 0.97, g.wave(p, 4.4, 0.0, 0.0, "Z", "SAW"))
+    en.inputs["Randomness"].default_value = 0.85
+    joint = g.ss(0.06, 0.02, en.outputs["Distance"])
+    course = g.m("MAXIMUM", g.ss(0.9, 0.96, fr), g.ss(0.08, 0.03, fr))
     joint = g.m("MAXIMUM", joint, course)
+    # a squared block is a little lighter at its middle and darker at its arrises
+    col = g.cmul(col, g.add(0.92, g.mul(g.ss(0.02, 0.2, en.outputs["Distance"]), 0.1)))
     col = g.cmix(col, ML.srgb("#59544c"), g.mul(joint, 0.72))
     zz = g.zpos("Object")
     damp = g.mul(g.ss(damp_top, -0.5, zz), g.add(0.6, g.mul(g.noise(p, 1.5, 3.0, 0.5), 0.6)))

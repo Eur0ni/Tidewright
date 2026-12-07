@@ -169,6 +169,25 @@ function SelectionMarks.contested(events: { any }): { string }
 	return list
 end
 
+-- Q28: the server sends the Tide's events only during the Tide and the Report; the next order phase arrives with none.
+-- The contested marks must stay while the player plans that turn (found with the viscontest scenario: the zigzag
+-- vanished at turn 2's orders), so the last Tide's list is kept until the next Tide's events replace it, in the same
+-- match and turn only.
+export type Memory = { match: number, turn: number, list: { string } }
+function SelectionMarks.remember(mem: Memory?, match: number, turn: number, events: { any }): ({ string }, Memory?)
+	if #events > 0 then
+		local list = SelectionMarks.contested(events)
+		return list, { match = match, turn = turn, list = list }
+	end
+	if mem and mem.match == match and mem.turn == turn then
+		return mem.list, mem
+	end
+	return {}, nil
+end
+
+local contestedNow: { string } = {}
+local memory: Memory? = nil
+
 local settle = 0 -- 1 right after a new selection, eases to 0
 local settleId = 0
 
@@ -179,7 +198,7 @@ local function redraw()
 		return
 	end
 	local w = widthNow
-	for _, id in SelectionMarks.contested(MatchState.events or {}) do
+	for _, id in contestedNow do
 		drawContested(f, id, w)
 	end
 	for _, id in targets do
@@ -228,14 +247,17 @@ function SelectionMarks.init(ringRadius: (string) -> number, pick: (Vector2) -> 
 	radiusOf = ringRadius
 	local acc = 0
 	local lastEvents: any = nil
+	local lastTurn = -1
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
 		if acc < 0.25 or not SelectionMarks.enabled() then
 			return
 		end
 		acc = 0
-		if MatchState.events ~= lastEvents then -- a new Tide: the contested marks change
-			lastEvents = MatchState.events
+		local turn = if MatchState.board then MatchState.board.turn else 0
+		if MatchState.events ~= lastEvents or turn ~= lastTurn then -- a new Tide or turn: the contested marks may change
+			lastEvents, lastTurn = MatchState.events, turn
+			contestedNow, memory = SelectionMarks.remember(memory, MatchState.match or 0, turn, MatchState.events or {})
 			redraw()
 		end
 		local w = SelectionMarks.width(if StrategyCamera.isActive() then StrategyCamera.distance() else 600)

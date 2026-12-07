@@ -647,4 +647,5 @@ print("LIFE2", json.dumps(facts))
 
 if RENDER:
     import render_life  # noqa: E402
-    render_life.run([hr, hob, sr, sob, kr, kob, rr, rob, dob, kob2], os.path.join(HERE, "renders"))
+    # Q28: the Q27 Kraken and Serpent are retired; build_life3 renders their v2 under the same names
+    render_life.run([hr, hob, sr, sob, dob, kob2], os.path.join(HERE, "renders"))
