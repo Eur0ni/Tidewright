@@ -102,12 +102,24 @@ def transform(m, i0, fn):
 # ================================================================== humpback
 HL = 8.3
 HSEC = [  # (t, width, upper depth, lower depth, centre height) in body lengths
-    (0.02, 0.030, 0.012, 0.020, -0.010), (0.06, 0.060, 0.030, 0.045, -0.012), (0.12, 0.090, 0.050, 0.076, -0.012),
-    (0.20, 0.110, 0.070, 0.100, -0.008), (0.28, 0.120, 0.085, 0.115, -0.004), (0.36, 0.121, 0.090, 0.114, 0.0),
-    (0.45, 0.111, 0.088, 0.100, 0.002), (0.55, 0.090, 0.080, 0.080, 0.004), (0.65, 0.064, 0.068, 0.055, 0.006),
-    (0.74, 0.041, 0.052, 0.036, 0.006), (0.82, 0.026, 0.038, 0.024, 0.005), (0.88, 0.017, 0.026, 0.016, 0.003),
-    (0.92, 0.012, 0.016, 0.011, 0.002),
+    # Q28: a broad flat-topped head (the rostrum seen from above is wide and rounded), the lower jaw deep and jutting;
+    # a laterally narrow, deeper tail stock before the flukes
+    (0.02, 0.038, 0.010, 0.024, -0.012), (0.06, 0.072, 0.020, 0.052, -0.014), (0.12, 0.098, 0.036, 0.084, -0.014),
+    (0.20, 0.114, 0.060, 0.106, -0.009), (0.28, 0.121, 0.082, 0.117, -0.004), (0.36, 0.121, 0.090, 0.114, 0.0),
+    (0.45, 0.111, 0.088, 0.100, 0.002), (0.55, 0.090, 0.080, 0.080, 0.004), (0.65, 0.062, 0.070, 0.056, 0.006),
+    (0.74, 0.037, 0.056, 0.038, 0.006), (0.82, 0.020, 0.044, 0.028, 0.005), (0.88, 0.012, 0.032, 0.019, 0.003),
+    (0.92, 0.009, 0.018, 0.012, 0.002),
 ]
+
+
+def knob(m, c, r, uv, w):
+    """A small rounded lump (an octahedron, eight faces) with one UV: humpback tubercles, barnacles."""
+    c = Vector(c)
+    ps = [c + Vector(d) * r for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -0.4))]
+    vi = [m.vert(p, w) for p in ps]
+    for a_, b_ in ((0, 2), (2, 1), (1, 3), (3, 0)):
+        m.face([vi[a_], vi[b_], vi[4]], [uv, uv, uv])
+        m.face([vi[b_], vi[a_], vi[5]], [uv, uv, uv])
 
 
 def hy(t):
@@ -135,10 +147,10 @@ def humpback():
           {"Hump_Tail1": 0.6, "Hump_Spine": 0.4}, (0.0, 0.72, 0.25, 0.84), (0.25, 0.72, 0.5, 0.84))
     # the long knobbly pectorals: a scalloped leading edge, swept back and down
     pec = [(0, 0)]
-    for k in range(1, 9):  # leading edge with bumps (the tubercles)
-        s = k / 8
-        pec.append((0.035 * s + 0.004 * math.sin(k * 2.9), 0.30 * s))
-    pec += [(0.05, 0.305), (0.06, 0.25), (0.066, 0.17), (0.07, 0.09), (0.072, 0.02), (0.07, 0)]
+    for k in range(1, 13):  # leading edge with clear knobs (the tubercles that make a humpback flipper)
+        s = k / 12
+        pec.append((0.034 * s + (0.008 if k % 2 else -0.002) * (1 - 0.4 * s), 0.325 * s))
+    pec += [(0.046, 0.33), (0.056, 0.29), (0.064, 0.2), (0.07, 0.11), (0.073, 0.03), (0.07, 0)]  # narrow, pointed tip
     pec = scaled(pec, HL)
     for side, bone, rects in ((1, "Hump_PecL", ((0.5, 0.72, 0.75, 0.84), (0.75, 0.72, 1.0, 0.84))),
                               (-1, "Hump_PecR", ((0.75, 0.72, 1.0, 0.84), (0.5, 0.72, 0.75, 0.84)))):
@@ -147,15 +159,30 @@ def humpback():
         va = Vector((side * 1.0, -0.42, -0.5)).normalized()
         K.fin(m, pec, base, (0, -1, 0), va, HL * 0.016, {bone: 1.0}, rects[0], rects[1])
     # flukes: broad, swept, a serrated trailing edge and a notch
-    fl = [(0, 0), (0.02, 0.04), (0.045, 0.09), (0.07, 0.13), (0.09, 0.158), (0.1, 0.165), (0.098, 0.15),
-          (0.088, 0.13), (0.094, 0.11), (0.082, 0.09), (0.088, 0.07), (0.076, 0.05), (0.08, 0.03), (0.072, 0.012),
-          (0.078, 0.003)]
+    fl = [(0, 0), (0.022, 0.045), (0.048, 0.095), (0.074, 0.138), (0.094, 0.168), (0.106, 0.18), (0.1, 0.168),
+          (0.086, 0.15), (0.096, 0.132), (0.082, 0.112), (0.092, 0.094), (0.077, 0.074), (0.086, 0.056), (0.072, 0.038),
+          (0.08, 0.022), (0.068, 0.01), (0.074, 0.002)]  # Q28: broader, pointed tips, a deeper serrated trailing edge
     fl = scaled(fl, HL)
     for side in (1, -1):
         base = Vector((0, hy(0.905), HL * 0.002))
         rects = ((0.0, 0.86, 0.5, 1.0), (0.5, 0.86, 1.0, 1.0))
         top, bot = rects if side > 0 else rects[::-1]
         K.fin(m, fl, base, (0, -1, 0), (side, 0, 0), HL * 0.018, {"Hump_Fluke": 1.0}, top, bot)
+    # Q28: the tubercles as real knobs: rows along the flat top of the rostrum and down the lower jaw's edge
+    for k in range(9):
+        t = 0.025 + k * 0.014
+        w_ = HL * interp(HSEC, t, 0)
+        for xs in ((0.0,) if k % 2 else (-0.45, 0.45)):
+            knob(m, (xs * w_, hy(t), htop(t) + HL * 0.002), HL * 0.0065, (0.0, t * 0.7), {"Hump_Head": 1.0})
+        for side in (1, -1):
+            knob(m, (side * w_ * 0.86, hy(t), hz(t) - HL * interp(HSEC, t, 2) * 0.35), HL * 0.0055, (0.3, t * 0.7),
+                 {"Hump_Head": 1.0})
+    # barnacle clusters on the chin and the throat
+    for k in range(7):
+        t = 0.05 + k * 0.016
+        side = 1 if k % 2 else -1
+        knob(m, (side * HL * 0.02 * (k % 3), hy(t), hz(t) - HL * interp(HSEC, t, 2) * 0.97), HL * 0.007, (0.5, 0.08),
+             {"Hump_Head": 1.0})
     return m
 
 
@@ -191,6 +218,10 @@ def humpback_skin(u, v):
     # tubercles: pale knobs on the head and chin
     knobs = (K.noise(u, v, 160, 13) > 0.83) * (t < 0.14)
     col = K.mix(col, K.hexc("#6a6e70"), knobs * 0.7)
+    barn = (K.noise(u, v, 90, 15) > 0.78) * (t < 0.16) * (d > 0.55)        # Q28: pale barnacle patches on the chin
+    col = K.mix(col, K.hexc("#b5ae9e"), barn * 0.7)
+    scars = (np.abs(np.sin(th * 3 + t * 40)) < 0.03) * (t > 0.3) * (t < 0.6) * (d < 0.4)  # a few old pale scratches
+    col = K.mix(col, K.hexc("#6e7276"), scars * 0.5)
     for c in (0.6, 1.4):  # small eyes low on the side
         e = np.hypot((th / math.pi - c) * 1.4, (t - 0.17) * 10.0)
         col = K.mix(col, K.hexc("#0d0e10"), K.ss(0.07, 0.04, e))
@@ -214,10 +245,13 @@ def humpback_skin(u, v):
 # ================================================================== basking shark
 SL = 5.1
 SSEC = [
-    (0.02, 0.020, 0.018, 0.016, 0.0), (0.06, 0.050, 0.040, 0.036, 0.0), (0.12, 0.080, 0.066, 0.060, -0.004),
-    (0.20, 0.095, 0.080, 0.075, -0.005), (0.30, 0.100, 0.088, 0.082, -0.004), (0.40, 0.095, 0.086, 0.080, -0.002),
-    (0.50, 0.082, 0.078, 0.070, 0.0), (0.60, 0.064, 0.066, 0.055, 0.002), (0.70, 0.045, 0.050, 0.040, 0.004),
-    (0.78, 0.030, 0.036, 0.028, 0.006), (0.84, 0.020, 0.026, 0.020, 0.008), (0.88, 0.014, 0.020, 0.014, 0.010),
+    # Q28: a conical, slightly upturned snout over a long underslung mouth; the head long (gills from 0.15 to 0.29);
+    # a stout body, then a slender keeled peduncle
+    (0.01, 0.010, 0.010, 0.008, 0.006), (0.04, 0.030, 0.030, 0.022, 0.006), (0.08, 0.056, 0.050, 0.046, 0.002),
+    (0.14, 0.082, 0.070, 0.070, -0.004), (0.22, 0.098, 0.082, 0.082, -0.005), (0.32, 0.104, 0.090, 0.086, -0.004),
+    (0.42, 0.098, 0.088, 0.082, -0.002), (0.52, 0.082, 0.078, 0.070, 0.0), (0.62, 0.060, 0.064, 0.052, 0.002),
+    (0.71, 0.040, 0.047, 0.036, 0.004), (0.78, 0.024, 0.032, 0.024, 0.006), (0.84, 0.015, 0.022, 0.016, 0.008),
+    (0.88, 0.012, 0.019, 0.013, 0.010),
 ]
 
 
@@ -239,15 +273,15 @@ def shark():
                           (0.77, "Shark_Tail2"), (0.88, "Shark_Caudal")])
     st = [(t, sy(t), SL * w, SL * ht, SL * hb, SL * zc) for (t, w, ht, hb, zc) in SSEC]
     K.loft(m, st, 20, 0.0, 0.7, w_at, tip_front=(sy(-0.01), SL * 0.006), tip_back=(sy(0.90), SL * 0.010))
-    dors = scaled([(0, -0.005), (0.03, 0.04), (0.06, 0.08), (0.085, 0.11), (0.095, 0.112), (0.1, 0.1), (0.105, 0.06),
-                   (0.115, 0.02), (0.13, -0.005)], SL)
+    dors = scaled([(0, -0.005), (0.03, 0.045), (0.058, 0.09), (0.08, 0.125), (0.092, 0.136), (0.1, 0.13), (0.104, 0.1),
+                   (0.11, 0.05), (0.122, 0.015), (0.138, -0.005)], SL)  # Q28: tall, triangular, the tip rounded
     K.fin(m, dors, (0, sy(0.40), stop_(0.40) - SL * 0.005), (0, -1, 0), (0, 0, 1), SL * 0.014,
           {"Shark_Spine": 0.7, "Shark_Root": 0.3}, (0.0, 0.72, 0.25, 0.84), (0.25, 0.72, 0.5, 0.84))
     d2 = scaled([(0, -0.003), (0.015, 0.02), (0.03, 0.03), (0.04, 0.018), (0.05, -0.003)], SL)
     K.fin(m, d2, (0, sy(0.74), stop_(0.74) - SL * 0.003), (0, -1, 0), (0, 0, 1), SL * 0.008,
           {"Shark_Tail2": 1.0}, (0.0, 0.72, 0.25, 0.84), (0.25, 0.72, 0.5, 0.84))
-    pec = scaled([(0, 0), (0.025, 0.05), (0.05, 0.1), (0.07, 0.14), (0.08, 0.15), (0.085, 0.13), (0.08, 0.08),
-                  (0.078, 0.03), (0.075, 0)], SL)
+    pec = scaled([(0, 0), (0.025, 0.055), (0.05, 0.11), (0.07, 0.155), (0.082, 0.17), (0.088, 0.15), (0.082, 0.09),
+                  (0.08, 0.035), (0.078, 0)], SL)
     for side, bone, rects in ((1, "Shark_PecL", ((0.5, 0.72, 0.75, 0.84), (0.75, 0.72, 1.0, 0.84))),
                               (-1, "Shark_PecR", ((0.75, 0.72, 1.0, 0.84), (0.5, 0.72, 0.75, 0.84)))):
         base = Vector((side * SL * 0.08, sy(0.31), sz(0.31) - SL * 0.06))
@@ -255,8 +289,8 @@ def shark():
         K.fin(m, pec, base, (0, -1, 0), va, SL * 0.012, {bone: 1.0}, rects[0], rects[1])
     up = scaled([(0, -0.01), (0.02, 0.05), (0.05, 0.11), (0.09, 0.17), (0.12, 0.20), (0.13, 0.19), (0.10, 0.12),
                  (0.08, 0.06), (0.075, 0.02), (0.06, -0.01)], SL)
-    lo = scaled([(0, 0.01), (0.03, -0.04), (0.06, -0.09), (0.08, -0.12), (0.09, -0.11), (0.08, -0.06),
-                 (0.07, -0.02), (0.06, 0.01)], SL)
+    lo = scaled([(0, 0.01), (0.03, -0.045), (0.06, -0.1), (0.085, -0.145), (0.095, -0.14), (0.085, -0.08),
+                 (0.072, -0.03), (0.06, 0.01)], SL)  # Q28: the lower lobe nearly as long: a crescent tail
     base = Vector((0, sy(0.86), sz(0.86)))
     K.fin(m, up, base, (0, -1, 0), (0, 0, 1), SL * 0.014, {"Shark_Caudal": 1.0}, (0.0, 0.86, 0.5, 1.0),
           (0.5, 0.86, 1.0, 1.0))
@@ -291,10 +325,14 @@ def shark_skin(u, v):
     col = K.mix(col, K.hexc("#33332f"), (n1 > 0.62) * 0.35)  # mottling
     col = K.mix(col, K.hexc("#6b6a62"), (n2 > 0.8) * 0.3)
     # the five long gill slits, almost meeting under the throat and over the back
-    for k in range(5):
-        tc = 0.17 + k * 0.028
-        slit = np.exp(-(((t - tc) / 0.0045) ** 2)) * (d > 0.08)
-        col = K.mix(col, K.hexc("#1d1d1b"), slit * 0.85)
+    for k in range(5):  # Q28: the five enormous gill slits nearly ringing the head, pale rakers showing inside
+        tc = 0.16 + k * 0.03
+        slit = np.exp(-(((t - tc) / 0.0075) ** 2)) * (d > 0.05)
+        col = K.mix(col, K.hexc("#1a1a18"), slit * 0.88)
+        rak = np.exp(-(((t - tc - 0.004) / 0.0025) ** 2)) * (d > 0.3) * (d < 0.85)
+        col = K.mix(col, K.hexc("#8a8478"), rak * 0.5)
+    mouth = np.exp(-(((d - 0.66 + (t - 0.08) * 0.6) / 0.025) ** 2)) * (t > 0.025) * (t < 0.15)  # the long mouth line
+    col = K.mix(col, K.hexc("#141413"), mouth * 0.85)
     snout = K.ss(0.07, 0.02, t)
     col = K.mix(col, K.hexc("#5c5a52"), snout * 0.6)
     for c in (0.6, 1.4):

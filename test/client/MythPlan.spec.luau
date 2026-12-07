@@ -61,7 +61,7 @@ return function(t)
 				local d = math.sqrt(s.x * s.x + s.z * s.z)
 				expect.truthy(d >= P.EDGE_MIN - 1e-6 and d <= P.EDGE_MAX + 1e-6, "edge distance " .. d)
 				expect.truthy(s.turn >= P.TURNS[1] and s.turn <= P.TURNS[2], "turn " .. s.turn)
-				expect.truthy(s.dur > 10 and s.dur < 30, "duration " .. s.dur)
+				expect.truthy(s.dur > 10 and s.dur < 34, "duration " .. s.dur) -- Q28: kraken 26-32 s
 			end
 		end
 		expect.truthy(kinds.kraken and kinds.serpent, "both creatures occur")

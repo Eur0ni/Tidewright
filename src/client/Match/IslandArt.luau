@@ -62,6 +62,7 @@ type Entry = {
 	lod0src: Model?, -- the close-up template (Q26); lods[0] is its copy while one exists
 	left0: number?, -- os.clock() when the copy last left the screen
 	ready0: boolean?, -- Q28: the copy's meshes and textures are loaded (it may be shown)
+	thin: { BasePart }?, -- Q28: the thin painted ring shown instead of the torus at close zoom (made on demand)
 }
 
 local entries: { [string]: Entry } = {}
@@ -330,17 +331,75 @@ function IslandArt.ringOpacity(d: number): number
 	return f.keep + (1 - f.keep) * t * t * (3 - 2 * t)
 end
 
+-- Q28: at close zoom the torus (a thick tube that read as a plastic hoop next to the miniature towns) hands over to a
+-- thin flat line painted on the water in the same colour: THIN.from studs it starts, THIN.to it is all thin line. The
+-- line is made only for islands that close (at most two or three at once) and removed when the camera leaves.
+IslandArt.THIN = { from = 115, to = 70, width = 0.26, segments = 40, opacity = 0.5, drop = 150 }
+
+function IslandArt.thinWeight(d: number): number
+	local t = math.clamp((IslandArt.THIN.from - d) / (IslandArt.THIN.from - IslandArt.THIN.to), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+local function makeThin(id: string, parent: Instance): { BasePart }
+	local island = ArtBerths.island(id)
+	local r = island.ring
+	local n = IslandArt.THIN.segments
+	local seg = 2 * math.pi * r / n + 0.06
+	local parts = {}
+	for k = 0, n - 1 do
+		local a = (k + 0.5) / n * 2 * math.pi
+		local at = Vector3.new(island.x + math.cos(a) * r, 0.13, island.z + math.sin(a) * r)
+		local p = Instance.new("Part")
+		p.Name = "ThinRing"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Size = Vector3.new(IslandArt.THIN.width, 0.04, seg)
+		p.CFrame = CFrame.lookAt(at, at + Vector3.new(-math.sin(a), 0, math.cos(a)))
+		p.Transparency = 1
+		p.Parent = parent
+		table.insert(parts, p)
+	end
+	return parts
+end
+
 local function fadeRings(at: Vector3)
 	local on = lod0On()
-	for _, e in entries do
-		local ltm = if on then 1 - IslandArt.ringOpacity((at - e.centre).Magnitude) else 0
+	for id, e in entries do
+		local d = (at - e.centre).Magnitude
+		local ltm = if on then 1 - IslandArt.ringOpacity(d) else 0
+		local w = if on and e.torus then IslandArt.thinWeight(d) else 0
 		local t = e.torus
 		if t then
-			t.owned.LocalTransparencyModifier = ltm
-			t.free.LocalTransparencyModifier = ltm
+			t.owned.LocalTransparencyModifier = 1 - (1 - ltm) * (1 - w)
+			t.free.LocalTransparencyModifier = 1 - (1 - ltm) * (1 - w)
 		end
 		for _, p in e.ring do
 			p.LocalTransparencyModifier = ltm
+		end
+		if w > 0 and t then
+			if not e.thin then
+				e.thin = makeThin(id, e.art)
+			end
+			local colour = if t.owned.Parent then t.owned.Color else FREE
+			local tr = 1 - IslandArt.THIN.opacity * w * (if t.owned.Parent then 1 else 0.6)
+			for _, p in e.thin :: { BasePart } do
+				p.Color = colour
+				p.Transparency = tr
+			end
+		elseif e.thin and (not on or d > IslandArt.THIN.drop) then
+			for _, p in e.thin :: { BasePart } do
+				p:Destroy()
+			end
+			e.thin = nil
+		elseif e.thin then
+			for _, p in e.thin :: { BasePart } do
+				p.Transparency = 1
+			end
 		end
 	end
 end

@@ -48,7 +48,7 @@ import pines2 as P2
 import veg_materials as VEG
 import matlib as ML
 
-for extra in ("Shrub", "Gorse", "Heath"):
+for extra in ("Shrub", "Gorse", "Heath", "Dirt"):
     if extra not in S4.SLOTS:
         S4.SLOTS.append(extra)
 
@@ -315,6 +315,8 @@ def gz(x, y):
 
 # ---------------------------------------------------------------- new miniature dressing
 G = S.make_geo(0)
+LIFE = dict(pier=[], cargo=[], rack=[], boat=[], perch=[], crane=[])   # Q28: where townsfolk and birds can be (facts)
+SG = S.make_geo(0)   # Q28: windmill sails, their own object <ID>_Closeup_Sails (the game turns them about the hub)
 
 
 def box(c3, ax, hw, hd, z0, z1, mat):
@@ -430,6 +432,7 @@ def pier(start, direction, length, width=1.2, z=0.75):
         S.tube(G, (p0.x, p0.y, -0.3), (p1.x, p1.y, z - 0.2), 0.025, 4, "Timber", caps=False)
         k += 1.4
     head = start + ax * length
+    LIFE["pier"].append(((head - ax * 0.35).to_3d() + Vector((0, 0, z)), (start + ax * 0.3).to_3d() + Vector((0, 0, z)), ax))
     for s in (-1, 1):
         c = head - ax * 0.15 + ay * (s * 0.35)
         G.cyl(V(c.x, c.y), 0.08, 0.07, z, z + 0.24, 7, "Iron")
@@ -541,8 +544,20 @@ while NB < nb_want and tries < nb_want * 200:
 def windmill_close(c, z, face):
     """Tapered rubble tower, door and two windows to the face side, a boat-shaped cap, four lattice sails."""
     d = face.normalized()
+    zl = min(L.height(c.x + 1.5 * math.cos(t), c.y + 1.5 * math.sin(t)) for t in [k * 0.785 for k in range(8)])
     G.cyl(c, 1.05, 0.8, z - 0.5, z + 3.9, 12, "WallStone")
-    G.cyl(c, 1.1, 1.1, z - 0.5, z + 0.25, 12, "Masonry", "Masonry")
+    zl = max(zl, z - 0.7)                                                   # never a wall down the hill
+    G.cyl(c, 1.24, 1.1, zl - 0.25, z + 0.3, 12, "Masonry", "Masonry")      # Q28: battered plinth, sunk to the low side
+    G.cyl(c, 1.16, 1.16, z + 0.3, z + 0.4, 12, "Stone", "Stone")            # its coping
+    for k in range(7):                                                      # rocks and turf banked against the plinth
+        t = k * 0.9 + rng.uniform(-0.25, 0.25)
+        q = c + V(math.cos(t), math.sin(t)) * rng.uniform(1.45, 1.75)
+        if (q - (c + d * 1.4)).length < 0.6:
+            continue                                                        # the door side stays open
+        r_ = rng.uniform(0.18, 0.32)
+        blob(q, r_, L.height(q.x, q.y) - r_ * 0.3, "Rock", squash=0.55)
+    step = c + d * 1.32                                                     # door step and threshold
+    box(V(step.x, step.y), V(-d.y, d.x), 0.34, 0.16, zl - 0.4, z + 0.05, "Stone")
     yaw = math.atan2(d.y, d.x)
     door = c + d * 1.0
     box(V(door.x, door.y), V(-d.y, d.x), 0.22, 0.06, z, z + 0.85, "Timber")
@@ -552,6 +567,7 @@ def windmill_close(c, z, face):
     G.cyl(c, 0.88, 0.88, z + 3.85, z + 4.05, 12, "Timber", "Timber")
     G.cone(c, 0.95, z + 4.05, z + 5.1, 12, "RoofBrown")
     hub = Vector((c.x + d.x * 1.0, c.y + d.y * 1.0, z + 4.2))
+    S.tube(G, tuple(hub - Vector((d.x, d.y, 0)) * 0.9), tuple(hub), 0.07, 6, "Timber")   # the windshaft from the cap
     G.cyl(V(hub.x, hub.y), 0.12, 0.12, hub.z - 0.12, hub.z + 0.12, 8, "Timber")
     s = Vector((-d.y, d.x, 0))
     fwd = Vector((d.x, d.y, 0))
@@ -560,22 +576,41 @@ def windmill_close(c, z, face):
         arm = s * math.cos(a) + UP * math.sin(a)
         side = arm.cross(fwd).normalized()
         p0, p1 = hub + arm * 0.2, hub + arm * 2.9
-        S.tube(G, tuple(p0), tuple(p1), 0.045, 4, "Timber", caps=False)
+        S.tube(SG, tuple(p0), tuple(p1), 0.045, 4, "Timber", caps=False)
         e0, e1 = hub + arm * 0.6 + side * 0.48, hub + arm * 2.9 + side * 0.48
-        S.tube(G, tuple(e0), tuple(e1), 0.025, 4, "Timber", caps=False)
+        S.tube(SG, tuple(e0), tuple(e1), 0.025, 4, "Timber", caps=False)
         for j in range(6):
             f = 0.6 + (2.9 - 0.6) * j / 5
             q0, q1 = hub + arm * f, hub + arm * f + side * 0.48
-            S.tube(G, tuple(q0), tuple(q1), 0.018, 3, "Timber", caps=False)
+            S.tube(SG, tuple(q0), tuple(q1), 0.018, 3, "Timber", caps=False)
         if k % 2 == 0:                                                  # two sails carry canvas, two stand bare
-            G.face([hub + arm * 0.7 + side * 0.04 + fwd * 0.03, hub + arm * 2.85 + side * 0.04 + fwd * 0.03,
+            SG.face([hub + arm * 0.7 + side * 0.04 + fwd * 0.03, hub + arm * 2.85 + side * 0.04 + fwd * 0.03,
                     hub + arm * 2.85 + side * 0.46 + fwd * 0.03, hub + arm * 0.7 + side * 0.46 + fwd * 0.03], "Sail",
                    hub - fwd * 3)
+    SG.cyl(V(hub.x, hub.y), 0.16, 0.16, hub.z - 0.16, hub.z + 0.16, 8, "Timber")   # the hub boss turns with the sails
+    WINDMILLS.append(dict(hub=[round(hub.x, 3), round(hub.y, 3), round(hub.z, 3)], face=[round(d.x, 3), round(d.y, 3)]))
+
+
+WINDMILLS = []
 
 
 def beacon_close(c, z):
     """Stone base with steps, white tower with a band, iron gallery rail, lantern and cap."""
-    G.cyl(c, 1.2, 1.05, z - 0.5, z + 0.8, 12, "Masonry", "Masonry")
+    zl = min(L.height(c.x + 1.5 * math.cos(t), c.y + 1.5 * math.sin(t)) for t in [k * 0.785 for k in range(8)])
+    G.cyl(c, 1.32, 1.05, zl - 0.7, z + 0.8, 12, "Masonry", "Masonry")      # Q28: down to the low side of the rock
+    for k in range(9):                                                      # the reef's own ledges round its foot
+        t = k * 0.7 + rng.uniform(-0.2, 0.2)
+        q = c + V(math.cos(t), math.sin(t)) * rng.uniform(1.35, 1.9)
+        r_ = rng.uniform(0.22, 0.42)
+        sq = rng.uniform(0.35, 0.55)
+        blob(q, r_, L.height(q.x, q.y) - r_ * 0.4, "Rock", squash=sq)
+        if k % 3 == 0:
+            LIFE["perch"].append((q.to_3d() + Vector((0, 0, L.height(q.x, q.y) - r_ * 0.4 + r_ * sq * 0.9)), (q - c).normalized()))
+    box(c + V(-0.55, 0), V(0, 1), 0.14, 0.04, z + 0.8, z + 1.45, "Timber")    # door on the landward side
+    for k in range(9):                                                      # iron ladder to the gallery
+        zz = z + 1.0 + k * 0.3
+        q = c + V(0, 0.52 - (zz - z) * 0.035)
+        S.tube(G, (q.x - 0.07, q.y, zz), (q.x + 0.07, q.y, zz), 0.01, 3, "Iron", caps=False)
     box(c + V(1.18, 0), V(0, 1), 0.3, 0.18, z - 0.3, z + 0.25, "Stone")
     box(c + V(1.3, 0), V(0, 1), 0.3, 0.12, z - 0.4, z + 0.0, "Stone")
     G.cyl(c, 0.62, 0.42, z + 0.8, z + 3.6, 10, "Plaster")
@@ -602,12 +637,25 @@ def wreck_close(c, yaw, z):
             a, b, cc = P(u, 0, z - 0.3), P(u, side * 0.8, z + hgt * 0.4), P(u + 0.05, side * 0.92, z + hgt)
             S.tube(G, tuple(a), tuple(b), 0.045, 4, "Hull", caps=False)
             S.tube(G, tuple(b), tuple(cc), 0.04, 4, "Hull", caps=True)
+            if hgt > 0.9 and len(LIFE["perch"]) < 6:
+                LIFE["perch"].append((Vector(cc) + Vector((0, 0, 0.04)), V(*(P(1, 0, 0) - P(0, 0, 0))[:2])))
     for side, u0, u1 in ((-1, -1.8, 0.4), (1, -0.6, 1.6)):
         for k in range(2):
             zz = z + 0.1 + k * 0.22
             box(V(*P((u0 + u1) / 2, side * (0.8 + 0.05 * k), 0)[:2]), V(*(P(1, 0, 0) - P(0, 0, 0))[:2]), (u1 - u0) / 2,
                 0.03, zz, zz + 0.16, "Hull")
     S.tube(G, tuple(P(-0.4, -0.3, z + 0.05)), tuple(P(1.2, 2.6, z - 0.25)), 0.07, 6, "Timber")
+    for k in range(5):                                                      # Q28: loose planks round the hull
+        u, v = rng.uniform(-3.2, 3.2), rng.choice((-1, 1)) * rng.uniform(1.2, 2.2)
+        q = V(*P(u, v, 0)[:2])
+        G.box(q, yaw + rng.uniform(-0.8, 0.8), rng.uniform(0.35, 0.6), 0.06, z - 0.12, z - 0.06, "Hull")
+    for u in (-2.9, 2.75):                                                  # stem and stern posts, leaning
+        S.tube(G, tuple(P(u, 0, z - 0.4)), tuple(P(u * 1.08, rng.uniform(-0.2, 0.2), z + 1.1)), 0.07, 5, "Hull")
+    q = V(*P(0.9, -1.4, 0)[:2])
+    G.cyl(q, 0.15, 0.17, z - 0.2, z + 0.08, 8, "Hull", "Timber")             # a barrel half in the sand
+    for k in range(6):                                                      # rocks the hull broke on
+        q = V(*P(rng.uniform(-2.5, 2.5), rng.choice((-1, 1)) * rng.uniform(0.9, 1.6), 0)[:2])
+        blob(q, rng.uniform(0.2, 0.4), z - 0.15, "Rock", squash=0.45)
 
 
 def barrels_crates(c, yaw, z, n):
@@ -647,6 +695,7 @@ for kind, c, rr, face in plan.get("landmarks", []):
     LANDMARKS.append(kind)
 for c, yaw in plan.get("cranes", []):
     S.crane(G, c, yaw, L.height(c.x, c.y))
+    LIFE["crane"].append((c.to_3d() + Vector((0, 0, L.height(c.x, c.y))), rot2(V(1, 0), yaw)))
 for i, (c, yaw) in enumerate(plan.get("cargo", [])):
     S.cargo(G, c, yaw, L.height(c.x, c.y), random.Random(500 + i))
 for i, (c, yaw) in enumerate(plan.get("lighters", [])):
@@ -660,8 +709,10 @@ for c, yaw in plan.get("boats", []):
     S.boat(G, c, yaw, 0.02, L=1.9, W=0.7)
 for c, yaw in plan.get("beach_boats", []):
     S.boat(G, c, yaw, L.height(c.x, c.y) + 0.1, L=1.9, W=0.7)
+    LIFE["boat"].append((c.to_3d() + Vector((0, 0, L.height(c.x, c.y))), rot2(V(1, 0), yaw)))
 for c, yaw in plan.get("racks", []):
     S.net_rack(G, c, yaw, L.height(c.x, c.y))
+    LIFE["rack"].append((c.to_3d() + Vector((0, 0, L.height(c.x, c.y))), rot2(V(1, 0), yaw)))
     lobster_pots(c + rot2(V(1.3, 0.4), yaw), L.height(c.x, c.y))
 if plan.get("wreck"):
     c, yaw = plan["wreck"]
@@ -682,6 +733,7 @@ if KIND in ("home", "great"):
                     if not on_pad(q, 0.25) and clear_of_fort(q) and all((q - cc).length > 1.4 for cc, _ in plan.get("cranes", [])) \
                             and all((q - cc).length > 1.2 for cc, _ in plan.get("cargo", [])):
                         barrels_crates(q, math.atan2(dn.y, dn.x), zq + 0.03, rng.randint(2, 4))
+                        LIFE["cargo"].append((q.to_3d() + Vector((0, 0, zq + 0.03)) - V(-dn.y, dn.x).to_3d() * 0.45, dn))
                         PROPS += 1
                     break
                 s_acc += ln
@@ -844,8 +896,144 @@ while OUTCROPS < want_out and tries < 2000:
     OUTCROPS += 1
     OUT_AT.append(p)
 
+# 9. Q28 the rear hill: the review found the homes' far hills still bare. Bush clumps, flat rock ledges where the turf
+#    thins, tussocks for grass variation and a worn footpath from the town toward the back of the island. All on open
+#    turf: never on pads, lanes, quays, the fort site or the trees. Its own random stream (nothing above moves).
+r9 = _random.Random(sum(ord(ch) * (i + 3) for i, ch in enumerate(IID)) + 9)
+CLUMPS, LEDGES, TUSSOCKS, FOOTPATHS = 0, 0, 0, 0
+want9 = {"home": (20, 9, 160, 1), "great": (9, 5, 60, 0), "cove": (7, 4, 50, 0), "reef": (0, 4, 20, 0)}[KIND]
+
+
+PLACED9 = []
+
+
+def rear_spot(spread=1.5, rmin=0.2, rmax=0.95, n=36):
+    """The barest of n random points on open turf anywhere on the island (far from trees, houses and what this step
+    already placed): the bare domes the review saw, whichever side they are on. spread is unused (kept for the calls)."""
+    best, bs = None, 0.9
+    for _ in range(n):
+        t = r9.uniform(0, 6.283)
+        q = V(math.cos(t), math.sin(t)) * r9.uniform(rmin, rmax) * L.Rg
+        if not open_ground(q, 0.8):
+            continue
+        s = min(openness(q), min([(q - z).length for z in PLACED9] or [99.0]) * 1.2)
+        if s > bs:
+            best, bs = q, s
+    if best is not None:
+        PLACED9.append(best)
+    return best
+
+
+tries = 0
+while CLUMPS < want9[0] and tries < 400:                               # bush clumps of 3-5, low and dense
+    tries += 1
+    q0 = rear_spot()
+    if q0 is None:
+        continue
+    for k in range(r9.randint(3, 5)):
+        q = q0 + V(r9.uniform(-0.45, 0.45), r9.uniform(-0.45, 0.45))
+        if ground_ok(q, 0.85):
+            mat = r9.choice(("Shrub", "Gorse", "Shrub"))
+            r_ = r9.uniform(0.15, 0.27)
+            blob(q, r_, gz(q.x, q.y) + r_ * 0.2, mat, squash=0.6)
+    CLUMPS += 1
+tries = 0
+while LEDGES < want9[1] and tries < 600:                               # rock ledges, tilted with the slope
+    tries += 1
+    q = rear_spot(1.6, 0.35, 0.95)
+    if q is None:
+        continue
+    sl = L.grad(q.x, q.y, 0.4).length
+    if not (0.25 < sl < 1.1):
+        continue
+    for k in range(r9.randint(2, 3)):
+        p = q + V(r9.uniform(-0.3, 0.3), r9.uniform(-0.3, 0.3))
+        r_ = r9.uniform(0.25, 0.45)
+        blob(p, r_, gz(p.x, p.y) - r_ * 0.15, "Rock", squash=r9.uniform(0.22, 0.32))
+    LEDGES += 1
+tries = 0
+def flush_ok(q):
+    """Open turf where only flush things may go: the fort site counts (nothing there stands above the grass)."""
+    h = L.height(q.x, q.y)
+    if h < 0.7 or L.stone_zone(q) or L.beach_k(q) > 0.1 or on_pad(q, 0.3) or on_path(q, 0.5):
+        return False
+    if not clear_of_landmarks(q, 0.6) or any((q - t).length < 0.5 for t, _, _ in trees_list):
+        return False
+    return L.grad(q.x, q.y, 0.4).length < 0.9
+
+
+def site_or_open():
+    if fort_c is not None and r9.random() < 0.55:                      # half on the open fort hill
+        t = r9.uniform(0, 6.283)
+        return fort_c + V(math.cos(t), math.sin(t)) * (fort_r + 1.5) * math.sqrt(r9.random())
+    t = r9.uniform(0, 6.283)
+    return V(math.cos(t), math.sin(t)) * r9.uniform(0.2, 0.95) * L.Rg
+
+
+while TUSSOCKS < want9[2] and tries < 1500:                            # tussocks: darker, rougher turf, in loose drifts
+    tries += 1
+    q0 = site_or_open()
+    if not flush_ok(q0) or openness(q0) < 1.0:
+        continue
+    mat = r9.choice(("Shrub", "Shrub", "Gorse")) if KIND != "reef" else "Heath"
+    for k in range(r9.randint(4, 7)):
+        q = q0 + V(r9.uniform(-0.32, 0.32), r9.uniform(-0.32, 0.32))
+        if flush_ok(q):
+            r_ = r9.uniform(0.08, 0.15)
+            blob(q, r_, gz(q.x, q.y) - r_ * 0.1, mat, squash=0.6)
+            TUSSOCKS += 1
+PATCHES = 0
+tries = 0
+while False:                                                           # (flat patches read as paper cut-outs: removed)                       # flat patches of heath and worn turf
+    tries += 1
+    q = site_or_open()
+    if not flush_ok(q) or openness(q) < 1.2:
+        continue
+    r_ = r9.uniform(0.4, 0.8)
+    blob(q, r_, gz(q.x, q.y) - r_ * 0.12, r9.choice(("Heath", "Shrub")), squash=0.12)
+    PATCHES += 1
+if want9[3] and town and fort_c is not None:                          # a worn footpath from the town up to the fort gate
+    gd = KIT.fort_gate(plan)
+    gd = gd.normalized() if gd.length > 0.01 else V(0, -1)
+    goal = fort_c + gd * (fort_r - 0.6)
+    b = min(town, key=lambda b: (V(b["pad"]["c"][0], b["pad"]["c"][1]) - goal).length)
+    bc = V(b["pad"]["c"][0], b["pad"]["c"][1])
+    start = bc + (goal - bc).normalized() * (max(b["pad"]["hw"], b["pad"]["hd"]) + 0.6)
+    if True:
+        cur, pts = start, []
+        dirn = (goal - start).normalized()
+        for k in range(70):
+            pts.append(V(cur.x, cur.y))
+            if (goal - cur).length < 0.4:
+                break
+            want_d = (goal - cur).normalized()
+            dirn = (dirn * 0.55 + want_d * 0.45).normalized()
+            dirn = rot2(dirn, r9.uniform(-0.25, 0.25))
+            g2 = L.grad(cur.x, cur.y, 0.4)
+            if g2.length > 0.45:                                       # steep: zig along the contour a little
+                along = V(-g2.y, g2.x).normalized()
+                dirn = (dirn * 0.6 + along * (0.4 if along.dot(dirn) > 0 else -0.4)).normalized()
+            nxt = cur + dirn * 0.3
+            if k > 4 and (on_pad(nxt, 0.15) or L.height(nxt.x, nxt.y) < 0.5):
+                break
+            cur = nxt
+        for p0, p1 in zip(pts, pts[1:]):
+            dn = (p1 - p0).normalized()
+            nn = V(-dn.y, dn.x) * 0.13
+            za, zb = gz(p0.x, p0.y) + 0.02, gz(p1.x, p1.y) + 0.02
+            G.face([Vector((p0.x - nn.x, p0.y - nn.y, za)), Vector((p1.x - nn.x, p1.y - nn.y, zb)),
+                    Vector((p1.x + nn.x, p1.y + nn.y, zb)), Vector((p0.x + nn.x, p0.y + nn.y, za))], "Dirt",
+                   Vector(((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, za - 1)))
+        FOOTPATHS = len(pts)
+print("REARHILL", IID, "patches", PATCHES, "clumps", CLUMPS, "ledges", LEDGES, "tussocks", TUSSOCKS, "footpath", FOOTPATHS)
+
 dress = G.to_object(IID + "_Closeup_Dress", C_GROUND)
 parent(dress)
+if WINDMILLS:
+    sails = SG.to_object(IID + "_Closeup_Sails", C_GROUND)
+    parent(sails)
+else:
+    SG.bm.free()
 
 # ---------------------------------------------------------------- pines (approved pines2, "lod1"), sunk to the low side
 M = P2.Mesh()
@@ -1005,6 +1193,23 @@ for ob, f in zip(placed, facts_b):
     f["roblox_yaw"] = round(math.atan2(xw.y, xw.x) + math.pi, 6)
     f["roblox_scale"] = round(mw.to_scale().x / M2S, 6)
     f["blender_box_m"] = [round(x, 3) for x in (hi - lo)]
+def life_facts():
+    mw = anchor.matrix_world
+    out = {}
+    for k, items in LIFE.items():
+        rows = []
+        for it in items:
+            pw = mw @ Vector(it[0])
+            fd = it[-1]
+            fw = (mw.to_3x3() @ Vector((fd.x, fd.y, 0))).normalized()
+            row = dict(p=to_roblox(pw), dir=[round(fw.x, 3), round(-fw.y, 3)])     # dir: Roblox x, z
+            if k == "pier":
+                row["root"] = to_roblox(mw @ Vector(it[1]))
+            rows.append(row)
+        out[k] = rows
+    return out
+
+
 problems = []
 
 
@@ -1093,7 +1298,8 @@ def flat_noise(name, a, b, fleck=None):
 
 shrubs = {"Shrub": flat_noise("Shrub_close", "#3d4a26", "#56603a"),
           "Gorse": flat_noise("Gorse_close", "#47502b", "#5d6233", fleck="#c9a63a"),
-          "Heath": flat_noise("Heath_close", "#5a4a44", "#6e6648", fleck="#8a6a80")}
+          "Heath": flat_noise("Heath_close", "#5a4a44", "#6e6648", fleck="#8a6a80"),
+          "Dirt": flat_noise("Dirt_close", "#6a5a42", "#7d6c4e", fleck="#5b6b34")}   # Q28: the worn footpath
 for k, m in enumerate(dress.data.materials):
     if m is not None and m.name in shrubs:
         dress.data.materials[k] = shrubs[m.name]
@@ -1111,7 +1317,7 @@ counts["total"] = counts["terrain"] + counts["dress"] + counts["pines"] + counts
 facts = dict(island=IID, kind=KIND, seed=L.seed, mirrored=MAN["mirrored"], rotation_deg=MAN["rotation_deg"],
              position_blender=list(POS)[:2], position_roblox=[MAN["map_x"], MAN["map_z"]], buildings=facts_b,
              triangles=counts, quay_blocks=QUAY_BLOCKS, lane_steps=STEPS, retaining_walls=WALLS, shore_rocks=ROCKS,
-             boulders=NB, shrubs=SHRUBS, quay_props=PROPS, steep_stone_to_rock=STEEP_STONE, rock_to_turf=TURFED, field_walls=FIELD_WALLS, outcrops=OUTCROPS, wall_starts=[(round(q.x, 1), round(q.y, 1)) for q in WALL_STARTS], outcrop_at=[(round(q.x, 1), round(q.y, 1)) for q in OUT_AT], fort_site=[round(fort_c.x, 1), round(fort_c.y, 1), round(fort_r, 2)] if fort_c is not None else None, rg=round(L.Rg, 2), landmarks=LANDMARKS, problems=problems, trees=len(trees_list),
+             boulders=NB, shrubs=SHRUBS, quay_props=PROPS, steep_stone_to_rock=STEEP_STONE, rock_to_turf=TURFED, field_walls=FIELD_WALLS, outcrops=OUTCROPS, wall_starts=[(round(q.x, 1), round(q.y, 1)) for q in WALL_STARTS], outcrop_at=[(round(q.x, 1), round(q.y, 1)) for q in OUT_AT], fort_site=[round(fort_c.x, 1), round(fort_c.y, 1), round(fort_r, 2)] if fort_c is not None else None, rg=round(L.Rg, 2), landmarks=LANDMARKS, windmills=WINDMILLS, life=life_facts(), rear_hill=dict(clumps=CLUMPS, ledges=LEDGES, tussocks=TUSSOCKS, footpath=FOOTPATHS), problems=problems, trees=len(trees_list),
              models_used=used)
 json.dump(facts, open(os.path.join(OUTD, IID + "-facts.json"), "w"), indent=1)
 print("TRIANGLES", IID, counts, "USED", used)
@@ -1145,3 +1351,29 @@ if RENDER:
             sc.render.filepath = os.path.join(OUTR, "blender-%s-%03d%s.jpg" % (IID, d, tag))
             bpy.ops.render.render(write_still=True)
             print("WROTE", sc.render.filepath)
+
+# ---------------------------------------------------------------- Q28: a close look at one point (self-review renders)
+#   look=x,y,z,dist,yaw_deg[,pitch_deg] in the island's own (anchor) coordinates; several views separated by ";"
+if ARGS.get("look"):
+    cd2 = bpy.data.cameras.new("Look")
+    cd2.clip_end = 3000
+    cam2 = bpy.data.objects.new("Look", cd2)
+    sc.collection.objects.link(cam2)
+    sc.camera = cam2
+    cd2.type, cd2.sensor_fit, cd2.angle = "PERSP", "VERTICAL", math.radians(40)
+    for i, spec in enumerate(ARGS["look"].split(";")):
+        v = [float(x) for x in spec.split(",")]
+        x, y, z, dist, yawd = v[:5]
+        pd = v[5] if len(v) > 5 else 28.0
+        focus = anchor.matrix_world @ Vector((x, y, z))
+        yw, pt = math.radians(yawd), math.radians(pd)
+        eye = focus + Vector((math.cos(yw) * math.cos(pt), math.sin(yw) * math.cos(pt), math.sin(pt))) * dist
+        cam2.location = eye
+        cam2.rotation_euler = (focus - eye).to_track_quat("-Z", "Y").to_euler()
+        ML.cycles(sc, SAMPLES, (960, 600))
+        ML.neutral_day(sc, 215.0, 48.0)
+        sc.render.resolution_percentage = 100
+        sc.render.image_settings.file_format = "JPEG"
+        sc.render.filepath = os.path.join(OUTR, "look-%s-%d.jpg" % (IID, i))
+        bpy.ops.render.render(write_still=True)
+        print("WROTE", sc.render.filepath)

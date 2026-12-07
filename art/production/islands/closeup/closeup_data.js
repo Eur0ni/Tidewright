@@ -18,7 +18,8 @@ let out = `--!strict
 
 export type Building = { building: string, centre: Vector3, yaw: number, scale: number, variant: number }
 export type Ground = { name: string, centre: Vector3, triangles: number }
-export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number } }
+export type Spot = { kind: string, at: Vector3, dir: Vector3, root: Vector3? } -- Q28: where harbor folk and birds can be
+export type Island = { kind: string, buildings: { Building }, ground: { Ground }, triangles: { [string]: number }, life: { Spot }? }
 
 local Data = {}
 
@@ -45,7 +46,14 @@ for (const id of ORDER) {
   for (const m of rep.meshes) {
     out += `\t\t\t{ name = "${m.name}", centre = ${v3(m.centre_roblox)}, triangles = ${m.triangles} },\n`;
   }
-  out += `\t\t},\n\t\ttriangles = { ground = ${ground}, buildings = ${facts.triangles.buildings}, total = ${total} },\n\t},\n`;
+  out += `\t\t},\n\t\ttriangles = { ground = ${ground}, buildings = ${facts.triangles.buildings}, total = ${total} },\n`;
+  out += "\t\tlife = {\n";
+  for (const [kind, rows] of Object.entries(facts.life || {})) {
+    for (const s of rows) {
+      out += `\t\t\t{ kind = "${kind}", at = ${v3(s.p)}, dir = ${v3([s.dir[0], 0, s.dir[1]])}` + (s.root ? `, root = ${v3(s.root)}` : "") + " },\n";
+    }
+  }
+  out += "\t\t},\n\t},\n";
   n += 1;
 }
 out += `} :: { [string]: Island }

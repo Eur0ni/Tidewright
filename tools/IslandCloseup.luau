@@ -235,6 +235,23 @@ function IslandCloseup.build(id: string): (Model?, string)
 			p.CastShadow = true
 			nGround += 1
 		end
+		-- Q28: where harbor folk and birds can be (Match/Ambient/Townsfolk): Attachments "Folk" on the terrain part,
+		-- Kind = pier / cargo / rack / boat / perch / crane, Dir = the way it faces, Root = a pier's landward end
+		local host = g:FindFirstChild(id .. "C_Terrain", true)
+		if host and host:IsA("BasePart") then
+			for i, s in (spec :: any).life or {} do
+				local m = Instance.new("Attachment")
+				m.Name = "Folk"
+				m.Position = host.CFrame:PointToObjectSpace(s.at)
+				m:SetAttribute("Kind", s.kind)
+				m:SetAttribute("Dir", s.dir)
+				m:SetAttribute("Index", i)
+				if s.root then
+					m:SetAttribute("Root", s.root)
+				end
+				m.Parent = host
+			end
+		end
 		g.Parent = lod0
 	else
 		table.insert(missing, id .. "Ground (assets/BoardCloseup)")

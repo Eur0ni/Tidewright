@@ -18,6 +18,9 @@ local IDS: { [string]: string } = {
 	Bell = "rbxassetid://9113585009", -- orders lock: "Brass Hand Bell 5", taps then a long ring, 8.5 s
 	Horn = "rbxassetid://9120287545", -- a fight in the Tide: "Tugboat Horn 2", 3.1 s, played a little low
 	Foghorn = "rbxassetid://9120287542", -- a fog turn: "Tugboat Horn 1", 3.9 s, slowed to a long low blast
+	-- Q28 close-up harbors (Match/Ambient/HarborSounds), both vetted in roblox-brain/assets/sounds.md:
+	Marina = "rbxassetid://9112829678", -- loop: "Marina Ambience 5", rigging, soft creaks, gulls, 62 s; only near a harbor
+	Creak = "rbxassetid://9120830278", -- now and then: "Wood Creak 2", a single soft timber creak by a pier
 }
 
 -- How loud (one-shots are also multiplied by EFFECTS_LEVEL) and how fast each sound plays. 1 = as recorded.

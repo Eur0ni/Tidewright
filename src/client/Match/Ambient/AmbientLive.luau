@@ -7,7 +7,8 @@
 --     (gulls within GULL_RANGE of the camera's focus, at most MAX_COLONIES groups; fish within FISH_RANGE, at most
 --     MAX_SCHOOLS; the dolphin pod whenever it swims and the camera is close enough to see it).
 --   * Splashes share three particle emitters (WhaleFx textures, no new upload), phones get half.
---   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish / DevHarbor / DevVisitors (each;
+--   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish / DevHarbor / DevVisitors
+--     / DevFolk / DevSounds (Q28: harbor people and cormorants, harbor sounds) (each;
 --     DevMyths must be true for the legends, off by default; Studio: DevMythNow = "kraken" / "serpent";
 --     false turns one off). Studio: Workspace attribute DevDolphinsNow = true starts a pod near the camera's focus.
 
@@ -25,6 +26,8 @@ local Gulls = require(script.Parent.Gulls)
 local Fish = require(script.Parent.Fish)
 local Rig = require(script.Parent.Rig)
 local HarborLife = require(script.Parent.HarborLife)
+local Townsfolk = require(script.Parent.Townsfolk)
+local HarborSounds = require(script.Parent.HarborSounds)
 local Visitors = require(script.Parent.Visitors)
 local MythPlan = require(script.Parent.MythPlan)
 local Myths = require(script.Parent.Myths)
@@ -61,12 +64,13 @@ local myth: any = nil -- dev only: a Kraken or Sea Serpent sighting
 local mythKey: string? = nil
 local devMyth: { s: MythPlan.Sighting, start: number }? = nil
 local segs: { MythPlan.Segment } = {}
-local RIG_MYTH = { Kraken = { "Krk_A01_1", "Krk_A05_1", "Krk_Root" }, Serpent = { "Srp_Head", "Srp_14", "Srp_Head" } }
+local RIG_MYTH = { Kraken = { "Krk_Head", "Krk_Mantle", "Krk_Head" }, Serpent = { "Srp_Head", "Srp_18", "Srp_Head" } } -- Q28 v2 rigs
 local stat = { ms = 0, frames = 0, msMax = 0 }
 local scaled: { [string]: Model } = {} -- the templates at their board size, made once a match
 local SCALE = { Dolphin0 = 1.6, Dolphin1 = 1.6, Gull = 1.6, FishSchool = 1.3 }
 local madeThisFrame = false
 local harborOn = false
+local folkOn, soundsOn = false, false
 
 -- the pool: rigs made while the match loads and reused; a group takes them and gives them back
 local pools: { [string]: { any } } = {}
@@ -159,6 +163,28 @@ local function makeFx(parent: Instance)
 	emitters.Mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
 	emitters.Foam.EmissionDirection = Enum.NormalId.Top
 	emitters.Foam.SpreadAngle = Vector2.new(0, 0)
+	-- Q28: the humpback's blow, built like the sperm whale's spout (WhaleFx.SPECS.spout): narrow particles stretched
+	-- upward and kept upright, so it reads as a bushy column, not a white ball; shorter and straighter than the
+	-- sperm whale's slanted blow
+	e("Plume", WhaleFx.TEXTURES.mist, NumberRange.new(1.3, 1.9), NumberRange.new(10, 13),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.3, 0.95), NumberSequenceKeypoint.new(1, 1.7) }),
+		false, Vector3.new(0.6, -6, 0))
+	emitters.Plume.SpreadAngle = Vector2.new(7, 7)
+	emitters.Plume.Drag = 1.2
+	emitters.Plume.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+	emitters.Plume.Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.3), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(1, 0.1) })
+	emitters.Plume.Rotation = NumberRange.new(-8, 8)
+	emitters.Plume.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.4, 0.76), NumberSequenceKeypoint.new(1, 1) })
+	emitters.Plume.Color = ColorSequence.new(Color3.fromRGB(228, 234, 236))
+	-- Q28: foam that lingers after a breach's re-entry and slowly breaks up (bigger, longer, fainter than Foam)
+	e("FoamLong", WhaleFx.TEXTURES.foam, NumberRange.new(4.5, 6.5), NumberRange.new(0.04, 0.12),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.5), NumberSequenceKeypoint.new(0.4, 5.5), NumberSequenceKeypoint.new(1, 7.5) }),
+		true, Vector3.zero)
+	emitters.FoamLong.SpreadAngle = Vector2.new(0, 0)
+	emitters.FoamLong.RotSpeed = NumberRange.new(-4, 4)
+	emitters.FoamLong.Rotation = NumberRange.new(0, 360)
+	emitters.FoamLong.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.2, 0.62), NumberSequenceKeypoint.new(0.7, 0.85), NumberSequenceKeypoint.new(1, 1) })
+	emitters.FoamLong.Color = ColorSequence.new(Color3.fromRGB(206, 216, 214))
 	p.Parent = parent
 	fxPart, att = p, a
 end
@@ -199,14 +225,22 @@ local fx = {
 			return
 		end
 		(att :: Attachment).WorldPosition = pos
-		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 }, blow = { 6, 0, 12 }, breach = { 45, 4, 6 } } -- drops, foam, mist
+		-- drops, foam, mist, plume, lingering foam
+		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 }, blow = { 2, 0, 0, 14 }, breach = { 45, 4, 6 },
+			armrise = { 9, 3 }, reentry = { 70, 6, 6, 0, 3 }, displace = { 30, 4, 3 }, surface = { 3, 2 } }
 		local k = n[kind] or { 4, 1 }
-		if k[3] then
+		if k[3] and k[3] > 0 then
 			emitters.Mist:Emit(math.max(1, math.floor(k[3] * quality)))
 		end
 		emitters.Drops:Emit(math.max(1, math.floor(k[1] * quality)))
 		if k[2] > 0 then
 			emitters.Foam:Emit(math.max(1, math.floor(k[2] * quality)))
+		end
+		if k[4] and k[4] > 0 then
+			emitters.Plume:Emit(math.max(1, math.floor(k[4] * quality)))
+		end
+		if k[5] and k[5] > 0 then
+			emitters.FoamLong:Emit(math.max(1, math.floor(k[5] * quality)))
 		end
 	end,
 }
@@ -225,6 +259,8 @@ end
 
 local function stopAll()
 	HarborLife.stop()
+	Townsfolk.stop()
+	HarborSounds.stop()
 	if myth then
 		myth:destroy()
 		myth, mythKey, devMyth = nil, nil, nil
@@ -428,6 +464,21 @@ local function step(dt: number)
 		HarborLife.stop()
 		harborOn = false
 	end
+	-- Q28: harbor folk and cormorants, and the harbor sounds, on the close-up islands on screen
+	if on("Folk") then
+		Townsfolk.update(now)
+		folkOn = true
+	elseif folkOn then
+		Townsfolk.stop()
+		folkOn = false
+	end
+	if on("Sounds") then
+		HarborSounds.update(now)
+		soundsOn = true
+	elseif soundsOn then
+		HarborSounds.stop()
+		soundsOn = false
+	end
 	-- fish: close inspection only
 	local wantS: { [string]: boolean } = {}
 	if on("Fish") and zoom < AmbientLive.FISH_ZOOM then
@@ -608,6 +659,9 @@ function AmbientLive.stats(): { [string]: any }
 		lamps = HarborLife.stats().lamps,
 		smokes = HarborLife.stats().smokes,
 		boats = HarborLife.stats().boats,
+		sails = HarborLife.stats().sails,
+		folk = Townsfolk.stats().folk,
+		harborSounds = HarborSounds.stats().harborSounds,
 		msAvg = math.floor(avg * 1000) / 1000,
 		msMax = math.floor(stat.msMax * 1000) / 1000,
 	}
@@ -617,7 +671,7 @@ end
 
 function AmbientLive.init()
 	MatchState.onChanged(refresh)
-	for _, a in { "DevAmbient", "DevDolphins", "DevGulls", "DevFish", "DevVisitors", "DevHarbor" } do
+	for _, a in { "DevAmbient", "DevDolphins", "DevGulls", "DevFish", "DevVisitors", "DevHarbor", "DevFolk", "DevSounds" } do
 		Workspace:GetAttributeChangedSignal(a):Connect(refresh)
 	end
 	Workspace:GetAttributeChangedSignal("DevDolphinsNow"):Connect(devNow)

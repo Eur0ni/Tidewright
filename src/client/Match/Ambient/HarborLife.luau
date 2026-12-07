@@ -8,6 +8,8 @@
 --   No collision, no queries; its timing comes from the server clock, so every client sees it in the same place.
 -- Only the one or two close-up copies on screen are touched (IslandArt makes and destroys them; the effects live
 -- inside the copy, so they go with it). A scan twice a second finds new copies; per frame only the lamps turn.
+-- - Q28: the cove windmills' sails turn (the close-up export makes them a part of their own, "<ID>C_Sails", centred
+--   on the hub; they turn about their thinnest axis), slowly and steadily, all clients together.
 -- No gameplay effect, nothing replicated.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +38,10 @@ local boatNote = "-" -- why the last boat was or was not added (the Studio probe
 local boatOf: { [Instance]: Boat } = setmetatable({}, { __mode = "k" }) :: any
 HarborLife.BOAT_Y = 0 -- the boat models pivot on their waterline (assets/Life.rbxm)
 HarborLife.BOAT_OUT = 1.08 -- how far out from the island's middle, as a share of its land radius
+HarborLife.SAIL_SPEED = 0.42 -- radians a second (a working mill in a steady breeze: one turn in ~15 s)
+type Spinner = { part: BasePart, base: CFrame, axis: Vector3 }
+local spinnersOf: { [Instance]: { Spinner } } = setmetatable({}, { __mode = "k" }) :: any
+local spinners: { Spinner } = {}
 
 local function wind(): Vector3
 	local w = Workspace.GlobalWind
@@ -109,6 +115,15 @@ local function decorate(lod0: Instance, quality: number): { Attachment }
 		end
 	end
 	smokesOf[lod0] = n
+	local sp: { Spinner } = {}
+	for _, d in lod0:GetDescendants() do
+		if d:IsA("BasePart") and string.match(d.Name, "C_Sails$") then
+			local s = d.Size
+			local axis = if s.X <= s.Y and s.X <= s.Z then Vector3.xAxis elseif s.Y <= s.Z then Vector3.yAxis else Vector3.zAxis
+			table.insert(sp, { part = d, base = d.CFrame, axis = axis })
+		end
+	end
+	spinnersOf[lod0] = sp
 	return found
 end
 
@@ -177,6 +192,7 @@ function HarborLife.update(now: number, quality: number)
 		scanAt = now + HarborLife.SCAN
 		lamps = {}
 		boats = {}
+		spinners = {}
 		smokeOn = 0
 		local art = Workspace:FindFirstChild("ClientIslandArt")
 		if art then
@@ -200,6 +216,9 @@ function HarborLife.update(now: number, quality: number)
 					if b then
 						table.insert(boats, b)
 					end
+					for _, s in spinnersOf[lod0] or {} do
+						table.insert(spinners, s)
+					end
 				end
 			end
 		end
@@ -207,6 +226,12 @@ function HarborLife.update(now: number, quality: number)
 	for _, b in boats do
 		if b.model.Parent then
 			moveBoat(b, now)
+		end
+	end
+	local turn = (now * HarborLife.SAIL_SPEED) % (2 * math.pi)
+	for _, s in spinners do
+		if s.part.Parent then
+			s.part.CFrame = s.base * CFrame.fromAxisAngle(s.axis, turn)
 		end
 	end
 	local yaw = (now * HarborLife.LAMP_SPEED) % 360
@@ -218,7 +243,7 @@ function HarborLife.update(now: number, quality: number)
 end
 
 function HarborLife.stats(): { [string]: number }
-	return { lamps = #lamps, smokes = smokeOn, boats = #boats, boatNote = boatNote }
+	return { lamps = #lamps, smokes = smokeOn, boats = #boats, sails = #spinners, boatNote = boatNote }
 end
 
 function HarborLife.stop()
@@ -232,6 +257,8 @@ function HarborLife.stop()
 	decorated = setmetatable({}, { __mode = "k" }) :: any
 	lamps = {}
 	boats = {}
+	spinners = {}
+	spinnersOf = setmetatable({}, { __mode = "k" }) :: any
 	boatOf = setmetatable({}, { __mode = "k" }) :: any
 	smokeOn = 0
 	scanAt = 0

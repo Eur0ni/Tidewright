@@ -95,7 +95,7 @@ local function make(kind: string, r: () -> number, x: number, z: number): Sighti
 		kind = kind,
 		turn = MythPlan.TURNS[1] + math.floor(r() * (MythPlan.TURNS[2] - MythPlan.TURNS[1] + 1)),
 		lead = 20 + r() * 25,
-		dur = if kind == "kraken" then 16 + r() * 6 else 20 + r() * 8,
+		dur = if kind == "kraken" then 26 + r() * 6 else 22 + r() * 8, -- Q28: the v2 kraken raises its arms one by one
 		x = x,
 		z = z,
 		-- the serpent swims along the bay's edge (a quarter turn from the middle), the kraken faces in

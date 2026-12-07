@@ -111,13 +111,28 @@ function Visitors.update(self: any, now: number, dt: number, cam: Vector3)
 		local pos = Vector3.new(x, SEA_Y + y, z)
 		rig:place(CFrame.lookAt(pos, pos + fwd) * CFrame.Angles(self.pitch, 0, 0) * CFrame.Angles(0, 0, self.roll))
 		local cyc = math.floor((now + self.phase) / self.period)
-		if blowing and self.blown ~= cyc and dist < 220 then
+		-- Q28: the blow comes from the blowholes (about a quarter of the length behind the snout, on top), as the back
+		-- first breaks the surface; an upright bushy plume (AmbientLive's Plume, as the sperm whale's spout)
+		if blowing and self.blown ~= cyc and dist < 220 and pos.Y > SEA_Y - 1.4 then
 			self.blown = cyc
-			self.fx.emit("blow", Vector3.new(x, SEA_Y + 0.1, z) + fwd * 2.4, fwd)
+			self.fx.emit("blow", Vector3.new(x, SEA_Y + 0.3, z) + fwd * 1.85, fwd)
+			self.fx.emit("surface", Vector3.new(x, SEA_Y + 0.05, z) + fwd * 1.2, fwd)
 		end
+		-- the breach: water heaved up as it leaves the sea, a heavy splash as it falls back on its side, foam that
+		-- lingers and breaks up, then a smaller wash where the flukes go under
 		local line = SEA_Y - 0.4
-		if (self.prevY < line) ~= (pos.Y < line) and math.abs(self.roll) > 0.6 and dist < 260 then
-			self.fx.emit("breach", Vector3.new(x, SEA_Y + 0.05, z), fwd)
+		local crossing = (self.prevY < line) ~= (pos.Y < line)
+		if crossing and dist < 260 and math.abs(self.roll) > 0.15 then
+			if pos.Y > self.prevY then
+				self.fx.emit("displace", Vector3.new(x, SEA_Y + 0.05, z) + fwd * 1.5, fwd)
+			else
+				self.fx.emit("reentry", Vector3.new(x, SEA_Y + 0.05, z), fwd)
+				self.washAt = now + 0.7
+			end
+		end
+		if self.washAt and now >= self.washAt then
+			self.washAt = nil
+			self.fx.emit("breach", Vector3.new(x, SEA_Y + 0.05, z) - fwd * 3, fwd)
 		end
 		self.prevY = pos.Y
 		if pos.Y < SEA_Y - 3 then

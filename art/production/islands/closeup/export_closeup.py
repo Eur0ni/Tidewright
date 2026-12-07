@@ -138,9 +138,16 @@ def export_island(iid):
     bpy.ops.object.shade_flat()
     unwrap(dress, 0.003)
     bake(sc, dress, iid + "C_Dress", 512 if kind == "reef" else RES)
+    parts = [terr, dress]
+    if (iid + "_Closeup_Sails") in bpy.data.objects:                # Q28: windmill sails, turned by the game
+        sails = copy_of(iid + "_Closeup_Sails", iid + "C_Sails")
+        select([sails])
+        bpy.ops.object.shade_flat()
+        unwrap(sails, 0.004)
+        bake(sc, sails, iid + "C_Sails", 256)
+        parts.append(sails)
     for o in sc.objects:
         o.hide_render = False
-    parts = [terr, dress]
     if (iid + "_Closeup_Pines") in bpy.data.objects:
         pines = copy_of(iid + "_Closeup_Pines", iid + "C_Pines")
         select([pines])
