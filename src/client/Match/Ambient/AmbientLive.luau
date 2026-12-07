@@ -56,11 +56,12 @@ local devPod: AmbientPlan.Pod? = nil
 local visitor: any = nil -- the humpback or basking shark passing now
 local visitorKey: number? = nil
 local devVisitor: AmbientPlan.Visitor? = nil
+local devNote = "-" -- Studio: what the last dev trigger did (the probe reports it)
 local myth: any = nil -- dev only: a Kraken or Sea Serpent sighting
 local mythKey: string? = nil
 local devMyth: { s: MythPlan.Sighting, start: number }? = nil
 local segs: { MythPlan.Segment } = {}
-local RIG_MYTH = { Kraken = { "Krk_Front", "Krk_Root", "Krk_Root" }, Serpent = { "Srp_Head", "Srp_14", "Srp_Head" } }
+local RIG_MYTH = { Kraken = { "Krk_A01_1", "Krk_A05_1", "Krk_Root" }, Serpent = { "Srp_Head", "Srp_14", "Srp_Head" } }
 local stat = { ms = 0, frames = 0, msMax = 0 }
 local scaled: { [string]: Model } = {} -- the templates at their board size, made once a match
 local SCALE = { Dolphin0 = 1.6, Dolphin1 = 1.6, Gull = 1.6, FishSchool = 1.3 }
@@ -537,6 +538,7 @@ local function devVisitorNow()
 	Workspace:SetAttribute("DevVisitorNow", nil)
 	if not running then
 		warn("[AmbientLive] DevVisitorNow: not running (DevAmbient on, in a match?)")
+		devNote = "visitor:not-running"
 		return
 	end
 	local focus = cameraFocus()
@@ -556,6 +558,7 @@ local function devVisitorNow()
 		breach = if kind == "humpback" then now + 14 else 0,
 	}
 	print("[AmbientLive] a " .. tostring(kind) .. " for 60 s near", focus)
+	devNote = string.format("%s@%.0f,%.0f", tostring(kind), focus.X, focus.Z)
 end
 
 -- Studio: DevMythNow = "kraken" or "serpent" shows that legend now at the clear bay-edge spot toward the camera
@@ -567,6 +570,7 @@ local function devMythNow()
 	Workspace:SetAttribute("DevMythNow", nil)
 	if not running then
 		warn("[AmbientLive] DevMythNow: not running (DevAmbient on, in a match?)")
+		devNote = "myth:not-running"
 		return
 	end
 	local focus = cameraFocus()
@@ -575,6 +579,9 @@ local function devMythNow()
 	if s then
 		devMyth = { s = s, start = now }
 		print(string.format("[AmbientLive] the %s for %.0f s at (%.0f, %.0f)", tostring(kind), s.dur, s.x, s.z))
+		devNote = string.format("%s@%.0f,%.0f", tostring(kind), s.x, s.z)
+	else
+		devNote = "myth:no-clear-spot"
 	end
 end
 
@@ -597,8 +604,10 @@ function AmbientLive.stats(): { [string]: any }
 		schools = schoolN,
 		visitor = if visitor then visitor.v.kind else "-",
 		myth = if myth then myth.s.kind else "-",
+		dev = devNote .. " boat:" .. tostring(HarborLife.stats().boatNote),
 		lamps = HarborLife.stats().lamps,
 		smokes = HarborLife.stats().smokes,
+		boats = HarborLife.stats().boats,
 		msAvg = math.floor(avg * 1000) / 1000,
 		msMax = math.floor(stat.msMax * 1000) / 1000,
 	}

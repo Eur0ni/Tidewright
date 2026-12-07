@@ -1,0 +1,16 @@
+{
+ "Dinghy": 420,
+ "Skiff": 308,
+ "Humpback": 980,
+ "BaskingShark": 780,
+ "Kraken": 3174,
+ "Serpent": 1980,
+ "life_v2_kb": 356,
+ "myths_v1_kb": 1606,
+ "bones": {
+  "Humpback_Rig": 8,
+  "Shark_Rig": 8,
+  "Kraken_Rig": 42,
+  "Serpent_Rig": 15
+ }
+}

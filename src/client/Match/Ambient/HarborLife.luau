@@ -2,12 +2,19 @@
 -- HarborLife (Q27 living world, Phase 5): the close-up harbors breathe. Client only and decorative.
 -- - thin chimney smoke on the "Chimney" attachments whose Smoke attribute is true (tools/IslandCloseup puts them on the
 --   buildings of every close-up island), drifting with the wind;
--- - the lighthouse lamp: a soft warm glow and a slow turning light on the "Lamp" attachment.
+-- - the lighthouse lamp: a soft warm glow and a slow turning light on the "Lamp" attachment;
+-- - one little boat per close-up island (a rowing dinghy, a sailing skiff at homes and great ports), going slowly to
+--   and fro just off the island's quiet side (AmbientPlan.quietSide: away from every lane, so never among the ships).
+--   No collision, no queries; its timing comes from the server clock, so every client sees it in the same place.
 -- Only the one or two close-up copies on screen are touched (IslandArt makes and destroys them; the effects live
 -- inside the copy, so they go with it). A scan twice a second finds new copies; per frame only the lamps turn.
 -- No gameplay effect, nothing replicated.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+
+local AmbientPlan = require(script.Parent.AmbientPlan)
+local Map = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Map") :: any)
 
 local HarborLife = {}
 
@@ -20,6 +27,12 @@ local decorated: { [Instance]: { Attachment } } = setmetatable({}, { __mode = "k
 local lamps: { Attachment } = {}
 local scanAt = 0
 local smokeOn = 0
+type Boat = { model: Model, cx: number, cz: number, r: number, mid: number, span: number, period: number, seed: number, sail: boolean }
+local boats: { Boat } = {}
+local boatNote = "-" -- why the last boat was or was not added (the Studio probe reports it)
+local boatOf: { [Instance]: Boat } = setmetatable({}, { __mode = "k" }) :: any
+HarborLife.BOAT_Y = 0 -- the boat models pivot on their waterline (assets/Life.rbxm)
+HarborLife.BOAT_OUT = 1.08 -- how far out from the island's middle, as a share of its land radius
 
 local function wind(): Vector3
 	local w = Workspace.GlobalWind
@@ -92,11 +105,71 @@ local function decorate(lod0: Instance, quality: number): { Attachment }
 	return found
 end
 
+local where: { [string]: { x: number, z: number } } = {}
+for _, isl in Map.ISLANDS do
+	where[isl.id] = { x = isl.x, z = isl.z }
+end
+
+-- one boat for a close-up copy (island id from the copy's parent name), if the boat models are imported
+local function addBoat(lod0: Instance, id: string)
+	local life = ReplicatedStorage:FindFirstChild("Assets")
+	life = life and life:FindFirstChild("Life")
+	local sail = string.match(id, "^[HG]") ~= nil
+	local t = life and life:FindFirstChild(if sail then "Skiff" else "Dinghy")
+	local isl = where[id]
+	if not (t and isl) then
+		boatNote = if isl then "no-model" else "no-island:" .. id
+		return
+	end
+	local land = Workspace:FindFirstChild("Bay")
+	land = land and land:FindFirstChild("Islands")
+	land = land and land:FindFirstChild(id)
+	local r = 8
+	if land and land:IsA("Model") then
+		local _, size = land:GetBoundingBox()
+		r = math.clamp(math.max(size.X, size.Z) / 2, 5, 16)
+	end
+	local mid, gap = AmbientPlan.quietSide(id, where, Map.LANES)
+	local m = (t :: Model):Clone()
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+		end
+	end
+	m.Name = "HarborBoat"
+	local seed = (string.byte(id, 1) * 7 + string.byte(id, 2)) % 23
+	local b: Boat = { model = m, cx = isl.x, cz = isl.z, r = r * HarborLife.BOAT_OUT, mid = mid,
+		span = math.min(gap * 0.28, math.rad(40)), period = 70 + seed * 2, seed = seed, sail = sail }
+	m.Parent = lod0
+	table.insert(made, m)
+	boatOf[lod0] = b
+	boatNote = "ok:" .. id
+end
+
+local function moveBoat(b: Boat, now: number)
+	-- to and fro along a short arc: eased at the ends, where the boat turns round
+	local ph = ((now + b.seed * 9) / b.period) % 1
+	local s = math.sin(ph * 2 * math.pi) -- -1 .. 1 along the arc
+	local dir = if math.cos(ph * 2 * math.pi) >= 0 then 1 else -1
+	local a = b.mid + s * b.span
+	local wob = 0.06 * math.sin(now * 0.7 + b.seed)
+	local x = b.cx + math.sin(a) * (b.r + wob)
+	local z = b.cz + math.cos(a) * (b.r + wob)
+	local tangent = Vector3.new(math.cos(a), 0, -math.sin(a)) * dir
+	local pos = Vector3.new(x, HarborLife.BOAT_Y + 0.015 * math.sin(now * 1.9 + b.seed), z)
+	local roll = math.rad(if b.sail then 6 else 2) * math.sin(now * 1.3 + b.seed)
+	b.model:PivotTo(CFrame.lookAt(pos, pos + tangent) * CFrame.Angles(math.rad(1.5) * math.sin(now * 1.1), 0, roll))
+end
+
 -- now: server time (the lamps of every client turn together); quality: 1 PC, 0.5 phones
 function HarborLife.update(now: number, quality: number)
 	if now >= scanAt then
 		scanAt = now + HarborLife.SCAN
 		lamps = {}
+		boats = {}
 		local art = Workspace:FindFirstChild("ClientIslandArt")
 		if art then
 			for _, island in art:GetChildren() do
@@ -106,12 +179,25 @@ function HarborLife.update(now: number, quality: number)
 					if not list then
 						list = decorate(lod0, quality)
 						decorated[lod0] = list
+						local ok, err = pcall(addBoat, lod0, island.Name)
+						if not ok then
+							boatNote = "error:" .. tostring(err):sub(1, 80)
+						end
 					end
 					for _, a in list :: { Attachment } do
 						table.insert(lamps, a)
 					end
+					local b = boatOf[lod0]
+					if b then
+						table.insert(boats, b)
+					end
 				end
 			end
+		end
+	end
+	for _, b in boats do
+		if b.model.Parent then
+			moveBoat(b, now)
 		end
 	end
 	local yaw = (now * HarborLife.LAMP_SPEED) % 360
@@ -123,7 +209,7 @@ function HarborLife.update(now: number, quality: number)
 end
 
 function HarborLife.stats(): { [string]: number }
-	return { lamps = #lamps, smokes = smokeOn }
+	return { lamps = #lamps, smokes = smokeOn, boats = #boats, boatNote = boatNote }
 end
 
 function HarborLife.stop()
@@ -133,6 +219,8 @@ function HarborLife.stop()
 	made = {}
 	decorated = setmetatable({}, { __mode = "k" }) :: any
 	lamps = {}
+	boats = {}
+	boatOf = setmetatable({}, { __mode = "k" }) :: any
 	smokeOn = 0
 	scanAt = 0
 end

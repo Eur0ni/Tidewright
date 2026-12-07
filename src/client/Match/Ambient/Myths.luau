@@ -35,13 +35,19 @@ function Myths.new(s: MythPlan.Sighting, start: number, rig: any, folder: Instan
 	self.fx = fx
 	self.splashed = { rise = false, sink = false }
 	rig.model.Parent = folder
-	-- the kraken's arms: their outward directions in the body frame, from the rest pose (Blender: arm a at angle
-	-- (a + 0.5) * 45 degrees round from +Y, the long tentacles either side of +X)
+	-- the kraken's arms: their outward directions in the body frame, read from the rest pose (the rig is new and still
+	-- unposed here), so the import's axes cannot turn an arm the wrong way
 	self.arms = {}
 	if s.kind == "kraken" then
+		local pivot = rig.model:GetPivot()
 		for a = 1, 10 do
-			local ang = if a <= 8 then (a - 0.5) * 2 * math.pi / 8 else math.pi / 2 + (if a == 9 then 0.5 else -0.5)
-			local rad = Vector3.new(math.sin(ang), 0, -math.cos(ang)) -- Blender (x, y) -> body (x, -z)
+			local base = rig.bones[string.format("Krk_A%02d_1", a)]
+			local tip = rig.bones[string.format("Krk_A%02d_4", a)]
+			if not (base and tip) then
+				continue
+			end
+			local p = rig.bodyInv * pivot:PointToObjectSpace(tip.WorldPosition)
+			local rad = Vector3.new(p.X, 0, p.Z).Unit
 			local bend = Vector3.yAxis:Cross(rad) -- turning about this tips the arm outward and down (+) or up (-)
 			table.insert(self.arms, { name = string.format("Krk_A%02d_", a), rad = rad, bend = bend, k = a, long = a > 8 })
 		end
@@ -56,19 +62,20 @@ end
 local function kraken(self: any, now: number, t: number, fade: number)
 	local s = self.s
 	local rig = self.rig
-	local y = -9 + 8.4 * fade -- surfaced: the mantle's top ~5.8 studs above the water
+	local y = -9 + 7.4 * fade -- surfaced: the arm roots under water, the mantle's top ~4.8 studs above it
 	local bob = 0.15 * math.sin(t * 0.9)
 	local tilt = math.rad(4) * math.sin(t * 0.5)
 	local pos = Vector3.new(s.x, SEA_Y + y + bob, s.z)
 	local fwd = Vector3.new(math.sin(s.heading), 0, math.cos(s.heading))
 	rig:place(CFrame.lookAt(pos, pos + fwd) * CFrame.Angles(tilt, 0, tilt * 0.6))
+	local REST = { math.rad(16), math.rad(6), math.rad(-8), math.rad(-14) } -- arched out low over the water, tips curling up
 	for _, arm in self.arms do
 		local amp = if arm.long then math.rad(9) else math.rad(12)
 		local curl = (1 - fade) * math.rad(28) -- curled down while rising and sinking
 		for j = 1, 4 do
 			local w = math.sin(t * 1.4 - j * 0.75 + arm.k * 1.3) * amp
 			local side = math.sin(t * 0.8 + arm.k * 2.1 + j * 0.4) * math.rad(5)
-			local r = CFrame.fromAxisAngle(arm.bend, w + curl - (if arm.long then math.rad(4) else 0))
+			local r = CFrame.fromAxisAngle(arm.bend, REST[j] + w + curl - (if arm.long then math.rad(4) else 0))
 				* CFrame.fromAxisAngle(arm.rad, side)
 			rig:pose(arm.name .. j, r)
 		end

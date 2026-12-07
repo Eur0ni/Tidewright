@@ -234,4 +234,33 @@ function AmbientPlan.schools(match: number, islands: { Island }): { School }
 	return out
 end
 
+-- Harbor boats (Phase 5): the quiet side of an island, the middle of the widest gap between the directions of its
+-- lanes, so a little boat rowing there stays away from the ships that sail in and berth along the lanes.
+-- Returns the angle (radians, 0 = +Z, turning toward +X, like the pods' heading) and the gap's width.
+function AmbientPlan.quietSide(id: string, at: { [string]: { x: number, z: number } }, lanes: { { string } }): (number, number)
+	local me = at[id]
+	local angs = {}
+	if me then
+		for _, lane in lanes do
+			local other = if lane[1] == id then lane[2] elseif lane[2] == id then lane[1] else nil
+			local o = other and at[other]
+			if o then
+				table.insert(angs, math.atan2(o.x - me.x, o.z - me.z) % (2 * math.pi))
+			end
+		end
+	end
+	if #angs == 0 then
+		return 0, 2 * math.pi
+	end
+	table.sort(angs)
+	local best, bestGap = 0, -1
+	for i, a in angs do
+		local nxt = if i < #angs then angs[i + 1] else angs[1] + 2 * math.pi
+		if nxt - a > bestGap then
+			best, bestGap = a + (nxt - a) / 2, nxt - a
+		end
+	end
+	return best % (2 * math.pi), bestGap
+end
+
 return AmbientPlan

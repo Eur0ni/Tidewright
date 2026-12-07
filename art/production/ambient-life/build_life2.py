@@ -387,20 +387,27 @@ def kraken_skin(u, v):
     col = K.mix(col, K.hexc("#2d1513"), (n2 > 0.72) * 0.6)
     col = K.mix(col, K.hexc("#b08a78"), (K.noise(u, v, 200, 33) > 0.86) * K.ss(0.35, 0.05, t) * 0.7)
     col = K.mix(col, flesh, K.ss(0.75, 1.0, d) * 0.35)
-    for c in (0.5, 1.5):  # eyes at the sides (theta = pi/2 and 3pi/2), on the head bulge
-        e = np.hypot((th / math.pi - c) * 3.2, (t - 0.9) * 9.0)
-        col = K.mix(col, K.hexc("#c9a040"), K.ss(0.42, 0.34, e))          # amber iris
-        pupil = np.hypot((th / math.pi - c) * 3.2 * 0.45, (t - 0.9) * 9.0 * 1.6)
-        col = K.mix(col, K.hexc("#0c0a08"), K.ss(0.26, 0.2, pupil))         # a wide dark pupil
-        col = K.mix(col, K.hexc("#2a1210"), K.ss(0.42, 0.48, e) * K.ss(0.62, 0.5, e) * 0.8)  # the dark rim
+    for c in (0.5, 1.5):  # eyes at the sides (theta = pi/2 and 3pi/2), on the head bulge, measured in studs
+        dx = (th / math.pi - c) * math.pi * 1.7      # around the head (radius ~1.7)
+        dy = (t - 0.905) * 7.4                       # along the mantle (7.4 studs from tip to base)
+        e = np.hypot(dx, dy)
+        col = K.mix(col, K.hexc("#2a1210"), K.ss(0.52, 0.46, e) * 0.85)          # the dark rim
+        col = K.mix(col, K.hexc("#c9a040"), K.ss(0.45, 0.4, e))                  # amber iris
+        col = K.mix(col, K.hexc("#e2c070"), K.ss(0.3, 0.1, np.hypot(dx + 0.12, dy - 0.12)) * 0.5)  # a soft highlight
+        slot = np.hypot(dx / 0.3, dy / 0.1)
+        col = K.mix(col, K.hexc("#0c0a08"), K.ss(1.0, 0.8, slot))               # a horizontal slot pupil
     mantle = col
     # arms (v >= 0.52): each arm a u strip; the suckers on its concave side (strip middle +- 0.5 = theta pi)
     la = (u * ARMS) % 1.0
     s = (v - 0.52) / 0.48
     inner = K.ss(0.32, 0.22, np.abs(la - 0.5))
     arm = K.mix(K.mix(deep, K.hexc("#5e2a25"), n1), flesh, inner * 0.8)
-    suck = (np.sin(s * 140) > 0.35) * (np.abs(la - 0.5) < 0.14) * (s < 0.93)
-    arm = K.mix(arm, sucker, suck * 0.85)
+    # two staggered rows of small round suckers along the inner side
+    row = np.where(la < 0.5, 0.0, 0.5)
+    q = (s * 70 + row) % 1.0
+    dot = np.hypot((q - 0.5) / 0.32, (np.abs(la - 0.5) - 0.055) / 0.04)
+    suck = K.ss(1.0, 0.7, dot) * (s < 0.93)
+    arm = K.mix(arm, sucker, suck * 0.7)
     out = [np.where(v < 0.505, mantle[i], arm[i]) * (0.92 + 0.1 * n2) for i in range(3)]
     flaps = (v >= 0.46) & (v < 0.505) & (u < 0.24)
     out = [np.where(flaps, K.mix(deep, flesh, 0.3)[i] * (0.9 + 0.15 * n1), out[i]) for i in range(3)]
@@ -408,22 +415,24 @@ def kraken_skin(u, v):
 
 
 # ================================================================== the Sea Serpent
-RL = 26.0
+RL = 24.0
 
 
 def rsec(t):
     """(w, ht, hb, zc) in studs: a flattened head with a brow, a slim neck, a long body tapering to the tail."""
+    H = 1.75  # the head and neck sections below, scaled up (the first serpent read as a needle)
     head = [(0.000, 0.05, 0.03, 0.03, -0.01), (0.006, 0.14, 0.08, 0.08, -0.02), (0.016, 0.27, 0.16, 0.14, -0.02),
             (0.030, 0.39, 0.25, 0.19, -0.01), (0.044, 0.43, 0.29, 0.22, 0.0), (0.058, 0.35, 0.25, 0.22, 0.0),
             (0.075, 0.33, 0.30, 0.29, 0.0), (0.10, 0.40, 0.36, 0.35, 0.0)]
+    head = [(t0, w * H, a * H, b * H, z * H) for (t0, w, a, b, z) in head]
     if t <= 0.10:
         return tuple(interp(head, t, i) for i in range(4))
     if t <= 0.35:
-        r = 0.40 + (0.56 - 0.40) * K.ss(0.10, 0.35, t)
+        r = 0.70 + (0.92 - 0.70) * K.ss(0.10, 0.35, t)
     elif t <= 0.62:
-        r = 0.56
+        r = 0.92
     else:
-        r = 0.56 * (1 - 0.86 * ((t - 0.62) / 0.38) ** 1.25)
+        r = 0.92 * (1 - 0.88 * ((t - 0.62) / 0.38) ** 1.25)
     return (r, r * 0.92, r * 0.98, 0.0)
 
 
@@ -448,13 +457,13 @@ def serpent():
             break
         w, ht, hb, zc = rsec(t)
         sc = 1.0 if t < 0.65 else 1 - (t - 0.65) / 0.25
-        out = [(u * sc * 1.4, vv * sc * 1.4) for u, vv in spine]
+        out = [(u * sc * 2.2, vv * sc * 2.2) for u, vv in spine]
         K.fin(m, out, (0, RL * (0.5 - t), zc + ht - 0.03), (0, -1, 0), (0, 0, 1), 0.05, w_at(t),
               (0.0, 0.82, 0.5, 1.0), (0.5, 0.82, 1.0, 1.0))
     # two swept brow horns of bone over the eyes (short, blunt)
     horn = [(0, 0), (0.12, 0.1), (0.3, 0.16), (0.36, 0.12), (0.2, 0.03), (0.15, 0)]
     for side in (1, -1):
-        K.fin(m, horn, (side * 0.2, RL * (0.5 - 0.040), 0.22), (0, -1, 0.3), (side * 0.6, 0, 0.8), 0.06,
+        K.fin(m, [(u * 1.7, v * 1.7) for u, v in horn], (side * 0.35, RL * (0.5 - 0.040), 0.4), (0, -1, 0.3), (side * 0.6, 0, 0.8), 0.09,
               {"Srp_Head": 1.0}, (0.0, 0.82, 0.5, 1.0), (0.5, 0.82, 1.0, 1.0))
     return m
 
@@ -488,7 +497,7 @@ def serpent_skin(u, v):
     scutes = (np.sin(t * 2 * math.pi * 180) > 0.6) * (d > 0.82)  # belly scales
     col = K.mix(col, K.hexc("#6e5c36"), scutes * 0.5)
     for c in (0.55, 1.45):  # pale green-gold eyes on the head
-        e = np.hypot((th / math.pi - c) * 2.2, (t - 0.040) * 60.0)
+        e = np.hypot((th / math.pi - c) * 2.2, (t - 0.040) * 34.0)
         col = K.mix(col, K.hexc("#b8c25a"), K.ss(0.5, 0.36, e))
         col = K.mix(col, K.hexc("#0b0d0a"), K.ss(0.2, 0.12, e))
     mouth = np.exp(-(((d - 0.6) / 0.03) ** 2)) * (t < 0.034)
@@ -499,12 +508,74 @@ def serpent_skin(u, v):
     return tuple(out)
 
 
+# ================================================================== harbor boats (decoration, no bones)
+# A rowing dinghy (0.9 studs, the close-up harbors' miniature scale: a house is ~1.5) with its oars out, and a small
+# sailing skiff (1.25 studs) with a mast and a patched cream lug sail. Moved by code (Ambient/HarborLife); no rig.
+def hull(m, L, beam, depth, v0, v1):
+    secs = []
+    for k in range(13):
+        t = 0.04 + 0.92 * k / 12
+        w = beam * (math.sin(math.pi * min(1.0, t * 1.08)) ** 0.6) * (0.55 + 0.45 * (1 - abs(t - 0.55)))
+        sheer = 0.02 * L * (abs(t - 0.5) * 2) ** 2  # the gunwale rises toward bow and stern
+        secs.append((t, L * (0.5 - t), max(0.006, w / 2), 0.012 * L + sheer, depth, 0.0))
+    K.loft(m, secs, 10, v0, v1, lambda t: {}, tip_front=(L * 0.5 + 0.01, 0.03 * L), tip_back=(-L * 0.5 - 0.005, 0.02 * L))
+
+
+def dinghy():
+    m = K.Mesh()
+    L = 0.9
+    hull(m, L, 0.34, 0.09, 0.0, 0.6)
+    oar = [(0, 0), (0.05, 0.004), (0.36, 0.006), (0.42, 0.018), (0.48, 0.02), (0.5, 0.0), (0.42, -0.012), (0.05, -0.004)]
+    for side in (1, -1):
+        K.fin(m, oar, (side * 0.15, 0.02, 0.04), (side, 0.25, -0.22), (0, 1, 0), 0.012, {}, (0.0, 0.6, 0.5, 0.7),
+              (0.0, 0.6, 0.5, 0.7))
+    # the rower: a hunched oilskin figure (body and a hat), small and simple
+    tube(m, [Vector((0, 0.02, 0.0)), Vector((0, 0.03, 0.10)), Vector((0, 0.04, 0.15))], [0.05, 0.045, 0.03], 8,
+         lambda i: {}, 0.7, 0.78, 0.0, 0.5)
+    tube(m, [Vector((0, 0.045, 0.16)), Vector((0, 0.045, 0.2))], [0.045, 0.02], 8, lambda i: {}, 0.7, 0.78, 0.5, 1.0)
+    return m
+
+
+def skiff():
+    m = K.Mesh()
+    L = 1.25
+    hull(m, L, 0.38, 0.11, 0.0, 0.6)
+    tube(m, [Vector((0, 0.18, -0.02)), Vector((0, 0.18, 0.62))], [0.022, 0.014], 6, lambda i: {}, 0.6, 0.7, 0.5, 1.0)
+    sail = [(u * 0.72, v * 0.72) for u, v in [(0, 0), (0.0, 0.72), (0.12, 0.86), (0.55, 0.62), (0.62, 0.05)]]
+    K.fin(m, sail, (0, 0.165, 0.05), (0, -1, 0), (0, 0.08, 1), 0.004, {}, (0.0, 0.82, 1.0, 1.0), (0.0, 0.82, 1.0, 1.0))
+    return m
+
+
+def boat_skin(u, v):
+    n1 = K.noise(u, v, 40, 51)
+    th = u * 2 * math.pi
+    d = np.minimum(th, 2 * math.pi - th) / math.pi
+    wood, dark, stripe = K.hexc("#6b4a30"), K.hexc("#3a2a1e"), K.hexc("#7d3b2c")
+    hullc = K.mix(K.mix(dark, wood, K.ss(0.15, 0.3, d)), K.hexc("#2c2724"), K.ss(0.8, 0.9, d))  # deck dark, tar below
+    planks = (np.sin(d * 60) > 0.85) * 0.25
+    hullc = K.mix(hullc, dark, planks)
+    band = np.exp(-(((d - 0.3) / 0.025) ** 2))
+    hullc = K.mix(hullc, stripe, band * 0.8)  # a painted red strake
+    oar = K.hexc("#a8865c")
+    cloth = K.mix(K.hexc("#d8ccb0"), K.hexc("#b8a98a"), (K.noise(u, v, 12, 52) > 0.62) * 0.6)  # a patched sail
+    oilskin, hat = K.hexc("#c9a23a"), K.hexc("#2a3038")
+    out = []
+    for i in range(3):
+        c = np.where(v < 0.6, hullc[i], np.where(u < 0.5, oar[i], K.hexc("#5a4632")[i]))  # oars / the mast
+        c = np.where((v >= 0.7) & (v < 0.8), np.where(u < 0.5, oilskin[i], hat[i]), c)    # the rower
+        c = np.where(v >= 0.82, cloth[i], c)                                               # the sail
+        out.append(c * (0.9 + 0.15 * n1))
+    return tuple(out)
+
+
 # ================================================================== build
 himg = K.paint("Humpback_albedo", 512, humpback_skin, os.path.join(TEX, "humpback_albedo.png"))
 simg = K.paint("Shark_albedo", 512, shark_skin, os.path.join(TEX, "shark_albedo.png"))
 kimg = K.paint("Kraken_albedo", 1024, kraken_skin, os.path.join(TEX, "kraken_albedo.png"))
 rimg = K.paint("Serpent_albedo", 1024, serpent_skin, os.path.join(TEX, "serpent_albedo.png"))
 hmat, smat = K.material("Humpback", himg), K.material("Shark", simg)
+bimg = K.paint("Boat_albedo", 256, boat_skin, os.path.join(TEX, "boat_albedo.png"))
+bmat = K.material("Boat", bimg)
 kmat, rmat = K.material("Kraken", kimg), K.material("Serpent", rimg)
 
 hr = humpback_rig()
@@ -519,11 +590,16 @@ kob = km.to_object("Kraken", kmat, kr)
 rr = serpent_rig()
 rm = serpent()
 rob = rm.to_object("Serpent", rmat, rr)
+dm, km2 = dinghy(), skiff()
+dob = dm.to_object("Dinghy", bmat)
+kob2 = km2.to_object("Skiff", bmat)
+dob.location.x, kob2.location.x = 14, 16
+facts.update({"Dinghy": dm.tris(), "Skiff": km2.tris()})
 facts.update({"Humpback": hm.tris(), "BaskingShark": sm.tris(), "Kraken": km.tris(), "Serpent": rm.tris()})
 hr.location.x, sr.location.x, kr.location.x, rr.location.x = 0, 8, 0, 20
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "life2.blend"))
-K.export_glb(os.path.join(OUT, "life_v2.glb"), [hr, hob, sr, sob])
+K.export_glb(os.path.join(OUT, "life_v2.glb"), [hr, hob, sr, sob, dob, kob2])
 K.export_glb(os.path.join(OUT, "myths_v1.glb"), [kr, kob, rr, rob])
 facts["life_v2_kb"] = round(os.path.getsize(os.path.join(OUT, "life_v2.glb")) / 1024)
 facts["myths_v1_kb"] = round(os.path.getsize(os.path.join(OUT, "myths_v1.glb")) / 1024)
@@ -533,4 +609,4 @@ print("LIFE2", json.dumps(facts))
 
 if RENDER:
     import render_life  # noqa: E402
-    render_life.run([hr, hob, sr, sob, kr, kob, rr, rob], os.path.join(HERE, "renders"))
+    render_life.run([hr, hob, sr, sob, kr, kob, rr, rob, dob, kob2], os.path.join(HERE, "renders"))

@@ -3,6 +3,16 @@
 return function(t)
 	local expect = t.expect
 	local P = t.loadClient("Match/Ambient/AmbientPlan", {})
+	t.test("harbor boats row on the island's quiet side, away from every lane", function()
+		local at = { A = { x = 0, z = 0 }, N = { x = 0, z = 10 }, E = { x = 10, z = 0 }, S = { x = 0, z = -10 } }
+		local lanes = { { "A", "N" }, { "E", "A" }, { "A", "S" }, { "N", "E" } }
+		local mid, gap = P.quietSide("A", at, lanes)
+		-- lanes go north (0), east (pi/2) and south (pi): the free side is west (3pi/2), a half-turn wide
+		expect.truthy(math.abs(mid - 3 * math.pi / 2) < 1e-6, "west, got " .. mid)
+		expect.truthy(math.abs(gap - math.pi) < 1e-6, "gap " .. gap)
+		local m2, g2 = P.quietSide("Z", at, lanes)
+		expect.truthy(m2 == 0 and g2 > 6, "an island with no lanes: anywhere")
+	end)
 	local islands = {
 	{ id = "H1", x = 0, z = -300, r = 13 },
 	{ id = "C1", x = 150, z = -259.8, r = 9 },
