@@ -9,6 +9,7 @@
 --   local p, heading = AmbientPlan.routeAt(pod, now)             -- where the pod's lead is (x, z) and its heading
 --   local colonies = AmbientPlan.colonies(match, islands)        -- gull groups (fixed for the match)
 --   local schools = AmbientPlan.schools(match, islands)          -- fish schools in the shallows (fixed for the match)
+--   local v = AmbientPlan.visitorAt(match, islands, now)          -- nil, or the humpback / basking shark passing now
 
 local AmbientPlan = {}
 
@@ -24,6 +25,20 @@ export type Pod = {
 	count: number, -- dolphins in the pod
 	seed: number, -- for each animal's own rhythm
 	playful: number, -- 0..1: how often they jump
+}
+export type Visitor = {
+	kind: string, -- "humpback" or "shark"
+	start: number,
+	stop: number,
+	x: number,
+	z: number,
+	heading: number,
+	turn: number,
+	speed: number,
+	count: number, -- always 1 (routeAt reads a Pod's fields)
+	seed: number,
+	playful: number,
+	breach: number, -- server time of the humpback's one breach, 0 = none this visit
 }
 export type Colony = { island: string, x: number, z: number, r: number, count: number, seed: number }
 export type School = { island: string, x: number, z: number, seed: number }
@@ -130,6 +145,65 @@ function AmbientPlan.nextPod(match: number, islands: { Island }, now: number): P
 		end
 	end
 	return nil
+end
+
+-- Uncommon visitors (a humpback or a basking shark): at most one in each ten-minute slot, a slow route through open
+-- water kept further from the islands (bigger animals). A humpback may breach once, never in its first or last 25 s.
+AmbientPlan.VISIT_SLOT = 600
+AmbientPlan.VISIT_CHANCE = 0.35
+
+local function visitorInSlot(match: number, islands: { Island }, k: number): Visitor?
+	local r = AmbientPlan.rng(mixSeed(match, k, 4))
+	if r() > AmbientPlan.VISIT_CHANCE then
+		return nil
+	end
+	local kind = if r() < 0.55 then "humpback" else "shark"
+	local dur = 80 + r() * 40
+	local start = k * AmbientPlan.VISIT_SLOT + 20 + r() * (AmbientPlan.VISIT_SLOT - dur - 40)
+	local speed = if kind == "humpback" then 1.5 + r() * 0.5 else 0.9 + r() * 0.3
+	local breach = if kind == "humpback" and r() < 0.4 then start + 25 + r() * (dur - 50) else 0
+	for _ = 1, 30 do
+		local a, rad = r() * math.pi * 2, 60 + r() * 270
+		local v: Visitor = {
+			kind = kind,
+			start = start,
+			stop = start + dur,
+			x = math.sin(a) * rad,
+			z = math.cos(a) * rad,
+			heading = r() * math.pi * 2,
+			turn = (r() - 0.5) * 0.008,
+			speed = speed,
+			count = 1,
+			seed = math.floor(r() * 1e6),
+			playful = 0,
+			breach = breach,
+		}
+		local ok = true
+		for s = 0, dur * speed, 8 do
+			local x, z = along(v :: any, s)
+			if not AmbientPlan.openWater(x, z, islands, 14) then
+				ok = false
+				break
+			end
+		end
+		if ok then
+			return v
+		end
+	end
+	return nil
+end
+
+function AmbientPlan.visitorAt(match: number, islands: { Island }, now: number): Visitor?
+	local k = math.floor(now / AmbientPlan.VISIT_SLOT)
+	local v = visitorInSlot(match, islands, k)
+	if v and now >= v.start and now <= v.stop then
+		return v
+	end
+	return nil
+end
+
+function AmbientPlan.visitorInSlot(match: number, islands: { Island }, k: number): Visitor?
+	return visitorInSlot(match, islands, k)
 end
 
 local GULLS = { G = 5, C = 4, H = 3, R = 2 }

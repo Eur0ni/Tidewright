@@ -42,6 +42,8 @@ DevBuild.SWITCHES = {
 	DevGulls = true, -- small gull groups around the island the camera is near
 	DevFish = true, -- fish schools in cove and reef shallows, close inspection only
 	DevHarbor = true, -- Q27 Phase 5: chimney smoke and the lighthouse light on the close-up islands
+	DevVisitors = true, -- Q27: the uncommon humpback / basking shark
+	DevMyths = false, -- Q27 Phase 6: the legends stay off even here; Studio shows one with DevMythNow
 } :: { [string]: any }
 
 -- Q26 warm sunset: BuildWorld's afternoon (16:36) moved half-way to the golden look, which had turned the bay brown

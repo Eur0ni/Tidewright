@@ -95,4 +95,34 @@ return function(t)
 			end
 		end
 	end)
+
+	t.test("visitors: uncommon, one at a time, clear of every island, a humpback breaches inside its visit", function()
+		local n, kinds, breaches = 0, {}, 0
+		for m = 1, 40 do
+			for k = 0, 5 do
+				local v = P.visitorInSlot(m, islands, k)
+				if v then
+					n += 1
+					kinds[v.kind] = true
+					expect.truthy(v.start >= k * P.VISIT_SLOT and v.stop <= (k + 1) * P.VISIT_SLOT, "inside its slot")
+					for s = v.start, v.stop, 4 do
+						local x, z = P.routeAt(v, s)
+						expect.truthy(P.openWater(x, z, islands, 13.9), "open water at " .. s)
+					end
+					if v.breach > 0 then
+						breaches += 1
+						expect.equal(v.kind, "humpback")
+						expect.truthy(v.breach >= v.start + 25 and v.breach <= v.stop - 25, "breach away from the ends")
+					end
+				end
+			end
+		end
+		expect.truthy(n > 240 * 0.2 and n < 240 * 0.5, "visitors in 240 slots: " .. n)
+		expect.truthy(kinds.humpback and kinds.shark, "both kinds")
+		expect.truthy(breaches > 0, "some humpbacks breach")
+		local v = P.visitorInSlot(7, islands, 2)
+		if v then
+			expect.equal(P.visitorAt(7, islands, (v.start + v.stop) / 2).start, v.start)
+		end
+	end)
 end

@@ -7,7 +7,8 @@
 --     (gulls within GULL_RANGE of the camera's focus, at most MAX_COLONIES groups; fish within FISH_RANGE, at most
 --     MAX_SCHOOLS; the dolphin pod whenever it swims and the camera is close enough to see it).
 --   * Splashes share three particle emitters (WhaleFx textures, no new upload), phones get half.
---   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish / DevHarbor (each;
+--   * Switches (Studio / private test copy, DevBuild): DevAmbient (all), and DevDolphins / DevGulls / DevFish / DevHarbor / DevVisitors (each;
+--     DevMyths must be true for the legends, off by default; Studio: DevMythNow = "kraken" / "serpent";
 --     false turns one off). Studio: Workspace attribute DevDolphinsNow = true starts a pod near the camera's focus.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +25,10 @@ local Gulls = require(script.Parent.Gulls)
 local Fish = require(script.Parent.Fish)
 local Rig = require(script.Parent.Rig)
 local HarborLife = require(script.Parent.HarborLife)
+local Visitors = require(script.Parent.Visitors)
+local MythPlan = require(script.Parent.MythPlan)
+local Myths = require(script.Parent.Myths)
+local Map = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Map") :: any)
 
 local AmbientLive = {}
 
@@ -48,6 +53,14 @@ local away: { [string]: number } = {}
 local pod: any = nil
 local podKey: number? = nil
 local devPod: AmbientPlan.Pod? = nil
+local visitor: any = nil -- the humpback or basking shark passing now
+local visitorKey: number? = nil
+local devVisitor: AmbientPlan.Visitor? = nil
+local myth: any = nil -- dev only: a Kraken or Sea Serpent sighting
+local mythKey: string? = nil
+local devMyth: { s: MythPlan.Sighting, start: number }? = nil
+local segs: { MythPlan.Segment } = {}
+local RIG_MYTH = { Kraken = { "Krk_Front", "Krk_Root", "Krk_Root" }, Serpent = { "Srp_Head", "Srp_14", "Srp_Head" } }
 local stat = { ms = 0, frames = 0, msMax = 0 }
 local scaled: { [string]: Model } = {} -- the templates at their board size, made once a match
 local SCALE = { Dolphin0 = 1.6, Dolphin1 = 1.6, Gull = 1.6, FishSchool = 1.3 }
@@ -56,12 +69,14 @@ local harborOn = false
 
 -- the pool: rigs made while the match loads and reused; a group takes them and gives them back
 local pools: { [string]: { any } } = {}
-local PREWARM = { Dolphin0 = 5, Dolphin1 = 5, Gull = 10, FishSchool = 3 }
+local PREWARM = { Dolphin0 = 5, Dolphin1 = 5, Gull = 10, FishSchool = 3, Humpback = 1, BaskingShark = 1 }
 local RIG_ARGS = {
 	Dolphin0 = { "Dol_Head", "Dol_Fluke", "Dol_Root" },
 	Dolphin1 = { "Dol_Head", "Dol_Fluke", "Dol_Root" },
 	Gull = { "Gull_Head", "Gull_Tail", "Gull_Root" },
 	FishSchool = { "Fish_Root", "Fish_Root", "Fish_Root" },
+	Humpback = { "Hump_Head", "Hump_Fluke", "Hump_Root" },
+	BaskingShark = { "Shark_Head", "Shark_Caudal", "Shark_Root" },
 }
 
 local function on(kind: string): boolean
@@ -136,6 +151,11 @@ local function makeFx(parent: Instance)
 		NumberSequence.new(0.12, 0.04), false, Vector3.new(0, -9, 0))
 	e("Foam", WhaleFx.TEXTURES.foam, NumberRange.new(0.9, 1.4), NumberRange.new(0.05, 0.2),
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0.8) }), true, Vector3.zero)
+	e("Mist", WhaleFx.TEXTURES.mist, NumberRange.new(1.4, 2.2), NumberRange.new(3.2, 4.4),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1.9) }), false, Vector3.new(0, -1.2, 0))
+	emitters.Mist.SpreadAngle = Vector2.new(9, 9)
+	emitters.Mist.Drag = 1.2
+	emitters.Mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
 	emitters.Foam.EmissionDirection = Enum.NormalId.Top
 	emitters.Foam.SpreadAngle = Vector2.new(0, 0)
 	p.Parent = parent
@@ -178,8 +198,11 @@ local fx = {
 			return
 		end
 		(att :: Attachment).WorldPosition = pos
-		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 } } -- a breath: a puff of drops, no foam ring
+		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 }, blow = { 6, 0, 12 }, breach = { 45, 4, 6 } } -- drops, foam, mist
 		local k = n[kind] or { 4, 1 }
+		if k[3] then
+			emitters.Mist:Emit(math.max(1, math.floor(k[3] * quality)))
+		end
 		emitters.Drops:Emit(math.max(1, math.floor(k[1] * quality)))
 		if k[2] > 0 then
 			emitters.Foam:Emit(math.max(1, math.floor(k[2] * quality)))
@@ -201,6 +224,14 @@ end
 
 local function stopAll()
 	HarborLife.stop()
+	if myth then
+		myth:destroy()
+		myth, mythKey, devMyth = nil, nil, nil
+	end
+	if visitor then
+		visitor:destroy()
+		visitor, visitorKey = nil, nil
+	end
 	if conn then
 		conn:Disconnect()
 		conn = nil
@@ -271,6 +302,82 @@ local function step(dt: number)
 	elseif pod then
 		pod:destroy()
 		pod, podKey = nil, nil
+	end
+	-- the uncommon visitor (humpback or basking shark)
+	if on("Visitors") then
+		local v = devVisitor
+		if v and now > v.stop then
+			devVisitor, v = nil, nil
+		end
+		v = v or AmbientPlan.visitorAt(MatchState.match or 0, islands, now)
+		if v and not (templates() :: Instance):FindFirstChild(if v.kind == "humpback" then "Humpback" else "BaskingShark") then
+			v = nil
+		end
+		local key = v and v.start or nil
+		if key ~= visitorKey then
+			if visitor then
+				visitor:destroy()
+				visitor = nil
+			end
+			visitorKey = key
+			if v and not madeThisFrame then
+				visitor = Visitors.new(v, pool, f, fx)
+				madeThisFrame = true
+			elseif v then
+				visitorKey = nil -- next frame
+			end
+		end
+		if visitor then
+			visitor:update(now, dt, cam)
+			if RunService:IsStudio() and Workspace:GetAttribute("DevFollowVisitor") == true then
+				Workspace:SetAttribute("DevCameraFocus", visitor:where(now))
+			end
+		end
+	elseif visitor then
+		visitor:destroy()
+		visitor, visitorKey = nil, nil
+	end
+	-- legends (development only): DevMyths must be on as well as the dev switches; Studio's DevMythNow also works
+	do
+		local s: MythPlan.Sighting? = nil
+		local startT = 0
+		if devMyth and now <= devMyth.start + devMyth.s.dur then
+			s, startT = devMyth.s, devMyth.start
+		elseif on("Myths") and Workspace:GetAttribute("DevMyths") == true then
+			devMyth = nil
+			local planned = MythPlan.forMatch(MatchState.match or 0, islands, segs)
+			local board = MatchState.board
+			if planned and board and board.turn == planned.turn and MatchState.phase == "orders" then
+				local a0, a1 = MythPlan.window(planned, MatchState.endsAt)
+				if now >= a0 and now <= a1 then
+					s, startT = planned, a0
+				end
+			end
+		else
+			devMyth = nil
+		end
+		local key = if s then s.kind .. ":" .. startT else nil
+		if key ~= mythKey then
+			if myth then
+				myth:destroy()
+				myth = nil
+			end
+			mythKey = key
+			local assets = ReplicatedStorage:FindFirstChild("Assets")
+			local pack = assets and assets:FindFirstChild("Myths")
+			local name = if s and s.kind == "kraken" then "Kraken" else "Serpent"
+			local t = pack and pack:FindFirstChild(name)
+			if s and t and (devMyth or not Myths.shipNear(s.x, s.z)) then
+				local ra = RIG_MYTH[name]
+				myth = Myths.new(s, startT, Rig.new((t :: Model):Clone(), ra[1], ra[2], ra[3]), f, fx)
+			end
+		end
+		if myth then
+			myth:update(now)
+			if RunService:IsStudio() and Workspace:GetAttribute("DevFollowMyth") == true then
+				Workspace:SetAttribute("DevCameraFocus", myth:where())
+			end
+		end
 	end
 	-- gulls: the nearest groups to the camera's focus
 	local wantC: { [string]: boolean } = {}
@@ -369,6 +476,9 @@ local function start()
 	makeFx(f)
 	for name, n in PREWARM do -- scaled and rigged once now, while the match loads, not in the middle of play
 		pools[name] = {}
+		if not (templates() :: Instance):FindFirstChild(name) then
+			continue -- not imported in this place yet: that animal stays away
+		end
 		for _ = 1, n do
 			table.insert(pools[name], newRig(name))
 		end
@@ -376,6 +486,7 @@ local function start()
 	islands = readIslands()
 	colonies = AmbientPlan.colonies(MatchState.match or 0, islands)
 	schools = AmbientPlan.schools(MatchState.match or 0, islands)
+	segs = MythPlan.segments(islands, Map.LANES)
 	conn = RunService.RenderStepped:Connect(step)
 end
 
@@ -416,6 +527,57 @@ local function devNow()
 	print("[AmbientLive] a dolphin pod for 60 s near", focus)
 end
 
+-- Studio: DevVisitorNow = "humpback" or "shark" starts that visitor now, swimming across the camera's view; a humpback
+-- started this way breaches 14 s in
+local function devVisitorNow()
+	local kind = Workspace:GetAttribute("DevVisitorNow")
+	if not RunService:IsStudio() or (kind ~= "humpback" and kind ~= "shark") then
+		return
+	end
+	Workspace:SetAttribute("DevVisitorNow", nil)
+	if not running then
+		warn("[AmbientLive] DevVisitorNow: not running (DevAmbient on, in a match?)")
+		return
+	end
+	local focus = cameraFocus()
+	local now = Workspace:GetServerTimeNow()
+	devVisitor = {
+		kind = kind :: string,
+		start = now,
+		stop = now + 60,
+		x = focus.X - 30,
+		z = focus.Z + 4,
+		heading = math.pi / 2,
+		turn = 0.002,
+		speed = if kind == "humpback" then 1.8 else 1.0,
+		count = 1,
+		seed = math.floor(now) % 100000,
+		playful = 0,
+		breach = if kind == "humpback" then now + 14 else 0,
+	}
+	print("[AmbientLive] a " .. tostring(kind) .. " for 60 s near", focus)
+end
+
+-- Studio: DevMythNow = "kraken" or "serpent" shows that legend now at the clear bay-edge spot toward the camera
+local function devMythNow()
+	local kind = Workspace:GetAttribute("DevMythNow")
+	if not RunService:IsStudio() or (kind ~= "kraken" and kind ~= "serpent") then
+		return
+	end
+	Workspace:SetAttribute("DevMythNow", nil)
+	if not running then
+		warn("[AmbientLive] DevMythNow: not running (DevAmbient on, in a match?)")
+		return
+	end
+	local focus = cameraFocus()
+	local now = Workspace:GetServerTimeNow()
+	local s = MythPlan.devNow(kind :: string, now, focus.X, focus.Z, islands, segs)
+	if s then
+		devMyth = { s = s, start = now }
+		print(string.format("[AmbientLive] the %s for %.0f s at (%.0f, %.0f)", tostring(kind), s.dur, s.x, s.z))
+	end
+end
+
 function AmbientLive.stats(): { [string]: any }
 	local gulls, colonyN, schoolN = 0, 0, 0
 	for _, c in liveColonies do
@@ -433,6 +595,8 @@ function AmbientLive.stats(): { [string]: any }
 		colonies = colonyN,
 		gulls = gulls,
 		schools = schoolN,
+		visitor = if visitor then visitor.v.kind else "-",
+		myth = if myth then myth.s.kind else "-",
 		lamps = HarborLife.stats().lamps,
 		smokes = HarborLife.stats().smokes,
 		msAvg = math.floor(avg * 1000) / 1000,
@@ -444,10 +608,12 @@ end
 
 function AmbientLive.init()
 	MatchState.onChanged(refresh)
-	for _, a in { "DevAmbient", "DevDolphins", "DevGulls", "DevFish" } do
+	for _, a in { "DevAmbient", "DevDolphins", "DevGulls", "DevFish", "DevVisitors", "DevHarbor" } do
 		Workspace:GetAttributeChangedSignal(a):Connect(refresh)
 	end
 	Workspace:GetAttributeChangedSignal("DevDolphinsNow"):Connect(devNow)
+	Workspace:GetAttributeChangedSignal("DevVisitorNow"):Connect(devVisitorNow)
+	Workspace:GetAttributeChangedSignal("DevMythNow"):Connect(devMythNow)
 	refresh()
 end
 
