@@ -48,7 +48,11 @@ end
 
 local function show(self: any, on: boolean)
 	if self.shown ~= on then
-		self.rig.model.Parent = if on then self.folder else nil
+		if on then
+			self.rig.model.Parent = self.folder
+		else
+			self.pool.park(self.rig) -- Q28: parked under the sea, not taken out of the world (~2.5 ms each time)
+		end
 		self.shown = on
 	end
 end

@@ -40,6 +40,7 @@ end
 
 -- templates: ReplicatedStorage.Assets.Life.Dolphin0 / Dolphin1, already scaled (AmbientLive); fx: { emit = function(kind, pos, n) }
 Dolphins.SHOW_PER_FRAME = 2
+Dolphins.showMs = 0
 
 function Dolphins.new(pod: AmbientPlan.Pod, pool: any, folder: Instance, fx: any)
 	local self = setmetatable({}, Dolphins) :: any
@@ -73,13 +74,24 @@ function Dolphins.new(pod: AmbientPlan.Pod, pool: any, folder: Instance, fx: any
 	return self
 end
 
-local function show(a: Animal, which: number, folder: Instance)
+local function show(a: Animal, which: number, folder: Instance, pool: any)
 	if a.shown == which then
 		return
 	end
-	a.rig0.model.Parent = if which == 0 then folder else nil
-	a.rig1.model.Parent = if which == 1 then folder else nil
+	local t0 = os.clock()
+	-- Q28: the body not shown is parked under the sea by the pool (taking it out of the world cost ~2.5 ms a body)
+	if which == 0 then
+		a.rig0.model.Parent = folder
+	elseif a.shown == 0 then
+		pool.park(a.rig0)
+	end
+	if which == 1 then
+		a.rig1.model.Parent = folder
+	elseif a.shown == 1 then
+		pool.park(a.rig1)
+	end
 	a.shown = which
+	Dolphins.showMs = math.max(Dolphins.showMs, (os.clock() - t0) * 1000) -- the Studio probe reads and clears it
 end
 
 -- a moving ship near the pod: run alongside it for up to 25 s, once per encounter
@@ -154,7 +166,7 @@ function Dolphins.update(self: any, now: number, dt: number, cam: Vector3)
 				changes += 1
 			end
 		end
-		show(a, which, self.folder)
+		show(a, which, self.folder, self.pool)
 		if which < 0 then
 			continue
 		end

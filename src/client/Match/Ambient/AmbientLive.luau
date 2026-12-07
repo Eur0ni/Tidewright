@@ -82,7 +82,7 @@ local folkOn, soundsOn = false, false
 
 -- the pool: rigs made while the match loads and reused; a group takes them and gives them back
 local pools: { [string]: { any } } = {}
-local PREWARM = { Dolphin0 = 5, Dolphin1 = 5, Gull = 10, FishSchool = 3, Humpback = 1, BaskingShark = 1 }
+local PREWARM = { Dolphin0 = 5, Dolphin1 = 5, Gull = 14, FishSchool = 3, Humpback = 1, BaskingShark = 1 }
 local RIG_ARGS = {
 	Dolphin0 = { "Dol_Head", "Dol_Fluke", "Dol_Root" },
 	Dolphin1 = { "Dol_Head", "Dol_Fluke", "Dol_Root" },
@@ -211,6 +211,10 @@ local function newRig(name: string): any
 	return Rig.new(m, a[1], a[2], a[3], if name == "FishSchool" then Vector3.zAxis else nil)
 end
 
+-- Q28: a rig not in use is parked far under the sea instead of being taken out of the world. Adding or removing a
+-- skinned body costs Roblox ~2.5 ms each (measured: 5.3 ms when a pod came back into view, 4.9 ms when one ended, 7.4 ms
+-- for gulls); moving a parked body costs nothing. Rigs enter the world once, while the match loads.
+local PARK = CFrame.new(0, -2000, 0)
 local pool = {
 	take = function(name: string): any
 		local list = pools[name]
@@ -220,9 +224,15 @@ local pool = {
 		return newRig(name)
 	end,
 	give = function(name: string, rig: any)
-		rig.model.Parent = nil
+		rig.model:PivotTo(PARK)
+		if folder and rig.model.Parent ~= folder then
+			rig.model.Parent = folder
+		end
 		pools[name] = pools[name] or {}
 		table.insert(pools[name], rig)
+	end,
+	park = function(rig: any)
+		rig.model:PivotTo(PARK)
 	end,
 }
 
@@ -333,11 +343,13 @@ local function step(dt: number)
 				pod:destroy()
 				pod = nil
 			end
+			lap("dolphins.end")
 			podKey = key
 			if p then
 				pod = Dolphins.new(p, pool, f, fx)
 				madeThisFrame = true
 			end
+			lap("dolphins.new")
 		end
 		if pod then
 			pod:update(now, dt, cam)
@@ -549,7 +561,10 @@ local function start()
 			continue -- not imported in this place yet: that animal stays away
 		end
 		for _ = 1, n do
-			table.insert(pools[name], newRig(name))
+			local rig = newRig(name)
+			rig.model:PivotTo(PARK)
+			rig.model.Parent = f
+			table.insert(pools[name], rig)
 		end
 	end
 	islands = readIslands()
@@ -690,6 +705,8 @@ function AmbientLive.stats(): { [string]: any }
 	end
 	table.sort(parts)
 	out.slow = table.concat(parts, ",")
+	out.dolShowMs = math.floor(Dolphins.showMs * 10) / 10
+	Dolphins.showMs = 0
 	table.clear(subMax)
 	stat.ms, stat.frames, stat.msMax = 0, 0, 0
 	return out

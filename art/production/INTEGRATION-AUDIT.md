@@ -228,3 +228,42 @@ system has its own switch under the dev switches (`DevAmbient`, then `DevDolphin
 **Untested:** a phone or tablet, two clients at once (encounters are designed to match, but only one client was run),
 cormorants (not started: priority 3), harbor workers and sounds, windmill sail motion, MicroProfiler. **Excluded on
 purpose:** seals, Crimson Leviathan, Phantom Ray, Ancient Turtle.
+
+## 11. Q28 (7 Dec): forensic corrections and the living world
+
+### 11.1 Disappearing island terrain: cause and fix
+- **Cause (reproduced in Studio, not guessed):** the close-up copy was parented the moment the LOD picked it, while most
+  of its meshes had not been requested yet (H1: 72 of 115). The light model (LOD1) left in the same frame, so the town,
+  fort and lighthouse stood on empty water until the ground mesh arrived, and then the ground came in grey before its
+  texture. Not streaming (StreamingEnabled is off), not a visibility flag, not the dev config.
+- **Fix (`IslandArt`, commit c6a2d32 and 2e81d21):** the copy is built off screen in slices of at most 2.5 ms per frame
+  (groups with more than 6 children are copied child by child), then `ContentProvider:PreloadAsync` loads every mesh and
+  texture, and only then is the swap one step: LOD0 in, LOD1 out, forts moved. Until that moment the island keeps the
+  level it has. The nearest close-up island inside 150 studs is prepared ahead and is never released while it is the
+  nearest, so most arrivals swap at once.
+- **Measured (Studio Play, seat 1, camera at 40, tour H1 > R4 > G1 > R1 > C2 > R4 > H3, 7 s each):** no island without
+  ground, no building over water, no double model seen in `ProbeLodWatch`. Copy cost: H1 19.7 ms spread over 8 frames
+  (was 197 ms over 6 frames: one frame of ~120 ms), G1 13.1 ms / 6, H3 16.0 ms / 7, C2 4.4 ms / 2, reefs under 1 ms.
+  Load to swap 0.35-0.55 s for a first visit, 0.02 s for a repeat visit (R4).
+
+### 11.2 The "16-stud" file names
+The Q27 files `H1-16a/b/c` were taken with the Studio-only attribute `DevCameraDistance = 16`. That attribute is
+clamped to **20** studs (`StrategyCamera`, Studio only, for recordings), so those pictures are really at 20 studs. The
+player's closest zoom stays **30** (`StrategyCamera.V2.MIN`, development switch `DevCameraV2`). Nothing in the game
+camera was changed or widened; Q28 evidence uses 30 studs and above, and says so in the file names.
+
+### 11.3 The 5-13 ms activation spikes: causes and fixes
+`AmbientLive.stats()` now names the slowest part of each frame (`slow=`), and the dolphins time their own body changes.
+Found in Studio Play (the tour above, rapid jumps, four dolphin pods, a humpback):
+
+| Cause | Worst frame before | Fix | After |
+|---|---:|---|---:|
+| Adding or removing a skinned animal body in the world (~2.5 ms each, Roblox's own work): a pod coming into view, a pod ending, a gull colony | 5.3 / 4.9 / 7.4-12.2 ms (one 88 ms frame once) | Bodies enter the world once while the match loads; a body not in use is parked 2000 studs under the sea instead of removed; at most 2 dolphin bodies change per frame | under 1 ms |
+| Decorating a fresh close-up copy all at once (smoke, lamp, boat clone) | 32.5 ms during rapid camera jumps | Queued, at most 0.8 ms of it per frame (`HarborLife.WORK_MS`) | 2.5 ms |
+| Gull rigs made during play when a big port had more gulls than made ahead | 9.7 ms | 14 gulls made ahead instead of 10 | - |
+| Copying a close-up island in one go | ~120 ms (H1) | 2.5 ms slices, groups copied child by child | 2-8 ms per frame |
+
+After the fixes the slowest ambient frame in a full run (pods, 6 islands, a humpback visit) was **3.3 ms**, average
+0.5-1.1 ms. One copy (G3) had appeared with 14 picture-frame meshes still loading for 0.3 s (another copy had asked for
+them first): the copy now also waits until every one of its meshes reports loaded (at most 2 s). In the run after that
+fix every copy appeared with all meshes loaded.

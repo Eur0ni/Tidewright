@@ -29,6 +29,10 @@ HarborLife.LAMP_SPEED = 32 -- degrees a second the lighthouse light turns
 local madeOf: { [Instance]: { Instance } } = setmetatable({}, { __mode = "k" }) :: any
 local smokesOf: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
 local current: { Instance } = {} -- the list of the copy being decorated
+-- Q28: decorating a fresh copy (smoke, lamp, boat) is queued and done a little each frame: all at once it cost a
+-- 32 ms frame when the camera jumped between islands
+local work: { () -> () } = {}
+HarborLife.WORK_MS = 0.8
 local decorated: { [Instance]: { Attachment } } = setmetatable({}, { __mode = "k" }) :: any
 local lamps: { Attachment } = {}
 local scanAt = 0
@@ -110,11 +114,23 @@ local function decorate(lod0: Instance, quality: number): { Attachment }
 	for _, d in lod0:GetDescendants() do
 		if d:IsA("Attachment") then
 			if d.Name == "Chimney" and d:GetAttribute("Smoke") == true and not d:FindFirstChild("HarborSmoke") then
-				smoke(d, quality)
+				local list = current
+				table.insert(work, function()
+					if d.Parent then
+						current = list
+						smoke(d, quality)
+					end
+				end)
 				n += 1
 			elseif d.Name == "Lamp" then
 				if not d:FindFirstChild("HarborLampBeam") then
-					lamp(d)
+					local list = current
+					table.insert(work, function()
+						if d.Parent then
+							current = list
+							lamp(d)
+						end
+					end)
 				end
 				table.insert(found, d)
 			end
@@ -258,10 +274,16 @@ function HarborLife.update(now: number, quality: number)
 					if not list then
 						list = decorate(lod0, quality)
 						decorated[lod0] = list
-						local ok, err = pcall(addBoat, lod0, island.Name)
-						if not ok then
-							boatNote = "error:" .. tostring(err):sub(1, 80)
-						end
+						local name = island.Name
+						table.insert(work, function()
+							if not lod0.Parent then
+								return
+							end
+							local ok, err = pcall(addBoat, lod0, name)
+							if not ok then
+								boatNote = "error:" .. tostring(err):sub(1, 80)
+							end
+						end)
 					end
 					smokeOn += smokesOf[lod0] or 0
 					for _, a in list :: { Attachment } do
@@ -276,6 +298,14 @@ function HarborLife.update(now: number, quality: number)
 					end
 				end
 			end
+		end
+	end
+	local t0 = os.clock()
+	while #work > 0 do
+		local job = table.remove(work, 1) :: () -> ()
+		job()
+		if (os.clock() - t0) * 1000 > HarborLife.WORK_MS then
+			break
 		end
 	end
 	for _, b in boats do
@@ -308,6 +338,7 @@ function HarborLife.stop()
 		end
 	end
 	madeOf = setmetatable({}, { __mode = "k" }) :: any
+	work = {}
 	smokesOf = setmetatable({}, { __mode = "k" }) :: any
 	decorated = setmetatable({}, { __mode = "k" }) :: any
 	lamps = {}

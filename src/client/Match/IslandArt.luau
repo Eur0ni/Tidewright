@@ -46,6 +46,7 @@ local LOD_EVERY = 0.25 -- seconds between LOD checks
 IslandArt.LOD0_KEEP = 20 -- seconds an off-screen close-up copy is kept (coming straight back costs nothing)
 IslandArt.LOD0_CACHE = 2 -- off-screen close-up copies kept at most
 IslandArt.LOD0_PREP = 150 -- studs: the nearest island with a close-up model inside this is prepared ahead (Q28)
+IslandArt.PRELOAD_WAIT = 2 -- Q28: seconds a copy may wait after its preload for meshes still on their way
 IslandArt.PREP_BUDGET_MS = 2.5 -- Q28: cloning a copy stops for the frame after this many milliseconds
 IslandArt.PREP_SPLIT = 6 -- Q28: groups with more children than this are copied child by child
 local prepTarget: string? = nil -- Q28: the island being prepared ahead (never released while it is the nearest)
@@ -278,6 +279,31 @@ local function prepare(id: string, e: Entry)
 		pcall(function()
 			ContentProvider:PreloadAsync({ copy })
 		end)
+		-- Q28: PreloadAsync can return while a mesh another copy asked for is still on its way (G3's picture frames,
+		-- seen in Studio): wait until every mesh of this copy has arrived, at most PRELOAD_WAIT seconds
+		local ids: { string } = {}
+		local seen: { [string]: boolean } = {}
+		for _, p in copy:GetDescendants() do
+			if p:IsA("MeshPart") and p.MeshId ~= "" and not seen[p.MeshId] then
+				seen[p.MeshId] = true
+				table.insert(ids, p.MeshId)
+			end
+		end
+		local waitUntil = os.clock() + IslandArt.PRELOAD_WAIT
+		while os.clock() < waitUntil and e.lods[0] == copy do
+			local pending = false
+			for _, mid in ids do
+				local st = ContentProvider:GetAssetFetchStatus(mid)
+				if st == Enum.AssetFetchStatus.Loading or st == Enum.AssetFetchStatus.None then
+					pending = true
+					break
+				end
+			end
+			if not pending then
+				break
+			end
+			task.wait()
+		end
 		if e.lods[0] == copy then
 			-- Q28: the detailed close-up fort came loaded with the copy: it becomes this island's level-0 fort
 			-- (placeForts shows it only where a fort stands, and then the LOD1 fort is not borrowed any more)
