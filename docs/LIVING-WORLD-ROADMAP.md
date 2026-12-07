@@ -4,6 +4,13 @@ The owner's direction of 5 Dec 2026 ("Living world and extended camera roadmap")
 **It does not delay the Q22 development integration (Phase A).** No merging, publishing or production replacement
 without the owner's explicit approval. Keep the memory watchdog and one heavy job at a time on the second laptop.
 
+**Status 7 Dec 2026 (Q27, all behind dev switches, nothing public):** Phase C framework done (`Match/Ambient/`:
+pooling, LOD by camera range, quality, cleanup, deterministic encounters). Wildlife: dolphins, gulls and fish schools
+(priority 1) and the humpback and basking shark (priority 2) in; cormorants not started; seals not started (deferred,
+as written). Settlements (Phase E): chimney smoke, the lighthouse lamp and one boat per close-up harbor; workers,
+windmill motion and sounds not done. Folklore: the Kraken and Sea Serpent as development-only prototypes
+(`prototypes/legends/`), never enabled for players. Results: `art/production/INTEGRATION-AUDIT.md` section 10.
+
 ## 1. Creative direction
 - A mature, historically inspired maritime strategy game with a light touch of traditional sailors' folklore.
 - The world feels inhabited, natural and atmospheric: realistic wildlife, coastal settlements, maritime activity and

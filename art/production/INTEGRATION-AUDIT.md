@@ -208,3 +208,23 @@ Pictures: `Reviews/q24/` (five sheets and `q24-camera-demo.mp4`), frames in `Med
 
 **Untested:** a phone, the other 20 islands (not built until the owners accept H1), the repeat-model rule (two
 repeats), MicroProfiler.
+
+## 10. Q27 (6-7 Dec, overnight): islands, living world, wildlife, harbors, legends
+
+All of it is client only and decorative: nothing touches movement, combat, ownership, coin, orders or results. Every
+system has its own switch under the dev switches (`DevAmbient`, then `DevDolphins`, `DevGulls`, `DevFish`,
+`DevHarbor`, `DevVisitors`; `DevMyths` must be true and is false by default).
+
+| What | State | How checked | Verdict |
+|---|---|---|---|
+| 21 close-up islands | Rebuilt in Blender with centres, footprints, berths, fort sites and rings kept; re-imported (4 batches), `buildAll` | Studio Play tour at 32 studs, both sides of every island (`Media/q27/tour21_pick`) | **Built; waiting for the owners** |
+| Dolphins, gulls, fish | Pooled code-driven rigs, LOD by camera range, deterministic from match + server time | Studio Play, follow cameras, bursts | Works |
+| Sperm whale | Refined earlier in Q27 (`Match/Whale`) | Studio Play | Works |
+| Humpback, basking shark | One visitor at most per 10 min (35 %); humpback blows, rolls, breaches in 2 of 5 visits | Studio Play with `DevVisitorNow`; breach and blow seen | Works; shark only from the top |
+| Harbor life | Chimney smoke, lighthouse lamp, one boat per close-up island on its quiet side (away from every lane) | Studio Play, probe counts | Works; workers and sounds not done |
+| Kraken, Sea Serpent | Original models, at the bay's edge, ≤1 per match (12 %), 45 studs from lanes and islands, waits for ships, turns 3-10, no camera, no text | MythPlan tests 5/5; Studio Play with `DevMythNow` | **Dev only, prototype** (`prototypes/legends/`) |
+| Cost | Ambient script 0.2-0.8 ms a frame on average; spikes 5-13 ms on rig placement and decoration | `ProbePerf`, PERFORMANCE.md "Q27" | Within the 5 % target |
+
+**Untested:** a phone or tablet, two clients at once (encounters are designed to match, but only one client was run),
+cormorants (not started: priority 3), harbor workers and sounds, windmill sail motion, MicroProfiler. **Excluded on
+purpose:** seals, Crimson Leviathan, Phantom Ray, Ancient Turtle.

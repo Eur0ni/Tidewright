@@ -215,3 +215,39 @@ Seat 1, camera held on H1, DevIslandLod0 flipped live, medians of 8 s samples (S
   triangles. Memory 1,954-1,988 MB either way (noise is bigger than the difference); textures 80-81 MB: the buildings
   reuse the harbor's uploaded textures, the ground adds two 1024 images.
 - Not measured: a phone (the close-up is limited to one island there), draw calls (MicroProfiler).
+
+## Q27 living world (7 Dec, Q27) - Studio Play on this laptop (Intel HD 520), Blender closed, not a phone
+One playtest, seat 1, `visforts` scenario, close-up islands on, each sample 8 s after a 3 s settle
+(`ProbePerf`). Studio caps at 60 fps, so the frame time sits at ~16.7 ms whatever runs: the render CPU / GPU times
+and the ambient script's own time (`AmbientLive` measures its whole update with `os.clock`) are the useful numbers.
+The ambient time is reset at each report, so every sample also holds the last ~5 s of the state before it.
+
+| Sample | Alive | Render CPU med / p95 | Render GPU med / p95 | Ambient update avg / max (ms) |
+|---|---|---:|---:|---:|
+| H1 at 40, ambient off | - | 13.31 / 20.29 | 4.44 / 7.99 | (since match start) |
+| H1 at 40, all on | 3 gulls, smoke 7, lamp, boat, a natural shark visit | 13.03 / 22.20 | 4.44 / 9.13 | 0.81 / 9.4 |
+| H1 at 40, gulls only | 1 colony, 3 gulls | 12.30 / 21.07 | 4.49 / 8.57 | 0.35 / 7.3 |
+| H1 at 40, fish only | (no school in view) | 12.39 / 21.17 | 4.43 / 8.87 | 0.18 / 9.9 |
+| H1 at 40, harbor only | smoke 7, lamp, boat | 12.80 / 57.99 | 4.57 / 8.93 | 0.25 / 12.8 |
+| Whole bay at 600, off | - | 9.95 / 18.62 | 3.07 / 6.34 | 0.24 / 0.8 |
+| Whole bay at 600, all on | a shark visit | 13.80 / 29.86 | 3.31 / 8.49 | 0.37 / 2.6 |
+| Open sea at 45, off | - | 9.65 / 20.06 | 2.46 / 6.04 | 0.30 / 1.2 |
+| Open sea at 45, dolphins | a pod of 4, followed | 8.46 / 26.43 | 2.47 / 7.10 | 0.44 / 11.4 |
+| Bay edge at 48, humpback | blow, back roll | 11.63 / 27.68 | 2.70 / 7.99 | 0.37 / 7.5 |
+| Bay edge at 48, Kraken (dev only) | rising, arms swaying | 6.64 / 11.86 | 2.30 / 3.64 | 0.34 / 4.6 |
+
+- **The ambient script costs 0.2-0.8 ms a frame on average** (1-5 % of a 16.7 ms frame). The worst case is all
+  systems near a harbor: 0.81 ms, right at the 5 % target. Render-time medians with and without it are within noise.
+- **Spikes:** single frames of 5-13 ms when a pooled rig is placed or a close-up copy is decorated (smoke emitters,
+  the boat clone). Earlier, with Blender running, a fresh copy reached 50-72 ms; with Blender closed, 12.8 ms. Worth
+  spreading over frames later (decorate one chimney per frame).
+- **Unexplained:** the bay-at-600 "all on" sample shows +3.9 ms render CPU against "off" with only one shark alive
+  and 0.37 ms of script. The camera had just jumped from 40 to 600 studs (islands leaving close-up), so this is most
+  likely the LOD change landing in that window, not the ambient life. Re-measure with a longer settle.
+- The harbor-only p95 (58 ms) is the frame where switching DevHarbor back on re-decorated the island, not a
+  steady cost.
+- Memory 2,555-2,573 MB in all samples (Studio's own total; the difference on/off is below the noise). Textures
+  118-124 MB.
+- **Not measured:** a phone or tablet (none was tested; the device emulator is not a device measurement), two
+  clients at once (sync of encounters is by design, from the match number and server time, but not tested with two
+  players), draw calls (MicroProfiler).

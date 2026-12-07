@@ -22,7 +22,10 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds" -- Roblox's own smo
 HarborLife.SCAN = 0.5 -- seconds between looks for new close-up copies
 HarborLife.LAMP_SPEED = 32 -- degrees a second the lighthouse light turns
 
-local made: { Instance } = {} -- everything this module created (removed on stop)
+-- what this module put into each close-up copy (weak keys: a copy IslandArt drops is forgotten with everything in it)
+local madeOf: { [Instance]: { Instance } } = setmetatable({}, { __mode = "k" }) :: any
+local smokesOf: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+local current: { Instance } = {} -- the list of the copy being decorated
 local decorated: { [Instance]: { Attachment } } = setmetatable({}, { __mode = "k" }) :: any
 local lamps: { Attachment } = {}
 local scanAt = 0
@@ -63,8 +66,7 @@ local function smoke(at: Attachment, quality: number)
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	e.Parent = at
-	table.insert(made, e)
-	smokeOn += 1
+	table.insert(current, e)
 end
 
 local function lamp(at: Attachment)
@@ -84,16 +86,20 @@ local function lamp(at: Attachment)
 	beam.Face = Enum.NormalId.Front
 	beam.Shadows = false
 	beam.Parent = at
-	table.insert(made, glow)
-	table.insert(made, beam)
+	table.insert(current, glow)
+	table.insert(current, beam)
 end
 
 local function decorate(lod0: Instance, quality: number): { Attachment }
 	local found = {}
+	current = {}
+	madeOf[lod0] = current
+	local n = 0
 	for _, d in lod0:GetDescendants() do
 		if d:IsA("Attachment") then
 			if d.Name == "Chimney" and d:GetAttribute("Smoke") == true and not d:FindFirstChild("HarborSmoke") then
 				smoke(d, quality)
+				n += 1
 			elseif d.Name == "Lamp" then
 				if not d:FindFirstChild("HarborLampBeam") then
 					lamp(d)
@@ -102,6 +108,7 @@ local function decorate(lod0: Instance, quality: number): { Attachment }
 			end
 		end
 	end
+	smokesOf[lod0] = n
 	return found
 end
 
@@ -144,7 +151,7 @@ local function addBoat(lod0: Instance, id: string)
 	local b: Boat = { model = m, cx = isl.x, cz = isl.z, r = r * HarborLife.BOAT_OUT, mid = mid,
 		span = math.min(gap * 0.28, math.rad(40)), period = 70 + seed * 2, seed = seed, sail = sail }
 	m.Parent = lod0
-	table.insert(made, m)
+	table.insert(madeOf[lod0] or {}, m)
 	boatOf[lod0] = b
 	boatNote = "ok:" .. id
 end
@@ -170,6 +177,7 @@ function HarborLife.update(now: number, quality: number)
 		scanAt = now + HarborLife.SCAN
 		lamps = {}
 		boats = {}
+		smokeOn = 0
 		local art = Workspace:FindFirstChild("ClientIslandArt")
 		if art then
 			for _, island in art:GetChildren() do
@@ -184,6 +192,7 @@ function HarborLife.update(now: number, quality: number)
 							boatNote = "error:" .. tostring(err):sub(1, 80)
 						end
 					end
+					smokeOn += smokesOf[lod0] or 0
 					for _, a in list :: { Attachment } do
 						table.insert(lamps, a)
 					end
@@ -213,10 +222,13 @@ function HarborLife.stats(): { [string]: number }
 end
 
 function HarborLife.stop()
-	for _, x in made do
-		x:Destroy()
+	for _, list in madeOf do
+		for _, x in list do
+			x:Destroy()
+		end
 	end
-	made = {}
+	madeOf = setmetatable({}, { __mode = "k" }) :: any
+	smokesOf = setmetatable({}, { __mode = "k" }) :: any
 	decorated = setmetatable({}, { __mode = "k" }) :: any
 	lamps = {}
 	boats = {}

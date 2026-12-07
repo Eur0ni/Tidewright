@@ -252,6 +252,13 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-07 night (Claude, second laptop, branch `dev/integration`, Q27 overnight brief): **all 21 close-up islands
+  rebuilt and in Studio; the living world in place behind dev switches** (dolphins, gulls, fish schools, the humpback
+  and basking shark as rare visitors, harbor smoke, lamps and boats; the Kraken and Sea Serpent as dev-only legends,
+  `DevMyths` false by default). Results and what is untested: `art/production/INTEGRATION-AUDIT.md` section 10, cost in
+  `PERFORMANCE.md` "Q27", the legends in `prototypes/legends/`, review pictures `Reviews/Q27/` (local). **Not done:**
+  harbor workers and sounds, windmill sails turning, cormorants, spreading the decoration spike over frames, a phone
+  and a two-player test. **Owner:** whether the islands, wildlife and legends go further (nothing is public).
 - 2026-12-06 evening (Claude, second laptop, branch `dev/integration`): **Q26 close-inspection benchmark (H1) built and
   tested in Studio, waiting for the owners' yes** (prototype rule: do not apply to the other 20 islands before it).
   H1 shows the approved harbor buildings at miniature scale with new Blender quay, pier, lanes, walls and pines when
