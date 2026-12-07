@@ -16,6 +16,12 @@
 -- - Q26 production: the close-up models (tools/IslandCloseup, ReplicatedStorage.BoardCloseup.<id>.LOD0) are templates.
 --   An island's copy is made the first time IslandLod0 picks it and destroyed LOD0_KEEP seconds after it last left
 --   the screen (at most LOD0_CACHE copies kept off screen), so a match never holds 21 close-up islands.
+-- - Q28 fix (the "floating buildings" frame of the Q27 review): a new copy used to be parented at once, so on its first
+--   showing the island's own meshes were still downloading (72 of H1's 115 not even requested) while LOD1 was already
+--   gone: buildings and the lighthouse stood on empty water, then grey untextured ground came in. Now a copy is
+--   prepared off screen (cloned, then ContentProvider:PreloadAsync on it in a background task) and the island keeps
+--   its current level until the copy is complete; the swap is then one setLevel call (LOD0 in, LOD1 out, forts moved).
+--   The nearest island inside LOD0_PREP studs is prepared ahead, so arriving at ENTER usually swaps immediately.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -39,6 +45,9 @@ local RING_WIDTH = 1.3
 local LOD_EVERY = 0.25 -- seconds between LOD checks
 IslandArt.LOD0_KEEP = 20 -- seconds an off-screen close-up copy is kept (coming straight back costs nothing)
 IslandArt.LOD0_CACHE = 2 -- off-screen close-up copies kept at most
+IslandArt.LOD0_PREP = 150 -- studs: the nearest island with a close-up model inside this is prepared ahead (Q28)
+IslandArt.PREP_BUDGET_MS = 2.5 -- Q28: cloning a copy stops for the frame after this many milliseconds
+local prepTarget: string? = nil -- Q28: the island being prepared ahead (never released while it is the nearest)
 
 type Entry = {
 	art: Model,
@@ -52,12 +61,16 @@ type Entry = {
 	tris0: number, -- LOD0 triangles (0 = this island has no LOD0)
 	lod0src: Model?, -- the close-up template (Q26); lods[0] is its copy while one exists
 	left0: number?, -- os.clock() when the copy last left the screen
+	ready0: boolean?, -- Q28: the copy's meshes and textures are loaded (it may be shown)
 }
 
 local entries: { [string]: Entry } = {}
 local lodState: IslandLod.State = {}
 local lod0State: IslandLod0.State = IslandLod0.newState()
 local hidden: { [Instance]: { [string]: any } } = {}
+local readyNow: { [string]: boolean } = {} -- Q28: copies that finished loading since the last LOD check
+local ContentProvider = game:GetService("ContentProvider")
+IslandArt.swapLog = {} :: { string } -- Q28: what the last swaps did (tests and the Studio probe read it)
 local folder: Folder? = nil
 local lodConn: RBXScriptConnection? = nil
 local lastBoard: any = nil
@@ -183,15 +196,72 @@ local function placeForts(e: Entry)
 	end
 end
 
+-- Q28: make the island's close-up copy off screen and load everything in it; ready0 turns true when it may be shown
+local function prepare(id: string, e: Entry)
+	if e.lods[0] or not e.lod0src then
+		return
+	end
+	local src = e.lod0src :: Model
+	-- the copy is built a few building groups per frame (it is off screen until complete, so this never shows a
+	-- half-built island), then everything in it is loaded
+	local copy = Instance.new("Model")
+	copy.Name = "LOD0"
+	for k, v in src:GetAttributes() do
+		copy:SetAttribute(k, v)
+	end
+	copy.WorldPivot = src.WorldPivot
+	e.lods[0] = copy
+	e.ready0 = false
+	e.left0 = os.clock() -- counts as "just left the screen" for the release timer
+	task.spawn(function()
+		local cloneMs, frames = 0, 1
+		local t0 = os.clock()
+		for _, child in src:GetChildren() do
+			if e.lods[0] ~= copy then
+				return -- released while it was being built
+			end
+			local c0 = os.clock()
+			child:Clone().Parent = copy
+			cloneMs += (os.clock() - c0) * 1000
+			if (os.clock() - t0) * 1000 > IslandArt.PREP_BUDGET_MS then
+				task.wait()
+				frames += 1
+				t0 = os.clock()
+			end
+		end
+		if src.PrimaryPart then
+			local rel = src.PrimaryPart:GetFullName():sub(#src:GetFullName() + 2)
+			local node: Instance? = copy
+			for name in string.gmatch(rel, "[^%.]+") do
+				node = node and node:FindFirstChild(name)
+			end
+			if node and node:IsA("BasePart") then
+				copy.PrimaryPart = node
+			end
+		end
+		local t1 = os.clock()
+		pcall(function()
+			ContentProvider:PreloadAsync({ copy })
+		end)
+		if e.lods[0] == copy then
+			e.ready0 = true
+			readyNow[id] = true
+			table.insert(IslandArt.swapLog, string.format("%s ready: clone %.1f ms over %d frames, load %.2f s", id, cloneMs, frames, os.clock() - t1))
+			if #IslandArt.swapLog > 40 then
+				table.remove(IslandArt.swapLog, 1)
+			end
+		end
+	end)
+end
+
 local function setLevel(id: string, level: number)
 	local e = entries[id]
 	if not e then
 		return
 	end
-	if level == 0 and not e.lods[0] and e.lod0src then
-		local copy = (e.lod0src :: Model):Clone()
-		copy.Name = "LOD0"
-		e.lods[0] = copy
+	if level == 0 and not e.ready0 then
+		prepare(id, e)
+		level = if e.shown and e.shown ~= 0 then e.shown else (lodState[id] or 2) -- keep what is on screen meanwhile
 	end
 	if level == 0 and not e.lods[0] then
 		level = lodState[id] or 2
@@ -211,7 +281,7 @@ local function releaseLod0()
 	local now = os.clock()
 	local idle: { { id: string, at: number } } = {}
 	for id, e in entries do
-		if e.lods[0] and e.shown ~= 0 and e.lod0src then
+		if e.lods[0] and e.shown ~= 0 and e.lod0src and not lod0State.active[id] and id ~= prepTarget then
 			table.insert(idle, { id = id, at = e.left0 or 0 })
 		end
 	end
@@ -228,6 +298,7 @@ local function releaseLod0()
 				end
 			end
 			e.lods[0] = nil
+			e.ready0 = nil
 			copy:Destroy()
 			placeForts(e)
 		end
@@ -301,8 +372,34 @@ local function updateLods()
 	for _, id in IslandLod0.update(lod0State, camera.CFrame.Position, close, { max = if touch then 1 else 2 }) do
 		dirty[id] = true
 	end
+	-- Q28: copies that finished loading swap in now if their island still wants the close-up
+	for id in readyNow do
+		if lod0State.active[id] then
+			dirty[id] = true
+		end
+	end
+	table.clear(readyNow)
 	for id in dirty do
 		setLevel(id, if lod0State.active[id] then 0 else lodState[id])
+	end
+	-- Q28: prepare the single nearest close-up island inside LOD0_PREP ahead of time; it is kept while it stays the
+	-- nearest (choosing among islands that have no copy yet made the cache and the prefetch undo each other)
+	prepTarget = nil
+	if lod0On() then
+		local best, bestD = nil, IslandArt.LOD0_PREP
+		local camPos = camera.CFrame.Position
+		for id, e in entries do
+			if e.tris0 > 0 and e.lod0src then
+				local d = (e.centre - camPos).Magnitude
+				if d < bestD or (d == bestD and best and id < best) then
+					best, bestD = id, d
+				end
+			end
+		end
+		if best then
+			prepTarget = best
+			prepare(best, entries[best])
+		end
 	end
 	releaseLod0()
 end
@@ -402,6 +499,22 @@ function IslandArt.start()
 	lod0State = IslandLod0.newState()
 	f.Parent = Workspace
 	folder = f
+	-- Q28: load the far models and the unparented forts now, so a first LOD1/LOD2 switch or a new fort never shows
+	-- a mesh that is still downloading
+	local pre: { Instance } = {}
+	for _, e in entries do
+		for _, m in e.lods do
+			table.insert(pre, m)
+		end
+		for _, m in e.forts do
+			table.insert(pre, m)
+		end
+	end
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(pre)
+		end)
+	end)
 	if RunService:IsStudio() then
 		local n = 0
 		for _ in entries do

@@ -661,5 +661,76 @@ Workspace:GetAttributeChangedSignal("ProbeDiag"):Connect(function()
 	end
 	send("DIAG " .. table.concat(out, " | "))
 end)
+-- Q28: watch close-up swaps. ProbeLodWatch = true reports, for every close-up copy that appears in an island, what
+-- else that island shows at that moment and whether its meshes have arrived (ContentProvider fetch status), then how
+-- long until every mesh of the copy is loaded.
+local watchConn: RBXScriptConnection? = nil
+Workspace:GetAttributeChangedSignal("ProbeLodWatch"):Connect(function()
+	if watchConn then
+		watchConn:Disconnect()
+		watchConn = nil
+	end
+	if Workspace:GetAttribute("ProbeLodWatch") ~= true then
+		return
+	end
+	local CP = game:GetService("ContentProvider")
+	local art = Workspace:WaitForChild("ClientIslandArt", 10)
+	if not art then
+		send("LODW no ClientIslandArt")
+		return
+	end
+	watchConn = art.DescendantAdded:Connect(function(d)
+		if not (d:IsA("Model") and d.Name == "LOD0") then
+			return
+		end
+		local island = d.Parent
+		local t0 = os.clock()
+		local others = {}
+		for _, c in (island :: Instance):GetChildren() do
+			if c ~= d and c:IsA("Model") then
+				table.insert(others, c.Name)
+			end
+		end
+		local function status(): (number, number, number, string)
+			local ok, pend, total, firstBad = 0, 0, 0, ""
+			for _, p in d:GetDescendants() do
+				if p:IsA("MeshPart") and p.MeshId ~= "" then
+					total += 1
+					local st = CP:GetAssetFetchStatus(p.MeshId)
+					if st == Enum.AssetFetchStatus.Success then
+						ok += 1
+					else
+						pend += 1
+						if firstBad == "" then
+							firstBad = p.Name .. "=" .. st.Name
+						end
+					end
+				end
+			end
+			return ok, pend, total, firstBad
+		end
+		local ok, pend, total, bad = status()
+		send(string.format("LODW %s shown: meshes %d/%d loaded, %d not (%s); island also shows [%s]", island.Name, ok, total, pend, bad, table.concat(others, ",")))
+		task.spawn(function()
+			while d.Parent and os.clock() - t0 < 15 do
+				local o2, p2 = status()
+				if p2 == 0 then
+					send(string.format("LODW %s all %d meshes loaded after %.2f s", island.Name, o2, os.clock() - t0))
+					return
+				end
+				task.wait(0.05)
+			end
+			send(string.format("LODW %s still loading after %.2f s (or gone)", island.Name, os.clock() - t0))
+		end)
+	end)
+	send("LODW watching")
+end)
+-- Q28: ProbeSwapLog = <any new value> prints what IslandArt's close-up preparation did (clone time, load time)
+Workspace:GetAttributeChangedSignal("ProbeSwapLog"):Connect(function()
+	local ok, IA = pcall(require, client.Match:FindFirstChild("IslandArt") :: ModuleScript)
+	if ok and IA and IA.swapLog then
+		send("SWAPLOG " .. table.concat(IA.swapLog, " | "))
+	end
+end)
 send(labels())
 send("PROBE ready")
