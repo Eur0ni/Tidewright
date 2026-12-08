@@ -8,7 +8,7 @@
 --
 -- Kraken v2 (Q28 redesign, code-driven bones, Rig): the animal stays under the water, lying flat. One by one, five of
 -- its eight arms rise in low heavy arches (one only curls its tip out), writhe slowly and sink again; the two long
--- tentacles never surface. Mid-sighting the mantle's back breaks the surface for a few seconds as a dark wet hump.
+-- tentacles never surface. The mantle stays under the surface (Q28: its hump inside a ring of arms read as a spider).
 -- Sea Serpent v2: swims through the water, not over it: a travelling wave runs back along its body, slower than it
 -- swims, so its head and two or three curved body sections rise out of the water and slide back under.
 
@@ -45,9 +45,9 @@ function Myths.new(s: MythPlan.Sighting, start: number, rig: any, folder: Instan
 		-- which arms surface, in what order (by arm number from the rest pose), and how far: 1 = a full arch, 0.45 = a
 		-- tip curling out. The sighting's seed turns the choice so no two look the same.
 		local seed = math.floor((s.x * 7 + s.z * 13) % 8)
-		local order = { 2, 6, 3, 7, 1, 5, 4, 8 }
+		local order = { 2, 3, 6, 1, 7, 4, 5, 8 } -- Q28: mostly one side (1-4 right, 5-8 left), never a ring
 		local plan: { [number]: { at: number, amount: number } } = {}
-		for i = 1, 5 do
+		for i = 1, 4 do
 			local arm = order[((i - 1 + seed) % 8) + 1]
 			plan[arm] = { at = 1.5 + (i - 1) * 1.7, amount = if i == 4 then 0.45 else 1 - 0.08 * (i % 2) }
 		end
@@ -75,19 +75,21 @@ function Myths.alive(self: any, now: number): boolean
 end
 
 -- the arch an arm makes out of the water, joint by joint (radians, + = down); SUNK is its pose under the surface
-Myths.ARCH = { math.rad(-58), math.rad(-8), math.rad(46), math.rad(74) }
-Myths.SUNK = { math.rad(16), math.rad(8), math.rad(4), math.rad(2) }
+-- Q28: the v3 rest pose already curves each arm up about 24 degrees at the root, so the lift is smaller than the
+-- Q27 one (-58 stood the roots upright: a spider-leg look) and the sunk pose turns the root down to cancel the curve
+Myths.ARCH = { math.rad(-22), math.rad(-4), math.rad(34), math.rad(52) }
+Myths.SUNK = { math.rad(30), math.rad(8), math.rad(4), math.rad(2) }
 Myths.ARM_RISE = 5.5 -- seconds an arm takes to come up (and to go down)
-Myths.KRAKEN_DEPTH = -3.1 -- the head's centre under the surface (arm roots there too)
+Myths.KRAKEN_DEPTH = -2.6 -- the head's centre under the surface (arm roots there too; low arches just break it)
 
 local function kraken(self: any, now: number, t: number, fade: number)
 	local s = self.s
 	local rig = self.rig
 	local left = self.stop - now
-	-- the body: deep while arriving and leaving; mid-sighting the mantle's back rises to just break the surface
+	-- the body: deep while arriving and leaving; mid-sighting the mantle rises a little but stays under
 	local mid = s.dur * 0.5
 	local hump = ease(1 - math.abs(t - mid) / 4.5)
-	local y = Myths.KRAKEN_DEPTH - 5 * (1 - fade) + 0.95 * hump
+	local y = Myths.KRAKEN_DEPTH - 5 * (1 - fade) + 0.2 * hump -- Q28: the mantle stays under (no spider silhouette)
 	local pos = Vector3.new(s.x, SEA_Y + y + 0.08 * math.sin(t * 0.6), s.z)
 	local fwd = Vector3.new(math.sin(s.heading), 0, math.cos(s.heading))
 	local yaw = math.rad(6) * math.sin(t * 0.21)

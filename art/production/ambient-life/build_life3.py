@@ -231,7 +231,7 @@ def kraken_skin(u, v):
     n2 = K.noise(u, v, 96, 62)
     n3 = K.noise(u, v, 240, 63)
     base, dark, slate = K.hexc("#4b2f29"), K.hexc("#2a1b18"), K.hexc("#3d3b3e")
-    pale, rim = K.hexc("#7a5a4e"), K.hexc("#9b8070")
+    pale, rim = K.hexc("#5e4740"), K.hexc("#6f5d52")   # Q28: duller than v2 (the warm sun lifted them to pink)
     th = u * 2 * math.pi
     d = np.minimum(th, 2 * math.pi - th) / math.pi                 # 0 = back (dorsal), 1 = belly
     # ---- mantle and head (v < 0.42)
@@ -260,7 +260,8 @@ def kraken_skin(u, v):
     inner = K.ss(0.3, 0.18, np.abs(la - 0.5))
     arm = K.mix(K.mix(base, slate, K.ss(0.5, 0.8, n1) * 0.5), dark, K.ss(0.25, 0.0, np.abs(la - 0.5) - 0.25) * 0.0)
     arm = K.mix(arm, dark, K.ss(0.35, 0.5, np.abs(la - 0.5)) * 0.3)      # darker on top
-    arm = K.mix(arm, pale, inner * 0.75)                                 # the paler oral face
+    arm = K.mix(arm, pale, inner * 0.55)                                 # the paler oral face
+    arm = K.mix(arm, slate, 0.22)                                        # Q28: a little slate through the arms
     arm = K.mix(arm, dark, (n3 > 0.8) * 0.3)
     # two staggered rows of suckers, bigger near the root, smaller toward the tip
     row = np.where(la < 0.5, 0.0, 0.5)
@@ -377,7 +378,7 @@ def serpent_skin(u, v):
     d = np.minimum(th, 2 * math.pi - th) / math.pi
     n1 = K.noise(u, v, 30, 71)
     n2 = K.noise(u, v, 110, 72)
-    back, flank, bronze, belly = K.hexc("#17302e"), K.hexc("#24433e"), K.hexc("#5f5231"), K.hexc("#857049")
+    back, flank, bronze, belly = K.hexc("#17302e"), K.hexc("#24433e"), K.hexc("#4c4229"), K.hexc("#665839")
     col = K.mix(back, flank, K.ss(0.2, 0.5, d))
     col = K.mix(col, bronze, K.ss(0.5, 0.68, d) * 0.7)
     col = K.mix(col, belly, K.ss(0.7, 0.85, d))

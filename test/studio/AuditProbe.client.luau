@@ -897,3 +897,83 @@ MatchState.onChanged(function()
 	task.delay(1, fortVis)
 end)
 Workspace:GetAttributeChangedSignal("ProbeFortVisNow"):Connect(fortVis)
+
+-- Q28 review clips only: ProbeFollow = "dolphin" / "humpback" / "shark" keeps the dev camera's focus on that animal
+-- (models in Workspace.AmbientLife whose name contains the word, not parked under the map); nil stops. A test-camera
+-- helper for recordings: the game itself never moves the camera toward an animal.
+local followConn: RBXScriptConnection? = nil
+Workspace:GetAttributeChangedSignal("ProbeFollow"):Connect(function()
+	if followConn then
+		followConn:Disconnect()
+		followConn = nil
+	end
+	local word = Workspace:GetAttribute("ProbeFollow")
+	if type(word) ~= "string" then
+		return
+	end
+	word = string.lower(word)
+	local smooth: Vector3? = nil
+	followConn = RunService.RenderStepped:Connect(function(dt)
+		local f = Workspace:FindFirstChild("AmbientLife")
+		if not f then
+			return
+		end
+		local sum, n = Vector3.zero, 0
+		for _, d in f:GetDescendants() do
+			if d:IsA("Model") and string.find(string.lower(d.Name), word, 1, true) then
+				local p = d:GetPivot().Position
+				if p.Y > -500 then
+					sum += Vector3.new(p.X, 0, p.Z)
+					n += 1
+				end
+			end
+		end
+		if n > 0 then
+			local target = sum / n
+			smooth = if smooth then smooth:Lerp(target, math.min(1, dt * 2)) else target
+			Workspace:SetAttribute("DevCameraFocus", smooth)
+		end
+	end)
+end)
+
+-- Q28 review clips only: ProbeCloseCam = "dolphin" / "gull" / "fish" / "shark" / "humpback" puts the camera a few
+-- studs from ONE such animal (the first not parked under the map) and keeps it there, after the strategy camera each
+-- frame; ProbeCloseDist sets the distance (default 5). nil gives the camera back. Test-only: the game never does this.
+local CLOSE_STEP = "ProbeCloseCam"
+Workspace:GetAttributeChangedSignal("ProbeCloseCam"):Connect(function()
+	pcall(RunService.UnbindFromRenderStep, RunService, CLOSE_STEP)
+	local word = Workspace:GetAttribute("ProbeCloseCam")
+	if type(word) ~= "string" then
+		return
+	end
+	word = string.lower(word)
+	local target: Model? = nil
+	local eye: Vector3? = nil
+	local spin = 0
+	RunService:BindToRenderStep(CLOSE_STEP, Enum.RenderPriority.Last.Value + 5, function(dt)
+		local f = Workspace:FindFirstChild("AmbientLife")
+		if not f then
+			return
+		end
+		if not target or not target.Parent or target:GetPivot().Position.Y < -500 then
+			target = nil
+			for _, d in f:GetDescendants() do
+				if d:IsA("Model") and string.find(string.lower(d.Name), word, 1, true) and d:GetPivot().Position.Y > -500 then
+					target = d
+					break
+				end
+			end
+		end
+		if not target then
+			return
+		end
+		local p = target:GetPivot().Position
+		local look = Vector3.new(p.X, math.max(p.Y, -0.4), p.Z)
+		local dist = Workspace:GetAttribute("ProbeCloseDist")
+		local r = if type(dist) == "number" then dist else 5
+		spin += dt * 0.12
+		local want = look + Vector3.new(math.cos(spin) * r, r * 0.45, math.sin(spin) * r)
+		eye = if eye then eye:Lerp(want, math.min(1, dt * 3)) else want
+		Workspace.CurrentCamera.CFrame = CFrame.lookAt(eye :: Vector3, look)
+	end)
+end)
