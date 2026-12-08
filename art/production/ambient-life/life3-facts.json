@@ -1,0 +1,232 @@
+{
+ "kraken_arms": [
+  {
+   "arm": 1,
+   "length": 12.3,
+   "root_r": 0.98,
+   "tentacle": false
+  },
+  {
+   "arm": 2,
+   "length": 12.58,
+   "root_r": 1.1,
+   "tentacle": false
+  },
+  {
+   "arm": 3,
+   "length": 10.44,
+   "root_r": 1.1,
+   "tentacle": false
+  },
+  {
+   "arm": 4,
+   "length": 12.58,
+   "root_r": 0.98,
+   "tentacle": false
+  },
+  {
+   "arm": 5,
+   "length": 11.63,
+   "root_r": 0.98,
+   "tentacle": false
+  },
+  {
+   "arm": 6,
+   "length": 10.56,
+   "root_r": 1.1,
+   "tentacle": false
+  },
+  {
+   "arm": 7,
+   "length": 13.39,
+   "root_r": 1.1,
+   "tentacle": false
+  },
+  {
+   "arm": 8,
+   "length": 11.27,
+   "root_r": 0.98,
+   "tentacle": false
+  },
+  {
+   "arm": 9,
+   "length": 17.0,
+   "root_r": 0.52,
+   "tentacle": true
+  },
+  {
+   "arm": 10,
+   "length": 17.0,
+   "root_r": 0.52,
+   "tentacle": true
+  }
+ ],
+ "folk": {
+  "Dinghy_Hull": null,
+  "Dinghy_Rower": null,
+  "Dinghy_OarR": null,
+  "Dinghy_OarL": null,
+  "Skiff_v2": null,
+  "Folk_Carrier": null,
+  "Folk_Crate": null,
+  "Folk_Fisher": null,
+  "Folk_Rod": null,
+  "Folk_Mender": null,
+  "Cormorant": null,
+  "Cormorant_Dry": null
+ },
+ "dinghy_oarlocks": [
+  [
+   40.165,
+   0.02,
+   0.062
+  ],
+  [
+   39.835,
+   0.02,
+   0.062
+  ]
+ ],
+ "centres": {
+  "Dinghy_Hull": [
+   40.0,
+   -0.0002,
+   -0.025
+  ],
+  "Dinghy_Rower": [
+   40.0,
+   0.0269,
+   0.0948
+  ],
+  "Dinghy_OarR": [
+   40.4065,
+   0.0344,
+   -0.0083
+  ],
+  "Dinghy_OarL": [
+   39.5935,
+   0.0344,
+   -0.0083
+  ],
+  "Skiff_v2": [
+   43.0,
+   -0.0589,
+   0.3305
+  ],
+  "Folk_Carrier": [
+   46.0,
+   0.0339,
+   0.1977
+  ],
+  "Folk_Crate": [
+   46.0,
+   0.1083,
+   0.3481
+  ],
+  "Folk_Fisher": [
+   48.0,
+   0.0673,
+   0.1536
+  ],
+  "Folk_Rod": [
+   48.0238,
+   0.3045,
+   0.24
+  ],
+  "Folk_Mender": [
+   50.0,
+   0.0479,
+   0.1977
+  ],
+  "Cormorant": [
+   52.0,
+   0.0121,
+   0.1661
+  ],
+  "Cormorant_Dry": [
+   54.0,
+   0.0121,
+   0.1661
+  ]
+ },
+ "origins": {
+  "Dinghy_Hull": [
+   40.0,
+   0.0,
+   0.0
+  ],
+  "Dinghy_Rower": [
+   40.0,
+   0.0,
+   0.0
+  ],
+  "Dinghy_OarR": [
+   40.0,
+   0.0,
+   0.0
+  ],
+  "Dinghy_OarL": [
+   40.0,
+   0.0,
+   0.0
+  ],
+  "Skiff_v2": [
+   43.0,
+   0.0,
+   0.0
+  ],
+  "Folk_Carrier": [
+   46.0,
+   0.0,
+   0.0
+  ],
+  "Folk_Crate": [
+   46.0,
+   0.0,
+   0.0
+  ],
+  "Folk_Fisher": [
+   48.0,
+   0.0,
+   0.0
+  ],
+  "Folk_Rod": [
+   48.0,
+   0.0,
+   0.0
+  ],
+  "Folk_Mender": [
+   50.0,
+   0.0,
+   0.0
+  ],
+  "Cormorant": [
+   52.0,
+   0.0,
+   0.0
+  ],
+  "Cormorant_Dry": [
+   54.0,
+   0.0,
+   0.0
+  ]
+ },
+ "tris": {
+  "Kraken": 5024,
+  "Serpent": 2286,
+  "Dinghy_Hull": 868,
+  "Dinghy_Rower": 352,
+  "Skiff_v2": 712,
+  "Folk_Carrier": 352,
+  "Folk_Fisher": 372,
+  "Folk_Mender": 176,
+  "Cormorant": 112,
+  "Cormorant_Dry": 156
+ },
+ "bones": {
+  "Kraken": 42,
+  "Serpent": 19
+ },
+ "myths_v2_kb": 1717,
+ "folk_v1_kb": 299
+}

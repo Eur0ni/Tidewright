@@ -267,3 +267,19 @@ After the fixes the slowest ambient frame in a full run (pods, 6 islands, a hump
 0.5-1.1 ms. One copy (G3) had appeared with 14 picture-frame meshes still loading for 0.3 s (another copy had asked for
 them first): the copy now also waits until every one of its meshes reports loaded (at most 2 s). In the run after that
 fix every copy appeared with all meshes loaded.
+
+Later the same night the new harbor folk (Townsfolk) showed the same two patterns: a newly shown copy got all its
+figures in one frame after a search through the whole copy, and the cormorant swapped its wings-out pose by taking a
+model in and out of the world. Now the spots are read from the island's terrain part only, at most one copy gets its
+figures per frame, and the pose not shown waits under the map (commit 47f59b9). Folk then showed on reefs (3), homes (3)
+and coves (2) with no errors.
+
+**Measurements taken while Blender rendered in the background are not used.** In those runs 24-60 ms frames landed in
+systems that had nothing to do ("visitor 60 ms" with no visitor, "dolphins 48 ms" with no pod): the operating system
+taking the CPU from Studio, not the game. The numbers in `PERFORMANCE.md` "Q28" are from runs with Blender closed.
+
+### 11.4 Not finished in this pass (see docs/DESIGN.md "Unfinished")
+- The great ports (G1-G3) still use their Q27 ground: built before folk spots existed, so no harbor folk there yet.
+  The builder run that adds them (and the Q28 rear-hill dressing) is queued.
+- Twice the laptop ran so short of memory that Claude Code stopped the Blender queue (7.9 GB RAM; Studio, a browser
+  and other apps open). Blender now runs with Studio and other heavy apps closed.

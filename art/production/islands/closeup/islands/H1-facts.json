@@ -314,11 +314,11 @@
  "triangles": {
   "terrain": 16000,
   "terrain_raw": 47036,
-  "dress": 8308,
+  "dress": 13388,
   "pines": 14828,
   "buildings": 73943,
   "building_objects": 11,
-  "total": 113079
+  "total": 118159
  },
  "quay_blocks": 118,
  "lane_steps": 16,
@@ -397,6 +397,61 @@
   "lighthouse",
   "watchtower"
  ],
+ "windmills": [],
+ "life": {
+  "pier": [
+   {
+    "p": [
+     -7.654,
+     0.75,
+     -308.5397
+    ],
+    "dir": [
+     -0.6,
+     -0.8
+    ],
+    "root": [
+     -5.5253,
+     0.75,
+     -305.6987
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "p": [
+     -0.6998,
+     0.93,
+     -307.7049
+    ],
+    "dir": [
+     -0.551,
+     0.835
+    ]
+   },
+   {
+    "p": [
+     -6.5471,
+     0.93,
+     -304.4114
+    ],
+    "dir": [
+     -1.0,
+     0.03
+    ]
+   }
+  ],
+  "rack": [],
+  "boat": [],
+  "perch": [],
+  "crane": []
+ },
+ "rear_hill": {
+  "clumps": 20,
+  "ledges": 9,
+  "tussocks": 160,
+  "footpath": 21
+ },
  "problems": [],
  "trees": 30,
  "models_used": {
