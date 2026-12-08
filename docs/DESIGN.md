@@ -252,6 +252,17 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-08 night (Claude, second laptop, branch `dev/integration`, Q28 forensic brief): **done and pushed:** the
+  disappearing-terrain cause and fix (copies prepared off screen, preload plus a wait on every mesh, one swap), the
+  5-88 ms spikes traced and fixed (parked rigs, per-frame work queue; slowest ambient frame 3.3 ms with Blender closed),
+  thin close-zoom rings, the contested mark kept through the order phase (`SelectionMarks.remember` + spec), harbor
+  folk/cormorants (one island per frame, poses parked), cove sails, re-imported homes/coves/reefs and folk/life packs.
+  Audit: `art/production/INTEGRATION-AUDIT.md` section 11. **In progress (builders committed, not yet built/imported):**
+  coursed-stone forts (`Forts.rbxm`), the Serpent v3 / Kraken arm curves (`Myths.rbxm`), the great ports rebuilt with
+  folk spots (G grounds). A low-memory stop killed the Blender queue once; with Studio closed it runs. **Not done:**
+  the Blender-closed performance re-measure (whole bay at 600, on/off, longer settle), Studio `runTests` (timed out
+  while Blender ran; offline 101/101 and client 56/56 pass), the real-time clips and the Q28 ZIP, a phone and a
+  two-player test. **Owner:** whether forts, legends and the living world go further (nothing is public).
 - 2026-12-07 night (Claude, second laptop, branch `dev/integration`, Q27 overnight brief): **all 21 close-up islands
   rebuilt and in Studio; the living world in place behind dev switches** (dolphins, gulls, fish schools, the humpback
   and basking shark as rare visitors, harbor smoke, lamps and boats; the Kraken and Sea Serpent as dev-only legends,
