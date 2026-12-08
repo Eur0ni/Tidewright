@@ -251,3 +251,42 @@ The ambient time is reset at each report, so every sample also holds the last ~5
 - **Not measured:** a phone or tablet (none was tested; the device emulator is not a device measurement), two
   clients at once (sync of encounters is by design, from the match number and server time, but not tested with two
   players), draw calls (MicroProfiler).
+
+## Q28 forensic re-measure (8 Dec, Q28) - Studio Play on this laptop (Intel HD 520), Blender closed, not a phone
+One playtest, seat 1, `visforts` scenario, close-up islands on, `ProbePerf` (every frame for the sample's length).
+Studio caps at 60 fps, so `dt` and frame time sit at ~16.7 ms whatever runs; **the uncapped numbers are the render
+CPU / GPU times and the ambient script's own time** (`AmbientLive`, `os.clock` round its whole update). "Off" is
+`DevAmbient=false` on the client; everything else identical. Each bay sample waited 25 s after the switch (the Q27 one
+waited 3 s after a camera jump), the H1 samples 15 s.
+
+| Sample | Alive | Render CPU med / p95 / max | Render GPU med / p95 | Ambient script avg / max (ms) |
+|---|---|---:|---:|---:|
+| Whole bay at 600, off (A) | - | 4.87 / 6.55 / 8.84 | 4.77 / 7.41 | 0.13 / 0.41 |
+| Whole bay at 600, on (A) | nothing in view | 4.37 / 5.91 / 8.31 | 5.13 / 7.36 | 0.13 / 0.38 |
+| Whole bay at 600, off (B) | - | 5.00 / 7.98 / 10.17 | 4.59 / 7.37 | 0.12 / 0.22 |
+| Whole bay at 600, on (B) | nothing in view | 4.39 / 5.97 / 8.42 | 4.87 / 7.43 | 0.13 / 0.35 |
+| H1 at 40, off | - | 4.63 / 6.54 / 8.60 | 6.65 / 10.75 | 0.13 / 0.20 |
+| H1 at 40, on | 3 gulls, 7 smokes, lamp, boat, 3 folk | 6.34 / 8.31 / 10.67 | 6.47 / 8.64 | 0.25 / 2.73 |
+| Jump 600 -> H1 at 30 (first 6 s) | the close-up copy appears | 6.85 / 14.86 / 37.33 | 6.33 / 8.71 | 0.12 / 10.66 |
+| H1 at 30, settled | as above | 6.64 / 9.42 / 11.39 | 6.19 / 6.73 | 0.34 / 20.07 (once, see below) |
+| Jump H1 at 30 -> 600 (first 6 s) | the copy leaves | 4.49 / 6.90 / 10.83 | 6.80 / 7.54 | 0.10 / 0.40 |
+
+- **The Q27 "+3.9 ms at the whole bay" is not real.** With identical settings and a 25 s settle, "on" was 0.5-0.6 ms
+  *lower* than "off" in both rounds (noise), GPU +0.3 ms. Q27's sample started 3 s after the camera jumped from 40 to
+  600, so the close-up copies leaving landed in it.
+- **Ordinary cost:** the ambient script is 0.13 ms a frame at the bay (0.8 % of a 16.7 ms frame) and 0.25-0.34 ms at a
+  harbor (1.5-2 %): inside the 5 % target. What it puts on screen costs render time: +1.7 ms render CPU at H1 (smoke
+  particles, the lamp, the boat, gulls), GPU unchanged.
+- **Transition cost:** one 58 ms frame (render CPU 37 ms) when the camera jumps 600 -> 30 and the close-up island
+  appears; the ambient part of that window was 10.7 ms. Jumping out is cheap (10.8 ms worst render frame).
+- **Cumulative:** whole bay 4.4-5.0 ms render CPU; one close-up harbor with everything alive 6.3-6.9 ms. Memory
+  2,436-2,472 MB (Studio's total), textures 108 MB, close-up meshes +8 MB.
+- **Spikes after the Q28 fixes** (5 jumps 600 -> 30 on H1, G1, C2, R4, H3, ambient timers read every second): the
+  slowest ambient frames were 6.0 ms (H1: the harbor folk being made, 4.5 ms), 5.3 ms (G1: the gull colony, 5.1 ms),
+  4.6 ms (H3: folk 3.3 ms), all others under 3 ms. Before: 5-13 ms, once 88 ms. The single 20 ms ambient frame in the
+  settled H1 sample did not come back in those 5 jumps (cause not found; likely a one-off such as garbage collection).
+  Next step if wanted: make each island's folk over two frames instead of one.
+- **Runs with Blender in the background are not used:** 24-60 ms frames then landed in systems with nothing to do
+  (the operating system taking the CPU from Studio).
+- The RAM watchdog stays (`IslandArt` keeps at most the close-up copies its budget allows; `lod0 copies 1`).
+- **Not measured:** a phone or tablet (the emulator is not a device measurement), two clients at once, draw calls.
