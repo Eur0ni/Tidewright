@@ -196,23 +196,27 @@ Data.ISLANDS = {
 			{ building = "Warehouse", centre = Vector3.new(36.201, 2.5126, -55.9394), yaw = 0.219779, scale = 0.075, variant = 1 }, -- plot 0 (gwh)
 			{ building = "Warehouse", centre = Vector3.new(31.585, 2.5126, -55.3826), yaw = 6.215916, scale = 0.075, variant = 0 }, -- plot 1 (gwh)
 			{ building = "MerchantHouse", centre = Vector3.new(25.3873, 2.5681, -57.1116), yaw = 5.911189, scale = 0.078003, variant = 0 }, -- plot 2 (custom)
-			{ building = "TownhouseNarrow", centre = Vector3.new(36.064, 5.3387, -50.3745), yaw = 6.245919, scale = 0.115, variant = 1 }, -- plot 3 (row)
-			{ building = "TownhouseNarrow", centre = Vector3.new(33.78, 5.3387, -50.4597), yaw = 6.245919, scale = 0.115, variant = 0 }, -- plot 3 (row)
-			{ building = "TownhouseWide", centre = Vector3.new(31.5963, 4.4217, -50.5411), yaw = 6.245919, scale = 0.085927, variant = 0 }, -- plot 3 (row)
-			{ building = "TownhouseNarrow", centre = Vector3.new(39.2731, 4.7988, -44.4022), yaw = 4.625123, scale = 0.115, variant = 2 }, -- plot 4 (row)
-			{ building = "TownhouseWide", centre = Vector3.new(39.4592, 3.8078, -46.5297), yaw = 4.625123, scale = 0.081007, variant = 1 }, -- plot 4 (row)
-			{ building = "HarborHouse", centre = Vector3.new(39.6475, 4.1136, -48.6822), yaw = 4.625123, scale = 0.096647, variant = 1 }, -- plot 4 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(36.0092, 5.3387, -50.3766), yaw = 6.245919, scale = 0.115, variant = 1 }, -- plot 3 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(33.6557, 5.3387, -50.4643), yaw = 6.245919, scale = 0.115, variant = 0 }, -- plot 3 (row)
+			{ building = "TownhouseWide", centre = Vector3.new(31.5267, 4.3461, -50.5437), yaw = 6.245919, scale = 0.0809, variant = 0 }, -- plot 3 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(39.2689, 4.7612, -44.3539), yaw = 4.625123, scale = 0.113044, variant = 2 }, -- plot 4 (row)
+			{ building = "TownhouseWide", centre = Vector3.new(39.4574, 3.8903, -46.5087), yaw = 4.625123, scale = 0.086491, variant = 1 }, -- plot 4 (row)
+			{ building = "HarborHouse", centre = Vector3.new(39.6499, 4.0752, -48.7095), yaw = 4.625123, scale = 0.094215, variant = 1 }, -- plot 4 (row)
 			{ building = "HarborHouse", centre = Vector3.new(40.0772, 3.0362, -53.3171), yaw = 2.625347, scale = 0.115, variant = 0 }, -- plot 5 (town)
 		},
 		ground = {
 			{ name = "G1C_Terrain", centre = Vector3.new(29.7691, 2.8993, -53.3503), triangles = 6760 },
-			{ name = "G1C_Dress", centre = Vector3.new(30.198, 3.3357, -53.1897), triangles = 9262 },
+			{ name = "G1C_Dress", centre = Vector3.new(30.198, 3.3357, -53.1897), triangles = 11202 },
 			{ name = "G1C_Pines_NeedleCards", centre = Vector3.new(36.6719, 6.3153, -45.6012), triangles = 2156 },
 			{ name = "G1C_Pines_Trunk_v4", centre = Vector3.new(36.7205, 5.4109, -45.7406), triangles = 608 },
 			{ name = "G1C_Pines_NeedleCore", centre = Vector3.new(36.7873, 6.0496, -45.7897), triangles = 2256 },
 		},
-		triangles = { ground = 21042, buildings = 65396, total = 86438 },
+		triangles = { ground = 22982, buildings = 65396, total = 88378 },
 		life = {
+			{ kind = "pier", at = Vector3.new(33.9929, 0.75, -63.9943), dir = Vector3.new(0.137, 0, -0.991), root = Vector3.new(33.6714, 0.75, -61.6664) },
+			{ kind = "pier", at = Vector3.new(27.1565, 0.75, -64.4262), dir = Vector3.new(-0.032, 0, -0.999), root = Vector3.new(27.232, 0.75, -62.0775) },
+			{ kind = "cargo", at = Vector3.new(32.7045, 0.93, -59.3006), dir = Vector3.new(-0.998, 0, -0.067) },
+			{ kind = "crane", at = Vector3.new(30.3598, 0.9, -60.7018), dir = Vector3.new(-0.773, 0, -0.634) },
 		},
 		fort = { kind = "great", at = Vector3.new(20.9223, 6.2961, -45.7675), yaw = 0.92161, skirt = "G1C_FortSkirt", skirtCentre = Vector3.new(20.8626, 5.1642, -46.3518) },
 	},
@@ -222,23 +226,27 @@ Data.ISLANDS = {
 			{ building = "Warehouse", centre = Vector3.new(25.0852, 2.5126, 57.2644), yaw = 3.600856, scale = 0.075, variant = 1 }, -- plot 0 (gwh)
 			{ building = "Warehouse", centre = Vector3.new(32.1997, 2.5126, 55.2586), yaw = 3.296128, scale = 0.075, variant = 0 }, -- plot 1 (gwh)
 			{ building = "MerchantHouse", centre = Vector3.new(37.1129, 2.5319, 56.0953), yaw = 3.00908, scale = 0.076257, variant = 0 }, -- plot 2 (custom)
-			{ building = "TownhouseNarrow", centre = Vector3.new(31.4608, 5.3959, 50.4078), yaw = 3.266126, scale = 0.115, variant = 0 }, -- plot 3 (row)
-			{ building = "TownhouseNarrow", centre = Vector3.new(33.6911, 5.3959, 50.1286), yaw = 3.266126, scale = 0.115, variant = 1 }, -- plot 3 (row)
-			{ building = "TownhouseWide", centre = Vector3.new(35.9611, 4.5201, 49.8444), yaw = 3.266126, scale = 0.08866, variant = 0 }, -- plot 3 (row)
-			{ building = "TownhouseNarrow", centre = Vector3.new(39.3101, 4.4072, 47.7884), yaw = 4.886922, scale = 0.115, variant = 2 }, -- plot 4 (row)
-			{ building = "TownhouseWide", centre = Vector3.new(38.9267, 3.3952, 45.614), yaw = 4.886922, scale = 0.079606, variant = 1 }, -- plot 4 (row)
-			{ building = "HarborHouse", centre = Vector3.new(38.5674, 3.6209, 43.5764), yaw = 4.886922, scale = 0.090234, variant = 1 }, -- plot 4 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(31.4479, 5.3959, 50.4094), yaw = 3.266126, scale = 0.115, variant = 0 }, -- plot 3 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(33.663, 5.3959, 50.1321), yaw = 3.266126, scale = 0.115, variant = 1 }, -- plot 3 (row)
+			{ building = "TownhouseWide", centre = Vector3.new(35.9459, 4.5368, 49.8464), yaw = 3.266126, scale = 0.089769, variant = 0 }, -- plot 3 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(39.3138, 4.4072, 47.8096), yaw = 4.886922, scale = 0.115, variant = 2 }, -- plot 4 (row)
+			{ building = "TownhouseWide", centre = Vector3.new(38.9191, 3.4895, 45.5708), yaw = 4.886922, scale = 0.085879, variant = 1 }, -- plot 4 (row)
+			{ building = "HarborHouse", centre = Vector3.new(38.5561, 3.5295, 43.512), yaw = 4.886922, scale = 0.084438, variant = 1 }, -- plot 4 (row)
 			{ building = "HarborHouse", centre = Vector3.new(40.8783, 3.2068, 51.341), yaw = 1.269438, scale = 0.115, variant = 0 }, -- plot 5 (town)
 		},
 		ground = {
 			{ name = "G2C_Terrain", centre = Vector3.new(29.3613, 2.8585, 53.9078), triangles = 6449 },
-			{ name = "G2C_Dress", centre = Vector3.new(29.4185, 3.4575, 53.6566), triangles = 9082 },
+			{ name = "G2C_Dress", centre = Vector3.new(29.4185, 3.4575, 53.6566), triangles = 11142 },
 			{ name = "G2C_Pines_NeedleCards", centre = Vector3.new(33.8942, 6.688, 43.0294), triangles = 2064 },
 			{ name = "G2C_Pines_Trunk_v4", centre = Vector3.new(33.766, 5.8923, 43.0667), triangles = 316 },
 			{ name = "G2C_Pines_NeedleCore", centre = Vector3.new(33.8816, 6.5119, 43.1456), triangles = 2352 },
 		},
-		triangles = { ground = 20263, buildings = 65396, total = 85659 },
+		triangles = { ground = 22323, buildings = 65396, total = 87719 },
 		life = {
+			{ kind = "pier", at = Vector3.new(35.0231, 0.75, 63.6007), dir = Vector3.new(0.223, 0, 0.975), root = Vector3.new(34.5, 0.75, 61.3097) },
+			{ kind = "pier", at = Vector3.new(28.2503, 0.75, 64.6268), dir = Vector3.new(0.055, 0, 0.998), root = Vector3.new(28.1209, 0.75, 62.2804) },
+			{ kind = "cargo", at = Vector3.new(32.9282, 0.93, 59.0998), dir = Vector3.new(0.988, 0, -0.154) },
+			{ kind = "crane", at = Vector3.new(31.1168, 0.9, 60.6373), dir = Vector3.new(0.715, 0, -0.699) },
 		},
 		fort = { kind = "great", at = Vector3.new(20.4136, 6.1813, 46.5824), yaw = 5.44884, skirt = "G2C_FortSkirt", skirtCentre = Vector3.new(20.3746, 3.7118, 47.0008) },
 	},
@@ -248,22 +256,26 @@ Data.ISLANDS = {
 			{ building = "Warehouse", centre = Vector3.new(-66.9001, 2.5126, -2.3499), yaw = 2.488707, scale = 0.075, variant = 1 }, -- plot 0 (gwh)
 			{ building = "Warehouse", centre = Vector3.new(-63.7244, 2.5297, 1.0995), yaw = 2.201659, scale = 0.075821, variant = 0 }, -- plot 1 (gwh)
 			{ building = "MerchantHouse", centre = Vector3.new(-60.9336, 2.5564, 6.9135), yaw = 1.896931, scale = 0.077436, variant = 0 }, -- plot 2 (custom)
-			{ building = "TownhouseNarrow", centre = Vector3.new(-62.7963, 5.373, -5.8749), yaw = 2.231661, scale = 0.115, variant = 1 }, -- plot 3 (row)
-			{ building = "TownhouseNarrow", centre = Vector3.new(-61.4751, 5.373, -4.1755), yaw = 2.231661, scale = 0.115, variant = 0 }, -- plot 3 (row)
-			{ building = "TownhouseWide", centre = Vector3.new(-59.9901, 4.6005, -2.2655), yaw = 2.231661, scale = 0.095529, variant = 0 }, -- plot 3 (row)
-			{ building = "TownhouseNarrow", centre = Vector3.new(-60.0917, 4.3374, -12.0215), yaw = 0.610865, scale = 0.111833, variant = 2 }, -- plot 4 (row)
-			{ building = "TownhouseWide", centre = Vector3.new(-61.8682, 3.5078, -10.7775), yaw = 0.610865, scale = 0.087688, variant = 1 }, -- plot 4 (row)
-			{ building = "HarborHouse", centre = Vector3.new(-63.6868, 3.6668, -9.5041), yaw = 0.610865, scale = 0.093711, variant = 0 }, -- plot 4 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(-62.7374, 5.373, -5.7991), yaw = 2.231661, scale = 0.115, variant = 1 }, -- plot 3 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(-61.3359, 5.373, -3.9965), yaw = 2.231661, scale = 0.115, variant = 0 }, -- plot 3 (row)
+			{ building = "TownhouseWide", centre = Vector3.new(-59.9098, 4.4584, -2.1623), yaw = 2.231661, scale = 0.086088, variant = 0 }, -- plot 3 (row)
+			{ building = "TownhouseNarrow", centre = Vector3.new(-60.1621, 4.3983, -11.9722), yaw = 0.610865, scale = 0.115, variant = 2 }, -- plot 4 (row)
+			{ building = "TownhouseWide", centre = Vector3.new(-62.0358, 3.5434, -10.6602), yaw = 0.610865, scale = 0.090056, variant = 1 }, -- plot 4 (row)
+			{ building = "HarborHouse", centre = Vector3.new(-63.784, 3.5007, -9.4361), yaw = 0.610865, scale = 0.083183, variant = 0 }, -- plot 4 (row)
 		},
 		ground = {
 			{ name = "G3C_Terrain", centre = Vector3.new(-59.0421, 2.8931, 0.3492), triangles = 6985 },
-			{ name = "G3C_Dress", centre = Vector3.new(-59.2252, 3.5018, -0.0574), triangles = 9062 },
+			{ name = "G3C_Dress", centre = Vector3.new(-59.2252, 3.5018, -0.0574), triangles = 11142 },
 			{ name = "G3C_Pines_NeedleCards", centre = Vector3.new(-60.4909, 6.7509, -7.5246), triangles = 2284 },
 			{ name = "G3C_Pines_Trunk_v4", centre = Vector3.new(-60.5199, 5.237, -7.3857), triangles = 508 },
 			{ name = "G3C_Pines_NeedleCore", centre = Vector3.new(-60.4772, 6.5173, -7.4576), triangles = 2472 },
 		},
-		triangles = { ground = 21311, buildings = 62179, total = 83490 },
+		triangles = { ground = 23391, buildings = 62179, total = 85570 },
 		life = {
+			{ kind = "pier", at = Vector3.new(-71.7548, 0.75, 4.6511), dir = Vector3.new(-0.847, 0, 0.532), root = Vector3.new(-69.7649, 0.75, 3.401) },
+			{ kind = "pier", at = Vector3.new(-67.6913, 0.75, 10.1657), dir = Vector3.new(-0.745, 0, 0.667), root = Vector3.new(-65.9406, 0.75, 8.598) },
+			{ kind = "cargo", at = Vector3.new(-67.3311, 0.93, 2.621), dir = Vector3.new(0.59, 0, 0.808) },
+			{ kind = "crane", at = Vector3.new(-66.8972, 0.9, 5.3178), dir = Vector3.new(0.011, 0, 1) },
 		},
 		fort = { kind = "great", at = Vector3.new(-49.3905, 6.2877, 2.9478), yaw = 3.19054, skirt = "G3C_FortSkirt", skirtCentre = Vector3.new(-48.7963, 4.6555, 2.8549) },
 	},
@@ -561,8 +573,8 @@ Data.ISLANDS = {
 Data.FORTS = {
 	home = { body = "HomeFort_Body", flag = "HomeFort_Flag", bodyCentre = Vector3.new(-0.5309, 4.3117, 0), flagCentre = Vector3.new(-0.0075, 8.7583, -2.055), pole = Vector3.new(0, 7.8433, -1.25), triangles = 3069 },
 	great = { body = "GreatFort_Body", flag = "GreatFort_Flag", bodyCentre = Vector3.new(-0.5882, 4.6467, 0), flagCentre = Vector3.new(-0.0075, 9.4283, -2.205), pole = Vector3.new(0, 8.5133, -1.4), triangles = 3119 },
-	cove = { body = "CoveFort_Body", flag = "CoveFort_Flag", bodyCentre = Vector3.new(-0.3972, 4.2, 0), flagCentre = Vector3.new(-0.0075, 8.535, -1.705), pole = Vector3.new(0, 7.62, -0.9), triangles = 3019 },
-	reef = { body = "ReefFort_Body", flag = "ReefFort_Flag", bodyCentre = Vector3.new(-0.4163, 4.2, 0), flagCentre = Vector3.new(-0.0075, 8.535, -1.755), pole = Vector3.new(0, 7.62, -0.95), triangles = 3019 },
+	cove = { body = "CoveFort_Body", flag = "CoveFort_Flag", bodyCentre = Vector3.new(-0.3972, 4.2, 0), flagCentre = Vector3.new(-0.0075, 8.535, -1.705), pole = Vector3.new(0, 7.62, -0.9), triangles = 2959 },
+	reef = { body = "ReefFort_Body", flag = "ReefFort_Flag", bodyCentre = Vector3.new(-0.4163, 4.2, 0), flagCentre = Vector3.new(-0.0075, 8.535, -1.755), pole = Vector3.new(0, 7.62, -0.95), triangles = 2959 },
 } :: { [string]: FortKind }
 
 return Data

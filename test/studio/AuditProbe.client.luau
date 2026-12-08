@@ -840,3 +840,60 @@ Workspace:GetAttributeChangedSignal("ProbeMarks"):Connect(function()
 	send(string.format("MARKS cam=%.0f zig=[%s] tags=[%s] rings=[%s] sel=%s ev=[%s]", (cam.CFrame.Position - focus).Magnitude,
 		table.concat(zl, " "), tags(), table.concat(rings, "; "), tostring(selOn), table.concat(ev, " "):sub(1, 200)))
 end)
+
+-- Q28: ProbeFortVis = true checks, 1 s after every phase change, that the forts the client draws match the board:
+-- every island with a fort shows exactly one Fort model (at the level on screen), no island without one shows any, and
+-- each shown flag has its owner's colour. Sends "FORTVIS t<turn> <phase> ok=<n> bad=[...] shown=[id:LOD:flag]".
+local SeatsCfg = require(ReplicatedStorage.Shared.Config.Seats) :: any
+local function fortVis()
+	local board = MatchState.board
+	local art = Workspace:FindFirstChild("ClientIslandArt")
+	if not board or not art then
+		send("FORTVIS no board or art")
+		return
+	end
+	local bad, shown, ok = {}, {}, 0
+	for _, island in art:GetChildren() do
+		local id = island.Name
+		local forts = {}
+		for _, d in island:GetDescendants() do
+			if d.Name == "Fort" and d:IsA("Model") then
+				table.insert(forts, d)
+			end
+		end
+		local want = board.forts[id] == true
+		if want ~= (#forts > 0) or #forts > 1 then
+			table.insert(bad, `{id}:want={tostring(want)}:shown={#forts}`)
+		else
+			ok += 1
+		end
+		for _, f in forts do
+			local flag = f:FindFirstChild("FortFlag")
+			local owner = board.owners[id] or 0
+			local flagOk = "-"
+			if flag and flag:IsA("BasePart") and owner > 0 then
+				local c, w = flag.Color, SeatsCfg.color(owner)
+				flagOk = if math.abs(c.R - w.R) + math.abs(c.G - w.G) + math.abs(c.B - w.B) < 0.03 then "ok" else "WRONG"
+				if flagOk == "WRONG" then
+					table.insert(bad, `{id}:flag`)
+				end
+			end
+			table.insert(shown, `{id}:{(f.Parent :: Instance).Name}:o{owner}:{flagOk}`)
+		end
+	end
+	table.sort(shown)
+	send(`FORTVIS t{board.turn} {MatchState.phase} ok={ok} bad=[{table.concat(bad, " ")}] shown=[{table.concat(shown, " ")}]`)
+end
+local lastVis = ""
+MatchState.onChanged(function()
+	if Workspace:GetAttribute("ProbeFortVis") ~= true or not MatchState.board then
+		return
+	end
+	local key = `{MatchState.match}:{MatchState.board.turn}:{MatchState.phase}`
+	if key == lastVis then
+		return
+	end
+	lastVis = key
+	task.delay(1, fortVis)
+end)
+Workspace:GetAttributeChangedSignal("ProbeFortVisNow"):Connect(fortVis)
