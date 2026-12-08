@@ -977,3 +977,52 @@ Workspace:GetAttributeChangedSignal("ProbeCloseCam"):Connect(function()
 		Workspace.CurrentCamera.CFrame = CFrame.lookAt(eye :: Vector3, look)
 	end)
 end)
+
+-- Q28 review clips only: ProbePair = "serpent" / "kraken" frames that legend and the nearest ship together (a scale
+-- check): the dev camera's focus goes to their midpoint and its distance fits both. nil stops. Test-only.
+local pairConn: RBXScriptConnection? = nil
+Workspace:GetAttributeChangedSignal("ProbePair"):Connect(function()
+	if pairConn then
+		pairConn:Disconnect()
+		pairConn = nil
+	end
+	local word = Workspace:GetAttribute("ProbePair")
+	if type(word) ~= "string" then
+		return
+	end
+	word = string.lower(word)
+	local smooth: Vector3? = nil
+	pairConn = RunService.RenderStepped:Connect(function(dt)
+		local life, ships = Workspace:FindFirstChild("AmbientLife"), Workspace:FindFirstChild("ClientShips")
+		if not life or not ships then
+			return
+		end
+		local m: Vector3? = nil
+		for _, d in life:GetDescendants() do
+			if d:IsA("Model") and string.find(string.lower(d.Name), word, 1, true) and d:GetPivot().Position.Y > -500 then
+				m = d:GetPivot().Position
+				break
+			end
+		end
+		if not m then
+			return
+		end
+		local best: Vector3?, bestD = nil, math.huge
+		for _, s in ships:GetChildren() do
+			if s:IsA("Model") then
+				local p = s:GetPivot().Position
+				local d = (Vector3.new(p.X, 0, p.Z) - Vector3.new(m.X, 0, m.Z)).Magnitude
+				if d < bestD then
+					best, bestD = p, d
+				end
+			end
+		end
+		if not best then
+			return
+		end
+		local mid = (Vector3.new(m.X, 0, m.Z) + Vector3.new(best.X, 0, best.Z)) / 2
+		smooth = if smooth then smooth:Lerp(mid, math.min(1, dt * 2)) else mid
+		Workspace:SetAttribute("DevCameraFocus", smooth)
+		Workspace:SetAttribute("DevCameraDistance", math.clamp(bestD * 2.6, 70, 240))
+	end)
+end)
