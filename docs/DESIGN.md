@@ -252,17 +252,20 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
-- 2026-12-08 night (Claude, second laptop, branch `dev/integration`, Q28 forensic brief): **done and pushed:** the
-  disappearing-terrain cause and fix (copies prepared off screen, preload plus a wait on every mesh, one swap), the
-  5-88 ms spikes traced and fixed (parked rigs, per-frame work queue; slowest ambient frame 3.3 ms with Blender closed),
-  thin close-zoom rings, the contested mark kept through the order phase (`SelectionMarks.remember` + spec), harbor
-  folk/cormorants (one island per frame, poses parked), cove sails, re-imported homes/coves/reefs and folk/life packs.
-  Audit: `art/production/INTEGRATION-AUDIT.md` section 11. **In progress (builders committed, not yet built/imported):**
-  coursed-stone forts (`Forts.rbxm`), the Serpent v3 / Kraken arm curves (`Myths.rbxm`), the great ports rebuilt with
-  folk spots (G grounds). A low-memory stop killed the Blender queue once; with Studio closed it runs. **Not done:**
-  the Blender-closed performance re-measure (whole bay at 600, on/off, longer settle), Studio `runTests` (timed out
-  while Blender ran; offline 101/101 and client 56/56 pass), the real-time clips and the Q28 ZIP, a phone and a
-  two-player test. **Owner:** whether forts, legends and the living world go further (nothing is public).
+- 2026-12-08 night (Claude, second laptop, branch `dev/integration`, Q28 forensic brief): **done, tested in Studio
+  Play and pushed** (nothing merged, draft PR #14 untouched, nothing public): the disappearing-terrain cause and fix
+  (copies prepared off screen, every mesh loaded, one swap); the 5-88 ms spikes traced and fixed (slowest ambient
+  frame now about 6 ms); coursed-stone close-up forts shared per island kind (built, razed on capture, flag colours and
+  shown = board checked every phase, LOD0-2); thin close-zoom rings; the contested mark through the orders phase;
+  harbor folk on homes, coves, reefs and the rebuilt great ports; turning cove sails; Kraken v4 (no spider: low arm
+  arcs, mantle under water, muted red-brown) and Serpent v3; the Blender-closed performance re-measure (the +3.9 ms
+  was not real); Studio runTests 100/100, offline 101/101, client 56/56; the dev place saved and checked against
+  commit 8700a57 (`Builds/Recovery/Tidewright-dev-q28-at-8700a57.rbxl`). Audit: `art/production/INTEGRATION-AUDIT.md`
+  section 11; review ZIP `Reviews/Tidewright-Q28-review.zip` (local). **Findings for the owners:** the open sea away
+  from the islands reads near-black (not changed); dolphins are hard to see from a player's zoom (mostly under the dark
+  water; leaps read up close). **Not done:** a fish-school clip (none out during the run), the harbor sounds judged by
+  ear, a phone or tablet, two clients at once, draw calls. **Owner:** whether forts, legends and the living world go
+  further.
 - 2026-12-07 night (Claude, second laptop, branch `dev/integration`, Q27 overnight brief): **all 21 close-up islands
   rebuilt and in Studio; the living world in place behind dev switches** (dolphins, gulls, fish schools, the humpback
   and basking shark as rare visitors, harbor smoke, lamps and boats; the Kraken and Sea Serpent as dev-only legends,

@@ -229,7 +229,7 @@ system has its own switch under the dev switches (`DevAmbient`, then `DevDolphin
 cormorants (not started: priority 3), harbor workers and sounds, windmill sail motion, MicroProfiler. **Excluded on
 purpose:** seals, Crimson Leviathan, Phantom Ray, Ancient Turtle.
 
-## 11. Q28 (7 Dec): forensic corrections and the living world
+## 11. Q28 (7-8 Dec): forensic corrections and the living world
 
 ### 11.1 Disappearing island terrain: cause and fix
 - **Cause (reproduced in Studio, not guessed):** the close-up copy was parented the moment the LOD picked it, while most
@@ -250,7 +250,9 @@ purpose:** seals, Crimson Leviathan, Phantom Ray, Ancient Turtle.
 The Q27 files `H1-16a/b/c` were taken with the Studio-only attribute `DevCameraDistance = 16`. That attribute is
 clamped to **20** studs (`StrategyCamera`, Studio only, for recordings), so those pictures are really at 20 studs. The
 player's closest zoom stays **30** (`StrategyCamera.V2.MIN`, development switch `DevCameraV2`). Nothing in the game
-camera was changed or widened; Q28 evidence uses 30 studs and above, and says so in the file names.
+camera was changed or widened. Q28 evidence states its camera distance: the stills and most clips are at 30 studs
+or more; the settlement clips (22-24 studs), clip 11 (20 studs) and the close-up wildlife test camera are closer than
+a player can zoom, and their file names or titles say so.
 
 ### 11.3 The 5-13 ms activation spikes: causes and fixes
 `AmbientLive.stats()` now names the slowest part of each frame (`slow=`), and the dolphins time their own body changes.
@@ -278,8 +280,92 @@ and coves (2) with no errors.
 systems that had nothing to do ("visitor 60 ms" with no visitor, "dolphins 48 ms" with no pod): the operating system
 taking the CPU from Studio, not the game. The numbers in `PERFORMANCE.md` "Q28" are from runs with Blender closed.
 
-### 11.4 Not finished in this pass (see docs/DESIGN.md "Unfinished")
-- The great ports (G1-G3) still use their Q27 ground: built before folk spots existed, so no harbor folk there yet.
-  The builder run that adds them (and the Q28 rear-hill dressing) is queued.
-- Twice the laptop ran so short of memory that Claude Code stopped the Blender queue (7.9 GB RAM; Studio, a browser
-  and other apps open). Blender now runs with Studio and other heavy apps closed.
+### 11.4 Forts: detail, construction, capture, LOD
+- **Look (`art/production/islands/closeup/build_forts_close.py`, `assets/BoardCloseup/Forts.rbxm`):** coursed stone,
+  parapets with battlements, recessed openings, a sentry tower with a roof, weathering, a skirt that grounds each fort
+  on its own site, and the owner's flag on a pole. One body and one flag per island kind (home, great port, cove, reef:
+  4 bodies, 4 flags, 21 skirts, 95 KB); every close-up copy points at the same meshes. The cove and reef forts lost
+  their stair (it hung over the rock): 2955 triangles each.
+- **Untouched:** the light strategic forts, where forts stand, how they are built, and the +1 defence rule. No rules or
+  server file was changed for forts.
+- **Construction and capture (Studio Play, 6 seats, AI on every seat, fast timers, to turn 12):** 12 forts built; H4
+  and H6 were razed when captured on turn 12; every flag had its owner's seat colour.
+- **Shown = board (test-only probe `ProbeFortVis`, 1 s after every phase change):** the `Fort` models in each island's
+  art are compared with `board.forts`, and each flag's colour with `Seats.color(owner)`. **0 mismatches in every
+  Report and Orders phase.** During the Tide the shown forts are the board from before the Tide, on purpose
+  (`BoardView.playTide` paints the old board while the ships sail, then the new one): not a bug. Run again on 8 Dec
+  19:50 with the `visforts` scenario: all 21 islands `ok`, `bad=[]`.
+- **LOD:** forts seen at LOD0 (close-up copy), LOD1 and LOD2 in one tour; they move with the island swap (11.1).
+- **Pictures:** `Reviews/Q28/01-forts-badge-rings-contested.jpg` (H1, G1, C2, R4 at 30 studs).
+
+### 11.5 Rings, fort badge, contested mark
+- Rings are thinner and fade at close zoom (commit 91a370c); at 30 studs they read as a thin line (sheet 01).
+- **Fort badge** (`visforts`): shows next to H1's name at 140 studs; not on C1 (owned, no fort).
+- **Contested mark** (`viscontest`, turn 2): the zigzag is on C1 and C4 (both bounces) and not on C3 (taken by seat 3),
+  at 140 and at 40 studs. It now stays through the whole orders phase (`SelectionMarks.remember`, commit 76c3bf6,
+  with a client spec).
+
+### 11.6 Ocean and light
+The Q24 water is kept. The warm late light (ClockTime 17.2, Atmosphere density 0.28, commit 2e81d21) gives a warm sky
+and sun glints without glare. **Finding, not changed:** away from the islands' lit shallows, and most at the bay's
+edge, the sea reads as near-black teal rather than deep blue-green (see the dolphin and shark clips). Animals were not
+brightened. Whether the open sea should be lighter is the owners' call; it would change every view.
+
+### 11.7 Legends (development only)
+- **Kraken, v4 (commit 2f6aa04):** an original giant cephalopod (mantle, 8 arms, 2 long tentacles; thick roots that
+  taper, curves that differ arm to arm, suckers on the oral side), muted reddish-brown with slate on the arms. In
+  Studio the Q28 v3 still read as a spider: the rest pose already curves the arm roots up by about 24 degrees, and the
+  old -58 degree lift on top made them nearly vertical, around a mantle hump. Now the arm angles make low, heavy
+  arches, the mantle stays under water, and only 4 arms surface, mostly on one side, never in a ring. Real-time
+  capture: separate low arcs only (sheet 03, clip 01).
+- **Sea Serpent, v3:** a head with a lower jaw, a neck, a body that swells and then tapers, a sail-shaped first dorsal
+  fin and 4 smaller ones of different sizes, bronze-green, no glowing eyes, no spikes in a row. It swims in short
+  humps that break the surface (clip 02).
+- **Size against a ship (measured in Studio):** Serpent 30 studs long, a standard ship 18.8 (large 25.4, small 13.2),
+  so about 1.6 ship lengths; Kraken 26 studs across with most of it under water. Clips 12 and 13 show each legend and
+  the nearest ship together (small at that distance).
+- **Rules (code and specs):** `DevMyths` is false, even in `DevBuild.on()`; at most one sighting a match, roughly one
+  match in eight (`MythPlan.spec`); far from lanes and islands; no attacks, rewards, camera moves, bosses, effects on
+  the game or UI (no camera, remote or reward code in `Myths`/`MythPlan`). Studio's `DevMythNow` is the way to see one.
+
+### 11.8 Wildlife and settlements (real-time clips)
+All clips are real-time captures of Studio Play (see 11.11), played back at the speed they were captured.
+- **Settlements (22-24 studs, closer than a player can zoom):** H1 home harbor (folk, a boat, lamps), C2 cove (the
+  windmill sails turn), G1 great port (waterfront, crane, folk). The ambient probe counted folk on H1 (3), C2 (2) and G1 (6) during the clips.
+- **Gulls:** visible gliding off the harbor up close.
+- **Dolphins (2.7 studs long after their x1.6 scale):** they spend most of the time under the dark water, so at a
+  player's zoom (30 studs) a pod mostly shows as small dashes; their leaps and splash rings read well up close
+  (clip 07). Clip 11 (20 studs, still closer than a player) shows how little of a pod is seen from above.
+- **Basking shark (5.1 studs):** two fin tips above the water, dorsal and tail, as a real one shows.
+- **Humpback (8.4 studs):** its fin, the breach with a splash ring, and the blow, up close and at a player zoom
+  (clips 09 and 10).
+- **Fish schools:** none were out during the close-up run, so there is no Q28 fish clip.
+- **Sound:** the captures have no audio. The harbor sounds (commit 91a370c) were not judged by ear in this pass.
+- The close-up shots use a test-only camera in `test/studio/AuditProbe.client.luau` (`ProbeCloseCam`, `ProbeFollow`,
+  `ProbePair`); the game itself never moves the camera toward an animal.
+
+### 11.9 Performance
+See `PERFORMANCE.md` "Q28 forensic re-measure". In the clip runs the slowest ambient frame was 1.1-6.1 ms (6.1 ms
+once as a dolphin pod started near a harbor; 1.2-2.6 ms with a legend out).
+
+### 11.10 Tests and the saved dev place
+- Studio `runTests`: **100 run, 100 passed** (6.3 s, Blender closed). Offline rules: 101/101. Client specs: 56/56.
+- The dev place `Builds/Tidewright-dev-q28.rbxl` was made by `rojo build` at this branch, `BuildWorld`,
+  `DevBuild.on()`, the Q28 imports (forts, legends v4, great ports) and `IslandCloseup.buildAll()`, then saved in Studio
+  on 8 Dec 20:05 with the test probe removed. **Its code was checked against commit 8700a57:** all 137 scripts have the
+  same length and checksum as the files (0 differ, 0 missing). Read-only copy:
+  `Builds/Recovery/Tidewright-dev-q28-at-8700a57.rbxl`.
+
+### 11.11 How the clips were made
+`LocalTools/cap/bgclip.ps1` grabs the Studio window with `PrintWindow` without bringing it to the front, about
+9-11 frames a second, and writes the wall-clock time of its first frame; `cut_clips.js` cuts by the times the play
+script printed, and Blender's FFmpeg makes the MP4s. One capture taken while Blender was encoding ran at 6 fps with
+late frames: it was thrown away and the run was repeated.
+
+### 11.12 Not verified
+A phone or tablet, two clients at once (nothing about synchronisation is claimed), draw-call counts, MicroProfiler,
+sound by ear.
+
+### 11.13 Memory
+Twice the laptop ran so short of memory that Claude Code stopped the background jobs (7.9 GB RAM). With Studio and
+other heavy apps closed during Blender work, everything finished.
