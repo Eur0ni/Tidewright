@@ -263,8 +263,7 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
   commit 8700a57 (`Builds/Recovery/Tidewright-dev-q28-at-8700a57.rbxl`). Audit: `art/production/INTEGRATION-AUDIT.md`
   section 11; review ZIP `Reviews/Tidewright-Q28-review.zip` (local). **Findings for the owners:** the open sea away
   from the islands reads near-black (not changed); dolphins are hard to see from a player's zoom (mostly under the dark
-  water; leaps read up close). **Not done:** a fish-school clip (none out during the run), the harbor sounds judged by
-  ear, a phone or tablet, two clients at once, draw calls. **Owner:** whether forts, legends and the living world go
+  water; leaps read up close). **Not done:** the harbor sounds judged by ear (checked in code only; the fish clip was added 12 Dec), a phone or tablet, two clients at once, draw calls. **Owner:** whether forts, legends and the living world go
   further.
 - 2026-12-07 night (Claude, second laptop, branch `dev/integration`, Q27 overnight brief): **all 21 close-up islands
   rebuilt and in Studio; the living world in place behind dev switches** (dolphins, gulls, fish schools, the humpback

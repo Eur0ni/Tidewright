@@ -4,6 +4,11 @@ The owner's direction of 5 Dec 2026 ("Living world and extended camera roadmap")
 **It does not delay the Q22 development integration (Phase A).** No merging, publishing or production replacement
 without the owner's explicit approval. Keep the memory watchdog and one heavy job at a time on the second laptop.
 
+**Status 12 Dec 2026 (Q28 done, all behind dev switches, nothing public):** Q28 added harbor folk and cormorants on
+every close-up island kind, turning windmill sails, quiet harbor sounds, coursed-stone forts, the Kraken v4 and
+Serpent v3 (still development-only, `DevMyths` false), and real-time clips of every animal
+(`art/production/INTEGRATION-AUDIT.md` section 11). Seals stay excluded. Waiting for the owners' review of Q28.
+
 **Status 7 Dec 2026 (Q27, all behind dev switches, nothing public):** Phase C framework done (`Match/Ambient/`:
 pooling, LOD by camera range, quality, cleanup, deterministic encounters). Wildlife: dolphins, gulls and fish schools
 (priority 1) and the humpback and basking shark (priority 2) in; cormorants not started; seals not started (deferred,

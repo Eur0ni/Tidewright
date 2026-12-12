@@ -339,8 +339,15 @@ All clips are real-time captures of Studio Play (see 11.11), played back at the 
 - **Basking shark (5.1 studs):** two fin tips above the water, dorsal and tail, as a real one shows.
 - **Humpback (8.4 studs):** its fin, the breach with a splash ring, and the blow, up close and at a player zoom
   (clips 09 and 10).
-- **Fish schools:** none were out during the close-up run, so there is no Q28 fish clip.
-- **Sound:** the captures have no audio. The harbor sounds (commit 91a370c) were not judged by ear in this pass.
+- **Fish schools:** one school beside each cove and reef, just off the shore, shown when the camera is within 90
+  studs and its focus within 45 studs of the school. The 8 Dec run filmed at the home harbor H1, which has none.
+  Filmed on 12 Dec at C3 and R2 (clip 14, sheet 07): loose silver schools that turn along the shore. That run had
+  only 0.5 GB of memory free, and its one 87 ms frame is not used as a measurement.
+- **Sound (checked in the code, not by ear: the captures have no audio):** `HarborSounds` plays one looped marina
+  ambience (rigging, soft creaks, far gulls) at volume 0.1 at each shown home, great port or cove harbor, and a
+  single soft timber creak about every 38 s at 0.07; both fade out between 40 and 135 studs from the camera (silent
+  past that). Reefs are quiet and the legends make no sound. All are Pro Sound Effects ids from `SoundLevels`
+  (licensed for Roblox games), so nothing is copied from another game. No ticks or knocks.
 - The close-up shots use a test-only camera in `test/studio/AuditProbe.client.luau` (`ProbeCloseCam`, `ProbeFollow`,
   `ProbePair`); the game itself never moves the camera toward an animal.
 
@@ -364,7 +371,8 @@ late frames: it was thrown away and the run was repeated.
 
 ### 11.12 Not verified
 A phone or tablet, two clients at once (nothing about synchronisation is claimed), draw-call counts, MicroProfiler,
-sound by ear.
+sound by ear. Two clients at once need three Studio windows and more memory than this laptop has free: a job for
+the main laptop.
 
 ### 11.13 Memory
 Twice the laptop ran so short of memory that Claude Code stopped the background jobs (7.9 GB RAM). With Studio and
