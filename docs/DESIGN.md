@@ -252,6 +252,19 @@ badges from day 1; ship small, then add on a fixed schedule (a new map or mode e
 - [ ] Incubator video by Fri 5 Dec (section 10.1)
 
 ### Unfinished (written at the end of each session)
+- 2026-12-17 (Claude, second laptop, branch `dev/integration`, Q29 brief): **done, tested in Studio Play and pushed**
+  (nothing merged, draft PR #14 untouched, nothing public, no rule or economy change). The open sea is no longer
+  near-black (variant C of three, `DevSeaQ29`); dolphins, the humpback breach and blow, the shark's wake, fish,
+  cormorants checked; the Kraken as a staged encounter and the Serpent head-led (both dev only, about 5 % combined per
+  match); all 21 close-up islands inspected from three sides; one defect fixed (a grey box on every close-up ship's
+  mast: the banner's hidden root part shown by the ship fade); a slow or failed close-up load now keeps the board
+  island (`DevAssetFault` test switch); readability on the new sea checked; performance runs (made while the owner's
+  OBS projector used half the CPU, so only on/off pairs count); the dev place saved and checked against commit
+  3604758 (`Builds/Recovery/Tidewright-dev-q29-at-3604758.rbxl`). Plan for the merge: `art/production/Q29-INTEGRATION.md`;
+  what the main laptop must check: `art/production/Q29-HANDOFF.md`; results: `INTEGRATION-AUDIT.md` section 12,
+  `PERFORMANCE.md` "Q29"; review ZIP `Reviews/Tidewright-Q29-review.zip` (local). **Not done:** two clients, a real
+  phone, a controller, draw calls, a clean performance run without OBS, gameplay audio. **Owner:** cormorants are a
+  speck at 30 studs (bigger would be out of scale); whether the living world and legends go further.
 - 2026-12-08 night (Claude, second laptop, branch `dev/integration`, Q28 forensic brief): **done, tested in Studio
   Play and pushed** (nothing merged, draft PR #14 untouched, nothing public): the disappearing-terrain cause and fix
   (copies prepared off screen, every mesh loaded, one swap); the 5-88 ms spikes traced and fixed (slowest ambient

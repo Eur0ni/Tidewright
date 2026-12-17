@@ -5,6 +5,10 @@ Material review ready > Export ready.
 - Each asset lives in its own folder here, with its .blend, build script, references, renders and a README.
 - Visual references: `art/TIDEWRIGHT_Art_Pack` (not in Git, 182 MB).
 - The approved ship (`prototypes/blender-ship`) is the quality bar and is never rebuilt.
+- **Q29 (17 Dec), Studio Play, behind switches:** `INTEGRATION-AUDIT.md` section 12. Sea variant C (blue-green, not
+  black; `assets/BoardQ29`), wildlife and legends refined, 21 islands inspected, the close-up ship banner box fixed, the
+  close-up load fallback, the merge plan (`Q29-INTEGRATION.md`) and the main-laptop checklist (`Q29-HANDOFF.md`).
+  Pictures and clips: `Media/q29/` and `Reviews/Tidewright-Q29-review.zip` (not in Git).
 - **Q24 (6 Dec), Studio Play and device emulation, prototypes behind switches:** `INTEGRATION-AUDIT.md` section 8.
   The harbor no longer shows from the board (confirmed, 0 parts in all six seats); vertex-colour sea with coastal
   shelves (`assets/BoardQ24`, about 1 ms cheaper GPU); thinner lanes by zoom; selection v3 (arcs, dotted rings, no
