@@ -49,6 +49,10 @@ IslandArt.LOD0_PREP = 150 -- studs: the nearest island with a close-up model ins
 IslandArt.PRELOAD_WAIT = 2 -- Q28: seconds a copy may wait after its preload for meshes still on their way
 IslandArt.PREP_BUDGET_MS = 2.5 -- Q28: cloning a copy stops for the frame after this many milliseconds
 IslandArt.PREP_SPLIT = 6 -- Q28: groups with more children than this are copied child by child
+-- Q29: a copy whose meshes failed to load is never shown (the board island stays, no holes); it is tried again after
+-- this many seconds. Studio only: Workspace attribute DevAssetFault = "slow:<seconds>" holds every copy back that long
+-- after its preload (a slow connection), "fail" treats every copy's meshes as failed (a failed asset).
+IslandArt.RETRY_FAILED = 30
 local prepTarget: string? = nil -- Q28: the island being prepared ahead (never released while it is the nearest)
 
 type Entry = {
@@ -64,6 +68,7 @@ type Entry = {
 	lod0src: Model?, -- the close-up template (Q26); lods[0] is its copy while one exists
 	left0: number?, -- os.clock() when the copy last left the screen
 	ready0: boolean?, -- Q28: the copy's meshes and textures are loaded (it may be shown)
+	failed0: number?, -- Q29: os.clock() when a copy's meshes last failed to load (not tried again for RETRY_FAILED)
 	thin: { BasePart }?, -- Q28: the thin painted ring shown instead of the torus at close zoom (made on demand)
 }
 
@@ -213,6 +218,9 @@ local function prepare(id: string, e: Entry)
 	if e.lods[0] or not e.lod0src then
 		return
 	end
+	if e.failed0 and os.clock() - e.failed0 < IslandArt.RETRY_FAILED then
+		return -- Q29: the last try failed; the board island stays for now
+	end
 	local src = e.lod0src :: Model
 	-- the copy is built a few building groups per frame (it is off screen until complete, so this never shows a
 	-- half-built island), then everything in it is loaded
@@ -303,6 +311,29 @@ local function prepare(id: string, e: Entry)
 				break
 			end
 			task.wait()
+		end
+		-- Q29: a slow or failed load (real, or the Studio test switch): never show a copy with missing meshes
+		local fault = if RunService:IsStudio() then Workspace:GetAttribute("DevAssetFault") else nil
+		local slow = if type(fault) == "string" then tonumber(string.match(fault, "^slow:([%d%.]+)$")) else nil
+		if slow then
+			task.wait(slow)
+		end
+		local failed = 0
+		for _, mid in ids do
+			if ContentProvider:GetAssetFetchStatus(mid) == Enum.AssetFetchStatus.Failure then
+				failed += 1
+			end
+		end
+		if fault == "fail" then
+			failed = #ids
+		end
+		if failed > 0 and e.lods[0] == copy then
+			e.lods[0] = nil
+			e.ready0 = false
+			e.failed0 = os.clock()
+			copy:Destroy()
+			table.insert(IslandArt.swapLog, string.format("%s failed: %d of %d meshes did not load, the board island stays (retry in %d s)", id, failed, #ids, IslandArt.RETRY_FAILED))
+			return
 		end
 		if e.lods[0] == copy then
 			-- Q28: the detailed close-up fort came loaded with the copy: it becomes this island's level-0 fort

@@ -66,6 +66,7 @@ local devMyth: { s: MythPlan.Sighting, start: number }? = nil
 local segs: { MythPlan.Segment } = {}
 local RIG_MYTH = { Kraken = { "Krk_Head", "Krk_Mantle", "Krk_Head" }, Serpent = { "Srp_Head", "Srp_18", "Srp_Head" } } -- Q28 v2 rigs
 local stat = { ms = 0, frames = 0, msMax = 0 }
+AmbientLive.lastMs = 0
 -- Q28: the slowest frame per part of the update since the last stats() (finding the activation spikes)
 local subMax: { [string]: number } = {}
 local lapAt = 0
@@ -194,8 +195,10 @@ local function makeFx(parent: Instance)
 	emitters.FoamLong.SpreadAngle = Vector2.new(0, 0)
 	emitters.FoamLong.RotSpeed = NumberRange.new(-4, 4)
 	emitters.FoamLong.Rotation = NumberRange.new(0, 360)
-	emitters.FoamLong.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.2, 0.86), NumberSequenceKeypoint.new(0.7, 0.94), NumberSequenceKeypoint.new(1, 1) })
-	emitters.FoamLong.Color = ColorSequence.new(Color3.fromRGB(186, 198, 200))
+	-- (Studio 17 Dec, the kraken at 60 studs: still neat bright ovals at first, so fainter, greyer, and a size range)
+	emitters.FoamLong.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9, 0.4), NumberSequenceKeypoint.new(0.4, 2.2, 0.8), NumberSequenceKeypoint.new(1, 3.0, 1.0) })
+	emitters.FoamLong.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.93), NumberSequenceKeypoint.new(0.2, 0.9), NumberSequenceKeypoint.new(0.7, 0.96), NumberSequenceKeypoint.new(1, 1) })
+	emitters.FoamLong.Color = ColorSequence.new(Color3.fromRGB(168, 184, 188))
 	-- Q29: a fin's trailing wake: small, faint, flat foam that widens and fades behind a dolphin's or shark's fin (one
 	-- particle every few tenths of a second, so the moving fin leaves a short line, never a white streak). The soft mist
 	-- picture, not the foam ring: rings in a row read as a dotted pattern (Studio, 17 Dec)
@@ -607,6 +610,7 @@ local function step(dt: number)
 	stat.ms += ms
 	stat.frames += 1
 	stat.msMax = math.max(stat.msMax, ms)
+	AmbientLive.lastMs = ms -- Q29: the last frame's own time, for the test probe's per-frame percentiles
 end
 
 local function start()

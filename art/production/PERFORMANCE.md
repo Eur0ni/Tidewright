@@ -290,3 +290,57 @@ waited 3 s after a camera jump), the H1 samples 15 s.
   (the operating system taking the CPU from Studio).
 - The RAM watchdog stays (`IslandArt` keeps at most the close-up copies its budget allows; `lod0 copies 1`).
 - **Not measured:** a phone or tablet (the emulator is not a device measurement), two clients at once, draw calls.
+
+## Q29 controlled runs (17 Dec, Q29) - Studio Play on this laptop (Intel HD 520), NOT comparable with Q28
+**Read this first:** during every Q29 run the owner's OBS had its "Projector - Preview" window open (started 18:21,
+before the first run) and used about **2 of the laptop's 4 CPU threads** on its own (measured: obs64 2.02 cores,
+Studio 2.18, CPU load 82 %). OBS was not closed or touched (standing rule). So the **absolute** render numbers below are
+inflated (whole bay 11.5-11.8 ms render CPU against Q28's 4.4-5.0 ms with nothing in the background) and are not a
+regression of the game. What the runs can show is **relative**: pairs taken back to back in the same session, with the
+living world on and off. Blender was closed. Studio caps at 60 fps (dt ~16.7 ms), so the uncapped numbers are render
+CPU / GPU and the ambient script's own time (`AmbientLive.lastMs`, new in Q29: every frame, so p95/p99 are real
+percentiles, not per-second maxima). Probe: `test/studio/AuditProbe.client.luau` `ProbePerf` (every frame for the
+sample's length; median / p95 / p99 / max).
+
+| Sample (seat 1, `visforts`) | Frames | Render CPU med / p95 / p99 / max | Render GPU med / p95 / p99 | Ambient script med / p95 / p99 / max (ms) |
+|---|---:|---:|---:|---:|
+| Whole bay 600, on (1st) | 697 | 11.82 / 21.58 / 32.85 / 49.83 | 4.70 / 7.13 / 10.14 | 0.35 / 0.76 / 1.27 / 4.81 |
+| Whole bay 600, off (2nd) | 706 | 11.54 / 20.26 / 28.19 / 49.16 | 4.62 / 7.03 / 7.58 | - |
+| Whole bay 600, on (3rd) | 700 | 11.68 / 19.94 / 32.52 / 54.91 | 4.64 / 6.99 / 8.49 | 0.27 / 0.57 / 0.92 / 1.15 |
+| Whole bay 600, off (4th) | 709 | 11.53 / 18.12 / 31.93 / 48.88 | 4.62 / 7.01 / 7.84 | - |
+| Jump 600 -> H1 at 30, on (7 s) | 320 | 14.95 / 36.07 / 45.78 / 67.84 | 7.25 / 11.11 / 36.39 | 0.79 / 2.02 / 3.17 / 9.05 |
+| Jump 600 -> H1 at 30, **off** | 318 | 15.34 / 40.34 / 51.40 / 82.05 | 7.04 / 11.77 / 29.66 | - |
+| Jump 600 -> H3 at 30, on | 330 | 14.56 / 29.28 / 43.23 / 48.43 | 6.99 / 10.74 / 18.35 | 0.70 / 1.92 / 3.77 / 16.11 |
+| Jump 600 -> H3 at 30, **off** | 356 | 14.47 / 29.50 / 44.23 / 60.28 | 6.71 / 10.79 / 28.53 | - |
+| Jump 600 -> G1 at 30, on | 310 | 14.74 / 32.41 / 50.99 / 114.48 | 6.77 / 11.14 / 33.76 | 1.15 / 3.10 / 5.45 / 8.24 |
+| Jump 600 -> C2 at 30, on | 364 | 13.47 / 24.64 / 42.38 / 69.87 | 6.07 / 8.65 / 14.27 | 1.00 / 2.24 / 4.08 / 22.16 |
+| Jump 600 -> R4 at 30, on | 358 | 13.54 / 26.66 / 43.37 / 49.09 | 6.13 / 9.95 / 17.88 | 0.86 / 2.08 / 3.76 / 17.88 |
+| Continuous zoom 600 -> 30 on H4 in 10 s (12 s sample) | 619 | 11.69 / 26.16 / 38.86 / 71.83 | 4.87 / 9.54 / 14.73 | 0.16 / 1.42 / 2.86 / 8.25 |
+| Kraken at 60, followed (20 s, dev only) | 1143 | 9.90 / 21.22 / 31.68 / 42.31 | 4.01 / 6.56 / 8.69 | 0.55 / 1.32 / 1.86 / 10.67 |
+
+**What this shows (the Q28 questions):**
+- **The living world's own cost is small.** Whole bay: on vs off +0.2 ms render CPU median, +0.05 ms GPU (two pairs,
+  alternating order); the script itself 0.27-0.35 ms median. At a harbor (jump samples) the script is 0.7-1.15 ms
+  median, p95 under 3.1 ms, p99 under 5.5 ms. The Q28 "+1.7 ms at H1" did not show again: H1 on vs off differ by
+  -0.4 ms render CPU and +0.2 ms GPU, inside the noise.
+- **The 58 ms frame / 37 ms render CPU is the close-up island arriving, not the animals.** The same jump with the
+  living world **off** has the same or worse spikes (H1 off: render p99 51 ms, max 82 ms; on: 46 / 68). What happens in
+  that window: the close-up copy is cloned over ~8 frames (2.5 ms budget each), its 100+ meshes are drawn for the first
+  time and the board model leaves. Draw-call counts were not measured (MicroProfiler: main-laptop checklist).
+- **The ambient spikes (Q28: 10.66 and 20.07 ms).** Per-section timers read every second after each jump
+  (`ProbeAmbient`): the typical worst second is folk 1.0-3.5 ms (harbor folk made one figure per frame since Q29;
+  Q28: 4.5 ms in one frame), gulls 1.0-3.5 ms (one bird added per frame since Q29; Q28: 5.1 ms), harbor 1.0-4.0 ms. Single
+  frames of 12-22 ms appeared in **different** sections each time (dolphins 15.6 / 16.9, gulls 12.5 / 21.6, folk 11.8)
+  with nothing new happening in them, and their size clusters at one Windows scheduler slice (15.6 ms): the signature
+  of Studio's thread being paused by the OS while OBS used the other cores. In Q28's run without OBS the same jumps
+  peaked at 6 ms. **Not proven**: re-measure with OBS closed (main-laptop checklist).
+- **Parked rigs:** dolphins far from the camera (past 300 studs) are parked and skipped; their section is 0.1-0.3 ms
+  without a visible pod (the 1.5-3 ms seconds at G1 coincide with the visitor and gull spikes above).
+- **Memory:** 2,096-2,133 MB Studio total, textures 103-113 MB, close-up meshes 30-38 MB, one close-up copy kept.
+- **Slow or failed assets (new in Q29, `IslandArt`):** a close-up copy whose meshes failed to load is never shown; the
+  board island stays and the copy is retried after 30 s. Studio test switch `DevAssetFault`: "fail" on H1 -> "H1 failed:
+  100 of 100 meshes did not load, the board island stays", no close-up shown, no holes; "slow:5" on G1 -> the board
+  island for 5.06 s, then one swap; H1 again after the retry time -> ready in 0.04 s. Pictures:
+  `Media/q29/sheets/asset_fault_fallback.jpg`.
+- **Not measured:** a phone or tablet (the simulator is not a device), two clients, draw calls, and any run without
+  OBS's projector in the background.

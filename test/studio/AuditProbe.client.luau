@@ -227,10 +227,16 @@ Workspace:GetAttributeChangedSignal("ProbePerf"):Connect(function()
 	end
 	local label, secs = string.match(spec, "^([^:]+):([%d%.]+)")
 	local seconds = tonumber(secs) or 10
-	local dts, cpu, gpu, frame = {}, {}, {}, {}
+	local dts, cpu, gpu, frame, amb = {}, {}, {}, {}, {}
 	local t0 = os.clock()
+	-- Q29: the ambient script's own time every frame (AmbientLive.lastMs), so its percentiles sit beside render's
+	local ambM = client.Match:FindFirstChild("Ambient") and client.Match.Ambient:FindFirstChild("AmbientLive")
+	local okAm, AmbL = pcall(require, ambM :: ModuleScript)
 	local conn = RunService.RenderStepped:Connect(function(dt)
 		table.insert(dts, dt * 1000)
+		if okAm and AmbL and type(AmbL.lastMs) == "number" then
+			table.insert(amb, AmbL.lastMs)
+		end
 		local st = Stats :: any
 		local okC, c = pcall(function()
 			return st.RenderCPUFrameTime
@@ -256,7 +262,7 @@ Workspace:GetAttributeChangedSignal("ProbePerf"):Connect(function()
 	end
 	conn:Disconnect()
 	local function line(name: string, list: { number }): string
-		return string.format("%s med %.2f p95 %.2f max %.2f", name, stat(list, 0.5), stat(list, 0.95), stat(list, 1))
+		return string.format("%s med %.2f p95 %.2f p99 %.2f max %.2f", name, stat(list, 0.5), stat(list, 0.95), stat(list, 0.99), stat(list, 1))
 	end
 	local parts, meshes, all = 0, 0, 0
 	for _, d in Workspace:GetDescendants() do
@@ -275,6 +281,9 @@ Workspace:GetAttributeChangedSignal("ProbePerf"):Connect(function()
 		return if ok then v else -1
 	end
 	send(string.format("PERF %s frames %d | %s | %s | %s | %s", label, #dts, line("dt", dts), line("renderCPU", cpu), line("renderGPU", gpu), line("frameTime", frame)))
+	send(string.format("PERF %s %s | frames over 33 ms %d, over 50 ms %d", label, line("ambientMs", amb),
+		(function() local n = 0 for _, v in dts do if v > 33.4 then n += 1 end end return n end)(),
+		(function() local n = 0 for _, v in dts do if v > 50 then n += 1 end end return n end)()))
 	send(string.format("PERF %s memory total %.0f MB, textures %.0f, meshparts %.0f, instances %.0f, particles %.0f, gui %.0f | workspace %d instances, %d parts (%d meshparts)",
 		label, Stats:GetTotalMemoryUsageMb(), tag(Enum.DeveloperMemoryTag.GraphicsTexture), tag(Enum.DeveloperMemoryTag.GraphicsMeshParts),
 		tag(Enum.DeveloperMemoryTag.Instances), tag(Enum.DeveloperMemoryTag.GraphicsParticles), tag(Enum.DeveloperMemoryTag.Gui), all, parts, meshes))
@@ -966,7 +975,7 @@ Workspace:GetAttributeChangedSignal("ProbeCloseCam"):Connect(function()
 			target = nil
 			for _, d in f:GetDescendants() do
 				local body = birdMesh and d:IsA("Model") and d:FindFirstChild("Body")
-				local isBird = body ~= nil and body:IsA("MeshPart") and body.MeshId == birdMesh
+				local isBird = if body then body:IsA("MeshPart") and (body :: MeshPart).MeshId == birdMesh else false
 				if d:IsA("Model") and (isBird or (not birdMesh and string.find(string.lower(d.Name), word, 1, true))) and d:GetPivot().Position.Y > -500 then
 					target = d
 					break
@@ -1034,4 +1043,28 @@ Workspace:GetAttributeChangedSignal("ProbePair"):Connect(function()
 		Workspace:SetAttribute("DevCameraFocus", smooth)
 		Workspace:SetAttribute("DevCameraDistance", math.clamp(bestD * 2.6, 70, 240))
 	end)
+end)
+-- Q29: Workspace attribute ProbeBright = "<x>,<z>,<radius>" lists the solid, larger parts this client draws high
+-- (above 9.5 studs) near that point, not island art: finds a stray box on a ship's mast at close zoom
+Workspace:GetAttributeChangedSignal("ProbeBright"):Connect(function()
+	local spec = Workspace:GetAttribute("ProbeBright")
+	if type(spec) ~= "string" then
+		return
+	end
+	local x, z, r = string.match(spec, "^([%-%d%.]+),([%-%d%.]+),([%d%.]+)")
+	local at, rad = Vector3.new(tonumber(x) or 0, 0, tonumber(z) or 0), tonumber(r) or 40
+	local found = {}
+	for _, d in Workspace:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 0.4 and math.max(d.Size.X, d.Size.Y, d.Size.Z) > 0.4 then
+			local c = d.Color
+			local flat = Vector3.new(d.Position.X, 0, d.Position.Z)
+			if (flat - at).Magnitude < rad and d.Position.Y > 9.5
+				and not d:IsDescendantOf(Workspace:FindFirstChild("ClientIslandArt") or game) then
+				table.insert(found, string.format("%s [%s] size %.2f,%.2f,%.2f y %.1f col %d,%d,%d tex %s", d:GetFullName(), d.ClassName,
+					d.Size.X, d.Size.Y, d.Size.Z, d.Position.Y, c.R * 255, c.G * 255, c.B * 255,
+					if d:IsA("MeshPart") then d.MeshId .. (if d:FindFirstChildWhichIsA("SurfaceAppearance") then " SA" else " noSA") else "-"))
+			end
+		end
+	end
+	send(string.format("BRIGHT %d: %s", #found, table.concat(found, " || ", 1, math.min(#found, 30))))
 end)

@@ -131,6 +131,13 @@ function CosmeticArt.dress(ship: Model, lod: number, wear: Wear?)
 		local copy = source:Clone()
 		copy.Name = "Cosmetic_" .. slot
 		copy:SetAttribute("CosmeticId", id)
+		-- Q29: the skinned banner's helper RootPart (a 2x2x1 block, invisible in the asset) must stay invisible: BoardView's
+		-- ship fades set every part's Transparency, so without the mark it showed as a grey box on the close-up ships
+		for _, p in copy:GetDescendants() do
+			if p:IsA("BasePart") and p.Transparency >= 0.99 then
+				hide(p)
+			end
+		end
 		if math.abs(scale - 1) > 1e-4 then
 			copy:ScaleTo(scale)
 		end

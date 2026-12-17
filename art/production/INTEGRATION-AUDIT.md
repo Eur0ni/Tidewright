@@ -377,3 +377,94 @@ the main laptop.
 ### 11.13 Memory
 Twice the laptop ran so short of memory that Claude Code stopped the background jobs (7.9 GB RAM). With Studio and
 other heavy apps closed during Blender work, everything finished.
+
+## 12. Q29 (17 Dec): final environmental direction, living-world refinement, performance, integration prep
+Second laptop, branch `dev/integration` from the checkpoint tag `q29-start-checkpoint` (5513a91). Nothing merged,
+nothing published, no live default changed, no rule or economy change, draft PR #14 untouched. Every Q29 change is
+behind the existing dev switches (`Q29-INTEGRATION.md` section 2). Evidence: `Media/q29/` and the Q29 review ZIP.
+Labels used below: **confirmed** (seen in Studio Play), **automated** (a test or a probe's numbers), **prototype**
+(dev switch, not for players), **unresolved**, **needs a real device / two clients** (not done here).
+
+### 12.1 Ocean (highest priority) - confirmed in Studio Play
+- Three sea variants behind `DevSeaQ29`: **A** (the Q24 tiles, the old near-black sea), **B** (lighter), **C** (deeper
+  colour with more cloud reflection and variation, 8 new vertex-coloured tiles in `assets/BoardQ29`). **C is chosen**
+  (dev build value); A and B stay one attribute away.
+- Measured on screen (average RGB of open-water boxes, Studio Play): A about (24, 30, 29); C open sea (12-35, 43-57,
+  57-68), shelves at 30 studs (20-37, 76-77, 77-78). Near the targets (#16404D open, #24605E shelf) under the warm
+  light; no black voids, no uniform turquoise, no bands or tile repetition seen.
+- Compared at all six seats x 600 / 300 / 140 / 60 / 30 (`ocean_seat1-6.jpg`), in device emulation iPhone 7 and
+  iPhone 14 landscape (`ocean_phone_iphone7/14.jpg`: emulation, not a phone), and against the art-pack concept and the
+  approved Blender board v5 renders, labelled as references (`ocean_vs_references.jpg`). Lanes, rings, names and the
+  HUD stay readable on the lighter sea.
+
+### 12.2 Wildlife - confirmed in Studio Play (real time, about 5 fps capture)
+- **Dolphins:** shallower swimming, back and fin through the surface, a dark shape under the water, faint restrained
+  fin wakes, varied leaps, wider uneven spacing. Recognisable at 30 studs as a pod; at 60 as dark shapes with wakes.
+- **Humpback:** the breach splash now follows the body (every body point crossing the surface emits, asymmetric,
+  tilted to the side the body falls), no white ring; the blow is an upright plume from the blowhole. A stale white
+  oval and a "cotton" look were removed. Rechecked after the last change: correct (`humpback_q29_final.jpg`).
+- **Sperm whale:** not changed (protected).
+- **Basking shark:** a fainter, finer fin wake (one puff every ~0.3 s, the tail every third); reads as cruising.
+- **Fish:** schools follow the coast and turn back, change spread and depth, a soft dark shoal shadow under them, silver
+  glints only within 75 studs.
+- **Gulls:** checked, one bird added per frame (no spike when a colony appears).
+- **Cormorants (unresolved by design):** 0.33 studs tall, already about twice true scale beside the miniature houses;
+  at the legal 30 studs they are a dark speck (about 5 pixels in a 960-pixel frame). A labelled **diagnostic** close-up
+  at 2.2 studs (test probe, not a player view) shows them upright on the reef rocks by the lighthouse, dark, not
+  floating (`cormorants_q29.jpg`). Making them readable at 30 studs would need a larger, out-of-scale bird: owner call.
+- Animals avoid islands, taps and the camera: no change to that code in Q29; no animal moved the camera.
+
+### 12.3 Kraken (dev only, staged) - confirmed in Studio Play
+A disturbance travels in under the surface (wakes), a dim soft-edged mass appears (a mist decal, no hard oval), one
+heavy arm arches out, then secondary arms (a lower arch, a curling tip, a second lower arch), a weighty retreat, foam
+lingers in faint uneven patches and settles. The body lies along the bay's edge so the arches are seen in profile, not
+end-on as spikes. Mantle under water, no glow, no camera movement. The end foam was softened twice and rechecked
+(`kraken_q29_final.jpg`, `kraken_q29_foam_recheck.jpg`).
+
+### 12.4 Sea serpent (dev only) - confirmed in Studio Play
+Head-led: the body follows the head's delayed path (precomputed from the sighting seed), variable amplitude, depth
+changes and banking, one or two humps at times, no rigid sine. Wakes de-duplicated (no white dot pile-up).
+
+### 12.5 Legends' rules - automated
+`DevMyths` stays false by default, also in the dev build. **One roll per match, about 5 % combined** for either legend,
+then which one (`MythPlan.CHANCE = 0.05`, not 5 % each), deterministic from the match number and server time, no
+gameplay effect. Client spec `MythPlan.spec` 5/5. **Multiplayer sync is not built or verified** (`Q29-INTEGRATION.md`
+section 8: the late-joiner and clock-offset work); no Crimson Leviathan, Phantom Ray, Ancient Turtle, seals or other
+legend added.
+
+### 12.6 The 21 close-up islands - confirmed in Studio Play
+Every island at 34 studs from three sides 120 degrees apart (`islands_1_homes.jpg`, `islands_2_ports_coves.jpg`,
+`islands_3_coves_reefs.jpg`): ground present, no building over water, no floating rocks or holes seen. **One defect
+found and fixed:** every close-up ship wearing a cosmetic banner showed a grey box on its mast: the skinned banner's
+helper `RootPart` (2 x 2 x 1, invisible in the asset) was made visible by the board's ship fade, which sets every
+part's transparency. `CosmeticArt.dress` now marks parts that arrive invisible as always hidden. Rechecked: the box is
+gone, the banner and pennant remain. Island centres, footprints, the 45 lanes, berths, rings, fort sites and config
+were not touched.
+
+### 12.7 Forts and readability on the new sea - confirmed in Studio Play (PC)
+Six owner colours (`viscolours`) at 600 / 300 / 140 / 30, fort badges on G1 (`visforts`) at 600 / 300 / 140 / 30, the
+contested zigzag on C1 after a real bounce (`viscontest`) at 600 / 140 / 30, the yellow player's island selected
+(white arcs over the yellow ring) (`readability_q29.jpg`, `selection_yellow_q29.jpg`). All readable on sea C. Notes:
+at 600 the contested zigzag is small (as before); at 140 it is pale and closest in tone to the white owner's ring,
+but its zigzag shape tells it apart. The close-up ship's blue base (the captain ring) is not disruptive: unchanged.
+Fort construction / capture / destruction, fog and order arrows: code unchanged since Q28's checks; not re-filmed.
+Phone HUD: emulation sheets in 12.1.
+
+### 12.8 Performance - automated, with a caveat
+`PERFORMANCE.md` "Q29 controlled runs". The owner's OBS projector used about 2 of 4 CPU threads during every run, so
+absolute numbers are inflated; on/off pairs show the living world adds about 0.2 ms render CPU at the whole bay and
+nothing measurable at a harbor; the 58 ms frame comes with the close-up island arriving (same with the living world
+off). Townsfolk and gull activation are spread over frames; parked dolphins are skipped. **New:** a slow or failed
+close-up load never shows a half-loaded island (`IslandArt`, Studio test switch `DevAssetFault`, tested:
+`asset_fault_fallback.jpg`). A continuous zoom 600 -> 30 -> 600 was recorded.
+
+### 12.9 Sound - not recorded
+No gameplay audio was recorded: the capture tool on this laptop records the picture only, and the one recorder with
+sound here is the owner's OBS, which this session may not use or change. Q29 added no sound. The two harbor sounds
+(Q28) are still checked in code only.
+
+### 12.10 Integration prep (no merge)
+`Q29-INTEGRATION.md` (commits, systems, assets and ids, ownership, switches, Zrzy69's files, local-only assets, PR
+#14, fresh-clone build, rollback, merge sequence) and the main-laptop checklist `Q29-HANDOFF.md` (two clients,
+rejoin, late join, legends' sync, a real phone, controller, MicroProfiler and draw calls, asset permissions, a
+re-measure without OBS). Nothing there is claimed as done.
