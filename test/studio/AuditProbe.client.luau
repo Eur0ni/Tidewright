@@ -950,15 +950,24 @@ Workspace:GetAttributeChangedSignal("ProbeCloseCam"):Connect(function()
 	local target: Model? = nil
 	local eye: Vector3? = nil
 	local spin = 0
+	-- Q29: "cormorant" finds a perched cormorant on a close-up reef (Townsfolk models: matched by the bird's mesh)
+	local birdMesh: string? = nil
+	if word == "cormorant" then
+		local t = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+		local b = t and t:FindFirstChild("Folk") and t.Folk:FindFirstChild("Cormorant") and t.Folk.Cormorant:FindFirstChild("Body")
+		birdMesh = if b and b:IsA("MeshPart") then b.MeshId else nil
+	end
 	RunService:BindToRenderStep(CLOSE_STEP, Enum.RenderPriority.Last.Value + 5, function(dt)
-		local f = Workspace:FindFirstChild("AmbientLife")
+		local f = Workspace:FindFirstChild(if birdMesh then "ClientIslandArt" else "AmbientLife")
 		if not f then
 			return
 		end
 		if not target or not target.Parent or target:GetPivot().Position.Y < -500 then
 			target = nil
 			for _, d in f:GetDescendants() do
-				if d:IsA("Model") and string.find(string.lower(d.Name), word, 1, true) and d:GetPivot().Position.Y > -500 then
+				local body = birdMesh and d:IsA("Model") and d:FindFirstChild("Body")
+				local isBird = body ~= nil and body:IsA("MeshPart") and body.MeshId == birdMesh
+				if d:IsA("Model") and (isBird or (not birdMesh and string.find(string.lower(d.Name), word, 1, true))) and d:GetPivot().Position.Y > -500 then
 					target = d
 					break
 				end

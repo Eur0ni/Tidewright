@@ -38,6 +38,8 @@ type Flag = { part: BasePart, rest: CFrame, pole: Vector3, seed: number }
 local restOf: { [BasePart]: Flag } = setmetatable({}, { __mode = "k" }) :: any
 local flags: { Flag } = {}
 local figuresOf: { [Instance]: { Figure } } = setmetatable({}, { __mode = "k" }) :: any
+-- Q29: copies whose figures are still being made, one a frame
+local jobs: { [Instance]: { co: thread, out: { Figure } } } = setmetatable({}, { __mode = "k" }) :: any
 local live: { Figure } = {}
 local scanAt = 0
 
@@ -69,8 +71,7 @@ local function flat(v: Vector3): Vector3
 end
 
 -- the figures for one close-up copy (its spots in island order, so the choice is the same on every client)
-local function populate(lod0: Instance, id: string): { Figure }
-	local out: { Figure } = {}
+local function populate(lod0: Instance, id: string, out: { Figure }): { Figure }
 	local spots = {}
 	local host = lod0:FindFirstChild(id .. "C_Terrain", true) -- tools/IslandCloseup puts the spots on it
 	for _, d in if host then host:GetChildren() else {} do
@@ -178,6 +179,9 @@ local function populate(lod0: Instance, id: string): { Figure }
 				fig.alt.Parent = lod0
 			end
 			table.insert(out, fig)
+			if coroutine.isyieldable() then
+				coroutine.yield() -- Q29: one figure a frame (a whole harbor at once was 3-4.5 ms)
+			end
 		end
 	end
 	return out
@@ -240,6 +244,11 @@ function Townsfolk.update(now: number)
 		scanAt = now + Townsfolk.SCAN
 		live = {}
 		flags = {}
+		for lod0 in jobs do -- a copy that left while its figures were being made (they went with it)
+			if not lod0.Parent then
+				jobs[lod0] = nil
+			end
+		end
 		local art = Workspace:FindFirstChild("ClientIslandArt")
 		local made = 0
 		if art then
@@ -248,9 +257,23 @@ function Townsfolk.update(now: number)
 				if lod0 then
 					local list = figuresOf[lod0]
 					if not list and made < 1 then
-						list = populate(lod0, island.Name)
-						figuresOf[lod0] = list
 						made += 1
+						local job = jobs[lod0]
+						if not job then
+							job = { co = coroutine.create(populate), out = {} }
+							jobs[lod0] = job
+						end
+						local ok, err = coroutine.resume(job.co, lod0, island.Name, job.out)
+						if not ok then
+							warn("[Townsfolk] " .. tostring(err))
+						end
+						if coroutine.status(job.co) == "dead" then
+							jobs[lod0] = nil
+							list = job.out
+							figuresOf[lod0] = list
+						else
+							scanAt = now -- more figures to make: go on next frame
+						end
 					elseif not list then
 						scanAt = now -- another copy still waits: look again next frame
 					end
@@ -287,6 +310,15 @@ function Townsfolk.stats(): { [string]: number }
 end
 
 function Townsfolk.stop()
+	for _, job in jobs do
+		for _, f in job.out do
+			f.model:Destroy()
+			if f.alt then
+				f.alt:Destroy()
+			end
+		end
+	end
+	jobs = setmetatable({}, { __mode = "k" }) :: any
 	for _, list in figuresOf do
 		for _, f in list do
 			f.model:Destroy()

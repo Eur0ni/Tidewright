@@ -40,19 +40,28 @@ return function(t)
 		expect.equal(#segs, 45)
 	end)
 
-	t.test("rare: roughly one match in eight, never more than one sighting a match", function()
-		local n = 0
-		for m = 1, 2000 do
-			if P.forMatch(m, islands, segs) then
+	t.test("rare: about one match in twenty for either legend combined (Q29), never more than one sighting a match", function()
+		expect.equal(P.CHANCE, 0.05)
+		local n, kraken, serpent = 0, 0, 0
+		for m = 1, 6000 do
+			local s = P.forMatch(m, islands, segs)
+			if s then
 				n += 1
+				if s.kind == "kraken" then
+					kraken += 1
+				else
+					serpent += 1
+				end
 			end
 		end
-		expect.truthy(n > 2000 * 0.07 and n < 2000 * 0.18, "sightings in 2000 matches: " .. n)
+		-- one combined roll: the total is ~5%, not 5% for each (which would give ~10%)
+		expect.truthy(n > 6000 * 0.035 and n < 6000 * 0.065, "sightings in 6000 matches: " .. n)
+		expect.truthy(kraken > n * 0.3 and serpent > n * 0.3, "kraken " .. kraken .. ", serpent " .. serpent)
 	end)
 
 	t.test("every sighting is far from lanes and islands, at the bay's edge, in the middle turns", function()
 		local kinds = {}
-		for m = 1, 3000 do
+		for m = 1, 8000 do
 			local s = P.forMatch(m, islands, segs)
 			if s then
 				kinds[s.kind] = true
@@ -61,7 +70,7 @@ return function(t)
 				local d = math.sqrt(s.x * s.x + s.z * s.z)
 				expect.truthy(d >= P.EDGE_MIN - 1e-6 and d <= P.EDGE_MAX + 1e-6, "edge distance " .. d)
 				expect.truthy(s.turn >= P.TURNS[1] and s.turn <= P.TURNS[2], "turn " .. s.turn)
-				expect.truthy(s.dur > 10 and s.dur < 34, "duration " .. s.dur) -- Q28: kraken 26-32 s
+				expect.truthy(s.dur > 10 and s.dur < 40, "duration " .. s.dur) -- Q29: kraken 32-38 s
 			end
 		end
 		expect.truthy(kinds.kraken and kinds.serpent, "both creatures occur")

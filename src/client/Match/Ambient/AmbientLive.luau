@@ -168,7 +168,8 @@ local function makeFx(parent: Instance)
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1.9) }), false, Vector3.new(0, -1.2, 0))
 	emitters.Mist.SpreadAngle = Vector2.new(9, 9)
 	emitters.Mist.Drag = 1.2
-	emitters.Mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	-- Q29: fainter (at 0.35 a breach's mist read as cotton balls on the water, Studio 17 Dec)
+	emitters.Mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.5, 0.78), NumberSequenceKeypoint.new(1, 1) })
 	emitters.Foam.EmissionDirection = Enum.NormalId.Top
 	emitters.Foam.SpreadAngle = Vector2.new(0, 0)
 	-- Q28: the humpback's blow, built like the sperm whale's spout (WhaleFx.SPECS.spout): narrow particles stretched
@@ -184,15 +185,34 @@ local function makeFx(parent: Instance)
 	emitters.Plume.Rotation = NumberRange.new(-8, 8)
 	emitters.Plume.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.4, 0.76), NumberSequenceKeypoint.new(1, 1) })
 	emitters.Plume.Color = ColorSequence.new(Color3.fromRGB(228, 234, 236))
-	-- Q28: foam that lingers after a breach's re-entry and slowly breaks up (bigger, longer, fainter than Foam)
-	e("FoamLong", WhaleFx.TEXTURES.foam, NumberRange.new(4.5, 6.5), NumberRange.new(0.04, 0.12),
-		NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.5), NumberSequenceKeypoint.new(0.4, 5.5), NumberSequenceKeypoint.new(1, 7.5) }),
+	-- Q28: foam that lingers after a breach's re-entry and slowly breaks up (bigger, longer, fainter than Foam).
+	-- Q29: the soft mist picture laid flat in a few scattered patches (fx.emit spreads them), not the foam ring: big
+	-- white rings read as targets (Studio, 17 Dec: the kraken's arms left bright double rings)
+	e("FoamLong", WhaleFx.TEXTURES.mist, NumberRange.new(4.5, 6.5), NumberRange.new(0.02, 0.06),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.1), NumberSequenceKeypoint.new(0.4, 2.4), NumberSequenceKeypoint.new(1, 3.2) }),
 		true, Vector3.zero)
 	emitters.FoamLong.SpreadAngle = Vector2.new(0, 0)
 	emitters.FoamLong.RotSpeed = NumberRange.new(-4, 4)
 	emitters.FoamLong.Rotation = NumberRange.new(0, 360)
-	emitters.FoamLong.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.2, 0.62), NumberSequenceKeypoint.new(0.7, 0.85), NumberSequenceKeypoint.new(1, 1) })
-	emitters.FoamLong.Color = ColorSequence.new(Color3.fromRGB(206, 216, 214))
+	emitters.FoamLong.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.2, 0.86), NumberSequenceKeypoint.new(0.7, 0.94), NumberSequenceKeypoint.new(1, 1) })
+	emitters.FoamLong.Color = ColorSequence.new(Color3.fromRGB(186, 198, 200))
+	-- Q29: a fin's trailing wake: small, faint, flat foam that widens and fades behind a dolphin's or shark's fin (one
+	-- particle every few tenths of a second, so the moving fin leaves a short line, never a white streak). The soft mist
+	-- picture, not the foam ring: rings in a row read as a dotted pattern (Studio, 17 Dec)
+	-- (Studio, 17 Dec, second look: still white puffs round a dolphin or the shark's fin: fainter, smaller, greyer)
+	e("Wake", WhaleFx.TEXTURES.mist, NumberRange.new(1.2, 1.8), NumberRange.new(0.02, 0.05),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.22), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 0.95) }), true, Vector3.zero)
+	emitters.Wake.SpreadAngle = Vector2.new(0, 0)
+	emitters.Wake.Rotation = NumberRange.new(0, 360)
+	emitters.Wake.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(0.4, 0.88), NumberSequenceKeypoint.new(1, 1) })
+	emitters.Wake.Color = ColorSequence.new(Color3.fromRGB(184, 200, 204))
+	-- Q29: a fish's silver flash: one tiny, very short spark where a fish turns its flank to the light (not a glow:
+	-- half lit by the scene, gone in a fifth of a second)
+	e("Glint", WhaleFx.TEXTURES.droplet, NumberRange.new(0.12, 0.22), NumberRange.new(0, 0),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 0.08) }), false, Vector3.zero)
+	emitters.Glint.LightInfluence = 0.5
+	emitters.Glint.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1) })
+	emitters.Glint.Color = ColorSequence.new(Color3.fromRGB(236, 240, 242))
 	p.Parent = parent
 	fxPart, att = p, a
 end
@@ -238,27 +258,68 @@ local pool = {
 
 local quality = 1
 local fx = {
-	emit = function(kind: string, pos: Vector3, _dir: Vector3)
+	-- weight scales the drops and mist of one burst (Q29: a breach splash is several weighted bursts along the body);
+	-- an "impact" throws its drops and mist outward toward dir instead of straight up
+	emit = function(kind: string, pos: Vector3, dir: Vector3, weight: number?)
 		if not att then
 			return
 		end
-		(att :: Attachment).WorldPosition = pos
-		-- drops, foam, mist, plume, lingering foam
-		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 }, blow = { 2, 0, 0, 14 }, breach = { 45, 4, 6 },
-			armrise = { 9, 3 }, reentry = { 70, 6, 6, 0, 3 }, displace = { 30, 4, 3 }, surface = { 3, 2 } }
-		local k = n[kind] or { 4, 1 }
-		if k[3] and k[3] > 0 then
-			emitters.Mist:Emit(math.max(1, math.floor(k[3] * quality)))
+		local a = att :: Attachment
+		if kind == "glint" then
+			a.WorldCFrame = CFrame.new(pos)
+			emitters.Glint:Emit(1)
+			return
 		end
-		emitters.Drops:Emit(math.max(1, math.floor(k[1] * quality)))
+		-- drops, foam, mist, plume, lingering foam, fin wake
+		local n = { breath = { 5, 0 }, jump = { 14, 2 }, dip = { 6, 1 }, blow = { 2, 0, 0, 14 }, breach = { 45, 4, 6 },
+			armrise = { 8, 1, 0 }, reentry = { 70, 6, 6, 0, 3 }, displace = { 30, 4, 3 }, surface = { 3, 2 },
+			wake = { 0, 0, 0, 0, 0, 1 }, drip = { 3, 0 }, impact = { 28, 0, 1 }, slick = { 0, 0, 0, 0, 1 }, wash = { 6, 0, 0, 0, 2 }, slip = { 2, 0, 0, 0, 1, 1 } }
+		local k = n[kind] or { 4, 1 }
+		local w = weight or 1
+		if kind == "impact" and dir.Magnitude > 0.01 then
+			local d = Vector3.new(dir.X, 0, dir.Z).Unit
+			local up = (Vector3.yAxis * math.cos(math.rad(32)) + d * math.sin(math.rad(32))).Unit
+			local right = up:Cross(d)
+			right = if right.Magnitude > 0.01 then right.Unit else Vector3.xAxis
+			a.WorldCFrame = CFrame.fromMatrix(pos, right, up)
+		else
+			a.WorldCFrame = CFrame.new(pos)
+		end
+		if k[6] and k[6] > 0 then
+			emitters.Wake:Emit(k[6])
+		end
+		if k[3] and k[3] > 0 then -- a light burst (weight under ~0.75) throws no mist: only the heavy parts of a fall do
+			local n = math.floor(k[3] * w * quality + 0.25)
+			if n > 0 then
+				emitters.Mist:Emit(n)
+			end
+		end
+		if k[1] > 0 then
+			local d = emitters.Drops
+			if kind == "impact" then -- a breach's fall: spray thrown high and wide, bigger drops
+				local sp, sz, sa = d.Speed, d.Size, d.SpreadAngle
+				d.Speed, d.SpreadAngle = NumberRange.new(2.6, 4.6), Vector2.new(28, 28)
+				d.Size = NumberSequence.new(0.2, 0.06)
+				d:Emit(math.max(1, math.floor(k[1] * w * quality)))
+				d.Speed, d.Size, d.SpreadAngle = sp, sz, sa
+			else
+				d:Emit(math.max(1, math.floor(k[1] * w * quality)))
+			end
+		end
+		a.WorldCFrame = CFrame.new(pos) -- foam lies flat on the water
 		if k[2] > 0 then
 			emitters.Foam:Emit(math.max(1, math.floor(k[2] * quality)))
 		end
 		if k[4] and k[4] > 0 then
 			emitters.Plume:Emit(math.max(1, math.floor(k[4] * quality)))
 		end
-		if k[5] and k[5] > 0 then
-			emitters.FoamLong:Emit(math.max(1, math.floor(k[5] * quality)))
+		if k[5] and k[5] > 0 then -- scattered patches round the spot (broken foam, not one disc)
+			for _ = 1, math.max(1, math.floor(k[5] * quality)) do
+				local ang = math.random() * math.pi * 2
+				local d = 0.6 + math.random() * 1.8
+				a.WorldCFrame = CFrame.new(pos + Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d))
+				emitters.FoamLong:Emit(1)
+			end
 		end
 	end,
 }
@@ -523,7 +584,13 @@ local function step(dt: number)
 		local live = liveSchools[s.island]
 		if wantS[s.island] then
 			if not live and not madeThisFrame then
-				live = Fish.new(s, pool, f)
+				local c: Vector3? = nil
+				for _, isl in islands do
+					if isl.id == s.island then
+						c = Vector3.new(isl.x, 0, isl.z)
+					end
+				end
+				live = Fish.new(s, pool, f, c, fx)
 				liveSchools[s.island] = live
 				madeThisFrame = true
 			end

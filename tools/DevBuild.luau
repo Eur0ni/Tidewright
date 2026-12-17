@@ -44,6 +44,8 @@ DevBuild.SWITCHES = {
 	DevHarbor = true, -- Q27 Phase 5: chimney smoke and the lighthouse light on the close-up islands
 	DevVisitors = true, -- Q27: the uncommon humpback / basking shark
 	DevMyths = false, -- Q27 Phase 6: the legends stay off even here; Studio shows one with DevMythNow
+	-- Q29 (owners' Q28 review):
+	DevSeaQ29 = "C", -- the lighter open sea (A = the Q24 tiles, the rollback; B, C = assets/BoardQ29, Match/BoardDress)
 } :: { [string]: any }
 
 -- Q26 warm sunset: BuildWorld's afternoon (16:36) moved half-way to the golden look, which had turned the bay brown

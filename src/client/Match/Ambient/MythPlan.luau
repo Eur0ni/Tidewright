@@ -4,7 +4,8 @@
 -- players (TestBuild dev switches and DevMyths must be on), and Studio's DevMythNow trigger is the normal way to see one.
 --
 -- Rules from the brief, all checked here or in the spec:
--- - extremely rare, at most one sighting in a match (one roll per match, never repeated);
+-- - extremely rare, at most one sighting in a match: ONE roll per match for either legend (CHANCE is the combined
+--   chance, Q29: about 5%), and only then which of the two; never repeated;
 -- - far out at the bay's edge: clear of every island (and its ring) and every sea lane by CLEAR studs, so it is never
 --   near a ship's path, a ring or a harbor; MythLive also waits if any ship is within SHIP_CLEAR of the spot;
 -- - it never attacks, never takes the camera, never shows a cutscene and reveals nothing (no fog, ships or orders);
@@ -26,7 +27,7 @@ export type Sighting = {
 	seed: number,
 }
 
-MythPlan.CHANCE = 0.12 -- about one match in eight
+MythPlan.CHANCE = 0.05 -- Q29 (provisional): about one match in twenty for either legend, combined, not 5% each
 MythPlan.EDGE_MIN = 385 -- studs from the bay's middle (islands sit within ~315)
 MythPlan.EDGE_MAX = 440
 MythPlan.CLEAR = 45 -- studs from every island edge and every lane
@@ -40,6 +41,8 @@ local function rng(seed: number): () -> number
 		return s / 2147483647
 	end
 end
+
+MythPlan.rng = rng -- Q29: Myths draws the serpent's path from the sighting's seed (the same on every screen)
 
 local function segDist(x: number, z: number, s: Segment): number
 	local dx, dz = s.x2 - s.x1, s.z2 - s.z1
@@ -95,7 +98,7 @@ local function make(kind: string, r: () -> number, x: number, z: number): Sighti
 		kind = kind,
 		turn = MythPlan.TURNS[1] + math.floor(r() * (MythPlan.TURNS[2] - MythPlan.TURNS[1] + 1)),
 		lead = 20 + r() * 25,
-		dur = if kind == "kraken" then 26 + r() * 6 else 22 + r() * 8, -- Q28: the v2 kraken raises its arms one by one
+		dur = if kind == "kraken" then 32 + r() * 6 else 22 + r() * 8, -- Q29: the kraken's encounter comes in stages
 		x = x,
 		z = z,
 		-- the serpent swims along the bay's edge (a quarter turn from the middle), the kraken faces in

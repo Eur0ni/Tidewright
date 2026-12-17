@@ -46,8 +46,20 @@ function Gulls.new(colony: AmbientPlan.Colony, pool: any, folder: Instance, fx: 
 	self.params.FilterDescendantsInstances = exclude
 	local r = AmbientPlan.rng(colony.seed)
 	self.r = r
-	for i = 1, colony.count do
-		local rig = pool.take("Gull")
+	self.made = 0
+	self.callAt = 6 + r() * 20
+	self.pool = pool
+	self.sound = nil :: Sound?
+	return self
+end
+
+-- Q29: the birds join one a frame (each rig's first move into view is the costly part; a colony at once was 5 ms)
+local function addBird(self: any)
+	local colony, r = self.colony, self.r
+	self.made += 1
+	local i = self.made
+	do
+		local rig = self.pool.take("Gull")
 		local m = rig.model
 		local a = r() * math.pi * 2
 		local rad = colony.r * (0.5 + r() * 0.8)
@@ -64,13 +76,11 @@ function Gulls.new(colony: AmbientPlan.Colony, pool: any, folder: Instance, fx: 
 			r = AmbientPlan.rng(colony.seed + i * 131),
 			fold = 0,
 		}
-		m.Parent = folder
+		if m.Parent ~= self.folder then
+			m.Parent = self.folder
+		end
 		table.insert(self.birds, b)
 	end
-	self.callAt = 6 + r() * 20
-	self.pool = pool
-	self.sound = nil :: Sound?
-	return self
 end
 
 local function newWaypoint(self: any, b: Bird)
@@ -130,6 +140,9 @@ end
 
 function Gulls.update(self: any, now: number, dt: number, cam: Vector3)
 	self.frame += 1
+	if self.made < self.colony.count then
+		addBird(self)
+	end
 	-- animation LOD: 30 updates a second near, 15 far or off screen (birds a few pixels across)
 	local far = (cam - self.centre).Magnitude > 75
 	local camera = Workspace.CurrentCamera

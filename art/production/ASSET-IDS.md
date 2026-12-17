@@ -1111,3 +1111,19 @@ used: the first sea upload (linear vertex colours, it drew black) is not referen
 | 103006059593664 | Mesh | Eur0ni (User) | SeaQ24_2 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
 | 74252830369776 | Mesh | Eur0ni (User) | SeaQ24_3 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
 | 110633925549852 | Mesh | Eur0ni (User) | SeaQ24_4 | Assets.BoardQ24 (Match/BoardDress, DevSeaQ24 / DevLanesQ24) |
+
+## Added in Q29 (17 Dec 2026)
+The lighter open sea, two variants of the same Q24 grid (same coast distance, shelves and banks; new vertex colours from
+`islands/export_sea_q29_glb.py`). Uploaded free with the 3D Importer under Creator "Me" (Eur0ni); saved in
+`assets/BoardQ29/`. The Q24 tiles stay: `DevSeaQ29 = "A"` (or the switch removed) goes back to them.
+
+| Asset id | Type | Creator | Name | Used in |
+|---|---|---|---|---|
+| 105074905683820 | Mesh | Eur0ni (User) | SeaQ29B_1 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "B") |
+| 88829281483142 | Mesh | Eur0ni (User) | SeaQ29B_2 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "B") |
+| 86250595678619 | Mesh | Eur0ni (User) | SeaQ29B_3 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "B") |
+| 113788553724617 | Mesh | Eur0ni (User) | SeaQ29B_4 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "B") |
+| 99594125972430 | Mesh | Eur0ni (User) | SeaQ29C_1 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "C", the chosen one) |
+| 111104956319237 | Mesh | Eur0ni (User) | SeaQ29C_2 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "C", the chosen one) |
+| 102003177532288 | Mesh | Eur0ni (User) | SeaQ29C_3 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "C", the chosen one) |
+| 130766277897049 | Mesh | Eur0ni (User) | SeaQ29C_4 | Assets.BoardQ29 (Match/BoardDress, DevSeaQ29 = "C", the chosen one) |
